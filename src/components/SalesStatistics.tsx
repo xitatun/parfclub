@@ -1,4 +1,13 @@
-import { FileSpreadsheet, Plus, Search, Trash2, TrendingUp, Upload } from 'lucide-react';
+import {
+  BarChart3,
+  FileSpreadsheet,
+  Plus,
+  Search,
+  Table2,
+  Trash2,
+  TrendingUp,
+  Upload,
+} from 'lucide-react';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import {
   formatUnit,
@@ -6,6 +15,7 @@ import {
   getSaleChannelLabel,
   SALE_CHANNEL_LABELS,
 } from '../data/constants';
+import { tr } from '../data/i18n';
 import type {
   AppCurrency,
   AppLanguage,
@@ -30,6 +40,7 @@ import {
   type MonthlySalesTrendPoint,
   SalesMonthlyTrendChart,
 } from './SalesMonthlyTrendChart';
+import { UnifiedSelect } from './UnifiedSelect';
 
 interface SalesStatisticsProps {
   projects: PerfumeProject[];
@@ -484,8 +495,28 @@ export function SalesStatistics({
   const pcsUnit = formatUnit('шт', language);
   const currencySymbol = getCurrencySymbol(currency);
 
+  const [salesSubTab, setSalesSubTab] = useState<'journal' | 'analytics'>('journal');
+  const [compactSalesTable, setCompactSalesTable] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('atelier_sales_compact_table_v1') === '1';
+    } catch {
+      return false;
+    }
+  });
   const [showAddForm, setShowAddForm] = useState(false);
   const [importModalOpen, setImportModalOpen] = useState(false);
+
+  const toggleCompactSalesTable = () => {
+    setCompactSalesTable((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('atelier_sales_compact_table_v1', next ? '1' : '0');
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
@@ -825,7 +856,7 @@ export function SalesStatistics({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <label className="block text-[11px] text-[#605E5C] mb-1">{t.linkedProject}</label>
-              <select
+              <UnifiedSelect
                 value={saleProjectId}
                 onChange={(e) => handleSelectSaleProject(e.target.value)}
                 className="w-full rounded-lg border border-[#E1DFDD] bg-white px-3 py-2 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
@@ -836,7 +867,7 @@ export function SalesStatistics({
                     {p.code} — {p.title}
                   </option>
                 ))}
-              </select>
+              </UnifiedSelect>
             </div>
 
             <div className="lg:col-span-2">
@@ -853,7 +884,7 @@ export function SalesStatistics({
 
             <div>
               <label className="block text-[11px] text-[#605E5C] mb-1">{t.salesChannel}</label>
-              <select
+              <UnifiedSelect
                 value={saleChannel}
                 onChange={(e) => setSaleChannel(e.target.value as SaleChannel)}
                 className="w-full rounded-lg border border-[#E1DFDD] bg-white px-3 py-2 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
@@ -863,7 +894,7 @@ export function SalesStatistics({
                     {getSaleChannelLabel(ch, language)}
                   </option>
                 ))}
-              </select>
+              </UnifiedSelect>
             </div>
           </div>
 
@@ -1013,348 +1044,490 @@ export function SalesStatistics({
         </div>
       </div>
 
-      {/* Filters Row */}
-      <div className="rounded-xl border border-[#E1DFDD] bg-white p-4">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 items-center">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#797775]" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t.searchPlaceholder}
-              className="w-full rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] py-1.5 pl-8 pr-3 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
-            />
+      {/* Filters Row (Project filter anchored on RIGHT) */}
+      <div className="rounded-xl border border-[#E1DFDD] bg-white p-3.5 space-y-2.5">
+        <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="grid flex-1 grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4 items-center">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#797775]" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={t.searchPlaceholder}
+                className="w-full rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] py-1.5 pl-8 pr-3 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
+              />
+            </div>
+
+            <UnifiedSelect
+              value={filterChannel}
+              onChange={(e) => setFilterChannel(e.target.value as SaleChannel | 'all')}
+              aria-label={t.filterByChannelAria}
+              className="rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] px-3 py-1.5 text-xs text-[#181917]"
+            >
+              <option value="all">{t.allChannels}</option>
+              {CHANNEL_ORDER.map((ch) => (
+                <option key={ch} value={ch}>
+                  {getSaleChannelLabel(ch, language)}
+                </option>
+              ))}
+            </UnifiedSelect>
+
+            <div className="flex items-center gap-1.5">
+              <span className="text-[11px] text-[#605E5C] shrink-0">{t.from}</span>
+              <input
+                type="date"
+                value={filterDateFrom}
+                onChange={(e) => setFilterDateFrom(e.target.value)}
+                className="w-full rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] px-2.5 py-1.5 font-mono text-xs text-[#181917]"
+              />
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <span className="text-[11px] text-[#605E5C] shrink-0">{t.to}</span>
+              <input
+                type="date"
+                value={filterDateTo}
+                onChange={(e) => setFilterDateTo(e.target.value)}
+                className="w-full rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] px-2.5 py-1.5 font-mono text-xs text-[#181917]"
+              />
+            </div>
           </div>
 
-          <select
-            value={filterProjectId}
-            onChange={(e) => setFilterProjectId(e.target.value)}
-            aria-label={t.filterByProjectAria}
-            className="rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] px-3 py-1.5 text-xs text-[#181917]"
-          >
-            <option value="all">{t.allProjects}</option>
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.code} — {p.title}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={filterChannel}
-            onChange={(e) => setFilterChannel(e.target.value as SaleChannel | 'all')}
-            aria-label={t.filterByChannelAria}
-            className="rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] px-3 py-1.5 text-xs text-[#181917]"
-          >
-            <option value="all">{t.allChannels}</option>
-            {CHANNEL_ORDER.map((ch) => (
-              <option key={ch} value={ch}>
-                {getSaleChannelLabel(ch, language)}
-              </option>
-            ))}
-          </select>
-
-          <div className="flex items-center gap-1.5">
-            <span className="text-[11px] text-[#605E5C] shrink-0">{t.from}</span>
-            <input
-              type="date"
-              value={filterDateFrom}
-              onChange={(e) => setFilterDateFrom(e.target.value)}
-              className="w-full rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] px-2.5 py-1.5 font-mono text-xs text-[#181917]"
-            />
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <span className="text-[11px] text-[#605E5C] shrink-0">{t.to}</span>
-            <input
-              type="date"
-              value={filterDateTo}
-              onChange={(e) => setFilterDateTo(e.target.value)}
-              className="w-full rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] px-2.5 py-1.5 font-mono text-xs text-[#181917]"
-            />
+          <div className="lg:w-60 shrink-0">
+            <UnifiedSelect
+              value={filterProjectId}
+              onChange={(e) => setFilterProjectId(e.target.value)}
+              aria-label={t.filterByProjectAria}
+              className="w-full rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] px-3 py-1.5 text-xs font-medium text-[#181917]"
+            >
+              <option value="all">{t.allProjects}</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.code} — {p.title}
+                </option>
+              ))}
+            </UnifiedSelect>
           </div>
         </div>
-        {hasActiveFilters && (
-          <div className="mt-2.5 flex justify-end">
+
+        {/* Sub-tab Switcher & Compact toggle */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EDEBE9] pt-2.5">
+          <div className="inline-flex items-center gap-1 rounded-lg bg-[#EEEEEC] p-0.5">
             <button
               type="button"
-              onClick={() => {
-                setSearchQuery('');
-                setFilterProjectId('all');
-                setFilterChannel('all');
-                setFilterDateFrom('');
-                setFilterDateTo('');
-              }}
-              className="text-xs font-medium text-[var(--theme-accent)] hover:underline"
+              onClick={() => setSalesSubTab('journal')}
+              className={`rounded-md px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                salesSubTab === 'journal'
+                  ? 'bg-white text-[#181917] shadow-xs'
+                  : 'text-[#575955] hover:text-[#181917]'
+              }`}
             >
-              {t.resetFilters}
+              {t.salesJournal} ({filteredSales.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setSalesSubTab('analytics')}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                salesSubTab === 'analytics'
+                  ? 'bg-white text-[#181917] shadow-xs'
+                  : 'text-[#575955] hover:text-[#181917]'
+              }`}
+            >
+              <BarChart3 className="h-3.5 w-3.5" />
+              <span>
+                {tr(language, {
+                  ru: 'Аналитика и графики',
+                  en: 'Analytics & Charts',
+                  it: 'Analisi e Grafici',
+                  es: 'Analítica y Gráficos',
+                  de: 'Analysen & Diagramme',
+                })}
+              </span>
             </button>
           </div>
-        )}
+
+          <div className="flex items-center gap-2">
+            {salesSubTab === 'journal' && (
+              <button
+                type="button"
+                onClick={toggleCompactSalesTable}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                  compactSalesTable
+                    ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                    : 'border-[#E1DFDD] bg-white text-[#3F413D] hover:bg-[#F3F2F1]'
+                }`}
+              >
+                <Table2 className="h-3.5 w-3.5" />
+                <span>
+                  {tr(language, {
+                    ru: 'Компактная таблица',
+                    en: 'Compact table',
+                    it: 'Tabella compatta',
+                    es: 'Tabla compacta',
+                    de: 'Kompakte Tabelle',
+                  })}
+                </span>
+              </button>
+            )}
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setFilterProjectId('all');
+                  setFilterChannel('all');
+                  setFilterDateFrom('');
+                  setFilterDateTo('');
+                }}
+                className="text-xs font-medium text-[var(--theme-accent)] hover:underline whitespace-nowrap"
+              >
+                {t.resetFilters}
+              </button>
+            )}
+          </div>
+        </div>
       </div>
 
-      {/* Monthly Sales Trends Recharts Visualization */}
-      <SalesMonthlyTrendChart
-        monthlySeries={metrics.monthlySeries}
-        language={language}
-        currency={currency}
-      />
-
-      {/* 2-Column Analytics Breakdown */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* Top Fragrances */}
-        <section className="rounded-xl border border-[#E1DFDD] bg-white p-5 space-y-4">
-          <div className="flex items-center gap-2.5 border-b border-[#EDEBE9] pb-3">
-            <TrendingUp className="h-4 w-4 text-[var(--theme-accent)]" />
-            <h2 className="text-base font-semibold text-[#181917]">{t.salesByFragrance}</h2>
+      {/* TAB 1: PRACTICAL SALES JOURNAL (DEFAULT) */}
+      {salesSubTab === 'journal' && (
+        <section className="rounded-xl border border-[#E1DFDD] bg-white p-4 space-y-3">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between border-b border-[#EDEBE9] pb-2.5">
+            <h2 className="text-sm font-semibold text-[#181917]">{t.salesJournal}</h2>
+            <span className="text-xs text-[#605E5C] tabular-nums">
+              {t.showingCount(filteredSales.length, sales.length)}
+            </span>
           </div>
 
-          {metrics.fragranceRanking.length === 0 ? (
-            <p className="text-xs text-[#797775]">{t.noFragranceSales}</p>
+          {filteredSales.length === 0 ? (
+            <div className="rounded-lg border border-dashed border-[#D2D0CE] bg-[#FAF9F8] p-8 text-center space-y-2.5">
+              <div className="text-sm font-medium text-[#181917]">
+                {sales.length === 0 ? t.noSalesTitle : t.noMatchTitle}
+              </div>
+              <p className="text-xs text-[#605E5C]">
+                {sales.length === 0 ? t.noSalesDesc : t.noMatchDesc}
+              </p>
+              {sales.length === 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAddForm(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--theme-accent)] px-3.5 py-2 text-xs font-medium text-white hover:bg-[var(--theme-accent-hover)]"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>{t.logFirstSale}</span>
+                </button>
+              )}
+            </div>
           ) : (
-            <div className="divide-y divide-[#EDEBE9]">
-              {metrics.fragranceRanking.map((item) => {
-                const profit = item.revenue - item.cost;
-                const share =
-                  metrics.totalRevenue > 0
-                    ? (item.revenue / metrics.totalRevenue) * 100
-                    : 0;
-                return (
-                  <div
-                    key={item.key}
-                    className="py-2.5 space-y-1.5 text-xs"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="min-w-0">
-                        {item.projectId && projectMap[item.projectId] ? (
-                          <button
-                            type="button"
-                            onClick={() => onOpenProject(item.projectId!, 'cost')}
-                            className="truncate font-medium text-[#181917] hover:text-[var(--theme-accent)] text-left block max-w-full"
-                          >
-                            {item.name}
-                          </button>
-                        ) : (
-                          <div className="truncate font-medium text-[#181917]">{item.name}</div>
-                        )}
-                        <div className="text-[11px] text-[#797775] tabular-nums">
-                          {item.units} {pcsUnit} · {item.volumeMl} {mlUnit} · {formatPercent(share, 0)}
-                        </div>
-                      </div>
-                      <div className="text-right font-mono tabular-nums shrink-0">
-                        <div className="font-semibold text-[#181917]">
-                          {formatCurrencyRub(item.revenue, language, currency)}
-                        </div>
-                        <div
-                          className={`text-[11px] ${
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[820px] border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[#E1DFDD] bg-[#FAF9F8] text-[11px] font-semibold text-[#605E5C]">
+                    <th className={compactSalesTable ? 'py-1.5 px-2' : 'py-2.5 pr-3'}>
+                      {t.thDate}
+                    </th>
+                    <th className={compactSalesTable ? 'py-1.5 px-2' : 'py-2.5 px-2'}>
+                      {t.thFragrance}
+                    </th>
+                    <th className={compactSalesTable ? 'py-1.5 px-2' : 'py-2.5 px-2'}>
+                      {t.thChannel}
+                    </th>
+                    <th className={`${compactSalesTable ? 'py-1.5 px-2' : 'py-2.5 px-2'} text-right`}>
+                      {t.thFormat}
+                    </th>
+                    <th className={`${compactSalesTable ? 'py-1.5 px-2' : 'py-2.5 px-2'} text-right`}>
+                      {t.thQty}
+                    </th>
+                    <th className={`${compactSalesTable ? 'py-1.5 px-2' : 'py-2.5 px-2'} text-right`}>
+                      {t.thPrice}
+                    </th>
+                    <th className={`${compactSalesTable ? 'py-1.5 px-2' : 'py-2.5 px-2'} text-right`}>
+                      {t.thRevenue}
+                    </th>
+                    <th className={`${compactSalesTable ? 'py-1.5 px-2' : 'py-2.5 px-2'} text-right`}>
+                      {t.thProfit}
+                    </th>
+                    <th className={`${compactSalesTable ? 'py-1.5 pl-2' : 'py-2.5 pl-2'} text-right`} />
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EDEBE9]">
+                  {filteredSales.map((sale) => {
+                    const proj = sale.projectId ? projectMap[sale.projectId] : undefined;
+                    const cogs = (sale.unitCost || 0) * sale.quantity;
+                    const profit = sale.totalRevenue - cogs;
+                    const cellY = compactSalesTable ? 'py-1.5' : 'py-2.5';
+                    return (
+                      <tr key={sale.id} className="hover:bg-[#FAF9F8]">
+                        <td
+                          className={`${cellY} ${
+                            compactSalesTable ? 'px-2' : 'pr-3'
+                          } font-mono tabular-nums text-[#605E5C] whitespace-nowrap`}
+                        >
+                          {sale.date}
+                        </td>
+                        <td className={`${cellY} px-2`}>
+                          <div className="font-medium text-[#181917] leading-snug">
+                            {proj && compactSalesTable && (
+                              <button
+                                type="button"
+                                onClick={() => onOpenProject(proj.id, 'cost')}
+                                className="font-mono font-semibold text-[var(--theme-accent)] hover:underline mr-1.5"
+                              >
+                                {proj.code}
+                              </button>
+                            )}
+                            {sale.fragranceName}
+                            {compactSalesTable && sale.customerOrOrder && (
+                              <span className="ml-2 text-[11px] font-normal text-[#797775]">
+                                · {sale.customerOrOrder}
+                              </span>
+                            )}
+                          </div>
+                          {!compactSalesTable && (
+                            <div className="text-[11px] text-[#797775]">
+                              {proj && (
+                                <button
+                                  type="button"
+                                  onClick={() => onOpenProject(proj.id, 'cost')}
+                                  className="font-mono font-semibold text-[var(--theme-accent)] hover:underline mr-1.5"
+                                >
+                                  {proj.code}
+                                </button>
+                              )}
+                              {sale.customerOrOrder && <span>{sale.customerOrOrder}</span>}
+                              {sale.customerOrOrder && sale.notes && <span> · </span>}
+                              {sale.notes && <span>{sale.notes}</span>}
+                            </div>
+                          )}
+                        </td>
+                        <td className={`${cellY} px-2 text-[#323130] whitespace-nowrap`}>
+                          {getSaleChannelLabel(sale.channel, language) ||
+                            SALE_CHANNEL_LABELS[sale.channel]}
+                        </td>
+                        <td className={`${cellY} px-2 text-right font-mono tabular-nums text-[#605E5C] whitespace-nowrap`}>
+                          {sale.bottleMl} {mlUnit}
+                        </td>
+                        <td className={`${cellY} px-2 text-right font-mono tabular-nums text-[#181917] whitespace-nowrap`}>
+                          {sale.quantity} {pcsUnit}
+                        </td>
+                        <td className={`${cellY} px-2 text-right font-mono tabular-nums text-[#605E5C] whitespace-nowrap`}>
+                          {formatCurrencyDecimal(sale.unitPrice, language, currency)}
+                        </td>
+                        <td className={`${cellY} px-2 text-right font-mono font-semibold tabular-nums text-[#181917] whitespace-nowrap`}>
+                          {formatCurrencyRub(sale.totalRevenue, language, currency)}
+                        </td>
+                        <td
+                          className={`${cellY} px-2 text-right font-mono font-semibold tabular-nums whitespace-nowrap ${
                             profit >= 0 ? 'text-[#15803D]' : 'text-[#B91C1C]'
                           }`}
                         >
                           {profit >= 0 ? '+' : ''}
                           {formatCurrencyRub(profit, language, currency)}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EDEBE9]">
-                      <div
-                        style={{ width: `${Math.max(4, Math.round(share))}%` }}
-                        className="h-full bg-[var(--theme-accent)] dark:bg-[var(--theme-accent-ink)]"
-                      />
-                    </div>
-                  </div>
-                );
-              })}
+                        </td>
+                        <td className={`${cellY} pl-2 text-right`}>
+                          <button
+                            type="button"
+                            onClick={() => onDeleteSale(sale.id)}
+                            aria-label={t.deleteSaleAria(sale.fragranceName)}
+                            className="rounded p-1 text-[#797775] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+                <tfoot>
+                  <tr className="border-t-2 border-[#E1DFDD] bg-[#FAF9F8] font-mono text-xs font-semibold tabular-nums">
+                    <td colSpan={3} className="py-2 px-2 text-[#181917]">
+                      {tr(language, {
+                        ru: 'Итого по выборке',
+                        en: 'Filtered total',
+                        it: 'Totale filtrato',
+                        es: 'Total filtrado',
+                        de: 'Gefilterte Summe',
+                      })}
+                    </td>
+                    <td className="py-2 px-2 text-right text-[#605E5C] whitespace-nowrap">
+                      {metrics.totalVolumeMl} {mlUnit}
+                    </td>
+                    <td className="py-2 px-2 text-right text-[#181917] whitespace-nowrap">
+                      {metrics.totalUnits} {pcsUnit}
+                    </td>
+                    <td className="py-2 px-2 text-right text-[#605E5C] whitespace-nowrap">
+                      Ø {formatCurrencyRub(metrics.avgBottlePrice, language, currency)}
+                    </td>
+                    <td className="py-2 px-2 text-right text-[#181917] whitespace-nowrap">
+                      {formatCurrencyRub(metrics.totalRevenue, language, currency)}
+                    </td>
+                    <td
+                      className={`py-2 px-2 text-right whitespace-nowrap ${
+                        metrics.grossProfit >= 0 ? 'text-[#15803D]' : 'text-[#B91C1C]'
+                      }`}
+                    >
+                      {metrics.grossProfit >= 0 ? '+' : ''}
+                      {formatCurrencyRub(metrics.grossProfit, language, currency)}
+                    </td>
+                    <td />
+                  </tr>
+                </tfoot>
+              </table>
             </div>
           )}
         </section>
+      )}
 
-        {/* Sales Channels & Bottle Formats */}
-        <section className="rounded-xl border border-[#E1DFDD] bg-white p-5 space-y-5">
-          <div className="border-b border-[#EDEBE9] pb-3">
-            <h2 className="text-base font-semibold text-[#181917]">{t.channelsBottleFormats}</h2>
-          </div>
+      {/* TAB 2: ANALYTICS & CHARTS */}
+      {salesSubTab === 'analytics' && (
+        <div className="space-y-4">
+          <SalesMonthlyTrendChart
+            monthlySeries={metrics.monthlySeries}
+            language={language}
+            currency={currency}
+          />
 
-          {/* Channels */}
-          <div className="space-y-2.5">
-            <div className="text-xs font-semibold text-[#323130]">{t.revByChannel}</div>
-            {metrics.channelList.length === 0 ? (
-              <p className="text-xs text-[#797775]">{t.noChannelData}</p>
-            ) : (
-              <div className="space-y-2">
-                {metrics.channelList.map((c) => {
-                  const pct =
-                    metrics.totalRevenue > 0
-                      ? Math.round((c.revenue / metrics.totalRevenue) * 100)
-                      : 0;
-                  return (
-                    <div key={c.channel} className="space-y-1">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-[#323130]">
-                          {getSaleChannelLabel(c.channel, language)}
-                        </span>
-                        <span className="font-mono tabular-nums text-[#605E5C]">
-                          {formatCurrencyRub(c.revenue, language, currency)} ({pct}%) · {c.units}{' '}
-                          {pcsUnit}
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EDEBE9]">
-                        <div
-                          style={{ width: `${Math.max(4, pct)}%` }}
-                          className="h-full bg-[var(--theme-accent)] dark:bg-[var(--theme-accent-ink)]"
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {/* Top Fragrances Compact Table */}
+            <section className="rounded-xl border border-[#E1DFDD] bg-white p-4 space-y-3">
+              <div className="flex items-center gap-2 border-b border-[#EDEBE9] pb-2.5">
+                <TrendingUp className="h-4 w-4 text-[var(--theme-accent)]" />
+                <h2 className="text-sm font-semibold text-[#181917]">{t.salesByFragrance}</h2>
               </div>
-            )}
-          </div>
 
-          {/* Bottle Sizes */}
-          <div className="border-t border-[#EDEBE9] pt-4 space-y-2.5">
-            <div className="text-xs font-semibold text-[#323130]">{t.bestSellingVolumes}</div>
-            {metrics.formatList.length === 0 ? (
-              <p className="text-xs text-[#797775]">{t.noVolumeData}</p>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {metrics.formatList.map((fmt) => (
-                  <div
-                    key={fmt.ml}
-                    className="flex items-center justify-between rounded-lg border border-[#EDEBE9] bg-[#FAF9F8] px-3 py-2 text-xs"
-                  >
-                    <div>
-                      <div className="font-mono font-semibold text-[#181917] tabular-nums">
-                        {fmt.ml} {mlUnit}
-                      </div>
-                      <div className="text-[11px] text-[#797775] tabular-nums">
-                        {fmt.units} {t.pcsSold}
-                      </div>
-                    </div>
-                    <div className="font-mono font-semibold text-[#181917] tabular-nums">
-                      {formatCurrencyRub(fmt.revenue, language, currency)}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
-      </div>
-
-      {/* Sales Ledger Table */}
-      <section className="rounded-xl border border-[#E1DFDD] bg-white p-5 space-y-4">
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between border-b border-[#EDEBE9] pb-3">
-          <h2 className="text-base font-semibold text-[#181917]">{t.salesJournal}</h2>
-          <span className="text-xs text-[#605E5C] tabular-nums">
-            {t.showingCount(filteredSales.length, sales.length)}
-          </span>
-        </div>
-
-        {filteredSales.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-[#D2D0CE] bg-[#FAF9F8] p-8 text-center space-y-2.5">
-            <div className="text-sm font-medium text-[#181917]">
-              {sales.length === 0 ? t.noSalesTitle : t.noMatchTitle}
-            </div>
-            <p className="text-xs text-[#605E5C]">
-              {sales.length === 0 ? t.noSalesDesc : t.noMatchDesc}
-            </p>
-            {sales.length === 0 && (
-              <button
-                type="button"
-                onClick={() => setShowAddForm(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--theme-accent)] px-3.5 py-2 text-xs font-medium text-white hover:bg-[var(--theme-accent-hover)]"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                <span>{t.logFirstSale}</span>
-              </button>
-            )}
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] border-collapse text-left text-xs">
-              <thead>
-                <tr className="border-b border-[#E1DFDD] text-[11px] font-semibold text-[#605E5C]">
-                  <th className="py-2.5 pr-3">{t.thDate}</th>
-                  <th className="py-2.5 px-2">{t.thFragrance}</th>
-                  <th className="py-2.5 px-2">{t.thChannel}</th>
-                  <th className="py-2.5 px-2 text-right">{t.thFormat}</th>
-                  <th className="py-2.5 px-2 text-right">{t.thQty}</th>
-                  <th className="py-2.5 px-2 text-right">{t.thPrice}</th>
-                  <th className="py-2.5 px-2 text-right">{t.thRevenue}</th>
-                  <th className="py-2.5 px-2 text-right">{t.thProfit}</th>
-                  <th className="py-2.5 pl-2 text-right"></th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#EDEBE9]">
-                {filteredSales.map((sale) => {
-                  const proj = sale.projectId ? projectMap[sale.projectId] : undefined;
-                  const cogs = (sale.unitCost || 0) * sale.quantity;
-                  const profit = sale.totalRevenue - cogs;
-                  return (
-                    <tr key={sale.id} className="hover:bg-[#FAF9F8]">
-                      <td className="py-2.5 pr-3 font-mono tabular-nums text-[#605E5C] whitespace-nowrap">
-                        {sale.date}
-                      </td>
-                      <td className="py-2.5 px-2">
-                        <div className="font-medium text-[#181917]">{sale.fragranceName}</div>
-                        <div className="text-[11px] text-[#797775]">
-                          {proj && (
-                            <button
-                              type="button"
-                              onClick={() => onOpenProject(proj.id, 'cost')}
-                              className="font-mono font-semibold text-[var(--theme-accent)] hover:underline mr-1.5"
+              {metrics.fragranceRanking.length === 0 ? (
+                <p className="text-xs text-[#797775]">{t.noFragranceSales}</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-[#EDEBE9] text-[11px] text-[#605E5C]">
+                        <th className="py-1.5 pr-2">{t.thFragrance}</th>
+                        <th className="py-1.5 px-2 text-right">{t.thQty}</th>
+                        <th className="py-1.5 px-2 text-right">{t.thRevenue}</th>
+                        <th className="py-1.5 pl-2 text-right">{t.thProfit}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#EDEBE9]">
+                      {metrics.fragranceRanking.map((item) => {
+                        const profit = item.revenue - item.cost;
+                        const share =
+                          metrics.totalRevenue > 0
+                            ? (item.revenue / metrics.totalRevenue) * 100
+                            : 0;
+                        return (
+                          <tr key={item.key} className="hover:bg-[#FAF9F8]">
+                            <td className="py-2 pr-2">
+                              {item.projectId && projectMap[item.projectId] ? (
+                                <button
+                                  type="button"
+                                  onClick={() => onOpenProject(item.projectId!, 'cost')}
+                                  className="font-medium text-[#181917] hover:text-[var(--theme-accent)] text-left"
+                                >
+                                  {item.name}
+                                </button>
+                              ) : (
+                                <span className="font-medium text-[#181917]">{item.name}</span>
+                              )}
+                              <div className="text-[11px] text-[#797775] tabular-nums">
+                                {item.volumeMl} {mlUnit} · {formatPercent(share, 0)}
+                              </div>
+                            </td>
+                            <td className="py-2 px-2 text-right font-mono tabular-nums whitespace-nowrap">
+                              {item.units} {pcsUnit}
+                            </td>
+                            <td className="py-2 px-2 text-right font-mono font-semibold tabular-nums whitespace-nowrap">
+                              {formatCurrencyRub(item.revenue, language, currency)}
+                            </td>
+                            <td
+                              className={`py-2 pl-2 text-right font-mono font-semibold tabular-nums whitespace-nowrap ${
+                                profit >= 0 ? 'text-[#15803D]' : 'text-[#B91C1C]'
+                              }`}
                             >
-                              {proj.code}
-                            </button>
-                          )}
-                          {sale.customerOrOrder && <span>{sale.customerOrOrder}</span>}
-                          {sale.customerOrOrder && sale.notes && <span> · </span>}
-                          {sale.notes && <span>{sale.notes}</span>}
+                              {profit >= 0 ? '+' : ''}
+                              {formatCurrencyRub(profit, language, currency)}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+
+            {/* Sales Channels & Bottle Formats */}
+            <section className="rounded-xl border border-[#E1DFDD] bg-white p-4 space-y-4">
+              <div className="border-b border-[#EDEBE9] pb-2.5">
+                <h2 className="text-sm font-semibold text-[#181917]">{t.channelsBottleFormats}</h2>
+              </div>
+
+              <div className="space-y-2">
+                <div className="text-xs font-semibold text-[#323130]">{t.revByChannel}</div>
+                {metrics.channelList.length === 0 ? (
+                  <p className="text-xs text-[#797775]">{t.noChannelData}</p>
+                ) : (
+                  <div className="space-y-2">
+                    {metrics.channelList.map((c) => {
+                      const pct =
+                        metrics.totalRevenue > 0
+                          ? Math.round((c.revenue / metrics.totalRevenue) * 100)
+                          : 0;
+                      return (
+                        <div key={c.channel} className="space-y-1">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="text-[#323130]">
+                              {getSaleChannelLabel(c.channel, language)}
+                            </span>
+                            <span className="font-mono tabular-nums text-[#605E5C]">
+                              {formatCurrencyRub(c.revenue, language, currency)} ({pct}%) · {c.units}{' '}
+                              {pcsUnit}
+                            </span>
+                          </div>
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EDEBE9]">
+                            <div
+                              style={{ width: `${Math.max(4, pct)}%` }}
+                              className="h-full bg-[var(--theme-accent)]"
+                            />
+                          </div>
                         </div>
-                      </td>
-                      <td className="py-2.5 px-2 text-[#323130] whitespace-nowrap">
-                        {getSaleChannelLabel(sale.channel, language) ||
-                          SALE_CHANNEL_LABELS[sale.channel]}
-                      </td>
-                      <td className="py-2.5 px-2 text-right font-mono tabular-nums text-[#605E5C] whitespace-nowrap">
-                        {sale.bottleMl} {mlUnit}
-                      </td>
-                      <td className="py-2.5 px-2 text-right font-mono tabular-nums text-[#181917] whitespace-nowrap">
-                        {sale.quantity} {pcsUnit}
-                      </td>
-                      <td className="py-2.5 px-2 text-right font-mono tabular-nums text-[#605E5C] whitespace-nowrap">
-                        {formatCurrencyDecimal(sale.unitPrice, language, currency)}
-                      </td>
-                      <td className="py-2.5 px-2 text-right font-mono font-semibold tabular-nums text-[#181917] whitespace-nowrap">
-                        {formatCurrencyRub(sale.totalRevenue, language, currency)}
-                      </td>
-                      <td
-                        className={`py-2.5 px-2 text-right font-mono font-semibold tabular-nums whitespace-nowrap ${
-                          profit >= 0 ? 'text-[#15803D]' : 'text-[#B91C1C]'
-                        }`}
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="border-t border-[#EDEBE9] pt-3 space-y-2">
+                <div className="text-xs font-semibold text-[#323130]">{t.bestSellingVolumes}</div>
+                {metrics.formatList.length === 0 ? (
+                  <p className="text-xs text-[#797775]">{t.noVolumeData}</p>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {metrics.formatList.map((fmt) => (
+                      <div
+                        key={fmt.ml}
+                        className="flex items-center justify-between rounded-lg border border-[#EDEBE9] bg-[#FAF9F8] px-3 py-2 text-xs"
                       >
-                        {profit >= 0 ? '+' : ''}
-                        {formatCurrencyRub(profit, language, currency)}
-                      </td>
-                      <td className="py-2.5 pl-2 text-right">
-                        <button
-                          type="button"
-                          onClick={() => onDeleteSale(sale.id)}
-                          aria-label={t.deleteSaleAria(sale.fragranceName)}
-                          className="rounded p-1.5 text-[#797775] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                        <div>
+                          <div className="font-mono font-semibold text-[#181917] tabular-nums">
+                            {fmt.ml} {mlUnit}
+                          </div>
+                          <div className="text-[11px] text-[#797775] tabular-nums">
+                            {fmt.units} {t.pcsSold}
+                          </div>
+                        </div>
+                        <div className="font-mono font-semibold text-[#181917] tabular-nums">
+                          {formatCurrencyRub(fmt.revenue, language, currency)}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </section>
           </div>
-        )}
-      </section>
+        </div>
+      )}
 
       {importModalOpen && (
         <Suspense fallback={null}>

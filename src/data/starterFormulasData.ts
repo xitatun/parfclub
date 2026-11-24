@@ -5,14 +5,18 @@ import type {
   ConcentrationType,
   FormulaComponent,
   Ingredient,
+  LibraryIngredient,
   NoteTier,
   OlfactoryFamilyKey,
+  PerfumeProject,
 } from '../types/perfume';
 import { generateId } from '../utils/storage';
 import { FRATERWORKS_PDF_FORMULAS } from './fraterworksPdfFormulas';
+import { PARFCLUB_SKETCHES } from './parfclubSketches';
 import { TGSC_DM1015272_FORMULAS } from './tgscDm1015272Formulas';
 
 export type StarterFormulaSource =
+  | 'ParfClub'
   | 'Fraterworks'
   | 'TGSC'
   | 'Jean Carles'
@@ -51,12 +55,40 @@ export interface StarterFormulaSpec {
   components: StarterFormulaComponentSpec[];
 }
 
+export function getFormulaSourceLabel(
+  source: StarterFormulaSource,
+  language: AppLanguage
+): string {
+  if (source === 'ParfClub') {
+    return tr(language, {
+      ru: 'Скетчи',
+      en: 'Sketches',
+      it: 'Bozze',
+      es: 'Bocetos',
+      de: 'Skizzen',
+    });
+  }
+  return source;
+}
+
 export const STARTER_SOURCE_LINKS: {
   source: StarterFormulaSource;
   label: string;
   labels: Record<AppLanguage, string>;
   url: string;
 }[] = [
+  {
+    source: 'ParfClub',
+    label: 'Скетчи (Формуляр)',
+    labels: {
+      ru: 'Скетчи (516 формул-набросков)',
+      en: 'Sketches (516 accord sketches)',
+      it: 'Bozze (516 formule)',
+      es: 'Bocetos (516 fórmulas)',
+      de: 'Skizzen (516 Formeln)',
+    },
+    url: 'https://parfclub.shop/formuly/?tab=sketches',
+  },
   {
     source: 'Fraterworks',
     label: 'Fraterworks Demo Formulas',
@@ -3295,6 +3327,7 @@ export const CURATED_STARTER_FORMULAS: StarterFormulaSpec[] = [
 
 export const STARTER_FORMULAS: StarterFormulaSpec[] = [
   ...FRATERWORKS_PDF_FORMULAS,
+  ...PARFCLUB_SKETCHES,
   ...CURATED_STARTER_FORMULAS,
   ...TGSC_DM1015272_FORMULAS,
 ];
@@ -3466,3 +3499,305 @@ export function buildScaledFormulaComponents(
 
   return [...aromaticComponents, solventComp];
 }
+
+export interface IngredientFormulaUsageHit {
+  formula: StarterFormulaSpec;
+  matchedComponentName: string;
+  sharePercent: number;
+  rankInFormula: number;
+  totalComponents: number;
+}
+
+export interface ProjectFormulaUsageHit {
+  project: PerfumeProject;
+  matchedComponentName: string;
+  sharePercent: number;
+  weightGrams: number;
+  rankInFormula: number;
+  totalComponents: number;
+}
+
+const USAGE_BRAND_NOISE = new Set([
+  'iff', 'firmenich', 'givaudan', 'symrise', 'bedoukian', 'pfw', 'takasago', 'robertet',
+  'vigon', 'pcw', 'ventos', 'biolandes', 'synarome', 'albert', 'vieille', 'kao', 'kae',
+  'parfclub', 'fraterworks', 'compendium', 'coeur', 'md', 'tt', 'hc', 'rco', 'fcf', 'lrg',
+]);
+
+const USAGE_FORM_NOISE = new Set([
+  'eo', 'oil', 'abs', 'absolute', 'res', 'resinoid', 'tincture', 'extract', 'co2', 'natural',
+  'nat', 'pure', 'crystals', 'crystal', 'dpg', 'dipg', 'ipm', 'tec', 'pg', 'bb', 'in', 'в',
+  'эфирное', 'масло', 'абсолют', 'резиноид', 'натуральное', 'кристаллическое', 'вещество',
+  'нота', 'сердца', 'база', 'верх', 'верхняя', 'базовая',
+]);
+
+const USAGE_REGION_NOISE = new Set([
+  'calabria', 'calabrian', 'haiti', 'haitian', 'india', 'indian', 'java', 'madagascar',
+  'spain', 'spanish', 'italy', 'italian', 'sicily', 'sicilian', 'france', 'french', 'grasse',
+  'egypt', 'egyptian', 'paraguay', 'indonesia', 'indonesian', 'bulgaria', 'bulgarian',
+  'comores', 'oman', 'somalia', 'ethiopia', 'morocco', 'tunisia', 'brazil', 'guatemala',
+  'ceylon', 'bourbon', 'калабрия', 'гаити', 'индия', 'ява', 'мадагаскар', 'испания',
+  'италия', 'сицилия', 'франция', 'грасс', 'египет', 'парагвай', 'индонезия', 'болгария',
+]);
+
+const RU_TO_EN_BOTANICAL_ALIASES: [RegExp, string[]][] = [
+  [/османтус/i, ['osmanthus']],
+  [/бергамот/i, ['bergamot']],
+  [/жасмин\s+самбак/i, ['jasmine sambac']],
+  [/жасмин/i, ['jasmine']],
+  [/иланг/i, ['ylang ylang', 'ylang']],
+  [/роза/i, ['rose']],
+  [/лаванда/i, ['lavender']],
+  [/сандал/i, ['sandalwood']],
+  [/пачули/i, ['patchouli']],
+  [/ветивер/i, ['vetiver']],
+  [/кедр\s+атлас/i, ['cedarwood atlas', 'atlas cedar']],
+  [/кедр\s+вирджин/i, ['cedarwood virginia', 'virginia cedar']],
+  [/кедр/i, ['cedarwood', 'cedar']],
+  [/ладан/i, ['frankincense', 'olibanum']],
+  [/бензоин/i, ['benzoin']],
+  [/лабданум/i, ['labdanum']],
+  [/боб[ыа]?\s+тонка/i, ['tonka bean', 'tonka']],
+  [/ванилин/i, ['vanillin']],
+  [/ваниль/i, ['vanilla']],
+  [/нероли/i, ['neroli']],
+  [/петитгрейн/i, ['petitgrain']],
+  [/кардамон/i, ['cardamom']],
+  [/имбирь/i, ['ginger']],
+  [/розов(?:ый|ого)\s+перец/i, ['pink pepper']],
+  [/ч[её]рн(?:ый|ого)\s+перец/i, ['black pepper']],
+  [/шафран/i, ['saffron']],
+  [/дубов(?:ый|ого)\s+мох/i, ['oakmoss']],
+  [/лимон/i, ['lemon']],
+  [/апельсин/i, ['orange', 'sweet orange']],
+  [/мандарин/i, ['mandarin']],
+  [/грейпфрут/i, ['grapefruit']],
+  [/лайм/i, ['lime']],
+  [/мускатн(?:ый|ого)\s+шалфе/i, ['clary sage']],
+  [/кориандр/i, ['coriander']],
+  [/можжевельник/i, ['juniper berry', 'juniper']],
+  [/кипарис/i, ['cypress']],
+  [/тубероз/i, ['tuberose']],
+  [/фиалк/i, ['violet leaf', 'violet']],
+  [/ирис/i, ['orris', 'iris']],
+  [/геран[ьи]/i, ['geranium']],
+  [/мимоз/i, ['mimosa']],
+  [/магноли/i, ['magnolia']],
+  [/фл[её]рдоранж/i, ['orange blossom']],
+  [/амброксан/i, ['ambroxan', 'ambrox', 'ambrofix', 'cetalox']],
+  [/гедион/i, ['hedione']],
+  [/кашмеран/i, ['cashmeran']],
+  [/галаксолид/i, ['galaxolide']],
+  [/кумарин/i, ['coumarin']],
+  [/эвернил/i, ['evernyl', 'veramoss']],
+  [/изо\s*е\s*супер/i, ['iso e super']],
+  [/ч[её]рн(?:ая|ой)\s+смородин/i, ['blackcurrant bud', 'blackcurrant', 'cassis']],
+];
+
+function extractMaterialMatchKeys(rawNames: string[]): { exact: Set<string>; core: Set<string> } {
+  const exact = new Set<string>();
+  const core = new Set<string>();
+
+  const expandedNames = [...rawNames];
+  for (const raw of rawNames) {
+    for (const [pattern, aliases] of RU_TO_EN_BOTANICAL_ALIASES) {
+      if (pattern.test(raw)) {
+        expandedNames.push(...aliases);
+      }
+    }
+  }
+
+  for (const raw of expandedNames) {
+    if (!raw) continue;
+    const fixed = raw.replace(/^Сis-/u, 'cis-').replace(/[®™]/g, ' ');
+    const parts = fixed.split(/\s*\/\s*|\s+aka\s+/i);
+    for (const part of parts) {
+      const parenMatches = [...part.matchAll(/\(([^)]+)\)/g)].map((m) => m[1]);
+      const base = part
+        .replace(/\([^)]*\)/g, ' ')
+        .replace(
+          /\s+-\s+(?:iff|firmenich|givaudan|symrise|albert\s+vieille|robertet|takasago|bedoukian|pfw).*$/i,
+          ''
+        );
+      for (const candidate of [base, ...parenMatches]) {
+        const cleaned = candidate
+          .toLowerCase()
+          .replace(/\b(?:no\.?|n°|№)\s*\d+\b/gi, ' ')
+          .replace(/\b\d{5,7}\b/g, ' ')
+          .replace(/\b\d+(?:[.,]\d+)?\s*%(?:\s*(?:in|в)\s+[a-zа-яё0-9]+)?/gi, ' ')
+          .replace(/[^\p{L}\p{N}]+/gu, ' ')
+          .trim();
+        if (!cleaned || cleaned.length < 3) continue;
+        const tokens = cleaned.split(/\s+/).filter((t) => !USAGE_BRAND_NOISE.has(t));
+        const ex = tokens.join(' ');
+        if (ex.length >= 3) exact.add(ex);
+        const co = tokens
+          .filter((t) => !USAGE_FORM_NOISE.has(t) && !USAGE_REGION_NOISE.has(t))
+          .join(' ');
+        if (co.length >= 3) core.add(co);
+      }
+    }
+  }
+
+  return { exact, core };
+}
+
+interface IndexedFormulaUsageEntry {
+  formula: StarterFormulaSpec;
+  totalComponents: number;
+  components: {
+    name: string;
+    sharePercent: number;
+    rankInFormula: number;
+    exact: Set<string>;
+    core: Set<string>;
+  }[];
+}
+
+let cachedFormulaUsageIndex: IndexedFormulaUsageEntry[] | null = null;
+
+function getFormulaUsageIndex(): IndexedFormulaUsageEntry[] {
+  if (cachedFormulaUsageIndex) return cachedFormulaUsageIndex;
+
+  cachedFormulaUsageIndex = STARTER_FORMULAS.map((formula) => {
+    const totalParts =
+      formula.components.reduce((sum, c) => sum + Math.max(0, c.partsPerThousand), 0) || 1000;
+    const sorted = [...formula.components].sort(
+      (a, b) => b.partsPerThousand - a.partsPerThousand
+    );
+    return {
+      formula,
+      totalComponents: formula.components.length,
+      components: sorted.map((c, idx) => {
+        const keys = extractMaterialMatchKeys([c.name, ...(c.aliases || [])]);
+        return {
+          name: c.name,
+          sharePercent: (Math.max(0, c.partsPerThousand) / totalParts) * 100,
+          rankInFormula: idx + 1,
+          exact: keys.exact,
+          core: keys.core,
+        };
+      }),
+    };
+  });
+
+  return cachedFormulaUsageIndex;
+}
+
+export function findTopFormulasForLibraryItem(
+  item: Pick<LibraryIngredient, 'name' | 'synonyms'>,
+  passportSynonyms: string[] = []
+): IngredientFormulaUsageHit[] {
+  const libKeys = extractMaterialMatchKeys([
+    item.name,
+    ...(item.synonyms || []),
+    ...passportSynonyms,
+  ]);
+  if (libKeys.exact.size === 0 && libKeys.core.size === 0) return [];
+
+  const index = getFormulaUsageIndex();
+  const hits: IngredientFormulaUsageHit[] = [];
+
+  for (const entry of index) {
+    let bestComp: IndexedFormulaUsageEntry['components'][number] | null = null;
+    for (const comp of entry.components) {
+      let matched = false;
+      for (const k of libKeys.exact) {
+        if (comp.exact.has(k)) {
+          matched = true;
+          break;
+        }
+      }
+      if (!matched) {
+        for (const k of libKeys.core) {
+          if (comp.core.has(k)) {
+            matched = true;
+            break;
+          }
+        }
+      }
+      if (matched) {
+        bestComp = comp;
+        // entry.components is already sorted by sharePercent desc
+        break;
+      }
+    }
+
+    if (bestComp) {
+      hits.push({
+        formula: entry.formula,
+        matchedComponentName: bestComp.name,
+        sharePercent: bestComp.sharePercent,
+        rankInFormula: bestComp.rankInFormula,
+        totalComponents: entry.totalComponents,
+      });
+    }
+  }
+
+  hits.sort(
+    (a, b) =>
+      b.sharePercent - a.sharePercent ||
+      a.rankInFormula - b.rankInFormula ||
+      a.formula.title.ru.localeCompare(b.formula.title.ru, 'ru')
+  );
+
+  return hits;
+}
+
+export function findProjectFormulasForLibraryItem(
+  item: Pick<LibraryIngredient, 'name' | 'synonyms'>,
+  projects: PerfumeProject[],
+  passportSynonyms: string[] = []
+): ProjectFormulaUsageHit[] {
+  if (!projects.length) return [];
+  const libKeys = extractMaterialMatchKeys([
+    item.name,
+    ...(item.synonyms || []),
+    ...passportSynonyms,
+  ]);
+  if (libKeys.exact.size === 0 && libKeys.core.size === 0) return [];
+
+  const hits: ProjectFormulaUsageHit[] = [];
+
+  for (const project of projects) {
+    const aromaticComps = project.components.filter((c) => c.tier !== 'solvent');
+    if (aromaticComps.length === 0) continue;
+    const totalWeight =
+      aromaticComps.reduce((sum, c) => sum + Math.max(0, c.weightGrams), 0) || 1;
+    const sorted = [...aromaticComps].sort((a, b) => b.weightGrams - a.weightGrams);
+
+    for (let idx = 0; idx < sorted.length; idx++) {
+      const comp = sorted[idx];
+      const ck = extractMaterialMatchKeys([comp.name]);
+      let matched = false;
+      for (const k of libKeys.exact) {
+        if (ck.exact.has(k)) {
+          matched = true;
+          break;
+        }
+      }
+      if (!matched) {
+        for (const k of libKeys.core) {
+          if (ck.core.has(k)) {
+            matched = true;
+            break;
+          }
+        }
+      }
+      if (matched) {
+        hits.push({
+          project,
+          matchedComponentName: comp.name,
+          sharePercent: (Math.max(0, comp.weightGrams) / totalWeight) * 100,
+          weightGrams: comp.weightGrams,
+          rankInFormula: idx + 1,
+          totalComponents: aromaticComps.length,
+        });
+        break;
+      }
+    }
+  }
+
+  hits.sort((a, b) => b.sharePercent - a.sharePercent || a.rankInFormula - b.rankInFormula);
+  return hits;
+}
+

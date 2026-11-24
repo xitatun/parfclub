@@ -229,6 +229,8 @@ export interface ProjectFormulaVariant {
   notes?: string;
 }
 
+export type IfraCategoryCode = 'cat4' | 'cat5a' | 'cat9' | 'cat10a' | 'cat12';
+
 export interface PerfumeProject {
   id: string;
   title: string;
@@ -237,6 +239,7 @@ export interface PerfumeProject {
   targetConcentration: ConcentrationType;
   targetBottleMl: number;
   targetConcentrateGrams?: number;
+  ifraCategory?: IfraCategoryCode;
   idea: string;
   inspiration: string;
   desiredNotes?: {
@@ -276,6 +279,7 @@ export type ProjectTab =
   | 'ingredients'
   | 'olfactory'
   | 'journal'
+  | 'maceration'
   | 'cost'
   | 'dilution'
   | 'management';
@@ -287,6 +291,7 @@ export interface ViewSettings {
   showIngredientSpecsExtra: boolean;
   showIngredientPurchaseBar: boolean;
   widePageLayout: boolean;
+  compactMode?: boolean;
 }
 
 export type IngredientSortBy =
@@ -329,6 +334,17 @@ export interface HomeSectionsSettings {
   showRecentNotes: boolean;
 }
 
+export interface SupplierStore {
+  id: string;
+  name: string;
+  platform: 'parfclub' | 'ozon' | 'custom';
+  baseUrl: string;
+  searchTemplate?: string;
+  notes?: string;
+  enabled: boolean;
+  isDefault?: boolean;
+}
+
 export interface AppSettings {
   studioName?: string;
   language: AppLanguage;
@@ -339,6 +355,8 @@ export interface AppSettings {
   criticalStockGrams: number;
   defaultConcentrateGrams?: number;
   bottleVolumesMl?: number[];
+  autoFillRfShopUrl?: boolean;
+  supplierStores?: SupplierStore[];
   lastBackupAt?: string;
 }
 

@@ -18,7 +18,9 @@ import {
   FlaskConical,
   History,
   Home,
+  Image as ImageIcon,
   Layers,
+  Lightbulb,
   Maximize2,
   Moon,
   NotebookPen,
@@ -29,6 +31,7 @@ import {
   RotateCcw,
   Save,
   Scale,
+  Scaling,
   Search,
   ShoppingCart,
   SlidersHorizontal,
@@ -63,9 +66,11 @@ import type {
   Ingredient,
   LibraryIngredient,
   MacerationBatch,
+  MacerationStage,
   NoteTier,
   PerfumeProject,
   ProjectEstimateItem,
+  ProjectFormulaVariant,
   ProjectStatus,
   ProjectTab,
   ViewSettings,
@@ -80,6 +85,7 @@ import {
 import { generateId, todayIsoDate } from '../utils/storage';
 import { PWAInstallButton } from './PWAInstallButton';
 import { CartAddPayload, SuggestedComponentsModal } from './SuggestedComponentsModal';
+import { UnifiedSelect } from './UnifiedSelect';
 
 interface WordRibbonProps {
   activeSection: AppSection;
@@ -114,6 +120,7 @@ interface WordRibbonProps {
   onChangeZoom: (zoom: number) => void;
   onSaveCurrentProjectFile: () => void;
   onExportProjectPdf: () => void;
+  onExportFormulaJpg?: () => void;
   onExportCurrentViewPdf?: () => void;
   onPrintCurrentView?: () => void;
   isCapturingExport?: boolean;
@@ -142,6 +149,8 @@ interface WordRibbonProps {
   library?: LibraryIngredient[];
   estimates?: ProjectEstimateItem[];
   selectedVariantId?: string | null;
+  onSelectVariantId?: (variantId: string | null) => void;
+  onToast?: (msg: string) => void;
   onAddComponentToFormula?: (comp: FormulaComponent) => void;
   onRequestClearAllComponents?: () => void;
   onAddToCart?: (payload: CartAddPayload, projectId?: string) => void;
@@ -180,6 +189,7 @@ export function WordRibbon({
   onChangeZoom,
   onSaveCurrentProjectFile,
   onExportProjectPdf,
+  onExportFormulaJpg,
   onExportCurrentViewPdf,
   onPrintCurrentView,
   isCapturingExport = false,
@@ -203,6 +213,8 @@ export function WordRibbon({
   library = [],
   estimates = [],
   selectedVariantId = null,
+  onSelectVariantId,
+  onToast,
   onAddComponentToFormula,
   onRequestClearAllComponents,
   onAddToCart,
@@ -213,6 +225,15 @@ export function WordRibbon({
   const [statusMenuOpen, setStatusMenuOpen] = useState(false);
   const [concTypeMenuOpen, setConcTypeMenuOpen] = useState(false);
   const [bottleMenuOpen, setBottleMenuOpen] = useState(false);
+  const [scaleMenuOpen, setScaleMenuOpen] = useState(false);
+  const [scaleTargetKey, setScaleTargetKey] = useState<string>('main');
+  const [scaleSourceKey, setScaleSourceKey] = useState<string>('main');
+  const [scaleNewVariantName, setScaleNewVariantName] = useState('');
+  const [scaleCreateMaceration, setScaleCreateMaceration] = useState(false);
+  const [scaleMacStage, setScaleMacStage] = useState<MacerationStage>('perfume');
+  const [scaleMacBottleLabel, setScaleMacBottleLabel] = useState('');
+  const [scaleMacDays, setScaleMacDays] = useState('14');
+  const [scaleMacNotes, setScaleMacNotes] = useState('');
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [quickAddQuery, setQuickAddQuery] = useState('');
   const [quickAddPct, setQuickAddPct] = useState('5');
@@ -236,6 +257,13 @@ export function WordRibbon({
     () => activeComponents.reduce((sum, c) => sum + (Number(c.weightGrams) || 0), 0),
     [activeComponents]
   );
+  const hasScalableFormula = Boolean(
+    selectedProject &&
+      (selectedProject.components.some((c) => (Number(c.weightGrams) || 0) > 0) ||
+        (selectedProject.variants || []).some((v) =>
+          v.components.some((c) => (Number(c.weightGrams) || 0) > 0)
+        ))
+  );
   const effectiveConcGrams = selectedProject
     ? getEffectiveConcentrateGrams(
         {
@@ -256,6 +284,7 @@ export function WordRibbon({
   const statusMenuRef = useRef<HTMLDivElement>(null);
   const concTypeMenuRef = useRef<HTMLDivElement>(null);
   const bottleMenuRef = useRef<HTMLDivElement>(null);
+  const scaleMenuRef = useRef<HTMLDivElement>(null);
   const quickAddRef = useRef<HTMLDivElement>(null);
   const quickAddInputRef = useRef<HTMLInputElement>(null);
   const openInputRef = useRef<HTMLInputElement>(null);
@@ -286,11 +315,15 @@ export function WordRibbon({
       !statusMenuOpen &&
       !concTypeMenuOpen &&
       !bottleMenuOpen &&
+      !scaleMenuOpen &&
       !quickAddOpen
     )
       return;
     const handleOutside = (e: MouseEvent) => {
       const target = e.target as Node;
+      if (target instanceof Element && target.closest('[data-unified-select-menu="true"]')) {
+        return;
+      }
       if (saveMenuOpen && saveMenuRef.current && !saveMenuRef.current.contains(target)) {
         setSaveMenuOpen(false);
       }
@@ -313,6 +346,9 @@ export function WordRibbon({
       if (bottleMenuOpen && bottleMenuRef.current && !bottleMenuRef.current.contains(target)) {
         setBottleMenuOpen(false);
       }
+      if (scaleMenuOpen && scaleMenuRef.current && !scaleMenuRef.current.contains(target)) {
+        setScaleMenuOpen(false);
+      }
       if (quickAddOpen && quickAddRef.current && !quickAddRef.current.contains(target)) {
         setQuickAddOpen(false);
       }
@@ -325,6 +361,7 @@ export function WordRibbon({
         setStatusMenuOpen(false);
         setConcTypeMenuOpen(false);
         setBottleMenuOpen(false);
+        setScaleMenuOpen(false);
         setQuickAddOpen(false);
         quickAddInputRef.current?.blur();
       }
@@ -342,6 +379,7 @@ export function WordRibbon({
     statusMenuOpen,
     concTypeMenuOpen,
     bottleMenuOpen,
+    scaleMenuOpen,
     quickAddOpen,
   ]);
 
@@ -393,37 +431,193 @@ export function WordRibbon({
     setBottleDraft(String(clamped));
   };
 
-  const applyScaleFormula = () => {
+  const buildDefaultBottleLabel = (variantLabel: string, grams: number) => {
+    const code = selectedProject?.code?.trim() || 'AE';
+    const unit = formatUnit('г', language);
+    const cleanGrams = Number(grams.toFixed(2));
+    return `${code} · ${variantLabel} (${cleanGrams} ${unit})`;
+  };
+
+  const openScaleMenu = () => {
+    if (!selectedProject || !hasScalableFormula) return;
+    const parsed = Number(scaleDraft);
+    const validTarget =
+      Number.isFinite(parsed) && parsed > 0
+        ? parsed
+        : activeTotalWeightGrams > 0
+          ? Number(activeTotalWeightGrams.toFixed(1))
+          : 30;
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      setScaleDraft(String(validTarget));
+    }
+
+    const initialKey = activeVariant ? activeVariant.id : 'main';
+    const baseComps = activeVariant ? activeVariant.components : selectedProject.components;
+    const hasSolvent = baseComps.some(
+      (c) => c.tier === 'solvent' && (Number(c.weightGrams) || 0) > 0
+    );
+    const nextVarNum = (selectedProject.variants || []).length + 1;
+    const unit = formatUnit('г', language);
+    const varDefaultName = tr(language, {
+      ru: `Вариант #${nextVarNum} (${Number(validTarget.toFixed(1))} ${unit})`,
+      en: `Variant #${nextVarNum} (${Number(validTarget.toFixed(1))} ${unit})`,
+      it: `Variante #${nextVarNum} (${Number(validTarget.toFixed(1))} ${unit})`,
+      es: `Variante #${nextVarNum} (${Number(validTarget.toFixed(1))} ${unit})`,
+      de: `Variante #${nextVarNum} (${Number(validTarget.toFixed(1))} ${unit})`,
+    });
+
+    setScaleTargetKey(initialKey);
+    setScaleSourceKey(initialKey);
+    setScaleNewVariantName(varDefaultName);
+    setScaleCreateMaceration(false);
+    setScaleMacStage(hasSolvent ? 'perfume' : 'concentrate');
+    setScaleMacBottleLabel(
+      buildDefaultBottleLabel(
+        activeVariant
+          ? activeVariant.name
+          : tr(language, {
+              ru: 'Основная',
+              en: 'Main',
+              it: 'Principale',
+              es: 'Principal',
+              de: 'Hauptformel',
+            }),
+        validTarget
+      )
+    );
+    setScaleMacDays('14');
+    setScaleMacNotes('');
+    setConcMenuOpen(false);
+    setSaveMenuOpen(false);
+    setNotificationsOpen(false);
+    setScaleMenuOpen(true);
+  };
+
+  const resolveScaleSource = () => {
+    if (!selectedProject) {
+      return { comps: [] as FormulaComponent[], label: '', targetWeight: 0 };
+    }
+    const key = scaleTargetKey === 'new_variant' ? scaleSourceKey : scaleTargetKey;
+    const variantObj =
+      key !== 'main' ? (selectedProject.variants || []).find((v) => v.id === key) : undefined;
+    const comps = variantObj ? variantObj.components : selectedProject.components;
+    const label =
+      scaleTargetKey === 'new_variant'
+        ? scaleNewVariantName.trim() ||
+          tr(language, {
+            ru: `Вариант #${(selectedProject.variants || []).length + 1}`,
+            en: `Variant #${(selectedProject.variants || []).length + 1}`,
+            it: `Variante #${(selectedProject.variants || []).length + 1}`,
+            es: `Variante #${(selectedProject.variants || []).length + 1}`,
+            de: `Variante #${(selectedProject.variants || []).length + 1}`,
+          })
+        : variantObj
+          ? variantObj.name
+          : tr(language, {
+              ru: 'Основная формула',
+              en: 'Main formula',
+              it: 'Formula principale',
+              es: 'Fórmula principal',
+              de: 'Hauptformel',
+            });
+    const targetWeight = comps.reduce((sum, c) => sum + (Number(c.weightGrams) || 0), 0);
+    return { comps, label, targetWeight };
+  };
+
+  const confirmScaleFormula = () => {
     if (!selectedProject || !onUpdateProject) return;
     const target = Number(scaleDraft);
-    if (!Number.isFinite(target) || target <= 0 || activeTotalWeightGrams <= 0) return;
-    const ratio = target / activeTotalWeightGrams;
-    if (activeVariant) {
+    const { comps: baseComponents, label: targetLabel, targetWeight: sourceWeight } =
+      resolveScaleSource();
+
+    if (!Number.isFinite(target) || target <= 0 || sourceWeight <= 0) return;
+
+    const ratio = target / sourceWeight;
+    const scaledComponents: FormulaComponent[] = baseComponents.map((c) => ({
+      ...c,
+      weightGrams: Number((c.weightGrams * ratio).toFixed(3)),
+    }));
+
+    const unit = formatUnit('г', language);
+    const days = Math.max(1, Math.min(365, Math.round(Number(scaleMacDays) || 14)));
+    const resolvedBottleLabel =
+      scaleMacBottleLabel.trim() || buildDefaultBottleLabel(targetLabel, target);
+
+    const newBatch: MacerationBatch | null = scaleCreateMaceration
+      ? {
+          id: generateId('mac'),
+          stage: scaleMacStage,
+          label: resolvedBottleLabel,
+          startDate: todayIsoDate(),
+          durationDays: days,
+          notes: scaleMacNotes.trim() || undefined,
+          acknowledged: false,
+        }
+      : null;
+
+    const nextMacerations = newBatch
+      ? [newBatch, ...(selectedProject.macerations || [])]
+      : selectedProject.macerations;
+
+    if (scaleTargetKey === 'new_variant') {
+      const nextVarId = generateId('var');
+      const newVariant: ProjectFormulaVariant = {
+        id: nextVarId,
+        name: targetLabel,
+        createdAt: todayIsoDate(),
+        targetConcentration: selectedProject.targetConcentration,
+        targetBottleMl: selectedProject.targetBottleMl,
+        components: scaledComponents,
+      };
+      onUpdateProject({
+        ...selectedProject,
+        variants: [...(selectedProject.variants || []), newVariant],
+        macerations: nextMacerations,
+        updatedAt: todayIsoDate(),
+      });
+      onSelectVariantId?.(nextVarId);
+    } else if (scaleTargetKey === 'main') {
+      onUpdateProject({
+        ...selectedProject,
+        components: scaledComponents,
+        macerations: nextMacerations,
+        updatedAt: todayIsoDate(),
+      });
+      onSelectVariantId?.(null);
+    } else {
       onUpdateProject({
         ...selectedProject,
         variants: (selectedProject.variants || []).map((v) =>
-          v.id === activeVariant.id
-            ? {
-                ...v,
-                components: v.components.map((c) => ({
-                  ...c,
-                  weightGrams: Number((c.weightGrams * ratio).toFixed(3)),
-                })),
-              }
-            : v
+          v.id === scaleTargetKey ? { ...v, components: scaledComponents } : v
         ),
+        macerations: nextMacerations,
         updatedAt: todayIsoDate(),
       });
-      return;
+      onSelectVariantId?.(scaleTargetKey);
     }
-    onUpdateProject({
-      ...selectedProject,
-      components: selectedProject.components.map((c) => ({
-        ...c,
-        weightGrams: Number((c.weightGrams * ratio).toFixed(3)),
-      })),
-      updatedAt: todayIsoDate(),
-    });
+
+    setScaleMenuOpen(false);
+    if (onToast) {
+      const scaleSummary = tr(language, {
+        ru: `${targetLabel} масштабирована к ${Number(target.toFixed(2))} ${unit}`,
+        en: `${targetLabel} scaled to ${Number(target.toFixed(2))} ${unit}`,
+        it: `${targetLabel} scalata a ${Number(target.toFixed(2))} ${unit}`,
+        es: `${targetLabel} escalada a ${Number(target.toFixed(2))} ${unit}`,
+        de: `${targetLabel} auf ${Number(target.toFixed(2))} ${unit} skaliert`,
+      });
+      if (newBatch) {
+        const macSummary = tr(language, {
+          ru: ` · Таймер мацерации: «${newBatch.label}» (${days} дн.)`,
+          en: ` · Maceration timer: "${newBatch.label}" (${days}d)`,
+          it: ` · Timer macerazione: «${newBatch.label}» (${days}g)`,
+          es: ` · Temporizador: «${newBatch.label}» (${days}d)`,
+          de: ` · Reife-Timer: „${newBatch.label}“ (${days}T)`,
+        });
+        onToast(`${scaleSummary}${macSummary}`);
+      } else {
+        onToast(scaleSummary);
+      }
+    }
   };
 
   const updateActiveFormulaComponents = (
@@ -569,10 +763,10 @@ export function WordRibbon({
   };
 
   const tabBtnClass = (isActive: boolean) =>
-    `inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-t-md border-t-2 border-x transition-colors whitespace-nowrap ${
+    `inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-t-md border-t-2 border-x transition-colors whitespace-nowrap shrink-0 ${
       isActive
         ? 'border-t-[var(--theme-accent)] border-x-[#D2D0CE] bg-white text-[var(--theme-accent)] font-semibold -mb-px pb-[7px] relative z-10'
-        : 'border-transparent text-[#323130] font-medium hover:bg-white/75 hover:text-[#181917]'
+        : 'border-transparent text-[#4B4D48] font-medium hover:bg-white/75 hover:text-[#181917]'
     }`;
 
   const level3BtnClass =
@@ -616,11 +810,13 @@ export function WordRibbon({
                   ? 'olfactory'
                   : selectedProject && activeProjectTab === 'journal'
                     ? 'journal'
-                    : selectedProject && activeProjectTab === 'cost'
-                      ? 'cost'
-                      : selectedProject && activeProjectTab === 'management'
-                        ? 'management'
-                        : 'home';
+                    : selectedProject && activeProjectTab === 'maceration'
+                      ? 'maceration'
+                      : selectedProject && activeProjectTab === 'cost'
+                        ? 'cost'
+                        : selectedProject && activeProjectTab === 'management'
+                          ? 'management'
+                          : 'home';
 
   return (
     <header className="print:hidden relative z-30 shrink-0 select-none bg-[#F3F2F1] border-b border-[#D2D0CE]">
@@ -883,27 +1079,48 @@ export function WordRibbon({
                                   <span>{proj.title}</span>
                                   <span className="text-[#605E5C]"> — {batch.label}</span>
                                 </div>
-                                <div className="flex items-center gap-1.5">
+                                <div className="flex flex-wrap items-center gap-1.5">
                                   {onOpenProject && (
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setNotificationsOpen(false);
-                                        onOpenProject(proj.id, 'journal');
-                                      }}
-                                      className="inline-flex items-center gap-1 rounded bg-[var(--theme-accent)] px-2 py-1 text-[11px] font-medium text-white hover:bg-[var(--theme-accent-hover)]"
-                                    >
-                                      <NotebookPen className="h-3 w-3" />
-                                      <span>
-                                        {tr(appSettings.language, {
-                                          ru: 'Проба',
-                                          en: 'Trial',
-                                          it: 'Prova',
-                                          es: 'Prueba',
-                                          de: 'Probe',
-                                        })}
-                                      </span>
-                                    </button>
+                                    <>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setNotificationsOpen(false);
+                                          onOpenProject(proj.id, 'maceration');
+                                        }}
+                                        className="inline-flex items-center gap-1 rounded border border-[#D2D0CE] bg-white px-2 py-1 text-[11px] font-medium text-[#181917] hover:bg-[#F3F2F1]"
+                                      >
+                                        <Clock className="h-3 w-3 text-[var(--theme-accent)]" />
+                                        <span>
+                                          {tr(appSettings.language, {
+                                            ru: 'Мацерация',
+                                            en: 'Maceration',
+                                            it: 'Macerazione',
+                                            es: 'Maceración',
+                                            de: 'Mazeration',
+                                          })}
+                                        </span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setNotificationsOpen(false);
+                                          onOpenProject(proj.id, 'journal');
+                                        }}
+                                        className="inline-flex items-center gap-1 rounded bg-[var(--theme-accent)] px-2 py-1 text-[11px] font-medium text-white hover:bg-[var(--theme-accent-hover)]"
+                                      >
+                                        <NotebookPen className="h-3 w-3" />
+                                        <span>
+                                          {tr(appSettings.language, {
+                                            ru: 'Проба',
+                                            en: 'Trial',
+                                            it: 'Prova',
+                                            es: 'Prueba',
+                                            de: 'Probe',
+                                          })}
+                                        </span>
+                                      </button>
+                                    </>
                                   )}
                                   {onAcknowledgeMaceration && (
                                     <button
@@ -1013,7 +1230,7 @@ export function WordRibbon({
                   de: 'Rohstoffe',
                 })}
               </span>
-              <span className="rounded bg-[#EDEBE9] px-1.5 py-0.2 font-mono text-[10px] tabular-nums text-[#605E5C]">
+              <span className="font-mono text-[10.5px] tabular-nums opacity-65">
                 {selectedProject.components.length}
               </span>
             </button>
@@ -1056,9 +1273,46 @@ export function WordRibbon({
                   de: 'Notizen',
                 })}
               </span>
-              <span className="rounded bg-[#EDEBE9] px-1.5 py-0.2 font-mono text-[10px] tabular-nums text-[#605E5C]">
+              <span className="font-mono text-[10.5px] tabular-nums opacity-65">
                 {selectedProject.journal.length}
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setRibbonMode('context');
+                onSelectProjectTab('maceration');
+              }}
+              className={tabBtnClass(ribbonMode === 'context' && activeProjectTab === 'maceration')}
+            >
+              <Clock className="h-3.5 w-3.5 shrink-0 opacity-80" />
+              <span>
+                {tr(appSettings.language, {
+                  ru: 'Мацерация',
+                  en: 'Maceration',
+                  it: 'Macerazione',
+                  es: 'Maceración',
+                  de: 'Mazeration',
+                })}
+              </span>
+              {(selectedProject.macerations || []).length > 0 && (() => {
+                const todayStr = todayIsoDate();
+                const hasReady = (selectedProject.macerations || []).some(
+                  (m) => getMacerationStatus(m, todayStr).isComplete && !m.acknowledged
+                );
+                return (
+                  <span
+                    className={`font-mono text-[10.5px] tabular-nums ${
+                      hasReady
+                        ? 'font-semibold text-[#15803D]'
+                        : 'opacity-65'
+                    }`}
+                  >
+                    {(selectedProject.macerations || []).length}
+                  </span>
+                );
+              })()}
             </button>
 
             <button
@@ -1079,7 +1333,7 @@ export function WordRibbon({
                   de: 'Projektbudget',
                 })}
               </span>
-              <span className="rounded bg-[#EDEBE9] px-1.5 py-0.2 font-mono text-[10px] tabular-nums text-[#605E5C]">
+              <span className="font-mono text-[10.5px] tabular-nums opacity-65">
                 {projectEstimatesCount}
               </span>
             </button>
@@ -1315,6 +1569,39 @@ export function WordRibbon({
                             </div>
                           </div>
                         </button>
+
+                        {selectedProject && onExportFormulaJpg && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onExportFormulaJpg();
+                              setSaveMenuOpen(false);
+                            }}
+                            className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs hover:bg-[#F3F2F1]"
+                          >
+                            <ImageIcon className="h-4 w-4 text-[var(--theme-accent)] shrink-0" />
+                            <div>
+                              <div className="font-medium">
+                                {tr(appSettings.language, {
+                                  ru: 'Формула (.jpg)',
+                                  en: 'Formula (.jpg)',
+                                  it: 'Formula (.jpg)',
+                                  es: 'Fórmula (.jpg)',
+                                  de: 'Formel (.jpg)',
+                                })}
+                              </div>
+                              <div className="text-[11px] text-[#605E5C]">
+                                {tr(appSettings.language, {
+                                  ru: 'Состав, вес, % и ольфакторная карта',
+                                  en: 'Composition, weight, % & olfactory map',
+                                  it: 'Composizione, peso, % e mappa olfattiva',
+                                  es: 'Composición, peso, % y mapa olfativo',
+                                  de: 'Zusammensetzung, Gewicht, % & Duftkarte',
+                                })}
+                              </div>
+                            </div>
+                          </button>
+                        )}
 
                         <div className="my-1 border-t border-[#EDEBE9]" />
 
@@ -1844,21 +2131,42 @@ export function WordRibbon({
               </>
             )}
 
-            {/* Redesigned Perfume Concentrate Weight Control (ONLY on «Ингредиенты» tab, styled like Word Font Size) */}
+            {/* Redesigned Perfume Concentrate Weight Control (ONLY on «Ингредиенты» tab, icon outside input with hover tooltip) */}
             {activeProjectTab === 'ingredients' && (
               <>
-                <div className="h-8 w-px bg-[#E1DFDD] mx-1 shrink-0 self-center" aria-hidden="true" />
+                <div className="h-7 w-px bg-[#E1DFDD] mx-1 shrink-0 self-center" aria-hidden="true" />
                 <div
                   ref={concMenuRef}
-                  className="relative flex flex-col items-center justify-center rounded px-2 py-0.5 hover:bg-[#F3F2F1]/70 transition-colors"
+                  className="relative flex items-center gap-1.5 rounded px-1.5 py-0.5 transition-colors"
                 >
-                  <div className="flex h-7 items-center rounded border border-[#D2D0CE] bg-white focus-within:border-[var(--theme-accent)] focus-within:ring-1 focus-within:ring-[var(--theme-accent)]">
-                    <Scale className="h-3.5 w-3.5 text-[var(--theme-accent)] ml-2 shrink-0" />
+                  <div
+                    className="group relative flex h-7 w-7 items-center justify-center rounded border border-[#E1DFDD] bg-[#FAF9F8] text-[var(--theme-accent)] hover:border-[var(--theme-accent)] hover:bg-[var(--theme-accent-soft)] transition-colors cursor-help shrink-0"
+                    aria-label={tr(appSettings.language, {
+                      ru: 'Вес парфюмерного концентрата',
+                      en: 'Perfume Concentrate Weight',
+                      it: 'Peso del Concentrato',
+                      es: 'Peso del Concentrado',
+                      de: 'Parfüm-Konzentratgewicht',
+                    })}
+                  >
+                    <Scale className="h-3.5 w-3.5 shrink-0" />
+                    <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-1.5 -translate-x-1/2 rounded border border-white/15 bg-[#181917] px-2 py-1 text-[10.5px] font-medium text-white opacity-0 shadow-md transition-opacity group-hover:opacity-100 whitespace-nowrap">
+                      {tr(appSettings.language, {
+                        ru: 'Вес парфюмерного концентрата',
+                        en: 'Perfume Concentrate Weight',
+                        it: 'Peso del Concentrato',
+                        es: 'Peso del Concentrado',
+                        de: 'Konzentratgewicht',
+                      })}
+                    </span>
+                  </div>
+
+                  <div className="flex h-7.5 items-center rounded border border-[#D2D0CE] bg-white focus-within:border-[var(--theme-accent)] focus-within:ring-1 focus-within:ring-[var(--theme-accent)]">
                     <input
                       type="number"
-                      min={0.1}
+                      min={0.01}
                       max={5000}
-                      step="0.5"
+                      step="any"
                       value={concDraft}
                       onChange={(e) => setConcDraft(e.target.value)}
                       onBlur={() => {
@@ -1881,7 +2189,7 @@ export function WordRibbon({
                           (e.target as HTMLInputElement).blur();
                         }
                       }}
-                      className="w-16 bg-transparent px-1.5 text-center font-mono text-xs font-semibold text-[#181917] focus:outline-none tabular-nums"
+                      className="w-14 bg-transparent px-1.5 text-center font-mono text-xs font-semibold text-[#181917] focus:outline-none tabular-nums"
                       aria-label={tr(appSettings.language, {
                         ru: 'Вес парфюмерного концентрата',
                         en: 'Perfume Concentrate Weight',
@@ -1909,15 +2217,6 @@ export function WordRibbon({
                       <ChevronDown className="h-3 w-3" />
                     </button>
                   </div>
-                  <span className="mt-0.5 text-[10.5px] leading-tight text-[#605E5C] whitespace-nowrap">
-                    {tr(appSettings.language, {
-                      ru: 'Вес парфюмерного концентрата',
-                      en: 'Perfume Concentrate Weight',
-                      it: 'Peso del Concentrato',
-                      es: 'Peso del Concentrado',
-                      de: 'Konzentratgewicht',
-                    })}
-                  </span>
 
                   {concMenuOpen && (
                     <div
@@ -2082,9 +2381,9 @@ export function WordRibbon({
                         <div className="flex items-center gap-1.5 tabular-nums">
                           <input
                             type="number"
-                            min={0.1}
+                            min={0.01}
                             max={100}
-                            step="0.5"
+                            step="any"
                             value={quickAddPct}
                             onChange={(e) => setQuickAddPct(e.target.value)}
                             className="w-14 rounded border border-[#D2D0CE] bg-white px-1.5 py-0.5 text-right font-mono text-xs font-semibold text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
@@ -2307,17 +2606,17 @@ export function WordRibbon({
                         {quickAddQuery.trim().length > 0 && (
                           <div className="flex items-center justify-between gap-2 bg-[#FAF9F8] px-3 py-2">
                             <div className="flex items-center gap-2 min-w-0">
-                              <select
+                              <UnifiedSelect
                                 value={quickAddCustomTier}
                                 onChange={(e) => setQuickAddCustomTier(e.target.value as NoteTier)}
-                                className="rounded border border-[#D2D0CE] bg-white px-1.5 py-1 text-[11px] text-[#181917] focus:outline-none"
+                                className="py-0.5 text-[11px]"
                               >
                                 {(['top', 'heart', 'base', 'solvent'] as NoteTier[]).map((tk) => (
                                   <option key={tk} value={tk}>
                                     {getNoteTierLabel(tk, appSettings.language)}
                                   </option>
                                 ))}
-                              </select>
+                              </UnifiedSelect>
                               <span className="text-xs text-[#323130] truncate">
                                 «{quickAddQuery.trim()}»
                               </span>
@@ -2345,11 +2644,35 @@ export function WordRibbon({
                   )}
                 </div>
 
-                {/* Level 3 Scale Formula Control (ONLY on «Ингредиенты» tab) */}
+                {/* Level 3 Scale Formula Control (ONLY on «Ингредиенты» tab, Scaling icon outside input + OK menu) */}
                 <div className="h-7 w-px bg-[#E1DFDD] mx-1 shrink-0 self-center" aria-hidden="true" />
-                <div className="flex flex-col items-center justify-center rounded px-1.5 py-0.5 hover:bg-[#F3F2F1]/70 transition-colors">
-                  <div className="flex h-7 items-center rounded border border-[#D2D0CE] bg-white focus-within:border-[var(--theme-accent)] focus-within:ring-1 focus-within:ring-[var(--theme-accent)]">
-                    <Scale className="h-3.5 w-3.5 text-[var(--theme-accent)] ml-2 shrink-0" />
+                <div
+                  ref={scaleMenuRef}
+                  className="relative flex items-center gap-1.5 rounded px-1.5 py-0.5 transition-colors"
+                >
+                  <div
+                    className="group relative flex h-7 w-7 items-center justify-center rounded border border-[#E1DFDD] bg-[#FAF9F8] text-[var(--theme-accent)] hover:border-[var(--theme-accent)] hover:bg-[var(--theme-accent-soft)] transition-colors cursor-help shrink-0"
+                    aria-label={tr(appSettings.language, {
+                      ru: 'Масштабировать всю формулу к целевому весу',
+                      en: 'Scale entire formula to target weight',
+                      it: 'Scala l’intera formula al peso target',
+                      es: 'Escalar toda la fórmula al peso objetivo',
+                      de: 'Gesamte Formel auf Zielgewicht skalieren',
+                    })}
+                  >
+                    <Scaling className="h-3.5 w-3.5 shrink-0" />
+                    <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-1.5 -translate-x-1/2 rounded border border-white/15 bg-[#181917] px-2 py-1 text-[10.5px] font-medium text-white opacity-0 shadow-md transition-opacity group-hover:opacity-100 whitespace-nowrap">
+                      {tr(appSettings.language, {
+                        ru: 'Масштабировать формулу',
+                        en: 'Scale formula',
+                        it: 'Scala formula',
+                        es: 'Escalar fórmula',
+                        de: 'Formel skalieren',
+                      })}
+                    </span>
+                  </div>
+
+                  <div className="flex h-7.5 items-center rounded border border-[#D2D0CE] bg-white focus-within:border-[var(--theme-accent)] focus-within:ring-1 focus-within:ring-[var(--theme-accent)]">
                     <input
                       type="number"
                       min={0.5}
@@ -2359,12 +2682,11 @@ export function WordRibbon({
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') {
                           e.preventDefault();
-                          applyScaleFormula();
-                          (e.target as HTMLInputElement).blur();
+                          openScaleMenu();
                         }
                       }}
-                      disabled={activeTotalWeightGrams <= 0}
-                      className="w-14 bg-transparent px-1 text-right font-mono text-xs font-semibold text-[#181917] focus:outline-none tabular-nums disabled:opacity-40"
+                      disabled={!hasScalableFormula}
+                      className="w-14 bg-transparent px-1.5 text-right font-mono text-xs font-semibold text-[#181917] focus:outline-none tabular-nums disabled:opacity-40"
                       aria-label={tr(appSettings.language, {
                         ru: 'Целевой вес формулы в граммах',
                         en: 'Target formula weight in grams',
@@ -2378,54 +2700,473 @@ export function WordRibbon({
                     </span>
                     <button
                       type="button"
-                      disabled={activeTotalWeightGrams <= 0}
-                      onClick={applyScaleFormula}
-                      className="flex h-full items-center border-l border-[#E1DFDD] bg-[#FAF9F8] px-2 text-[11px] font-semibold text-[#181917] hover:bg-[var(--theme-accent-soft)] hover:text-[var(--theme-accent)] transition-colors rounded-r disabled:opacity-40"
+                      disabled={!hasScalableFormula}
+                      onClick={() => {
+                        if (scaleMenuOpen) setScaleMenuOpen(false);
+                        else openScaleMenu();
+                      }}
+                      className={`flex h-full items-center gap-0.5 border-l border-[#E1DFDD] px-2 text-[11px] font-semibold transition-colors rounded-r disabled:opacity-40 ${
+                        scaleMenuOpen
+                          ? 'bg-[var(--theme-accent)] text-white'
+                          : 'bg-[#FAF9F8] text-[#181917] hover:bg-[var(--theme-accent-soft)] hover:text-[var(--theme-accent)]'
+                      }`}
                       title={tr(appSettings.language, {
-                        ru: 'Пропорционально масштабировать всю формулу к указанному весу',
-                        en: 'Scale entire formula proportionally to target weight',
-                        it: 'Scala proporzionalmente l’intera formula al peso target',
-                        es: 'Escalar toda la fórmula al peso objetivo',
-                        de: 'Gesamte Formel proportional skalieren',
+                        ru: 'Открыть параметры масштабирования: выбор варианта, таймер мацерации и подпись на флакон',
+                        en: 'Open scaling options: parallel variant, maceration timer & bottle label',
+                        it: 'Apri opzioni di scala: variante, timer macerazione ed etichetta flacone',
+                        es: 'Abrir opciones de escalado: variante, temporizador y etiqueta del frasco',
+                        de: 'Skalierungsmenü öffnen: Variante, Reife-Timer & Flakon-Etikett',
                       })}
+                      aria-expanded={scaleMenuOpen}
                     >
-                      OK
+                      <span>OK</span>
+                      <ChevronDown className="h-2.5 w-2.5" />
                     </button>
                   </div>
-                  <span className="mt-0.5 text-[10.5px] leading-tight text-[#605E5C] whitespace-nowrap">
-                    {tr(appSettings.language, {
-                      ru: 'Масштабировать',
-                      en: 'Scale formula',
-                      it: 'Scala formula',
-                      es: 'Escalar fórmula',
-                      de: 'Skalieren',
-                    })}
-                  </span>
+
+                  {scaleMenuOpen && selectedProject && (() => {
+                    const { targetWeight: sourceWeight, label: targetLabel } = resolveScaleSource();
+                    const parsedTarget = Number(scaleDraft);
+                    const isValidTarget =
+                      Number.isFinite(parsedTarget) && parsedTarget > 0 && sourceWeight > 0;
+                    const ratio = isValidTarget ? parsedTarget / sourceWeight : 0;
+                    const gUnit = formatUnit('г', appSettings.language);
+                    const mainWeight = selectedProject.components.reduce(
+                      (s, c) => s + (Number(c.weightGrams) || 0),
+                      0
+                    );
+                    const projectVariants = selectedProject.variants || [];
+
+                    return (
+                      <div
+                        data-capture-ignore="true"
+                        className="absolute right-0 xl:left-0 xl:right-auto top-full z-50 mt-1.5 w-[355px] sm:w-[395px] max-w-[92vw] rounded-xl border border-[#D2D0CE] bg-white p-3.5 shadow-xl text-[#252423] space-y-3"
+                      >
+                        {/* Header */}
+                        <div className="flex items-center justify-between gap-2 border-b border-[#EDEBE9] pb-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[var(--theme-accent-soft)] text-[var(--theme-accent)] shrink-0">
+                              <Scaling className="h-3.5 w-3.5" />
+                            </span>
+                            <div className="min-w-0">
+                              <div className="text-xs font-semibold text-[#181917] truncate">
+                                {tr(appSettings.language, {
+                                  ru: `Масштабирование к ${Number.isFinite(parsedTarget) && parsedTarget > 0 ? parsedTarget : '—'} ${gUnit}`,
+                                  en: `Scale formula to ${Number.isFinite(parsedTarget) && parsedTarget > 0 ? parsedTarget : '—'} ${gUnit}`,
+                                  it: `Scala formula a ${Number.isFinite(parsedTarget) && parsedTarget > 0 ? parsedTarget : '—'} ${gUnit}`,
+                                  es: `Escalar fórmula a ${Number.isFinite(parsedTarget) && parsedTarget > 0 ? parsedTarget : '—'} ${gUnit}`,
+                                  de: `Auf ${Number.isFinite(parsedTarget) && parsedTarget > 0 ? parsedTarget : '—'} ${gUnit} skalieren`,
+                                })}
+                              </div>
+                              <div className="text-[10.5px] text-[#605E5C] font-mono tabular-nums">
+                                {sourceWeight > 0
+                                  ? `${Number(sourceWeight.toFixed(2))} ${gUnit} → ${Number.isFinite(parsedTarget) && parsedTarget > 0 ? parsedTarget : '—'} ${gUnit}`
+                                  : tr(appSettings.language, {
+                                      ru: 'Исходная формула пуста',
+                                      en: 'Source formula is empty',
+                                      it: 'Formula di origine vuota',
+                                      es: 'Fórmula de origen vacía',
+                                      de: 'Quellformel ist leer',
+                                    })}
+                              </div>
+                            </div>
+                          </div>
+                          {isValidTarget && (
+                            <span className="rounded-md border border-[#E1DFDD] bg-[#FAF9F8] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--theme-accent)] tabular-nums shrink-0">
+                              ×{ratio.toFixed(2)}
+                            </span>
+                          )}
+                        </div>
+
+                        {/* 1. Target Formula / Parallel Variant Selector */}
+                        <div className="space-y-2">
+                          <label className="flex items-center gap-1.5 text-[11px] font-semibold text-[#323130]">
+                            <Layers className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
+                            <span>
+                              {tr(appSettings.language, {
+                                ru: 'Вариант состава для масштабирования',
+                                en: 'Formula variant to scale',
+                                it: 'Variante formula da scalare',
+                                es: 'Variante de fórmula a escalar',
+                                de: 'Zu skalierende Formelvariante',
+                              })}
+                            </span>
+                          </label>
+
+                          <UnifiedSelect
+                            value={scaleTargetKey}
+                            onChange={(e) => {
+                              const nextKey = e.target.value;
+                              setScaleTargetKey(nextKey);
+                              if (nextKey !== 'new_variant') {
+                                const v = projectVariants.find((item) => item.id === nextKey);
+                                const lbl = v
+                                  ? v.name
+                                  : tr(appSettings.language, {
+                                      ru: 'Основная',
+                                      en: 'Main',
+                                      it: 'Principale',
+                                      es: 'Principal',
+                                      de: 'Hauptformel',
+                                    });
+                                const tgt = Number(scaleDraft) || 30;
+                                setScaleMacBottleLabel(buildDefaultBottleLabel(lbl, tgt));
+                                const comps = v ? v.components : selectedProject.components;
+                                const hasSolv = comps.some(
+                                  (c) => c.tier === 'solvent' && (Number(c.weightGrams) || 0) > 0
+                                );
+                                setScaleMacStage(hasSolv ? 'perfume' : 'concentrate');
+                              } else {
+                                const tgt = Number(scaleDraft) || 30;
+                                setScaleMacBottleLabel(
+                                  buildDefaultBottleLabel(
+                                    scaleNewVariantName.trim() ||
+                                      `Вариант #${projectVariants.length + 1}`,
+                                    tgt
+                                  )
+                                );
+                              }
+                            }}
+                            className="w-full text-xs"
+                          >
+                            <option value="main">
+                              {tr(appSettings.language, {
+                                ru: `Основная формула (${Number(mainWeight.toFixed(2))} ${gUnit})`,
+                                en: `Main Formula (${Number(mainWeight.toFixed(2))} ${gUnit})`,
+                                it: `Formula Principale (${Number(mainWeight.toFixed(2))} ${gUnit})`,
+                                es: `Fórmula Principal (${Number(mainWeight.toFixed(2))} ${gUnit})`,
+                                de: `Hauptformel (${Number(mainWeight.toFixed(2))} ${gUnit})`,
+                              })}
+                            </option>
+                            {projectVariants.map((v, idx) => {
+                              const vw = v.components.reduce(
+                                (s, c) => s + (Number(c.weightGrams) || 0),
+                                0
+                              );
+                              return (
+                                <option key={v.id} value={v.id}>
+                                  {`#${idx + 1} ${v.name} (${Number(vw.toFixed(2))} ${gUnit})`}
+                                </option>
+                              );
+                            })}
+                            <option value="new_variant">
+                              {tr(appSettings.language, {
+                                ru: '+ Создать новый параллельный вариант',
+                                en: '+ Create new parallel variant',
+                                it: '+ Crea nuova variante parallela',
+                                es: '+ Crear nueva variante paralela',
+                                de: '+ Neue parallele Variante erstellen',
+                              })}
+                            </option>
+                          </UnifiedSelect>
+
+                          {scaleTargetKey === 'new_variant' && (
+                            <div className="rounded-lg border border-[#EDEBE9] bg-[#FAF9F8] p-2.5 space-y-2">
+                              <div>
+                                <label className="block text-[10.5px] font-medium text-[#605E5C] mb-1">
+                                  {tr(appSettings.language, {
+                                    ru: 'Название нового параллельного варианта',
+                                    en: 'New parallel variant name',
+                                    it: 'Nome nuova variante parallela',
+                                    es: 'Nombre de la nueva variante paralela',
+                                    de: 'Name der neuen Variante',
+                                  })}
+                                </label>
+                                <input
+                                  type="text"
+                                  value={scaleNewVariantName}
+                                  onChange={(e) => {
+                                    setScaleNewVariantName(e.target.value);
+                                    const tgt = Number(scaleDraft) || 30;
+                                    setScaleMacBottleLabel(
+                                      buildDefaultBottleLabel(
+                                        e.target.value.trim() ||
+                                          `Вариант #${projectVariants.length + 1}`,
+                                        tgt
+                                      )
+                                    );
+                                  }}
+                                  placeholder={tr(appSettings.language, {
+                                    ru: 'Например: Тест 30 г (мацерация)',
+                                    en: 'e.g. Trial 30 g (maceration)',
+                                    it: 'es. Prova 30 g (macerazione)',
+                                    es: 'ej. Prueba 30 g (maceración)',
+                                    de: 'z.B. Test 30 g (Reifung)',
+                                  })}
+                                  className="w-full rounded border border-[#D2D0CE] bg-white px-2.5 py-1 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
+                                />
+                              </div>
+                              {projectVariants.length > 0 && (
+                                <div>
+                                  <label className="block text-[10.5px] font-medium text-[#605E5C] mb-1">
+                                    {tr(appSettings.language, {
+                                      ru: 'Взять пропорции из',
+                                      en: 'Base proportions from',
+                                      it: 'Proporzioni da',
+                                      es: 'Proporciones base de',
+                                      de: 'Basis-Proportionen aus',
+                                    })}
+                                  </label>
+                                  <UnifiedSelect
+                                    value={scaleSourceKey}
+                                    onChange={(e) => setScaleSourceKey(e.target.value)}
+                                    className="w-full py-0.5 text-[11px]"
+                                  >
+                                    <option value="main">
+                                      {tr(appSettings.language, {
+                                        ru: `Основная формула (${Number(mainWeight.toFixed(2))} ${gUnit})`,
+                                        en: `Main Formula (${Number(mainWeight.toFixed(2))} ${gUnit})`,
+                                        it: `Formula Principale (${Number(mainWeight.toFixed(2))} ${gUnit})`,
+                                        es: `Fórmula Principal (${Number(mainWeight.toFixed(2))} ${gUnit})`,
+                                        de: `Hauptformel (${Number(mainWeight.toFixed(2))} ${gUnit})`,
+                                      })}
+                                    </option>
+                                    {projectVariants.map((v, idx) => {
+                                      const vw = v.components.reduce(
+                                        (s, c) => s + (Number(c.weightGrams) || 0),
+                                        0
+                                      );
+                                      return (
+                                        <option key={v.id} value={v.id}>
+                                          {`#${idx + 1} ${v.name} (${Number(vw.toFixed(2))} ${gUnit})`}
+                                        </option>
+                                      );
+                                    })}
+                                  </UnifiedSelect>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* 2. Maceration Timer & Bottle Label */}
+                        <div className="rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] p-2.5 space-y-2.5">
+                          <label className="flex items-center justify-between gap-2 cursor-pointer select-none">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#181917]">
+                              <Clock className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
+                              <span>
+                                {tr(appSettings.language, {
+                                  ru: 'Создать таймер мацерации',
+                                  en: 'Create maceration timer',
+                                  it: 'Crea timer di macerazione',
+                                  es: 'Crear temporizador de maceración',
+                                  de: 'Reife-Timer erstellen',
+                                })}
+                              </span>
+                            </span>
+                            <input
+                              type="checkbox"
+                              checked={scaleCreateMaceration}
+                              onChange={(e) => setScaleCreateMaceration(e.target.checked)}
+                              className="h-4 w-4 rounded border-[#D2D0CE] accent-[var(--theme-accent)]"
+                            />
+                          </label>
+
+                          <div
+                            className={`space-y-2 transition-opacity ${
+                              scaleCreateMaceration ? 'opacity-100' : 'opacity-70'
+                            }`}
+                          >
+                            <div>
+                              <label className="block text-[10.5px] font-medium text-[#605E5C] mb-1">
+                                {tr(appSettings.language, {
+                                  ru: 'Подпись на флаконе на мацерацию',
+                                  en: 'Maceration bottle label',
+                                  it: 'Etichetta flacone per macerazione',
+                                  es: 'Etiqueta del frasco para maceración',
+                                  de: 'Flakon-Beschriftung zur Reifung',
+                                })}
+                              </label>
+                              <input
+                                type="text"
+                                value={scaleMacBottleLabel}
+                                onFocus={() => setScaleCreateMaceration(true)}
+                                onChange={(e) => {
+                                  setScaleCreateMaceration(true);
+                                  setScaleMacBottleLabel(e.target.value);
+                                }}
+                                placeholder={buildDefaultBottleLabel(
+                                  targetLabel,
+                                  isValidTarget ? parsedTarget : 30
+                                )}
+                                className="w-full rounded border border-[#D2D0CE] bg-white px-2.5 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
+                              />
+                            </div>
+
+                            <div className="grid grid-cols-12 gap-2 items-end">
+                              <div className="col-span-7">
+                                <label className="block text-[10.5px] font-medium text-[#605E5C] mb-1">
+                                  {tr(appSettings.language, {
+                                    ru: 'Этап',
+                                    en: 'Stage',
+                                    it: 'Fase',
+                                    es: 'Etapa',
+                                    de: 'Phase',
+                                  })}
+                                </label>
+                                <UnifiedSelect
+                                  value={scaleMacStage}
+                                  onChange={(e) => {
+                                    setScaleCreateMaceration(true);
+                                    setScaleMacStage(e.target.value as MacerationStage);
+                                  }}
+                                  className="w-full py-0.5 text-[11px]"
+                                >
+                                  <option value="perfume">
+                                    {tr(appSettings.language, {
+                                      ru: 'Готовые духи',
+                                      en: 'Finished perfume',
+                                      it: 'Profumo finito',
+                                      es: 'Perfume acabado',
+                                      de: 'Fertiges Parfüm',
+                                    })}
+                                  </option>
+                                  <option value="concentrate">
+                                    {tr(appSettings.language, {
+                                      ru: 'Концентрат',
+                                      en: 'Concentrate',
+                                      it: 'Concentrato',
+                                      es: 'Concentrado',
+                                      de: 'Konzentrat',
+                                    })}
+                                  </option>
+                                </UnifiedSelect>
+                              </div>
+
+                              <div className="col-span-5">
+                                <label className="block text-[10.5px] font-medium text-[#605E5C] mb-1">
+                                  {tr(appSettings.language, {
+                                    ru: 'Срок (дн.)',
+                                    en: 'Days',
+                                    it: 'Giorni',
+                                    es: 'Días',
+                                    de: 'Tage',
+                                  })}
+                                </label>
+                                <input
+                                  type="number"
+                                  min={1}
+                                  max={365}
+                                  value={scaleMacDays}
+                                  onFocus={() => setScaleCreateMaceration(true)}
+                                  onChange={(e) => {
+                                    setScaleCreateMaceration(true);
+                                    setScaleMacDays(e.target.value);
+                                  }}
+                                  className="w-full rounded border border-[#D2D0CE] bg-white px-2 py-1 text-right font-mono text-xs text-[#181917] tabular-nums focus:border-[var(--theme-accent)] focus:outline-none"
+                                />
+                              </div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-1">
+                              {[7, 14, 21, 30, 45].map((daysOpt) => (
+                                <button
+                                  key={daysOpt}
+                                  type="button"
+                                  onClick={() => {
+                                    setScaleCreateMaceration(true);
+                                    setScaleMacDays(String(daysOpt));
+                                  }}
+                                  className={`rounded border px-2 py-0.5 font-mono text-[10.5px] transition-colors ${
+                                    Number(scaleMacDays) === daysOpt && scaleCreateMaceration
+                                      ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] font-semibold text-[var(--theme-accent)]'
+                                      : 'border-[#E1DFDD] bg-white text-[#605E5C] hover:border-[#C8C6C4] hover:text-[#181917]'
+                                  }`}
+                                >
+                                  {daysOpt} {tr(appSettings.language, { ru: 'дн.', en: 'd', it: 'g', es: 'd', de: 'T' })}
+                                </button>
+                              ))}
+                            </div>
+
+                            <input
+                              type="text"
+                              value={scaleMacNotes}
+                              onFocus={() => setScaleCreateMaceration(true)}
+                              onChange={(e) => {
+                                setScaleCreateMaceration(true);
+                                setScaleMacNotes(e.target.value);
+                              }}
+                              placeholder={tr(appSettings.language, {
+                                ru: 'Заметка хранения (полка, шкаф, партия)...',
+                                en: 'Storage note (shelf, cabinet, batch)...',
+                                it: 'Nota conservazione (scaffale, armadio)...',
+                                es: 'Nota de almacenamiento (estante, lote)...',
+                                de: 'Lagerhinweis (Regal, Schrank, Charge)...',
+                              })}
+                              className="w-full rounded border border-[#D2D0CE] bg-white px-2.5 py-1 text-[11px] text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
+                            />
+                          </div>
+                        </div>
+
+                        {/* Footer Actions */}
+                        <div className="flex items-center justify-end gap-2 pt-1 border-t border-[#EDEBE9]">
+                          <button
+                            type="button"
+                            onClick={() => setScaleMenuOpen(false)}
+                            className="rounded border border-[#D2D0CE] bg-white px-3 py-1.5 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1] transition-colors"
+                          >
+                            {tr(appSettings.language, {
+                              ru: 'Отмена',
+                              en: 'Cancel',
+                              it: 'Annulla',
+                              es: 'Cancelar',
+                              de: 'Abbrechen',
+                            })}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={!isValidTarget}
+                            onClick={confirmScaleFormula}
+                            className="inline-flex items-center gap-1.5 rounded bg-[var(--theme-accent)] px-3 py-1.5 text-xs font-medium text-white hover:opacity-95 disabled:opacity-45 transition-opacity"
+                          >
+                            <Check className="h-3.5 w-3.5" />
+                            <span>
+                              {scaleCreateMaceration
+                                ? tr(appSettings.language, {
+                                    ru: 'Масштабировать и таймер',
+                                    en: 'Scale & Start Timer',
+                                    it: 'Scala e Avvia Timer',
+                                    es: 'Escalar y Temporizador',
+                                    de: 'Skalieren & Timer',
+                                  })
+                                : tr(appSettings.language, {
+                                    ru: 'Масштабировать',
+                                    en: 'Scale Formula',
+                                    it: 'Scala Formula',
+                                    es: 'Escalar Fórmula',
+                                    de: 'Skalieren',
+                                  })}
+                            </span>
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 <div className="h-7 w-px bg-[#E1DFDD] mx-1 shrink-0 self-center" aria-hidden="true" />
 
-                {/* Suggested Components & Dosages Button (ONLY on «Ингредиенты» tab, directly BEFORE «Удалить все») */}
+                {/* Suggested Components Button (icon-only Lightbulb with hover tooltip) */}
                 <button
                   type="button"
                   onClick={() => setSuggestionsModalOpen(true)}
-                  className="w-[116px] h-[48px] flex flex-col items-center justify-center rounded px-1.5 py-1 text-[10.5px] leading-[1.12] font-medium text-[#323130] hover:bg-[#F3F2F1] transition-colors shrink-0"
-                  title={tr(appSettings.language, {
-                    ru: 'Предлагаемые компоненты по идее проекта и рекомендуемые дозировки',
-                    en: 'Suggested ingredients by project concept & recommended dosages',
-                    it: 'Componenti suggeriti dal concept e dosaggi consigliati',
-                    es: 'Componentes sugeridos según idea y dosis recomendadas',
-                    de: 'Vorgeschlagene Rohstoffe & empfohlene Dosierungen',
+                  className={`${iconOnlyBtnClass} hover:bg-[#F3F2F1] hover:border-[#E1DFDD] text-[#323130]`}
+                  aria-label={tr(appSettings.language, {
+                    ru: 'Нужные предлагаемые ингредиенты по нотам проекта и наличие на складе',
+                    en: 'Needed suggested ingredients by project notes & stock availability',
+                    it: 'Ingredienti suggeriti dalle note del progetto e disponibilità',
+                    es: 'Ingredientes sugeridos según notas del proyecto y stock',
+                    de: 'Benötigte vorgeschlagene Rohstoffe nach Projektnoten & Lagerbestand',
                   })}
                 >
-                  <Sparkles className="h-4 w-4 text-[var(--theme-accent)] shrink-0" />
-                  <span className="mt-0.5 text-center whitespace-normal">
+                  <Lightbulb className="h-4 w-4 text-[var(--theme-accent)] shrink-0" />
+                  <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-1 -translate-x-1/2 rounded border border-white/15 bg-[#181917] px-2 py-0.5 text-[10px] font-medium text-white opacity-0 shadow-sm transition-opacity group-hover:opacity-100 whitespace-nowrap">
                     {tr(appSettings.language, {
-                      ru: 'Компоненты и дозировки',
-                      en: 'Suggested & doses',
-                      it: 'Suggeriti e dosi',
-                      es: 'Sugeridos y dosis',
-                      de: 'Vorschläge & Dosis',
+                      ru: 'Нужные предлагаемые ингредиенты',
+                      en: 'Suggested ingredients',
+                      it: 'Ingredienti suggeriti',
+                      es: 'Ingredientes sugeridos',
+                      de: 'Empfohlene Rohstoffe',
                     })}
                   </span>
                 </button>
@@ -2436,8 +3177,8 @@ export function WordRibbon({
                     type="button"
                     disabled={activeComponents.length === 0}
                     onClick={onRequestClearAllComponents}
-                    className={`${level3BtnClass} text-[#B91C1C] hover:bg-[#FEF2F2] disabled:opacity-40 disabled:hover:bg-transparent`}
-                    title={tr(appSettings.language, {
+                    className={`${iconOnlyBtnClass} text-[#B91C1C] hover:bg-[#FEF2F2] hover:border-[#FECACA] disabled:opacity-40 disabled:hover:bg-transparent`}
+                    aria-label={tr(appSettings.language, {
                       ru: 'Удалить все ингредиенты из формулы',
                       en: 'Delete all ingredients from formula',
                       it: 'Elimina tutti gli ingredienti dalla formula',
@@ -2446,7 +3187,7 @@ export function WordRibbon({
                     })}
                   >
                     <Trash2 className="h-4 w-4" />
-                    <span className="mt-0.5 whitespace-nowrap truncate max-w-full">
+                    <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-1 -translate-x-1/2 rounded border border-white/15 bg-[#991B1B] px-2 py-0.5 text-[10px] font-medium text-white opacity-0 shadow-sm transition-opacity group-hover:opacity-100 whitespace-nowrap">
                       {tr(appSettings.language, {
                         ru: 'Удалить все',
                         en: 'Delete all',
@@ -2661,7 +3402,7 @@ export function WordRibbon({
         </div>
       )}
 
-      {selectedProject && onAddComponentToFormula && (
+      {selectedProject && onAddComponentToFormula && suggestionsModalOpen && (
         <SuggestedComponentsModal
           open={suggestionsModalOpen}
           onClose={() => setSuggestionsModalOpen(false)}

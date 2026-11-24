@@ -1,5 +1,6 @@
 import {
   AlertTriangle,
+  ArrowLeft,
   BookMarked,
   Check,
   ExternalLink,
@@ -9,6 +10,7 @@ import {
   Plus,
   Search,
   ShoppingCart,
+  X,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -22,6 +24,7 @@ import { tr } from '../data/i18n';
 import { resolveIfraStandard } from '../data/ifraStandards';
 import {
   buildScaledFormulaComponents,
+  getFormulaSourceLabel,
   matchStarterComponentToStock,
   STARTER_FORMULAS,
   STARTER_SOURCE_LINKS,
@@ -37,6 +40,7 @@ import type {
   PerfumeProject,
 } from '../types/perfume';
 import { formatGrams, formatPercent, getIngredientStockGrams } from '../utils/calculations';
+import { UnifiedSelect } from './UnifiedSelect';
 
 interface StarterFormulasCatalogProps {
   language: AppLanguage;
@@ -64,6 +68,7 @@ interface StarterFormulasCatalogProps {
 
 const SOURCES: ('all' | StarterFormulaSource)[] = [
   'all',
+  'ParfClub',
   'Fraterworks',
   'TGSC',
   'Jean Carles',
@@ -87,10 +92,8 @@ export function StarterFormulasCatalog({
   const [difficultyFilter, setDifficultyFilter] = useState<'all' | StarterFormulaDifficulty>('all');
   const [kindFilter, setKindFilter] = useState<'all' | StarterFormulaKind>('all');
   const [familyFilter, setFamilyFilter] = useState<'all' | OlfactoryFamilyKey>('all');
-  const [selectedId, setSelectedId] = useState<string>(
-    initialSelectedFormulaId || STARTER_FORMULAS[0]?.id || ''
-  );
-  const [visibleCount, setVisibleCount] = useState<number>(40);
+  const [selectedId, setSelectedId] = useState<string | null>(initialSelectedFormulaId || null);
+  const [visibleCount, setVisibleCount] = useState<number>(48);
   const [targetProjectId, setTargetProjectId] = useState<string>(
     selectedProject?.id || projects[0]?.id || ''
   );
@@ -101,8 +104,30 @@ export function StarterFormulasCatalog({
   const [addedCartKeys, setAddedCartKeys] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
+    if (!selectedId) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        setSelectedId(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => window.removeEventListener('keydown', handleKeyDown, true);
+  }, [selectedId]);
+
+  useEffect(() => {
     if (initialSelectedFormulaId) {
+      setSearch('');
+      setSourceFilter('all');
+      setDifficultyFilter('all');
+      setKindFilter('all');
+      setFamilyFilter('all');
       setSelectedId(initialSelectedFormulaId);
+      const idx = STARTER_FORMULAS.findIndex((f) => f.id === initialSelectedFormulaId);
+      if (idx >= 40) {
+        setVisibleCount(idx + 10);
+      }
     }
   }, [initialSelectedFormulaId]);
 
@@ -138,7 +163,7 @@ export function StarterFormulasCatalog({
       return (
         f.title[language].toLowerCase().includes(q) ||
         f.title.en.toLowerCase().includes(q) ||
-        f.source.toLowerCase().includes(q) ||
+        getFormulaSourceLabel(f.source, language).toLowerCase().includes(q) ||
         f.sourceDetail.toLowerCase().includes(q) ||
         f.description[language].toLowerCase().includes(q) ||
         f.description.en.toLowerCase().includes(q) ||
@@ -157,11 +182,8 @@ export function StarterFormulasCatalog({
   );
 
   const activeFormula = useMemo(
-    () =>
-      filteredFormulas.find((f) => f.id === selectedId) ||
-      filteredFormulas[0] ||
-      STARTER_FORMULAS[0],
-    [filteredFormulas, selectedId]
+    () => (selectedId ? STARTER_FORMULAS.find((f) => f.id === selectedId) || null : null),
+    [selectedId]
   );
 
   const parsedConcentrateGrams = useMemo(() => {
@@ -297,11 +319,11 @@ export function StarterFormulasCatalog({
           </h1>
           <p className="mt-1 text-sm text-[#605E5C]">
             {tr(language, {
-              ru: '124 демо-формулы Fraterworks, учебные скелеты Жана Карля, TGSC, Basenotes и парфюмерных домов — выберите рецепт, чтобы открыть состав и добавить его в проект.',
-              en: '124 Fraterworks demo formulas, Jean Carles textbook structures, TGSC, Basenotes, and major house accords — select a formula to inspect and add it to your project.',
-              it: 'Formule didattiche e accordi da Fraterworks, Jean Carles, TGSC e Basenotes.',
-              es: 'Fórmulas didácticas y acordes de Fraterworks, Jean Carles, TGSC y Basenotes.',
-              de: 'Lehrformeln und Akkorde von Fraterworks, Jean Carles, TGSC und Basenotes.',
+              ru: '516 скетчей, 124 демо-формулы Fraterworks, учебные скелеты Жана Карля, TGSC, Basenotes и парфюмерных домов — нажмите на формулу, чтобы открыть состав на весь экран и добавить её в проект.',
+              en: '516 sketches, 124 Fraterworks demo formulas, Jean Carles textbook structures, TGSC, Basenotes, and major house accords — click any formula to open its full breakdown and add it to your project.',
+              it: '516 bozze, formule didattiche e accordi da Fraterworks, Jean Carles, TGSC e Basenotes.',
+              es: '516 bocetos, fórmulas didácticas y acordes de Fraterworks, Jean Carles, TGSC y Basenotes.',
+              de: '516 Skizzen, Lehrformeln und Akkorde von Fraterworks, Jean Carles, TGSC und Basenotes.',
             })}
           </p>
         </div>
@@ -386,7 +408,7 @@ export function StarterFormulasCatalog({
           </div>
 
           {/* Family Filter */}
-          <select
+          <UnifiedSelect
             value={familyFilter}
             onChange={(e) => setFamilyFilter(e.target.value as 'all' | OlfactoryFamilyKey)}
             className="rounded-lg border border-[#D2D0CE] bg-[#FAF9F8] px-2.5 py-1.5 text-xs font-medium text-[#181917] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
@@ -412,7 +434,7 @@ export function StarterFormulasCatalog({
                 {getOlfactoryFamilyShort(fam.key, language)}
               </option>
             ))}
-          </select>
+          </UnifiedSelect>
         </div>
 
         {/* Source Filter Row + External Portal Quick Links */}
@@ -440,7 +462,7 @@ export function StarterFormulasCatalog({
               >
                 {src === 'all'
                   ? tr(language, { ru: 'Все базы', en: 'All sources', it: 'Tutte', es: 'Todas', de: 'Alle' })
-                  : src}
+                  : getFormulaSourceLabel(src, language)}
               </button>
             ))}
           </div>
@@ -455,7 +477,7 @@ export function StarterFormulasCatalog({
                 className="inline-flex items-center gap-1 rounded border border-[#E1DFDD] bg-[#FAF9F8] px-2 py-0.5 font-medium text-[#323130] hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)] transition-colors whitespace-nowrap"
                 title={`${link.labels?.[language] || link.label} — ${link.url}`}
               >
-                <span>{link.source}</span>
+                <span>{getFormulaSourceLabel(link.source, language)}</span>
                 <ExternalLink className="h-2.5 w-2.5 shrink-0" />
               </a>
             ))}
@@ -497,11 +519,10 @@ export function StarterFormulasCatalog({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Left Directory List */}
-          <div className="lg:col-span-5 rounded-xl border border-[#E1DFDD] bg-white overflow-hidden divide-y divide-[#EDEBE9] lg:max-h-[760px] lg:overflow-y-auto">
+        <div className="space-y-3">
+          {/* Full-Width Formula Directory */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {visibleFormulas.map((f) => {
-              const isSelected = activeFormula?.id === f.id;
               const stockInfo = getFormulaMetaSummary(f);
               return (
                 <div
@@ -515,18 +536,10 @@ export function StarterFormulasCatalog({
                       setSelectedId(f.id);
                     }
                   }}
-                  className={`w-full px-4 py-3 text-left cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--theme-accent)] ${
-                    isSelected
-                      ? 'bg-[var(--theme-accent-soft)]/70'
-                      : 'bg-white hover:bg-[#FAF9F8]'
-                  }`}
+                  className="group rounded-xl border border-[#E1DFDD] bg-white px-4 py-3.5 text-left cursor-pointer transition-colors hover:border-[var(--theme-accent)] hover:bg-[#FAF9F8]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div
-                      className={`text-sm font-semibold leading-snug ${
-                        isSelected ? 'text-[var(--theme-accent)]' : 'text-[#181917]'
-                      }`}
-                    >
+                    <div className="text-sm font-semibold leading-snug text-[#181917] group-hover:text-[var(--theme-accent)] transition-colors">
                       {f.title[language]}
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
@@ -538,16 +551,18 @@ export function StarterFormulasCatalog({
 
                   {/* Clean unboxed inline metadata with middot separators */}
                   <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11.5px] text-[#605E5C]">
-                    <span className="font-medium text-[#323130]">{f.source}</span>
+                    <span className="font-medium text-[#323130]">
+                      {getFormulaSourceLabel(f.source, language)}
+                    </span>
                     <span aria-hidden="true">·</span>
                     <span>
                       {f.kind === 'accord'
                         ? tr(language, {
-                            ru: 'Аккорд',
-                            en: 'Accord',
-                            it: 'Accordo',
-                            es: 'Acorde',
-                            de: 'Akkord',
+                            ru: f.source === 'ParfClub' ? 'Скетч' : 'Аккорд',
+                            en: f.source === 'ParfClub' ? 'Sketch' : 'Accord',
+                            it: f.source === 'ParfClub' ? 'Bozza' : 'Accordo',
+                            es: f.source === 'ParfClub' ? 'Boceto' : 'Acorde',
+                            de: f.source === 'ParfClub' ? 'Skizze' : 'Akkord',
                           })
                         : tr(language, {
                             ru: 'Композиция',
@@ -623,95 +638,152 @@ export function StarterFormulasCatalog({
                 </div>
               );
             })}
-
-            {filteredFormulas.length > visibleCount && (
-              <div className="flex items-center justify-between gap-2 bg-[#FAF9F8] px-4 py-3 text-xs">
-                <span className="text-[#605E5C]">
-                  {tr(language, {
-                    ru: `Показано ${visibleFormulas.length} из ${filteredFormulas.length}`,
-                    en: `Showing ${visibleFormulas.length} of ${filteredFormulas.length}`,
-                    it: `${visibleFormulas.length} di ${filteredFormulas.length}`,
-                    es: `${visibleFormulas.length} de ${filteredFormulas.length}`,
-                    de: `${visibleFormulas.length} von ${filteredFormulas.length}`,
-                  })}
-                </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setVisibleCount((prev) => prev + 40)}
-                    className="rounded-lg border border-[#D2D0CE] bg-white px-3 py-1 font-semibold text-[#181917] hover:bg-[#F3F2F1]"
-                  >
-                    {tr(language, {
-                      ru: 'Показать ещё 40',
-                      en: 'Show 40 more',
-                      it: 'Mostra altri 40',
-                      es: 'Mostrar 40 más',
-                      de: '40 weitere zeigen',
-                    })}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setVisibleCount(filteredFormulas.length)}
-                    className="rounded-lg border border-[#D2D0CE] bg-white px-3 py-1 font-medium text-[#605E5C] hover:text-[#181917]"
-                  >
-                    {tr(language, {
-                      ru: 'Показать все',
-                      en: 'Show all',
-                      it: 'Mostra tutte',
-                      es: 'Mostrar todas',
-                      de: 'Alle zeigen',
-                    })}
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
 
-          {/* Right Formula Inspector */}
-          {activeFormula && (
-            <div className="lg:col-span-7 lg:sticky lg:top-4 rounded-xl border border-[#E1DFDD] bg-white overflow-hidden">
-              {/* Inspector Header */}
-              <div className="border-b border-[#EDEBE9] px-5 py-4 space-y-3">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#605E5C]">
-                      <span className="font-semibold text-[var(--theme-accent)]">
-                        {activeFormula.sourceDetail}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>
-                        {activeFormula.kind === 'accord'
-                          ? tr(language, {
-                              ru: 'Базовый аккорд',
-                              en: 'Base Accord',
-                              it: 'Accordo Base',
-                              es: 'Acorde Base',
-                              de: 'Basis-Akkord',
-                            })
-                          : tr(language, {
-                              ru: 'Готовая композиция',
-                              en: 'Complete Fragrance',
-                              it: 'Composizione Completa',
-                              es: 'Fragancia Completa',
-                              de: 'Komplette Komposition',
-                            })}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{getOlfactoryFamilyShort(activeFormula.family, language)}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-mono tabular-nums">
-                        {activeFormula.targetConcentration} ({previewSolventInfo.targetPct}%)
-                      </span>
-                    </div>
-                    <h2 className="mt-1 text-xl font-bold text-[#181917] leading-snug">
-                      {activeFormula.title[language]}
-                    </h2>
-                  </div>
+          {filteredFormulas.length > visibleCount && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E1DFDD] bg-white px-4 py-3 text-xs">
+              <span className="text-[#605E5C] tabular-nums">
+                {tr(language, {
+                  ru: `Показано ${visibleFormulas.length} из ${filteredFormulas.length}`,
+                  en: `Showing ${visibleFormulas.length} of ${filteredFormulas.length}`,
+                  it: `${visibleFormulas.length} di ${filteredFormulas.length}`,
+                  es: `${visibleFormulas.length} de ${filteredFormulas.length}`,
+                  de: `${visibleFormulas.length} von ${filteredFormulas.length}`,
+                })}
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((prev) => prev + 48)}
+                  className="rounded-lg border border-[#D2D0CE] bg-white px-3 py-1.5 font-semibold text-[#181917] hover:bg-[#F3F2F1]"
+                >
+                  {tr(language, {
+                    ru: 'Показать ещё 48',
+                    en: 'Show 48 more',
+                    it: 'Mostra altri 48',
+                    es: 'Mostrar 48 más',
+                    de: '48 weitere zeigen',
+                  })}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount(filteredFormulas.length)}
+                  className="rounded-lg border border-[#D2D0CE] bg-white px-3 py-1.5 font-medium text-[#605E5C] hover:text-[#181917]"
+                >
+                  {tr(language, {
+                    ru: 'Показать все',
+                    en: 'Show all',
+                    it: 'Mostra tutte',
+                    es: 'Mostrar todas',
+                    de: 'Alle zeigen',
+                  })}
+                </button>
+              </div>
+            </div>
+          )}
 
-                  {/* Primary & Secondary Action Buttons */}
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {/* Full-Screen Formula Detail Overlay (opens only when a formula is clicked) */}
+          {activeFormula && (
+            <div
+              className="fixed inset-0 z-[60] flex flex-col bg-[#FAF9F8]"
+              role="dialog"
+              aria-modal="true"
+              aria-label={activeFormula.title[language]}
+            >
+              {/* Sticky Full-Screen Header */}
+              <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[#E1DFDD] bg-white px-4 sm:px-8 py-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedId(null)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#D2D0CE] bg-[#FAF9F8] px-3 py-1.5 text-xs font-medium text-[#181917] hover:bg-white whitespace-nowrap shrink-0"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    <span>
+                      {tr(language, {
+                        ru: 'Назад к формулам',
+                        en: 'Back to Formulas',
+                        it: 'Torna alle Formule',
+                        es: 'Volver a Fórmulas',
+                        de: 'Zurück zu Formeln',
+                      })}
+                    </span>
+                  </button>
+                  <div className="min-w-0 hidden sm:block">
+                    <div className="truncate text-sm font-semibold text-[#181917]">
+                      {activeFormula.title[language]}
+                    </div>
+                    <div className="truncate text-[11px] text-[#605E5C]">
+                      {getFormulaSourceLabel(activeFormula.source, language)} ·{' '}
+                      {getOlfactoryFamilyShort(activeFormula.family, language)} ·{' '}
+                      {activeFormula.targetConcentration}
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedId(null)}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E1DFDD] bg-white text-[#605E5C] hover:bg-[#F3F2F1] hover:text-[#181917] shrink-0"
+                  aria-label={tr(language, {
+                    ru: 'Закрыть',
+                    en: 'Close',
+                    it: 'Chiudi',
+                    es: 'Cerrar',
+                    de: 'Schließen',
+                  })}
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {/* Scrollable Full-Screen Formula Content */}
+              <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-6">
+                <div className="mx-auto max-w-5xl rounded-xl border border-[#E1DFDD] bg-white overflow-hidden">
+                  {/* Inspector Header */}
+                  <div className="border-b border-[#EDEBE9] px-5 sm:px-6 py-5 space-y-3">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#605E5C]">
+                          <span className="font-semibold text-[var(--theme-accent)]">
+                            {activeFormula.source === 'ParfClub'
+                              ? activeFormula.sourceDetail.replace(/^ParfClub\s*·\s*/i, '')
+                              : activeFormula.sourceDetail}
+                          </span>
+                          <span aria-hidden="true">·</span>
+                          <span>
+                            {activeFormula.kind === 'accord'
+                              ? tr(language, {
+                                  ru: activeFormula.source === 'ParfClub' ? 'Скетч' : 'Базовый аккорд',
+                                  en: activeFormula.source === 'ParfClub' ? 'Sketch' : 'Base Accord',
+                                  it: activeFormula.source === 'ParfClub' ? 'Bozza' : 'Accordo Base',
+                                  es: activeFormula.source === 'ParfClub' ? 'Boceto' : 'Acorde Base',
+                                  de: activeFormula.source === 'ParfClub' ? 'Skizze' : 'Basis-Akkord',
+                                })
+                              : tr(language, {
+                                  ru: 'Готовая композиция',
+                                  en: 'Complete Fragrance',
+                                  it: 'Composizione Completa',
+                                  es: 'Fragancia Completa',
+                                  de: 'Komplette Komposition',
+                                })}
+                          </span>
+                          <span aria-hidden="true">·</span>
+                          <span>{getOlfactoryFamilyShort(activeFormula.family, language)}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="font-mono tabular-nums">
+                            {activeFormula.targetConcentration} ({previewSolventInfo.targetPct}%)
+                          </span>
+                        </div>
+                        <h2 className="mt-1 text-2xl font-bold text-[#181917] leading-snug">
+                          {activeFormula.title[language]}
+                        </h2>
+                      </div>
+
+                      {/* Primary & Secondary Action Buttons */}
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
                     {projects.length > 1 && (
-                      <select
+                      <UnifiedSelect
                         value={effectiveTargetProject?.id || ''}
                         onChange={(e) => setTargetProjectId(e.target.value)}
                         className="rounded-lg border border-[#D2D0CE] bg-[#FAF9F8] px-2.5 py-2 text-xs font-medium text-[#181917] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none max-w-[190px] truncate"
@@ -728,7 +800,7 @@ export function StarterFormulasCatalog({
                             {p.code} · {p.title}
                           </option>
                         ))}
-                      </select>
+                      </UnifiedSelect>
                     )}
 
                     <button
@@ -1181,6 +1253,8 @@ export function StarterFormulasCatalog({
                 </table>
               </div>
             </div>
+          </div>
+        </div>
           )}
         </div>
       )}

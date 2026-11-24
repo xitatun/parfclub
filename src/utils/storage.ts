@@ -7,13 +7,18 @@ import {
   getProjectStatusLabel,
   getSillageLabel,
 } from '../data/constants';
-import { FRATERWORKS_REFERENCE_MATERIALS } from '../data/fraterworksProfiles';
+import {
+  DEFAULT_PRIMARY_FACET_LABEL,
+  FRATERWORKS_REFERENCE_MATERIALS,
+  inferMaterialOlfactoryFamily,
+} from '../data/fraterworksProfiles';
 import { resolveIfraStandard } from '../data/ifraStandards';
 import { tr } from '../data/i18n';
 import { getSeedSnapshotForLanguage } from '../data/seedTranslations';
 import type {
   AppCurrency,
   AppLanguage,
+  FormulaComponent,
   Ingredient,
   LibraryIngredient,
   PerfumeProject,
@@ -78,6 +83,227 @@ const STALE_SEED_IFRA_VALUES: Record<string, number> = {
   'ing-galbanum': 5.0,
 };
 
+const LIBRARY_REGION_REGEX =
+  /(?<![A-Za-zА-Яа-яЁё])(haiti|haitian|гаити|java|ява|india|индия|madagascar|мадагаскар|bulgarie|bulgaria|болгария|italy|италия|calabria|calabrian|калабрия|sicily|сицилия|france|франция|spain|испания|tunisia|тунис|egypt|египет|morocco|марокко|somalia|сомали|ethiopia|эфиопия|oman|оман|comores|комор|paraguay|парагвай|brazil|бразилия|guatemala|гватемала|ceylon|цейлон|indonesia|индонезия|ghana|гана|grasse|грасс|bourbon|бурбон|usa|сша)(?![A-Za-zА-Яа-яЁё])/gi;
+
+function getLibrarySourceRank(id: string): number {
+  if (id.startsWith('customlib-')) return 0;
+  if (id.startsWith('src3-pc-')) return 1;
+  if (id.startsWith('fw-')) return 2;
+  if (id.startsWith('src3-prm-')) return 3;
+  return 4;
+}
+
+function extractNumericCas(raw?: string): string {
+  const m = (raw || '').match(/\b\d{2,7}-\d{2}-\d\b/);
+  return m ? m[0] : '';
+}
+
+function stripRegionFromLibraryName(name: string): string {
+  return name
+    .replace(LIBRARY_REGION_REGEX, '')
+    .replace(/\(\s*\)/g, '')
+    .replace(/\s+-\s+-/g, ' -')
+    .replace(/\s*-\s*$/g, '')
+    .replace(/\s*\/\s*$/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+function extractLibrarySignature(item: LibraryIngredient): {
+  cas: string;
+  baseName: string;
+  formKey: string;
+  nameKey: string;
+  regions: Set<string>;
+} {
+  const rawName = (item.name || '').trim();
+  const low = rawName.toLowerCase();
+
+  const rawPct =
+    low.match(/(\d+(?:[.,]\d+)?)\s*%/)?.[1]?.replace(',', '.') ||
+    low.match(/\b(10|15|20|25|50)\s*(?=\/|in\b|dpg|tec|ipm|pg|bb)/)?.[1] ||
+    '';
+  const conc = rawPct === '100' ? '' : rawPct;
+
+  let solvent = '';
+  if (conc) {
+    if (/(?<![a-zа-яё])(dpg|дпг)(?![a-zа-яё])/i.test(low)) solvent = 'dpg';
+    else if (/(?<![a-zа-яё])(tec|тэк)(?![a-zа-яё])/i.test(low)) solvent = 'tec';
+    else if (/(?<![a-zа-яё])(ipm)(?![a-zа-яё])/i.test(low)) solvent = 'ipm';
+    else if (/(?<![a-zа-яё])(bb|бензил бензоат)(?![a-zа-яё])/i.test(low)) solvent = 'bb';
+    else if (/(?<![a-zа-яё])(pg)(?![a-zа-яё])/i.test(low)) solvent = 'pg';
+    else if (/(?<![a-zа-яё])(dowanol)(?![a-zа-яё])/i.test(low)) solvent = 'dowanol';
+    else if (/(?<![a-zа-яё])(alc|alcohol|этанол|спирт)(?![a-zа-яё])/i.test(low)) solvent = 'alc';
+  }
+
+  const forms: string[] = [];
+  if (/bergaptene[-\s]?free|без\s+бергаптена|\bfcf\b/i.test(low)) forms.push('fcf');
+  if (/(?<![a-zа-яё])(abs|absolute|абсолют)(?![a-zа-яё])/i.test(low)) forms.push('abs');
+  if (/(?<![a-zа-яё])(res|resinoid|резиноид)(?![a-zа-яё])/i.test(low)) forms.push('res');
+  if (/(?<![a-zа-яё])(s?co2|со2)(?![a-zа-яё])/i.test(low)) forms.push('co2');
+  if (/(?<![a-zа-яё])(eo|he|essential oil|эфирное масло)(?![a-zа-яё])/i.test(low)) forms.push('eo');
+  if (/(?<![a-zа-яё])(concrete|конкрет)(?![a-zа-яё])/i.test(low)) forms.push('concrete');
+  if (/(?<![a-zа-яё])(terpenes|терпены)(?![a-zа-яё])/i.test(low)) forms.push('terpenes');
+  if (/(?<![a-zа-яё])(base|база|givco|reconstit|реконструкция|accord)(?![a-zа-яё])/i.test(low)) forms.push('base');
+  if (/(?<![a-zа-яё])(attar|аттар)(?![a-zа-яё])/i.test(low)) forms.push('attar');
+  if (/(?<![a-zа-яё])(pyrogenated|пирогенной)(?![a-zа-яё])/i.test(low)) forms.push('pyro');
+  if (/(?<![a-zа-яё])(molecular distilled|md|молекулярная дистилляция)(?![a-zа-яё])/i.test(low)) forms.push('md');
+  if (/\b(extra)\b/i.test(low)) forms.push('extra');
+  if (/\b(complete)\b/i.test(low)) forms.push('complete');
+  if (/\b(redist)\b/i.test(low)) forms.push('redist');
+  for (const mod of ['green', 'red', 'yellow', 'black', 'white', 'blue', 'atlas', 'texas', 'virginia', 'china', 'wild']) {
+    if (new RegExp(`\\b${mod}\\b`, 'i').test(low)) forms.push(mod);
+  }
+  forms.sort();
+
+  const regions = new Set<string>();
+  const regMatches = rawName.match(LIBRARY_REGION_REGEX);
+  if (regMatches) {
+    for (const r of regMatches) regions.add(r.toLowerCase());
+  }
+
+  // Strip Cyrillic translation suffix after "/" in bilingual ParfClub titles
+  const primarySegment = rawName.replace(/\s*\/[^/]*[А-Яа-яЁё][^/]*$/, '');
+  const baseName = primarySegment
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(LIBRARY_REGION_REGEX, ' ')
+    .replace(/bergaptene[-\s]?free/gi, ' ')
+    .replace(
+      /\b(iff|firmenich|givaudan|symrise|takasago|biolandes|robertet|bedoukian|vigon|ventos|kao|synarome|penta|pcw|pfw|dsm|payan bertrand|albert vieille|dpg|tec|ipm|pg|bb|alc|alcohol|in|ex|aka|nat|natural|pure|extra|fine|min|special|complete|total|redist|coeur|heart|super|hc|lt|md|fg|rco|fc|fcf|crystals?|crist|abs|absolute|res|resinoid|s?co2|eo|he|essential oil|oil|berries|leaf|\d+(?:[.,]\d+)?\s*%|\d{2,7})\b/gi,
+      ' '
+    )
+    .replace(/[®™\-_,.:;|'"№/]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const formKey = `${conc}|${solvent}|${forms.join('+')}`;
+  const nameKey = baseName ? `${baseName}||${formKey}` : '';
+
+  return {
+    cas: extractNumericCas(item.inciOrCas),
+    baseName,
+    formKey,
+    nameKey,
+    regions,
+  };
+}
+
+function mergeLibraryEntry(
+  kept: LibraryIngredient,
+  dup: LibraryIngredient,
+  hadConflictingRegions: boolean
+): LibraryIngredient {
+  const keptCas = extractNumericCas(kept.inciOrCas);
+  const dupCas = extractNumericCas(dup.inciOrCas);
+  const mergedSynonyms = Array.from(
+    new Set([
+      ...(kept.synonyms || []),
+      ...(dup.synonyms || []),
+      ...(dup.name && dup.name !== kept.name ? [dup.name] : []),
+    ])
+  ).filter(Boolean);
+
+  const nextName =
+    hadConflictingRegions && getLibrarySourceRank(kept.id) === getLibrarySourceRank(dup.id)
+      ? stripRegionFromLibraryName(kept.name)
+      : kept.name;
+
+  return {
+    ...kept,
+    name: nextName || kept.name,
+    inciOrCas: keptCas ? kept.inciOrCas : dupCas ? `CAS ${dupCas}` : kept.inciOrCas,
+    synonyms: mergedSynonyms.length > 0 ? mergedSynonyms : kept.synonyms,
+    odorImpact: kept.odorImpact ?? dup.odorImpact,
+    substantivityHours: kept.substantivityHours ?? dup.substantivityHours,
+    averageUsePercent: kept.averageUsePercent ?? dup.averageUsePercent,
+    scentBreakdown:
+      kept.scentBreakdown && kept.scentBreakdown.length > 0
+        ? kept.scentBreakdown
+        : dup.scentBreakdown,
+    ifraLimitPercent: kept.ifraLimitPercent ?? dup.ifraLimitPercent,
+    blotterLongevity: kept.blotterLongevity ?? dup.blotterLongevity,
+    scentDescription:
+      kept.scentDescription && kept.scentDescription.length >= (dup.scentDescription?.length || 0)
+        ? kept.scentDescription
+        : dup.scentDescription || kept.scentDescription,
+    notes:
+      kept.notes.length > 0
+        ? [...kept.notes, ...dup.notes.filter((dn) => !kept.notes.some((kn) => kn.text === dn.text))]
+        : dup.notes,
+  };
+}
+
+export function deduplicateLibrary(items: LibraryIngredient[]): LibraryIngredient[] {
+  // 1. Remove legacy/auto personal records (lib-*) while keeping customlib-*, src3-pc-*, fw-*, src3-prm-*
+  const cleaned = items.filter(
+    (item) => !item.id.startsWith('fc-') && !item.id.startsWith('lib-')
+  );
+
+  // 2. Sort strictly by priority: customlib (0) -> ParfClub (1) -> Fraterworks (2) -> PerfumeRawMaterial (3)
+  const sorted = [...cleaned].sort((a, b) => getLibrarySourceRank(a.id) - getLibrarySourceRank(b.id));
+
+  const keptList: LibraryIngredient[] = [];
+  const keptSigs: ReturnType<typeof extractLibrarySignature>[] = [];
+  const indexByNameKey = new Map<string, number>();
+
+  for (const candidate of sorted) {
+    const sig = extractLibrarySignature(candidate);
+    let matchIndex = sig.nameKey ? indexByNameKey.get(sig.nameKey) : undefined;
+
+    // Cross-source CAS + same concentration/form + overlapping word or synonym fallback
+    if (matchIndex === undefined && sig.cas) {
+      const candWords = new Set(sig.baseName.split(' ').filter((w) => w.length >= 3));
+      const candAllNames = [candidate.name, ...(candidate.synonyms || [])].map((s) =>
+        s.toLowerCase()
+      );
+      for (let i = 0; i < keptList.length; i++) {
+        const kSig = keptSigs[i];
+        if (!kSig.cas || kSig.cas !== sig.cas) continue;
+        if (kSig.formKey !== sig.formKey) continue;
+
+        const keptWords = kSig.baseName.split(' ').filter((w) => w.length >= 3);
+        const sharesWord = keptWords.some((w) => candWords.has(w));
+        const keptSynLow = (keptList[i].synonyms || []).map((s) => s.toLowerCase());
+        const sharesSynonym =
+          keptSynLow.some((s) => candAllNames.some((c) => c.includes(s) || s.includes(c))) ||
+          (candidate.synonyms || []).some((s) =>
+            keptList[i].name.toLowerCase().includes(s.toLowerCase())
+          );
+
+        if (sharesWord || sharesSynonym) {
+          matchIndex = i;
+          break;
+        }
+      }
+    }
+
+    if (matchIndex !== undefined) {
+      const existingSig = keptSigs[matchIndex];
+      const hasConflictingRegions =
+        sig.regions.size > 0 &&
+        existingSig.regions.size > 0 &&
+        Array.from(sig.regions).some((r) => !existingSig.regions.has(r));
+      keptList[matchIndex] = mergeLibraryEntry(
+        keptList[matchIndex],
+        candidate,
+        hasConflictingRegions
+      );
+      continue;
+    }
+
+    const newIdx = keptList.length;
+    keptList.push(candidate);
+    keptSigs.push(sig);
+    if (sig.nameKey) {
+      indexByNameKey.set(sig.nameKey, newIdx);
+    }
+  }
+
+  return keptList;
+}
+
 export function loadInitialData(language: AppLanguage = 'ru'): {
   projects: PerfumeProject[];
   ingredients: Ingredient[];
@@ -97,11 +323,43 @@ export function loadInitialData(language: AppLanguage = 'ru'): {
   const sales = safeParse<SaleRecord[]>(localStorage.getItem(STORAGE_KEYS.sales), seed.sales);
   const library = safeParse<LibraryIngredient[]>(localStorage.getItem(STORAGE_KEYS.library), seed.library);
 
+  const autoFacetLabels = new Set<string>(Object.values(DEFAULT_PRIMARY_FACET_LABEL));
+  const normalizeSavedComponent = (c: FormulaComponent): FormulaComponent => {
+    const resolvedFamily =
+      c.tier === 'solvent'
+        ? c.family
+        : inferMaterialOlfactoryFamily(c.name, undefined, c.family);
+    const hasAutoBreakdown =
+      Array.isArray(c.scentBreakdown) &&
+      c.scentBreakdown.length > 0 &&
+      autoFacetLabels.has(c.scentBreakdown[0].facet);
+    const cleanedNote =
+      typeof c.note === 'string'
+        ? c.note.replace(/^[^·]+·\s*(?=(?:Скетч\s+ParfClub|ParfClub\s+sketch|Sketch\s+ParfClub|Boceto\s+ParfClub|ParfClub-Skizze))/i, '')
+        : c.note;
+
+    return {
+      ...c,
+      family: resolvedFamily,
+      note: cleanedNote,
+      scentBreakdown: hasAutoBreakdown ? undefined : c.scentBreakdown,
+      odorImpact: hasAutoBreakdown ? undefined : c.odorImpact,
+      substantivityHours: hasAutoBreakdown ? undefined : c.substantivityHours,
+    };
+  };
+
   const loadedProjects = Array.isArray(projects) ? projects : seed.projects;
   const normalizedProjects = loadedProjects.map((p) => {
     const seedMatch = seed.projects.find((sp) => sp.id === p.id);
     return {
       ...p,
+      components: Array.isArray(p.components) ? p.components.map(normalizeSavedComponent) : [],
+      variants: Array.isArray(p.variants)
+        ? p.variants.map((v) => ({
+            ...v,
+            components: Array.isArray(v.components) ? v.components.map(normalizeSavedComponent) : [],
+          }))
+        : undefined,
       macerations:
         p.macerations !== undefined
           ? p.macerations
@@ -117,16 +375,9 @@ export function loadInitialData(language: AppLanguage = 'ru'): {
     };
   });
 
-  const OLD_REMOVED_LIB_IDS = new Set([
-    'lib-bergamot',
-    'lib-iso-e',
-    'lib-ambroxan',
-    'lib-osmanthus',
-    'lib-vetiver',
-  ]);
   const seedLibraryById = new Map(seed.library.map((sl) => [sl.id, sl]));
   const loadedLibrary = (Array.isArray(library) ? library : seed.library).filter(
-    (item) => !item.id.startsWith('fc-') && !OLD_REMOVED_LIB_IDS.has(item.id)
+    (item) => !item.id.startsWith('fc-') && !item.id.startsWith('lib-')
   );
   const normalizedLibrary = loadedLibrary.map((item) => {
     const seedMatch = seedLibraryById.get(item.id);
@@ -144,8 +395,9 @@ export function loadInitialData(language: AppLanguage = 'ru'): {
           /Рекомендуемый\s+ввод\s*:/i.test(item.properties));
       return {
         ...item,
+        family: seedMatch.family,
         tier: seedMatch.tier,
-        blotterLongevity: item.blotterLongevity ?? seedMatch.blotterLongevity,
+        blotterLongevity: seedMatch.blotterLongevity,
         ifraLimitPercent: seedMatch.ifraLimitPercent,
         ifraNote: undefined,
         properties:
@@ -183,14 +435,9 @@ export function loadInitialData(language: AppLanguage = 'ru'): {
   const baseMergedLibrary =
     missingSeedLib.length > 0 ? [...normalizedLibrary, ...missingSeedLib] : normalizedLibrary;
 
-  const existingCasSet = new Set(
-    baseMergedLibrary.map((item) => (item.inciOrCas || '').trim().toLowerCase()).filter(Boolean)
-  );
   const existingIdSet = new Set(baseMergedLibrary.map((item) => item.id));
   const fraterworksLibItems: LibraryIngredient[] = FRATERWORKS_REFERENCE_MATERIALS.filter(
-    (fw) =>
-      !existingIdSet.has(fw.id) &&
-      (!fw.inciOrCas || !existingCasSet.has(fw.inciOrCas.trim().toLowerCase()))
+    (fw) => !existingIdSet.has(fw.id)
   ).map((fw) => {
     const std = resolveIfraStandard({
       name: fw.name,
@@ -234,10 +481,7 @@ export function loadInitialData(language: AppLanguage = 'ru'): {
       updatedAt: '2026-01-15',
     };
   });
-  const mergedLibrary =
-    fraterworksLibItems.length > 0
-      ? [...fraterworksLibItems, ...baseMergedLibrary]
-      : baseMergedLibrary;
+  const mergedLibrary = deduplicateLibrary([...baseMergedLibrary, ...fraterworksLibItems]);
 
   const loadedIngredients = Array.isArray(ingredients) ? ingredients : seed.ingredients;
   const normalizedIngredients = loadedIngredients.map((ing) => {

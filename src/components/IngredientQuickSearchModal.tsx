@@ -5,13 +5,16 @@ import {
   Check,
   Clock,
   Copy,
+  ExternalLink,
   Flame,
   FlaskConical,
+  Loader2,
   MapPin,
   Plus,
   Search,
   Sparkles,
   Store,
+  WifiOff,
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -30,6 +33,7 @@ import {
   getLocalizedFacetName,
   getLocalizedVolatilityLabel,
   getMaterialScentPassport,
+  inferMaterialOlfactoryFamily,
 } from '../data/fraterworksProfiles';
 import { tr } from '../data/i18n';
 import { resolveIfraStandard } from '../data/ifraStandards';
@@ -38,10 +42,29 @@ import type {
   AppLanguage,
   Ingredient,
   LibraryIngredient,
+  MeasurementUnit,
   PerfumeProject,
+  SupplierStore,
 } from '../types/perfume';
 import { formatCurrencyDecimal } from '../utils/calculations';
+import {
+  buildStoreOlfactoryNotes,
+  DEFAULT_SUPPLIER_STORES,
+  extractCasNumber,
+  fetchStoreProductDetails,
+  parseDilutionFromName,
+  pickBestRfShopMatch,
+  pickPreferredRfPack,
+  searchAllSupplierStores,
+  toSafeHttpUrl,
+} from '../utils/shopLinks';
+import type {
+  MultiStoreSearchEntry,
+  RfShopProductMatch,
+  StoreProductDetails,
+} from '../utils/shopLinks';
 import { generateId, todayIsoDate } from '../utils/storage';
+import { UnifiedSelect } from './UnifiedSelect';
 
 interface IngredientQuickSearchModalProps {
   open: boolean;
@@ -52,6 +75,7 @@ interface IngredientQuickSearchModalProps {
   selectedProjectId: string | null;
   language: AppLanguage;
   currency: AppCurrency;
+  supplierStores?: SupplierStore[];
   onSelectOpenInCatalog: (ingredient: Ingredient) => void;
   onAddToProjectFormula: (
     ingredient: Ingredient,
@@ -59,18 +83,26 @@ interface IngredientQuickSearchModalProps {
     weightGrams: number
   ) => void;
   onAddMaterialToCatalog?: (ingredient: Ingredient) => void;
+  onUpdateStudioIngredient?: (ingredient: Ingredient) => void;
 }
 
-type QuickSourceFilter = 'all' | 'in_stock' | 'studio' | 'fraterworks' | 'library';
+type QuickSourceFilter = 'all' | 'in_stock' | 'studio' | 'fraterworks' | 'library' | 'stores';
 
 interface UnifiedSearchMaterial {
   uid: string;
-  source: 'studio' | 'fraterworks' | 'library';
+  source: 'studio' | 'fraterworks' | 'library' | 'store';
   name: string;
   inciOrCas?: string;
   passport: FraterworksMaterialPassport;
   studioIngredient?: Ingredient;
   libraryItem?: LibraryIngredient;
+  storeMeta?: {
+    storeId: string;
+    storeName: string;
+    platform: 'parfclub' | 'ozon' | 'custom';
+    product: RfShopProductMatch;
+    details?: StoreProductDetails;
+  };
 }
 
 export function IngredientQuickSearchModal({
@@ -82,12 +114,19 @@ export function IngredientQuickSearchModal({
   selectedProjectId,
   language,
   currency,
+  supplierStores = DEFAULT_SUPPLIER_STORES,
   onSelectOpenInCatalog,
   onAddToProjectFormula,
   onAddMaterialToCatalog,
+  onUpdateStudioIngredient,
 }: IngredientQuickSearchModalProps) {
   const gUnit = language === 'ru' ? 'г' : 'g';
   const currencySymbol = getCurrencySymbol(currency);
+
+  const enabledStores = useMemo(
+    () => (supplierStores || DEFAULT_SUPPLIER_STORES).filter((s) => s.enabled !== false),
+    [supplierStores]
+  );
 
   const [query, setQuery] = useState('');
   const [sourceFilter, setSourceFilter] = useState<QuickSourceFilter>('all');
@@ -99,11 +138,26 @@ export function IngredientQuickSearchModal({
   const [copiedName, setCopiedName] = useState(false);
   const [addedFeedback, setAddedFeedback] = useState(false);
 
+  // Multi-store search state for Quick Search
+  const [storeSearchEntries, setStoreSearchEntries] = useState<MultiStoreSearchEntry[]>([]);
+  const [storeSearchLoading, setStoreSearchLoading] = useState(false);
+  const [storeDetailsByUrl, setStoreDetailsByUrl] = useState<Record<string, StoreProductDetails>>({});
+  const [loadingDetailUrl, setLoadingDetailUrl] = useState<string | null>(null);
+
+  // On-demand store lookup for a selected studio/library item that lacks description
+  const [itemStoreMatches, setItemStoreMatches] = useState<MultiStoreSearchEntry[]>([]);
+  const [itemStoreLoading, setItemStoreLoading] = useState(false);
+  const [enrichedItemFeedback, setEnrichedItemFeedback] = useState<string | null>(null);
+
   const inputRef = useRef<HTMLInputElement>(null);
   const rowRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const wasOpenRef = useRef(false);
 
   useEffect(() => {
-    if (!open) return;
+    const justOpened = open && !wasOpenRef.current;
+    wasOpenRef.current = open;
+    if (!justOpened) return;
+
     setQuery('');
     setSourceFilter('all');
     setActiveIndex(0);
@@ -111,11 +165,59 @@ export function IngredientQuickSearchModal({
     setAddWeight('0.50');
     setCopiedName(false);
     setAddedFeedback(false);
+    setStoreSearchEntries([]);
+    setStoreSearchLoading(false);
+    setItemStoreMatches([]);
+    setItemStoreLoading(false);
+    setEnrichedItemFeedback(null);
     const raf = window.requestAnimationFrame(() => {
       inputRef.current?.focus();
     });
     return () => window.cancelAnimationFrame(raf);
   }, [open, selectedProjectId, projects]);
+
+  useEffect(() => {
+    if (!open) return;
+    if (!targetProjectId || !projects.some((p) => p.id === targetProjectId)) {
+      setTargetProjectId(selectedProjectId || projects[0]?.id || '');
+    }
+  }, [open, selectedProjectId, projects, targetProjectId]);
+
+  // Debounced live search across enabled database stores whenever user types >= 2 chars
+  useEffect(() => {
+    if (!open) return;
+    const trimmed = query.trim();
+    if (trimmed.length < 2 || enabledStores.length === 0) {
+      setStoreSearchEntries([]);
+      setStoreSearchLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setStoreSearchEntries([]);
+    setStoreSearchLoading(true);
+    const timer = window.setTimeout(() => {
+      void searchAllSupplierStores(trimmed, '', enabledStores, controller.signal, false)
+        .then((entries) => {
+          if (!controller.signal.aborted) {
+            setStoreSearchEntries(entries);
+          }
+        })
+        .catch(() => {
+          // ignore AbortError
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) {
+            setStoreSearchLoading(false);
+          }
+        });
+    }, 350);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [open, query, enabledStores]);
 
   // Build unified material encyclopedia (Studio + Fraterworks Reference + 1300+ Library)
   const allUnifiedMaterials = useMemo<UnifiedSearchMaterial[]>(() => {
@@ -169,8 +271,57 @@ export function IngredientQuickSearchModal({
     return items;
   }, [ingredients, library]);
 
+  const storeUnifiedMaterials = useMemo<UnifiedSearchMaterial[]>(() => {
+    const out: UnifiedSearchMaterial[] = [];
+    for (const entry of storeSearchEntries) {
+      if (entry.status !== 'found' || entry.results.length === 0) continue;
+      for (const prod of entry.results.slice(0, 6)) {
+        const details = storeDetailsByUrl[prod.url];
+        const title = details?.title || prod.title;
+        const cas = details?.cas || prod.cas;
+        const desc = details ? buildStoreOlfactoryNotes(details) : '';
+        const tier = details?.tier || prod.tier || 'heart';
+        const origin = details?.origin || 'synthetic';
+        const family = inferMaterialOlfactoryFamily(title, details?.description || '', 'woody');
+        const passport = getMaterialScentPassport({
+          id: `store:${entry.storeId}:${prod.id}`,
+          name: title,
+          inciOrCas: cas,
+          synonyms: details?.synonyms,
+          family,
+          tier,
+          origin,
+          substantivityHours: details?.substantivityHours,
+          longevityLabel: details?.longevityLabel,
+          ifraLimitPercent: details?.ifraLimitPercent,
+          olfactoryNotes: desc,
+          scentDescription: details?.description,
+        });
+        out.push({
+          uid: `store:${entry.storeId}:${prod.id}:${prod.url}`,
+          source: 'store',
+          name: title,
+          inciOrCas: cas || passport.inciOrCas,
+          passport,
+          storeMeta: {
+            storeId: entry.storeId,
+            storeName: entry.storeName,
+            platform: entry.platform,
+            product: prod,
+            details,
+          },
+        });
+      }
+    }
+    return out;
+  }, [storeSearchEntries, storeDetailsByUrl]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
+    if (sourceFilter === 'stores') {
+      return storeUnifiedMaterials;
+    }
+
     const matches: UnifiedSearchMaterial[] = [];
 
     for (const item of allUnifiedMaterials) {
@@ -213,8 +364,14 @@ export function IngredientQuickSearchModal({
       }
     }
 
+    if (sourceFilter === 'all' && q.length >= 2 && storeUnifiedMaterials.length > 0) {
+      for (const stItem of storeUnifiedMaterials) {
+        matches.push(stItem);
+      }
+    }
+
     return matches;
-  }, [allUnifiedMaterials, query, sourceFilter, language]);
+  }, [allUnifiedMaterials, storeUnifiedMaterials, query, sourceFilter, language]);
 
   useEffect(() => {
     if (filtered.length === 0) {
@@ -225,6 +382,38 @@ export function IngredientQuickSearchModal({
   }, [filtered.length, activeIndex]);
 
   const activeItem = filtered[activeIndex] || null;
+
+  // Auto-load full store product details when highlighting a store item
+  useEffect(() => {
+    if (!open || !activeItem || activeItem.source !== 'store' || !activeItem.storeMeta) return;
+    const url = activeItem.storeMeta.product.url;
+    if (!url || storeDetailsByUrl[url]) return;
+
+    const controller = new AbortController();
+    setLoadingDetailUrl(url);
+    void fetchStoreProductDetails(url, controller.signal)
+      .then((details) => {
+        if (!details || controller.signal.aborted) return;
+        setStoreDetailsByUrl((prev) => ({ ...prev, [url]: details }));
+      })
+      .catch(() => {
+        // ignore abort
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoadingDetailUrl((cur) => (cur === url ? null : cur));
+        }
+      });
+
+    return () => controller.abort();
+  }, [open, activeItem, storeDetailsByUrl]);
+
+  // Reset per-item store search when active item changes
+  useEffect(() => {
+    setItemStoreMatches([]);
+    setItemStoreLoading(false);
+    setEnrichedItemFeedback(null);
+  }, [activeItem?.uid]);
 
   useEffect(() => {
     if (!open) return;
@@ -237,6 +426,54 @@ export function IngredientQuickSearchModal({
   const toIngredientObject = (item: UnifiedSearchMaterial): Ingredient => {
     if (item.studioIngredient) return item.studioIngredient;
     const p = item.passport;
+    const parsedDil = parseDilutionFromName(item.name);
+
+    if (item.source === 'store' && item.storeMeta) {
+      const { storeName, platform, product, details } = item.storeMeta;
+      const packs = details && details.packs.length > 0 ? details.packs : product.packs;
+      const preferredPack = pickPreferredRfPack(packs);
+      const packUnit: MeasurementUnit =
+        details?.packUnit || (platform === 'parfclub' ? 'г' : 'мл');
+      const resolvedStd = resolveIfraStandard({
+        name: item.name,
+        inciOrCas: item.inciOrCas,
+      });
+
+      return {
+        id: generateId('ing'),
+        name: details?.title || item.name,
+        inciOrCas: details?.cas || item.inciOrCas,
+        synonyms: details?.synonyms || p.synonyms,
+        family: p.family,
+        tier: details?.tier || p.tier,
+        origin: details?.origin || p.origin,
+        status: 'wishlist',
+        dilutionPercent: parsedDil ? parsedDil.dilutionPercent : 100,
+        ...(parsedDil?.solventNote ? { solventNote: parsedDil.solventNote } : {}),
+        unit: preferredPack ? packUnit : 'г',
+        quantityGrams: preferredPack ? preferredPack.quantity : 10,
+        remainingGrams: preferredPack ? preferredPack.quantity : 10,
+        priceTotal: preferredPack
+          ? preferredPack.price
+          : details?.minPrice || product.minPrice || 0,
+        longevityLabel: details?.longevityLabel || `${p.substantivityHours} ч`,
+        sillage: p.odorImpact >= 220 ? 'strong' : p.odorImpact <= 80 ? 'intimate' : 'moderate',
+        odorImpact: p.odorImpact,
+        substantivityHours: details?.substantivityHours || p.substantivityHours,
+        averageUsePercent: details?.recommendedUse || p.averageUsePercent,
+        scentBreakdown: p.scentBreakdown,
+        ifraLimitPercent:
+          details?.ifraLimitPercent ?? resolvedStd?.category4LimitPercent ?? p.ifraLimitPercent,
+        supplier: storeName,
+        purchaseUrl: product.url,
+        olfactoryNotes:
+          (details ? buildStoreOlfactoryNotes(details) : '') ||
+          p.scentDescription ||
+          p.scentBreakdown.map((f) => `${f.facet} (${f.percent}%)`).join(', '),
+        createdAt: todayIsoDate(),
+      };
+    }
+
     return {
       id: generateId('ing'),
       name: item.name,
@@ -246,7 +483,8 @@ export function IngredientQuickSearchModal({
       tier: p.tier,
       origin: p.origin,
       status: 'wishlist',
-      dilutionPercent: 100,
+      dilutionPercent: parsedDil ? parsedDil.dilutionPercent : 100,
+      ...(parsedDil?.solventNote ? { solventNote: parsedDil.solventNote } : {}),
       unit: 'г',
       quantityGrams: 10,
       remainingGrams: 10,
@@ -263,6 +501,115 @@ export function IngredientQuickSearchModal({
         p.scentBreakdown.map((f) => `${f.facet} (${f.percent}%)`).join(', '),
       createdAt: todayIsoDate(),
     };
+  };
+
+  const handleSearchStoresForActiveItem = async () => {
+    if (!activeItem || enabledStores.length === 0) return;
+    setItemStoreLoading(true);
+    try {
+      const entries = await searchAllSupplierStores(
+        activeItem.name,
+        activeItem.inciOrCas || '',
+        enabledStores,
+        undefined,
+        false
+      );
+      setItemStoreMatches(entries);
+    } finally {
+      setItemStoreLoading(false);
+    }
+  };
+
+  const handleEnrichActiveItemFromStore = async (
+    entry: MultiStoreSearchEntry,
+    product: RfShopProductMatch
+  ) => {
+    if (!activeItem) return;
+    setLoadingDetailUrl(product.url);
+    try {
+      const details =
+        storeDetailsByUrl[product.url] || (await fetchStoreProductDetails(product.url));
+      if (details) {
+        setStoreDetailsByUrl((prev) => ({ ...prev, [product.url]: details }));
+      }
+      const storeNotes = details ? buildStoreOlfactoryNotes(details) : '';
+      const resolvedStd = resolveIfraStandard({
+        name: details?.title || product.title || activeItem.name,
+        inciOrCas: details?.cas || product.cas || activeItem.inciOrCas,
+      });
+      const packs = details && details.packs.length > 0 ? details.packs : product.packs;
+      const preferredPack = pickPreferredRfPack(packs);
+      const packUnit: MeasurementUnit =
+        details?.packUnit || (entry.platform === 'parfclub' ? 'г' : 'мл');
+
+      if (activeItem.studioIngredient && onUpdateStudioIngredient) {
+        const cur = activeItem.studioIngredient;
+        const nextNotes = cur.olfactoryNotes?.trim()
+          ? storeNotes && !cur.olfactoryNotes.includes(storeNotes.slice(0, 30))
+            ? `${cur.olfactoryNotes.trim()}\n\n[${entry.storeName}]: ${storeNotes}`
+            : cur.olfactoryNotes
+          : storeNotes || cur.olfactoryNotes;
+
+        const updated: Ingredient = {
+          ...cur,
+          inciOrCas: cur.inciOrCas?.trim() ? cur.inciOrCas : details?.cas || product.cas || cur.inciOrCas,
+          tier: details?.tier || cur.tier,
+          origin: details?.origin || cur.origin,
+          family: details?.description
+            ? inferMaterialOlfactoryFamily(cur.name, details.description, cur.family)
+            : cur.family,
+          longevityLabel:
+            !cur.longevityLabel?.trim() && details?.longevityLabel
+              ? details.longevityLabel
+              : cur.longevityLabel,
+          substantivityHours: cur.substantivityHours ?? details?.substantivityHours,
+          averageUsePercent: cur.averageUsePercent || details?.recommendedUse,
+          ifraLimitPercent:
+            cur.ifraLimitPercent ?? details?.ifraLimitPercent ?? resolvedStd?.category4LimitPercent,
+          supplier: cur.supplier?.trim() ? cur.supplier : entry.storeName,
+          purchaseUrl: cur.purchaseUrl?.trim() ? cur.purchaseUrl : product.url,
+          priceTotal:
+            cur.priceTotal > 0
+              ? cur.priceTotal
+              : preferredPack?.price || details?.minPrice || product.minPrice || 0,
+          quantityGrams:
+            cur.priceTotal === 0 && preferredPack ? preferredPack.quantity : cur.quantityGrams,
+          unit: cur.priceTotal === 0 && preferredPack ? packUnit : cur.unit,
+          olfactoryNotes: nextNotes,
+        };
+        onUpdateStudioIngredient(updated);
+        setEnrichedItemFeedback(entry.storeName);
+        return;
+      }
+
+      if (onAddMaterialToCatalog) {
+        const baseObj = toIngredientObject(activeItem);
+        const merged: Ingredient = {
+          ...baseObj,
+          inciOrCas: baseObj.inciOrCas || details?.cas || product.cas,
+          tier: details?.tier || baseObj.tier,
+          origin: details?.origin || baseObj.origin,
+          family: details?.description
+            ? inferMaterialOlfactoryFamily(baseObj.name, details.description, baseObj.family)
+            : baseObj.family,
+          longevityLabel: details?.longevityLabel || baseObj.longevityLabel,
+          substantivityHours: details?.substantivityHours ?? baseObj.substantivityHours,
+          averageUsePercent: details?.recommendedUse || baseObj.averageUsePercent,
+          ifraLimitPercent:
+            baseObj.ifraLimitPercent ?? details?.ifraLimitPercent ?? resolvedStd?.category4LimitPercent,
+          supplier: entry.storeName,
+          purchaseUrl: product.url,
+          priceTotal: preferredPack?.price || details?.minPrice || product.minPrice || baseObj.priceTotal,
+          quantityGrams: preferredPack ? preferredPack.quantity : baseObj.quantityGrams,
+          unit: preferredPack ? packUnit : baseObj.unit,
+          olfactoryNotes: storeNotes || baseObj.olfactoryNotes,
+        };
+        onAddMaterialToCatalog(merged);
+        setEnrichedItemFeedback(entry.storeName);
+      }
+    } finally {
+      setLoadingDetailUrl((cur) => (cur === product.url ? null : cur));
+    }
   };
 
   useEffect(() => {
@@ -346,6 +693,16 @@ export function IngredientQuickSearchModal({
         it: `Enciclopedia (${library.length})`,
         es: `Biblioteca (${library.length})`,
         de: `Bibliothek (${library.length})`,
+      }),
+    },
+    {
+      key: 'stores',
+      label: tr(language, {
+        ru: `Магазины (${storeUnifiedMaterials.length})`,
+        en: `Stores (${storeUnifiedMaterials.length})`,
+        it: `Negozi (${storeUnifiedMaterials.length})`,
+        es: `Tiendas (${storeUnifiedMaterials.length})`,
+        de: `Shops (${storeUnifiedMaterials.length})`,
       }),
     },
   ];
@@ -468,33 +825,80 @@ export function IngredientQuickSearchModal({
           <div className="md:col-span-7 overflow-y-auto max-h-[44vh] md:max-h-[60vh] divide-y divide-[#EDEBE9]">
             {filtered.length === 0 ? (
               <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-                <FlaskConical className="h-7 w-7 text-[#8A8886]" />
-                <p className="mt-3 text-sm font-semibold text-[#181917]">
-                  {tr(language, {
-                    ru: 'Подходящие материалы не найдены',
-                    en: 'No matching perfumery materials',
-                    it: 'Nessun materiale corrispondente',
-                    es: 'No hay materiales coincidentes',
-                    de: 'Keine passenden Rohstoffe gefunden',
-                  })}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery('');
-                    setSourceFilter('all');
-                    inputRef.current?.focus();
-                  }}
-                  className="mt-4 rounded-lg border border-[#D2D0CE] bg-white px-3.5 py-1.5 text-xs font-medium text-[#181917] hover:bg-[#F3F2F1]"
-                >
-                  {tr(language, {
-                    ru: 'Сбросить поиск',
-                    en: 'Reset search',
-                    it: 'Ripristina ricerca',
-                    es: 'Restablecer búsqueda',
-                    de: 'Suche zurücksetzen',
-                  })}
-                </button>
+                {storeSearchLoading ? (
+                  <>
+                    <Loader2 className="h-7 w-7 animate-spin text-[var(--theme-accent)]" />
+                    <p className="mt-3 text-sm font-medium text-[#181917]">
+                      {tr(language, {
+                        ru: 'Поиск в магазинах базы...',
+                        en: 'Searching store database...',
+                        it: 'Ricerca nei negozi...',
+                        es: 'Buscando en tiendas...',
+                        de: 'Suche in Shops...',
+                      })}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <FlaskConical className="h-7 w-7 text-[#8A8886]" />
+                    <p className="mt-3 text-sm font-semibold text-[#181917]">
+                      {tr(language, {
+                        ru:
+                          sourceFilter === 'stores' && query.trim().length < 2
+                            ? 'Введите название или CAS (минимум 2 символа) для поиска по магазинам'
+                            : 'Подходящие материалы не найдены',
+                        en:
+                          sourceFilter === 'stores' && query.trim().length < 2
+                            ? 'Type at least 2 characters to search stores'
+                            : 'No matching perfumery materials',
+                        it: 'Nessun materiale corrispondente',
+                        es: 'No hay materiales coincidentes',
+                        de: 'Keine passenden Rohstoffe gefunden',
+                      })}
+                    </p>
+                    {storeSearchEntries.some((e) => e.status === 'offline') && (
+                      <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-[#B91C1C]">
+                        {storeSearchEntries
+                          .filter((e) => e.status === 'offline')
+                          .map((off) => (
+                            <span
+                              key={off.storeId}
+                              className="inline-flex items-center gap-1 rounded border border-[#FECACA] bg-[#FEF2F2] px-2 py-0.5"
+                            >
+                              <WifiOff className="h-3 w-3" />
+                              <span>
+                                {off.storeName}:{' '}
+                                {tr(language, {
+                                  ru: 'Нет соединения с магазином',
+                                  en: 'No connection to store',
+                                  it: 'Nessuna connessione',
+                                  es: 'Sin conexión',
+                                  de: 'Keine Verbindung',
+                                })}
+                              </span>
+                            </span>
+                          ))}
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuery('');
+                        setSourceFilter('all');
+                        inputRef.current?.focus();
+                      }}
+                      className="mt-4 rounded-lg border border-[#D2D0CE] bg-white px-3.5 py-1.5 text-xs font-medium text-[#181917] hover:bg-[#F3F2F1]"
+                    >
+                      {tr(language, {
+                        ru: 'Сбросить поиск',
+                        en: 'Reset search',
+                        it: 'Ripristina ricerca',
+                        es: 'Restablecer búsqueda',
+                        de: 'Suche zurücksetzen',
+                      })}
+                    </button>
+                  </>
+                )}
               </div>
             ) : (
               filtered.map((item, index) => {
@@ -503,6 +907,8 @@ export function IngredientQuickSearchModal({
                 const p = item.passport;
                 const unitPrice =
                   ing && ing.quantityGrams > 0 ? ing.priceTotal / ing.quantityGrams : 0;
+                const storePrice =
+                  item.storeMeta?.details?.minPrice || item.storeMeta?.product.minPrice || 0;
 
                 return (
                   <button
@@ -540,7 +946,9 @@ export function IngredientQuickSearchModal({
                               ? 'bg-[#E6F4EA] text-[#137333]'
                               : item.source === 'fraterworks'
                                 ? 'bg-[#FEF3C7] text-[#B45309]'
-                                : 'bg-[#F1F1EE] text-[#575955]'
+                                : item.source === 'store'
+                                  ? 'bg-[#E0F2FE] text-[#0369A1]'
+                                  : 'bg-[#F1F1EE] text-[#575955]'
                           }`}
                         >
                           {item.source === 'studio'
@@ -549,13 +957,15 @@ export function IngredientQuickSearchModal({
                               : 'Studio'
                             : item.source === 'fraterworks'
                               ? 'Fraterworks'
-                              : tr(language, {
-                                  ru: 'Библиотека',
-                                  en: 'Library',
-                                  it: 'Libreria',
-                                  es: 'Biblioteca',
-                                  de: 'Bibliothek',
-                                })}
+                              : item.source === 'store'
+                                ? item.storeMeta?.storeName || 'Магазин'
+                                : tr(language, {
+                                    ru: 'Библиотека',
+                                    en: 'Library',
+                                    it: 'Libreria',
+                                    es: 'Biblioteca',
+                                    de: 'Bibliothek',
+                                  })}
                         </span>
                       </div>
 
@@ -583,15 +993,54 @@ export function IngredientQuickSearchModal({
                     </div>
 
                     <div className="shrink-0 text-right font-mono tabular-nums">
-                      <div className="text-xs font-semibold text-[#181917]">
-                        {tr(language, { ru: 'Импакт', en: 'Impact', it: 'Impatto', es: 'Impacto', de: 'Impact' })} {p.odorImpact}
-                      </div>
-                      <div className="text-[11px] text-[#605E5C]">
-                        ~{p.substantivityHours}h ·{' '}
-                        {ing && unitPrice > 0
-                          ? `${formatCurrencyDecimal(unitPrice, language, currency)}/${formatUnit(ing.unit, language)}`
-                          : getNoteTierLabel(p.tier, language)}
-                      </div>
+                      {item.source === 'store' ? (
+                        <>
+                          <div className="text-xs font-semibold text-[#181917]">
+                            {storePrice > 0
+                              ? `${storePrice.toLocaleString('ru-RU')} ${currencySymbol}`
+                              : tr(language, {
+                                  ru: 'Магазин',
+                                  en: 'Store',
+                                  it: 'Negozio',
+                                  es: 'Tienda',
+                                  de: 'Shop',
+                                })}
+                          </div>
+                          <div className="text-[11px] text-[#605E5C]">
+                            {item.storeMeta?.details?.packs.length
+                              ? `${item.storeMeta.details.packs.length} фас.`
+                              : item.storeMeta?.product.packs.length
+                                ? `${item.storeMeta.product.packs.length} фас.`
+                                : item.storeMeta?.product.inStock
+                                  ? tr(language, {
+                                      ru: 'В наличии',
+                                      en: 'In stock',
+                                      it: 'Disponibile',
+                                      es: 'En stock',
+                                      de: 'Vorrätig',
+                                    })
+                                  : tr(language, {
+                                      ru: 'Нет в наличии',
+                                      en: 'Out of stock',
+                                      it: 'Esaurito',
+                                      es: 'Agotado',
+                                      de: 'Nicht vorrätig',
+                                    })}
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div className="text-xs font-semibold text-[#181917]">
+                            {tr(language, { ru: 'Импакт', en: 'Impact', it: 'Impatto', es: 'Impacto', de: 'Impact' })} {p.odorImpact}
+                          </div>
+                          <div className="text-[11px] text-[#605E5C]">
+                            ~{p.substantivityHours}h ·{' '}
+                            {ing && unitPrice > 0
+                              ? `${formatCurrencyDecimal(unitPrice, language, currency)}/${formatUnit(ing.unit, language)}`
+                              : getNoteTierLabel(p.tier, language)}
+                          </div>
+                        </>
+                      )}
                     </div>
                   </button>
                 );
@@ -777,10 +1226,251 @@ export function IngredientQuickSearchModal({
                     </div>
                   </div>
 
-                  {activeItem.passport.scentDescription && (
-                    <p className="text-xs leading-relaxed text-[#323130]">
+                  {activeItem.source === 'store' && activeItem.storeMeta && (
+                    <div className="rounded-lg border border-[#E1DFDD] bg-white p-2.5 space-y-2">
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-[#181917]">
+                          <Store className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
+                          <span>{activeItem.storeMeta.storeName}</span>
+                        </span>
+                        {toSafeHttpUrl(activeItem.storeMeta.product.url) && (
+                          <a
+                            href={toSafeHttpUrl(activeItem.storeMeta.product.url)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--theme-accent)] hover:underline"
+                          >
+                            <span>
+                              {tr(language, {
+                                ru: 'Открыть товар',
+                                en: 'Open product',
+                                it: 'Apri prodotto',
+                                es: 'Abrir producto',
+                                de: 'Produkt öffnen',
+                              })}
+                            </span>
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
+                      </div>
+
+                      {loadingDetailUrl === activeItem.storeMeta.product.url && (
+                        <div className="inline-flex items-center gap-1.5 text-[11px] text-[var(--theme-accent)]">
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                          <span>
+                            {tr(language, {
+                              ru: 'Загрузка характеристик из магазина...',
+                              en: 'Loading store details...',
+                              it: 'Caricamento dettagli...',
+                              es: 'Cargando detalles...',
+                              de: 'Shop-Details werden geladen...',
+                            })}
+                          </span>
+                        </div>
+                      )}
+
+                      {(() => {
+                        const details = activeItem.storeMeta.details;
+                        const packs =
+                          details && details.packs.length > 0
+                            ? details.packs
+                            : activeItem.storeMeta.product.packs;
+                        const packUnit =
+                          details?.packUnit ||
+                          (activeItem.storeMeta.platform === 'parfclub' ? 'г' : 'мл');
+                        const inStockPacks = packs.filter((p) => p.inStock);
+                        if (inStockPacks.length === 0) return null;
+                        return (
+                          <div className="flex flex-wrap gap-1.5">
+                            {inStockPacks.map((pk) => (
+                              <span
+                                key={pk.id || pk.sizeLabel}
+                                className="inline-flex items-center gap-1 rounded border border-[#E4E4E0] bg-[#FAF9F8] px-2 py-0.5 font-mono text-[11px] text-[#181917] tabular-nums"
+                              >
+                                <span>
+                                  {pk.sizeLabel} {formatUnit(packUnit, language)}
+                                </span>
+                                <span className="opacity-50">·</span>
+                                <span>
+                                  {pk.price.toLocaleString('ru-RU')} {currencySymbol}
+                                </span>
+                              </span>
+                            ))}
+                          </div>
+                        );
+                      })()}
+                    </div>
+                  )}
+
+                  {activeItem.passport.scentDescription ? (
+                    <p className="text-xs leading-relaxed text-[#323130] whitespace-pre-line">
                       {activeItem.passport.scentDescription}
                     </p>
+                  ) : (
+                    <p className="text-xs text-[#797775] italic">
+                      {tr(language, {
+                        ru: 'Описание в библиотеке отсутствует — вы можете подгрузить его из магазинов базы ниже.',
+                        en: 'No description in library — load details from database stores below.',
+                        it: 'Nessuna descrizione in libreria — carica dai negozi qui sotto.',
+                        es: 'Sin descripción en biblioteca — carga desde las tiendas abajo.',
+                        de: 'Keine Bibliotheksbeschreibung — unten aus Shops laden.',
+                      })}
+                    </p>
+                  )}
+
+                  {activeItem.source !== 'store' && enabledStores.length > 0 && (
+                    <div className="rounded-lg border border-[#E1DFDD] bg-white p-2.5 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#575955]">
+                          <Store className="h-3 w-3 text-[var(--theme-accent)]" />
+                          <span>
+                            {tr(language, {
+                              ru: 'Данные из магазинов базы',
+                              en: 'Store database info',
+                              it: 'Info dai negozi',
+                              es: 'Info de tiendas',
+                              de: 'Shop-Daten',
+                            })}
+                          </span>
+                        </span>
+                        <button
+                          type="button"
+                          disabled={itemStoreLoading}
+                          onClick={handleSearchStoresForActiveItem}
+                          className="inline-flex items-center gap-1 rounded border border-[#E4E4E0] bg-[#FAF9F8] px-2 py-0.5 text-[11px] font-medium text-[#323130] hover:border-[var(--theme-accent)]/60 hover:text-[var(--theme-accent)] disabled:opacity-50"
+                        >
+                          {itemStoreLoading ? (
+                            <Loader2 className="h-3 w-3 animate-spin text-[var(--theme-accent)]" />
+                          ) : (
+                            <Search className="h-3 w-3 text-[var(--theme-accent)]" />
+                          )}
+                          <span>
+                            {itemStoreMatches.length > 0
+                              ? tr(language, {
+                                  ru: 'Обновить',
+                                  en: 'Refresh',
+                                  it: 'Aggiorna',
+                                  es: 'Actualizar',
+                                  de: 'Aktualisieren',
+                                })
+                              : tr(language, {
+                                  ru: 'Найти в магазинах',
+                                  en: 'Find in stores',
+                                  it: 'Cerca nei negozi',
+                                  es: 'Buscar en tiendas',
+                                  de: 'In Shops suchen',
+                                })}
+                          </span>
+                        </button>
+                      </div>
+
+                      {enrichedItemFeedback && (
+                        <div className="inline-flex items-center gap-1 text-[11px] font-medium text-[#107C41]">
+                          <Check className="h-3.5 w-3.5" />
+                          <span>
+                            {tr(language, {
+                              ru: `Информация из «${enrichedItemFeedback}» добавлена!`,
+                              en: `Details from "${enrichedItemFeedback}" added!`,
+                              it: `Dettagli da "${enrichedItemFeedback}" aggiunti!`,
+                              es: `¡Información de "${enrichedItemFeedback}" añadida!`,
+                              de: `Infos von „${enrichedItemFeedback}“ hinzugefügt!`,
+                            })}
+                          </span>
+                        </div>
+                      )}
+
+                      {itemStoreMatches.length > 0 && (
+                        <div className="space-y-1.5">
+                          {itemStoreMatches.map((entry) => {
+                            const bestProd =
+                              entry.status === 'found' && entry.results.length > 0
+                                ? pickBestRfShopMatch(
+                                    entry.results,
+                                    activeItem.name,
+                                    activeItem.inciOrCas
+                                  ) || entry.results[0]
+                                : null;
+                            const isLoadingThis = Boolean(
+                              bestProd?.url && loadingDetailUrl === bestProd.url
+                            );
+                            return (
+                              <div
+                                key={entry.storeId}
+                                className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#EDEBE9] bg-[#FAF9F8] px-2 py-1.5 text-[11px]"
+                              >
+                                <div className="min-w-0 flex-1">
+                                  <span className="font-semibold text-[#181917]">
+                                    {entry.storeName}
+                                  </span>
+                                  {entry.status === 'offline' ? (
+                                    <span className="ml-1.5 text-[#B91C1C]">
+                                      ·{' '}
+                                      {tr(language, {
+                                        ru: 'Нет соединения с магазином',
+                                        en: 'No connection',
+                                        it: 'Nessuna connessione',
+                                        es: 'Sin conexión',
+                                        de: 'Keine Verbindung',
+                                      })}
+                                    </span>
+                                  ) : entry.status === 'not_found' ? (
+                                    <span className="ml-1.5 text-[#797775]">
+                                      ·{' '}
+                                      {tr(language, {
+                                        ru: 'Не найден',
+                                        en: 'Not found',
+                                        it: 'Non trovato',
+                                        es: 'No encontrado',
+                                        de: 'Nicht gefunden',
+                                      })}
+                                    </span>
+                                  ) : bestProd ? (
+                                    <span className="ml-1.5 text-[#575955] truncate">
+                                      · {bestProd.title}
+                                      {bestProd.minPrice > 0
+                                        ? ` (${bestProd.minPrice} ${currencySymbol})`
+                                        : ''}
+                                    </span>
+                                  ) : null}
+                                </div>
+
+                                {bestProd &&
+                                  ((activeItem.studioIngredient && onUpdateStudioIngredient) ||
+                                    (!activeItem.studioIngredient && onAddMaterialToCatalog)) && (
+                                    <button
+                                      type="button"
+                                      disabled={isLoadingThis}
+                                      onClick={() => handleEnrichActiveItemFromStore(entry, bestProd)}
+                                      className="inline-flex items-center gap-1 rounded border border-[var(--theme-accent)] bg-white px-2 py-0.5 text-[10px] font-medium text-[var(--theme-accent)] hover:bg-[var(--theme-accent-soft)] disabled:opacity-50"
+                                    >
+                                      {isLoadingThis && (
+                                        <Loader2 className="h-3 w-3 animate-spin" />
+                                      )}
+                                      <span>
+                                        {activeItem.studioIngredient
+                                          ? tr(language, {
+                                              ru: 'Добавить инфо',
+                                              en: 'Add info',
+                                              it: 'Aggiungi info',
+                                              es: 'Añadir info',
+                                              de: 'Infos hinzufügen',
+                                            })
+                                          : tr(language, {
+                                              ru: 'Сохранить с инфо',
+                                              en: 'Save with info',
+                                              it: 'Salva con info',
+                                              es: 'Guardar con info',
+                                              de: 'Mit Infos speichern',
+                                            })}
+                                      </span>
+                                    </button>
+                                  )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
                   )}
 
                   {(() => {
@@ -884,7 +1574,7 @@ export function IngredientQuickSearchModal({
                         })}
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <select
+                        <UnifiedSelect
                           value={targetProjectId}
                           onChange={(e) => setTargetProjectId(e.target.value)}
                           className="min-w-0 flex-1 rounded-lg border border-[#D2D0CE] bg-white px-2.5 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
@@ -894,7 +1584,7 @@ export function IngredientQuickSearchModal({
                               {p.code} · {p.title}
                             </option>
                           ))}
-                        </select>
+                        </UnifiedSelect>
                         <input
                           type="number"
                           min={0}

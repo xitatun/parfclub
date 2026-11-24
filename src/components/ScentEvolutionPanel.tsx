@@ -22,6 +22,7 @@ import {
 import { tr } from '../data/i18n';
 import type { AppLanguage, JournalEntry, ScentEvolutionPoint } from '../types/perfume';
 import { generateId } from '../utils/storage';
+import { UnifiedSelect } from './UnifiedSelect';
 
 export const NOTE_EVOLUTION_COLORS = {
   top: '#D97706',
@@ -691,7 +692,7 @@ export function ScentEvolutionVisualizer({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <select
+          <UnifiedSelect
             value={activeEntry?.id || ''}
             onChange={(e) => {
               onSelectEntry(e.target.value);
@@ -723,12 +724,12 @@ export function ScentEvolutionVisualizer({
                 </option>
               );
             })}
-          </select>
+          </UnifiedSelect>
 
           {entriesWithEvolution.length > 1 && activeEntry?.scentEvolution?.length ? (
             <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E0] bg-[#FAFBF9] px-2 py-1">
               <GitCompareArrows className="h-3.5 w-3.5 text-[#6B6D68]" />
-              <select
+              <UnifiedSelect
                 value={compareEntryId}
                 onChange={(e) => setCompareEntryId(e.target.value)}
                 aria-label={tr(language, {
@@ -756,7 +757,7 @@ export function ScentEvolutionVisualizer({
                       {e.date} · {e.trialLabel}
                     </option>
                   ))}
-              </select>
+              </UnifiedSelect>
             </div>
           ) : null}
 

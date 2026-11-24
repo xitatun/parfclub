@@ -1,10 +1,10 @@
 import {
   Check,
   FlaskConical,
+  Lightbulb,
   Plus,
   Search,
   ShoppingCart,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -24,10 +24,11 @@ import type {
   ProjectEstimateItem,
   ProjectTab,
 } from '../types/perfume';
-import { formatGrams } from '../utils/calculations';
+import { formatGrams, getIngredientCostPerGram } from '../utils/calculations';
 import {
   buildAdHocNoteSuggestions,
   buildProjectSuggestedNoteGroups,
+  computeSuggestedWeightGrams,
   ExtractedNoteGroup,
   isSuggestionInFormula,
   SuggestedIngredientItem,
@@ -65,6 +66,7 @@ interface SuggestedComponentsModalProps {
   onApplyAllDosages?: (updates: Array<{ id: string; weightGrams: number }>) => void;
   onAddToCart?: (payload: CartAddPayload) => void;
   onOpenProjectTab?: (tab: ProjectTab) => void;
+  initialSelectedNoteLabel?: string | null;
 }
 
 export function SuggestedComponentsModal({
@@ -80,18 +82,36 @@ export function SuggestedComponentsModal({
   onAddComponentToFormula,
   onAddToCart,
   onOpenProjectTab,
+  initialSelectedNoteLabel = null,
 }: SuggestedComponentsModalProps) {
   const [customNoteQuery, setCustomNoteQuery] = useState('');
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
+  const [stockFilter, setStockFilter] = useState<'all' | 'in_stock'>('all');
 
   const noteGroups = useMemo<ExtractedNoteGroup[]>(() => {
+    if (!open) return [];
     const baseGroups = buildProjectSuggestedNoteGroups(project, ingredients, library, language);
     const adHoc = buildAdHocNoteSuggestions(customNoteQuery, ingredients, library, language);
     if (adHoc) {
       return [adHoc, ...baseGroups.filter((g) => g.label.toLowerCase() !== adHoc.label.toLowerCase())];
     }
     return baseGroups;
-  }, [project, ingredients, library, language, customNoteQuery]);
+  }, [open, project, ingredients, library, language, customNoteQuery]);
+
+  useEffect(() => {
+    if (!open) return;
+    if (initialSelectedNoteLabel) {
+      const targetLower = initialSelectedNoteLabel.trim().toLowerCase();
+      const matched = noteGroups.find(
+        (g) => g.label.toLowerCase() === targetLower || g.label.toLowerCase().includes(targetLower)
+      );
+      if (matched) {
+        setSelectedNoteId(matched.id);
+        return;
+      }
+      setCustomNoteQuery(initialSelectedNoteLabel);
+    }
+  }, [open, initialSelectedNoteLabel]);
 
   useEffect(() => {
     if (!open) return;
@@ -111,9 +131,17 @@ export function SuggestedComponentsModal({
     return () => window.removeEventListener('keydown', handleEsc);
   }, [open, onClose]);
 
-  if (!open) return null;
-
   const activeGroup = noteGroups.find((g) => g.id === selectedNoteId) || noteGroups[0] || null;
+
+  const displayedSuggestions = useMemo(() => {
+    if (!activeGroup) return [];
+    return activeGroup.suggestions.filter((item) => {
+      if (stockFilter === 'in_stock' && !item.isInStock) return false;
+      return true;
+    });
+  }, [activeGroup, stockFilter]);
+
+  if (!open) return null;
 
   const isInCart = (item: SuggestedIngredientItem): boolean => {
     const nameLower = item.name.trim().toLowerCase();
@@ -128,10 +156,9 @@ export function SuggestedComponentsModal({
   };
 
   const handleAddSuggestionToFormula = (item: SuggestedIngredientItem) => {
-    const unitCost =
-      item.stockIngredient && item.stockIngredient.quantityGrams > 0
-        ? item.stockIngredient.priceTotal / item.stockIngredient.quantityGrams
-        : 0;
+    const unitCost = item.stockIngredient
+      ? getIngredientCostPerGram(item.stockIngredient)
+      : 0;
 
     onAddComponentToFormula({
       id: generateId('fc'),
@@ -142,21 +169,24 @@ export function SuggestedComponentsModal({
       dilutionPercent: item.stockIngredient
         ? Math.min(100, Math.max(0.01, item.stockIngredient.dilutionPercent || 100))
         : 100,
-      weightGrams: 0.5,
+      weightGrams: computeSuggestedWeightGrams(item, effectiveConcGrams),
       costPerGram: Number(unitCost.toFixed(2)),
       odorImpact: item.odorImpact,
       substantivityHours: item.substantivityHours,
       scentBreakdown: item.scentBreakdown,
-      note: item.reason ? item.reason.slice(0, 80) : undefined,
+      note: activeGroup
+        ? `${activeGroup.label}${item.reason ? ` — ${item.reason}` : ''}`.slice(0, 90)
+        : item.reason
+          ? item.reason.slice(0, 80)
+          : undefined,
     });
   };
 
   const handleAddSuggestionToCart = (item: SuggestedIngredientItem) => {
     if (!onAddToCart) return;
-    const unitCost =
-      item.stockIngredient && item.stockIngredient.quantityGrams > 0
-        ? item.stockIngredient.priceTotal / item.stockIngredient.quantityGrams
-        : 0;
+    const unitCost = item.stockIngredient
+      ? getIngredientCostPerGram(item.stockIngredient)
+      : 0;
 
     onAddToCart({
       name: item.name,
@@ -166,7 +196,7 @@ export function SuggestedComponentsModal({
       tier: item.tier,
       origin: item.origin,
       dilutionPercent: item.stockIngredient?.dilutionPercent ?? 100,
-      requiredGrams: 5,
+      requiredGrams: Math.max(5, Math.ceil(computeSuggestedWeightGrams(item, effectiveConcGrams) * 2)),
       costPerGram: unitCost,
       olfactoryNotes: item.reason,
       odorImpact: item.odorImpact,
@@ -205,7 +235,7 @@ export function SuggestedComponentsModal({
         <div className="flex items-center justify-between gap-3 border-b border-[#E4E4E0] bg-[#FAF9F8] px-5 py-3.5 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--theme-accent-soft)] text-[var(--theme-accent)] shrink-0">
-              <Sparkles className="h-4 w-4" />
+              <Lightbulb className="h-4 w-4" />
             </div>
             <div className="min-w-0">
               <h2
@@ -213,11 +243,11 @@ export function SuggestedComponentsModal({
                 className="text-sm font-semibold text-[#181917] truncate"
               >
                 {tr(language, {
-                  ru: 'Предлагаемые компоненты по идее проекта',
-                  en: 'Suggested Components by Project Concept',
-                  it: 'Componenti suggeriti dal concept',
-                  es: 'Componentes sugeridos según la idea',
-                  de: 'Vorgeschlagene Rohstoffe zur Projektidee',
+                  ru: 'Нужные предлагаемые ингредиенты',
+                  en: 'Needed Suggested Ingredients',
+                  it: 'Ingredienti suggeriti necessari',
+                  es: 'Ingredientes sugeridos necesarios',
+                  de: 'Benötigte vorgeschlagene Rohstoffe',
                 })}
               </h2>
               <p className="text-[11px] text-[#605E5C] truncate">
@@ -233,25 +263,23 @@ export function SuggestedComponentsModal({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-lg p-1.5 text-[#797775] hover:bg-[#EDEBE9] hover:text-[#181917] transition-colors shrink-0"
-              aria-label={tr(language, {
-                ru: 'Закрыть',
-                en: 'Close',
-                it: 'Chiudi',
-                es: 'Cerrar',
-                de: 'Schließen',
-              })}
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1.5 text-[#797775] hover:bg-[#EDEBE9] hover:text-[#181917] transition-colors shrink-0"
+            aria-label={tr(language, {
+              ru: 'Закрыть',
+              en: 'Close',
+              it: 'Chiudi',
+              es: 'Cerrar',
+              de: 'Schließen',
+            })}
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
 
-        {/* Body: Two-Column Left = Нота, Right = Ингредиенты */}
+        {/* Body: Two-Column Left = Нота, Right = Ингредиенты и Аккорды */}
         <div className="grid flex-1 min-h-0 grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-[#E4E4E0]">
           {/* LEFT COLUMN: Нота */}
           <div className="md:col-span-4 flex flex-col min-h-0 bg-[#FAF9F8]/60">
@@ -275,11 +303,11 @@ export function SuggestedComponentsModal({
                   value={customNoteQuery}
                   onChange={(e) => setCustomNoteQuery(e.target.value)}
                   placeholder={tr(language, {
-                    ru: 'Проверить ноту (напр. порох)...',
-                    en: 'Lookup note (e.g. gunpowder)...',
-                    it: 'Cerca nota (es. polvere)...',
-                    es: 'Buscar nota (ej. pólvora)...',
-                    de: 'Note prüfen (z.B. Pulver)...',
+                    ru: 'Проверить ноту (напр. роза, инжир)...',
+                    en: 'Lookup note (e.g. rose, fig)...',
+                    it: 'Cerca nota (es. rosa, fico)...',
+                    es: 'Buscar nota (ej. rosa, higo)...',
+                    de: 'Note prüfen (z.B. Rose, Feige)...',
                   })}
                   className="w-full rounded border border-[#D2D0CE] bg-white py-1.5 pl-8 pr-7 text-xs text-[#181917] placeholder:text-[#8A8886] focus:border-[var(--theme-accent)] focus:outline-none"
                 />
@@ -352,11 +380,11 @@ export function SuggestedComponentsModal({
                 <div className="px-4 py-8 text-center space-y-3">
                   <p className="text-xs text-[#605E5C] leading-relaxed">
                     {tr(language, {
-                      ru: 'На вкладке «Главное» пока не расписаны идея или желаемые ноты (например: порох, гранат, кедр).',
-                      en: 'No idea or desired notes are listed on the Home tab yet (e.g. gunpowder, pomegranate, cedar).',
-                      it: 'Nessuna idea o nota desiderata inserita nella scheda Principale.',
-                      es: 'Aún no hay idea ni notas deseadas en la pestaña Principal.',
-                      de: 'Im Tab „Start“ wurden noch keine Idee oder Wunsch-Noten eingetragen.',
+                      ru: 'В проекте пока не указаны желаемые ноты или ноты в ольфакторной карте (например: бергамот, жасмин, кедр).',
+                      en: 'No desired notes or olfactory map notes are specified in this project yet (e.g. bergamot, jasmine, cedar).',
+                      it: 'Nessuna nota desiderata o nella mappa olfattiva è ancora stata inserita nel progetto.',
+                      es: 'Aún no hay notas deseadas ni notas del mapa olfativo en este proyecto.',
+                      de: 'Es sind noch keine Wunsch-Noten oder Duftkarten-Noten im Projekt eingetragen.',
                     })}
                   </p>
                   {onOpenProjectTab && (
@@ -386,7 +414,8 @@ export function SuggestedComponentsModal({
 
           {/* RIGHT COLUMN: Ингредиенты */}
           <div className="md:col-span-8 flex flex-col min-h-0 bg-white">
-            <div className="flex items-center justify-between gap-2 border-b border-[#E4E4E0] px-5 py-2.5 bg-[#FAF9F8]/40 shrink-0">
+            {/* Top Header Row */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E4E0] px-5 py-2.5 bg-[#FAF9F8]/40 shrink-0">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-[#605E5C]">
                   {tr(language, {
@@ -406,23 +435,63 @@ export function SuggestedComponentsModal({
                   </>
                 )}
               </div>
-              {activeGroup && (
-                <span className="text-[11px] font-mono text-[#787A74] tabular-nums shrink-0">
-                  {activeGroup.suggestions.length}{' '}
-                  {tr(language, {
-                    ru: 'позиций',
-                    en: 'matches',
-                    it: 'risultati',
-                    es: 'resultados',
-                    de: 'Treffer',
-                  })}
-                </span>
-              )}
+
+              <div className="flex items-center gap-2.5 shrink-0">
+                <div className="inline-flex items-center rounded-md bg-[#EEEEEC] p-0.5 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setStockFilter('all')}
+                    className={`rounded px-2 py-0.5 font-medium transition-colors whitespace-nowrap ${
+                      stockFilter === 'all'
+                        ? 'bg-white text-[#181917] shadow-2xs'
+                        : 'text-[#605E5C] hover:text-[#181917]'
+                    }`}
+                  >
+                    {tr(language, {
+                      ru: 'Все',
+                      en: 'All',
+                      it: 'Tutti',
+                      es: 'Todos',
+                      de: 'Alle',
+                    })}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStockFilter('in_stock')}
+                    className={`rounded px-2 py-0.5 font-medium transition-colors whitespace-nowrap ${
+                      stockFilter === 'in_stock'
+                        ? 'bg-white text-[#15803D] shadow-2xs'
+                        : 'text-[#605E5C] hover:text-[#181917]'
+                    }`}
+                  >
+                    {tr(language, {
+                      ru: 'На складе',
+                      en: 'In stock',
+                      it: 'In magazzino',
+                      es: 'En stock',
+                      de: 'Auf Lager',
+                    })}
+                  </button>
+                </div>
+                {activeGroup && (
+                  <span className="text-[11px] font-mono text-[#787A74] tabular-nums shrink-0">
+                    {displayedSuggestions.length}{' '}
+                    {tr(language, {
+                      ru: 'позиций',
+                      en: 'matches',
+                      it: 'risultati',
+                      es: 'resultados',
+                      de: 'Treffer',
+                    })}
+                  </span>
+                )}
+              </div>
             </div>
 
+            {/* List Body */}
             <div className="flex-1 overflow-y-auto divide-y divide-[#EDEBE9]">
-              {activeGroup && activeGroup.suggestions.length > 0 ? (
-                activeGroup.suggestions.map((item) => {
+              {activeGroup && displayedSuggestions.length > 0 ? (
+                displayedSuggestions.map((item) => {
                   const alreadyInFormula = isSuggestionInFormula(item, activeComponents);
                   const addedToCart = isInCart(item);
 
@@ -439,6 +508,25 @@ export function SuggestedComponentsModal({
                           />
                           <span className="text-xs font-semibold text-[#181917]">
                             {item.name}
+                          </span>
+                          <span className="rounded border border-[#E4E4E0] bg-[#FAF9F8] px-1.5 py-0.2 text-[10px] font-medium text-[#575955]">
+                            {item.origin === 'base'
+                              ? 'Base'
+                              : item.origin === 'natural'
+                                ? tr(language, {
+                                    ru: 'Эфир / Натур.',
+                                    en: 'EO / Natural',
+                                    it: 'OE / Naturale',
+                                    es: 'AE / Natural',
+                                    de: 'ÄÖ / Natur',
+                                  })
+                                : tr(language, {
+                                    ru: 'Молекула',
+                                    en: 'Molecule',
+                                    it: 'Molecola',
+                                    es: 'Molécula',
+                                    de: 'Molekül',
+                                  })}
                           </span>
                           {item.inciOrCas && (
                             <span className="font-mono text-[10.5px] text-[#787A74]">
@@ -502,9 +590,7 @@ export function SuggestedComponentsModal({
                       </div>
 
                       {/* Controls: + В формулу, В корзину */}
-                      <div className="flex flex-col items-end gap-1.5 shrink-0 sm:pl-3">
-                        <div className="flex items-center gap-2">
-
+                      <div className="flex items-center gap-2 shrink-0 sm:pl-3">
                         {!item.isInStock && onAddToCart && (
                           <button
                             type="button"
@@ -579,7 +665,6 @@ export function SuggestedComponentsModal({
                                 })}
                           </span>
                         </button>
-                        </div>
                       </div>
                     </div>
                   );
@@ -589,13 +674,21 @@ export function SuggestedComponentsModal({
                   <FlaskConical className="h-6 w-6 text-[#8B8D87]" />
                   <p className="text-xs font-medium text-[#3F413D]">
                     {activeGroup
-                      ? tr(language, {
-                          ru: `Для ноты «${activeGroup.label}» пока не найдено точных совпадений — попробуйте уточнить запрос слева.`,
-                          en: `No exact matches found for "${activeGroup.label}" — try refining the note keyword on the left.`,
-                          it: `Nessuna corrispondenza trovata per "${activeGroup.label}".`,
-                          es: `No se encontraron coincidencias para "${activeGroup.label}".`,
-                          de: `Keine direkten Treffer für „${activeGroup.label}“.`,
-                        })
+                      ? stockFilter === 'in_stock' && activeGroup.suggestions.length > 0
+                        ? tr(language, {
+                            ru: `По ноте «${activeGroup.label}» нет компонентов в наличии на складе. Переключите фильтр на «Все», чтобы увидеть все подходящие ингредиенты.`,
+                            en: `No in-stock ingredients match "${activeGroup.label}". Switch filter to "All" to view all matching materials.`,
+                            it: `Nessun ingrediente in magazzino per "${activeGroup.label}". Passa a "Tutti".`,
+                            es: `No hay ingredientes en stock para "${activeGroup.label}". Cambia a "Todos".`,
+                            de: `Keine Rohstoffe auf Lager für „${activeGroup.label}“. Wechsle auf „Alle“.`,
+                          })
+                        : tr(language, {
+                            ru: `Для ноты «${activeGroup.label}» пока не найдено точных совпадений — попробуйте уточнить запрос слева.`,
+                            en: `No exact matches found for "${activeGroup.label}" — try refining the note keyword on the left.`,
+                            it: `Nessuna corrispondenza trovata per "${activeGroup.label}".`,
+                            es: `No se encontraron coincidencias para "${activeGroup.label}".`,
+                            de: `Keine direkten Treffer für „${activeGroup.label}“.`,
+                          })
                       : tr(language, {
                           ru: 'Выберите ноту слева или введите название желаемого аккорда.',
                           en: 'Select a note on the left or enter a scent keyword.',

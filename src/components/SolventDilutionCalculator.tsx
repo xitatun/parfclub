@@ -11,6 +11,7 @@ import type {
 } from '../types/perfume';
 import { calculateFormulaSummary, formatPercent } from '../utils/calculations';
 import { generateId, todayIsoDate } from '../utils/storage';
+import { UnifiedSelect } from './UnifiedSelect';
 
 type DilutionCalcMode = 'from_concentrate' | 'to_bottle';
 type SolventPresetKey = 'ethanol96' | 'perfume_base' | 'carrier_oil' | 'dpg' | 'custom';
@@ -466,7 +467,7 @@ export function SolventDilutionCalculator({
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           {!lockedProjectId && projects.length > 0 && (
-            <select
+            <UnifiedSelect
               value={selectedProjectId}
               onChange={(e) => handleSelectProject(e.target.value)}
               aria-label={tr(language, {
@@ -492,7 +493,7 @@ export function SolventDilutionCalculator({
                   {p.code} · {p.title}
                 </option>
               ))}
-            </select>
+            </UnifiedSelect>
           )}
           <button
             type="button"
@@ -759,8 +760,8 @@ export function SolventDilutionCalculator({
                   <input
                     id="dil-comp-mass"
                     type="number"
-                    min={0.05}
-                    step="0.1"
+                    min={0.01}
+                    step="any"
                     value={concentrateMass}
                     onChange={(e) => {
                       setConcentrateMass(Math.max(0, Number(e.target.value) || 0));
@@ -1005,14 +1006,21 @@ export function SolventDilutionCalculator({
           </div>
 
           <div className="space-y-1.5">
-            <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[#E4E4E0]">
+            <div
+              role="progressbar"
+              aria-valuenow={Math.round(compSharePct)}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              className="h-1.5 w-full overflow-hidden rounded-full bg-[#E4E4E0]"
+            >
               <div
-                style={{ width: `${compSharePct}%` }}
-                className="bg-[var(--theme-accent)] transition-all duration-200"
-              />
-              <div
-                style={{ width: `${solventSharePct}%` }}
-                className="bg-[#94A3B8] transition-all duration-200"
+                style={{
+                  width: `${Math.max(
+                    compSharePct > 0 ? 3 : 0,
+                    Math.min(100, compSharePct)
+                  )}%`,
+                }}
+                className="h-full rounded-full bg-[var(--theme-accent)] transition-all duration-300 ease-out"
               />
             </div>
             <div className="flex items-center justify-between text-[11px] text-[#575955] tabular-nums">
@@ -1024,7 +1032,9 @@ export function SolventDilutionCalculator({
                   es: 'Composición:',
                   de: 'Komposition:',
                 })}{' '}
-                {formatPercent(compSharePct, 1)}
+                <span className="font-mono font-medium text-[#181917]">
+                  {formatPercent(compSharePct, 1)}
+                </span>
               </span>
               <span>
                 {tr(language, {
@@ -1034,7 +1044,9 @@ export function SolventDilutionCalculator({
                   es: 'Disolvente:',
                   de: 'Lösungsmittel:',
                 })}{' '}
-                {formatPercent(solventSharePct, 1)}
+                <span className="font-mono font-medium text-[#181917]">
+                  {formatPercent(solventSharePct, 1)}
+                </span>
               </span>
             </div>
           </div>

@@ -34,6 +34,7 @@ import {
   formatGrams,
   formatPercent,
 } from '../utils/calculations';
+import { UnifiedSelect } from './UnifiedSelect';
 
 type MetricMode = 'perceived' | 'percent' | 'grams';
 type AxisScope = 'all' | 'active';
@@ -873,7 +874,7 @@ export function FormulaOlfactoryProfileRadar({
                 })}
               </div>
 
-              <select
+              <UnifiedSelect
                 value={benchmarkKey}
                 onChange={(e) => setBenchmarkKey(e.target.value as BenchmarkKey)}
                 aria-label={tr(language, {
@@ -890,7 +891,7 @@ export function FormulaOlfactoryProfileRadar({
                     {BENCHMARKS[key].labels[language]}
                   </option>
                 ))}
-              </select>
+              </UnifiedSelect>
             </div>
 
             <div className="h-[220px] w-full">

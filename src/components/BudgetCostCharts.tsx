@@ -23,6 +23,7 @@ import type {
   PurchaseRecord,
 } from '../types/perfume';
 import { formatCurrencyRub, formatPercent } from '../utils/calculations';
+import { UnifiedSelect } from './UnifiedSelect';
 
 type CostSourceMode = 'actual' | 'planned' | 'compare';
 type CostGroupingMode = 'category' | 'item';
@@ -395,7 +396,7 @@ export function BudgetCostCharts({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <select
+          <UnifiedSelect
             value={selectedProjectId}
             onChange={(e) => onChangeProjectFilter(e.target.value)}
             aria-label={tr(language, {
@@ -421,7 +422,7 @@ export function BudgetCostCharts({
                 {p.code} — {p.title}
               </option>
             ))}
-          </select>
+          </UnifiedSelect>
 
           <div className="inline-flex items-center gap-0.5 rounded-lg bg-[#EEEEEC] p-0.5">
             {(
@@ -557,7 +558,7 @@ export function BudgetCostCharts({
                   <Bar
                     dataKey="actual"
                     name={tr(language, { ru: 'Факт', en: 'Actual', it: 'Effettivo', es: 'Real', de: 'Ist' })}
-                    fill="#185ABD"
+                    fill="var(--theme-accent)"
                     radius={[4, 4, 0, 0]}
                     maxBarSize={36}
                   />
@@ -576,7 +577,7 @@ export function BudgetCostCharts({
                 })}
               </span>
               <span className="inline-flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-xs bg-[#185ABD]" />
+                <span className="h-2.5 w-2.5 rounded-xs bg-[var(--theme-accent)]" />
                 {tr(language, {
                   ru: 'Фактические закупки',
                   en: 'Actual Purchases',

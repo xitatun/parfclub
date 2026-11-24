@@ -1855,8 +1855,8 @@ export function ProjectHistoryPane({
 
                   {/* Expanded Compare with Active Formula */}
                   {isComparing && diffVsCurrent && (
-                    <div className="rounded-lg border border-[#C8D7EC] bg-[#F5F9FF] p-2.5 space-y-1.5">
-                      <div className="text-[11px] font-semibold text-[#185ABD]">
+                    <div className="rounded-lg border border-[var(--theme-accent)]/30 bg-[var(--theme-accent-soft)] p-2.5 space-y-1.5">
+                      <div className="text-[11px] font-semibold text-[var(--theme-accent)]">
                         {t.comparingWithCurrent}
                       </div>
                       {diffVsCurrent.hasChanges ? (

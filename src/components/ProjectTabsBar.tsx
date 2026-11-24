@@ -153,19 +153,6 @@ export function ProjectTabsBar({
     };
   }, [menuOpen]);
 
-  const getStatusDotColor = (status: PerfumeProject['status']) => {
-    switch (status) {
-      case 'completed':
-        return 'bg-[#107C41]';
-      case 'macerating':
-        return 'bg-[#D97706]';
-      case 'formulating':
-        return 'bg-[var(--theme-accent)]';
-      default:
-        return 'bg-[#8A8886]';
-    }
-  };
-
   if (openProjects.length === 0) {
     return null;
   }
@@ -202,10 +189,6 @@ export function ProjectTabsBar({
                 title={`${proj.code} — ${proj.title}`}
                 className="flex items-center gap-2 pl-3 pr-1.5 py-1.5 text-xs text-left min-w-0"
               >
-                <span
-                  aria-hidden="true"
-                  className={`h-1.5 w-1.5 rounded-full shrink-0 ${getStatusDotColor(proj.status)}`}
-                />
                 <span
                   className={`font-mono text-[10.5px] font-semibold shrink-0 tabular-nums ${
                     isActive ? 'text-[var(--theme-accent)]' : 'text-[#787A74]'
@@ -275,7 +258,7 @@ export function ProjectTabsBar({
             {unopenedProjects.length > 0 && (
               <>
                 <div className="my-1 border-t border-[#EDEBE9]" />
-                <div className="px-3.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#787A74]">
+                <div className="px-3.5 py-1 text-[11px] font-medium text-[#787A74]">
                   {t.openProject}
                 </div>
                 <div className="max-h-60 overflow-y-auto">
@@ -289,10 +272,6 @@ export function ProjectTabsBar({
                       }}
                       className="flex w-full items-center gap-2 px-3.5 py-1.5 text-left text-xs text-[#181917] hover:bg-[#F3F2F1] transition-colors"
                     >
-                      <span
-                        aria-hidden="true"
-                        className={`h-1.5 w-1.5 rounded-full shrink-0 ${getStatusDotColor(proj.status)}`}
-                      />
                       <span className="font-mono text-[10.5px] font-semibold text-[var(--theme-accent)] shrink-0 tabular-nums">
                         {proj.code}
                       </span>

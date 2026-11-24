@@ -294,11 +294,46 @@ export function isIngredientCriticalStock(
   return grams < minThresholdGrams;
 }
 
+export function getIngredientTotalGrams(
+  ing: Pick<Ingredient, 'quantityGrams' | 'unit'>
+): number | null {
+  const raw = Math.max(0, Number(ing.quantityGrams) || 0);
+  if (ing.unit === 'г') return raw;
+  if (ing.unit === 'кг') return raw * 1000;
+  if (ing.unit === 'мл') return raw;
+  return null;
+}
+
+export function getIngredientCostPerGram(
+  ing: Pick<Ingredient, 'priceTotal' | 'quantityGrams' | 'unit'>
+): number {
+  const price = Number(ing.priceTotal) || 0;
+  const qty = Number(ing.quantityGrams) || 0;
+  if (price <= 0 || qty <= 0) return 0;
+  if (ing.unit === 'кг') return price / (qty * 1000);
+  return price / qty;
+}
+
+export function getIngredientUnitPriceForUnit(
+  ing: Pick<Ingredient, 'priceTotal' | 'quantityGrams' | 'unit'>,
+  targetUnit: MeasurementUnit
+): number {
+  const price = Number(ing.priceTotal) || 0;
+  const qty = Number(ing.quantityGrams) || 0;
+  if (price <= 0 || qty <= 0) return 0;
+  const rawUnitPrice = price / qty;
+  if (ing.unit === targetUnit) return rawUnitPrice;
+  if (ing.unit === 'кг' && targetUnit === 'г') return rawUnitPrice / 1000;
+  if (ing.unit === 'г' && targetUnit === 'кг') return rawUnitPrice * 1000;
+  return rawUnitPrice;
+}
+
 export function isIngredientRunningLow(ing: Ingredient): boolean {
   if (ing.status !== 'in_stock') return false;
   const remaining = getIngredientStockGrams(ing);
   if (remaining === null) return false;
-  const total = ing.quantityGrams > 0 ? ing.quantityGrams : remaining || 1;
+  const totalNormalized = getIngredientTotalGrams(ing);
+  const total = totalNormalized && totalNormalized > 0 ? totalNormalized : remaining || 1;
   const ratio = Math.max(0, Math.min(1, remaining / total));
   return remaining <= 15 || ratio <= 0.35;
 }

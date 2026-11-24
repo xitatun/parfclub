@@ -4,6 +4,61 @@ export function tr<T>(lang: AppLanguage, dict: Record<AppLanguage, T>): T {
   return dict[lang];
 }
 
+export function detectSystemLanguage(): AppLanguage {
+  if (typeof navigator === 'undefined') return 'en';
+
+  const candidates: string[] = [];
+  if (Array.isArray(navigator.languages)) {
+    candidates.push(...navigator.languages);
+  }
+  if (navigator.language) {
+    candidates.push(navigator.language);
+  }
+  try {
+    const intlLocale = Intl.DateTimeFormat().resolvedOptions().locale;
+    if (intlLocale) candidates.push(intlLocale);
+  } catch {
+    // ignore Intl errors
+  }
+
+  const supported: AppLanguage[] = ['ru', 'en', 'it', 'es', 'de'];
+  for (const raw of candidates) {
+    const lower = raw.trim().toLowerCase();
+    if (!lower) continue;
+    const base = lower.split(/[-_]/)[0];
+    if ((supported as string[]).includes(base)) {
+      return base as AppLanguage;
+    }
+    if (base === 'be' || base === 'kk' || base === 'ky') {
+      return 'ru';
+    }
+  }
+
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    if (
+      /^Europe\/(Moscow|Samara|Kaliningrad|Volgograd|Saratov|Astrakhan|Kirov|Ulyanovsk)|^Asia\/(Yekaterinburg|Omsk|Novosibirsk|Barnaul|Tomsk|Krasnoyarsk|Irkutsk|Chita|Yakutsk|Vladivostok|Magadan|Sakhalin|Kamchatka|Anadyr)/i.test(
+        tz
+      )
+    ) {
+      return 'ru';
+    }
+    if (/^Europe\/Rome/i.test(tz)) return 'it';
+    if (/^Europe\/(Berlin|Vienna|Zurich)/i.test(tz)) return 'de';
+    if (
+      /^Europe\/Madrid|^America\/(Mexico_City|Bogota|Buenos_Aires|Lima|Santiago)/i.test(
+        tz
+      )
+    ) {
+      return 'es';
+    }
+  } catch {
+    // ignore Intl errors
+  }
+
+  return 'en';
+}
+
 export const LANGUAGE_OPTIONS: {
   key: AppLanguage;
   title: string;

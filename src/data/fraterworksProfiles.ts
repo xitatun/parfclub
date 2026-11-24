@@ -465,6 +465,102 @@ export const FRATERWORKS_REFERENCE_MATERIALS: FraterworksMaterialPassport[] = [
     scentDescription: 'Сердце любого амбрового и шипрового аккорда: густая бальзамическая смола с кожаными, медово-винными и древесными гранями.',
     volatilityLabel: 'Fixative (Ultra-Base)',
   },
+  {
+    id: 'fw-habanolide',
+    name: 'Habanolide (Firmenich)',
+    inciOrCas: '111879-80-2',
+    synonyms: ['Globalide', 'Oxacyclohexadecen-2-one', 'Габанолид', 'Хабанолид'],
+    family: 'musk',
+    tier: 'base',
+    origin: 'synthetic',
+    odorImpact: 115,
+    substantivityHours: 360,
+    averageUsePercent: '1% – 15%',
+    scentBreakdown: [
+      { facet: 'Clean White Musk', family: 'musk', percent: 60 },
+      { facet: 'Clean Soapy Floral', family: 'floral', percent: 25 },
+      { facet: 'Dry Driftwood', family: 'woody', percent: 15 },
+    ],
+    scentDescription: 'Элегантный макроциклический мускус с восково-пудровым, слегка металлическим сиянием чистого выглаженного белья и древесным подтоном.',
+    volatilityLabel: 'Fixative (Ultra-Base)',
+  },
+  {
+    id: 'fw-ambrettolide',
+    name: 'Ambrettolide HC (IFF)',
+    inciOrCas: '28645-51-4',
+    synonyms: ['Isoambrettolide', 'Амбреттолид', 'Ambrettolide'],
+    family: 'musk',
+    tier: 'base',
+    origin: 'synthetic',
+    odorImpact: 135,
+    substantivityHours: 400,
+    averageUsePercent: '0.5% – 10%',
+    scentBreakdown: [
+      { facet: 'Clean Skin Musk', family: 'musk', percent: 65 },
+      { facet: 'Rosy Fruity Nuance', family: 'gourmand', percent: 20 },
+      { facet: 'Balsamic Amber', family: 'amber', percent: 15 },
+    ],
+    scentDescription: 'Изысканный макроциклический мускус семян амбретты с бархатистой фруктово-грушевой теплотой и эффектом «нежной кожи».',
+    volatilityLabel: 'Fixative (Ultra-Base)',
+  },
+  {
+    id: 'fw-musk-r1',
+    name: 'Musk R1 (Givaudan)',
+    inciOrCas: '3391-83-1',
+    synonyms: ['11-Oxahexadecanolide', 'Musk R-1', 'Муск Р1', 'Мускус R1'],
+    family: 'musk',
+    tier: 'base',
+    origin: 'synthetic',
+    odorImpact: 140,
+    substantivityHours: 400,
+    averageUsePercent: '0.5% – 10%',
+    scentBreakdown: [
+      { facet: 'Velvety Skin Musk', family: 'musk', percent: 65 },
+      { facet: 'Clean Powdery Violet', family: 'floral', percent: 20 },
+      { facet: 'Sweet Blackberry Fruit', family: 'gourmand', percent: 15 },
+    ],
+    scentDescription: 'Чувственный макроциклический мускус с мягким пудрово-амбреттовым профилем, тонкими грушево-ягодными и телесными нюансами.',
+    volatilityLabel: 'Fixative (Ultra-Base)',
+  },
+  {
+    id: 'fw-iralia-total',
+    name: 'Iralia Total (Firmenich)',
+    inciOrCas: '1335-46-2',
+    synonyms: ['Methyl Ionone', 'Isoraldeine', 'Иралия Тотал', 'Иралия', 'Метилионон'],
+    family: 'floral',
+    tier: 'heart',
+    origin: 'synthetic',
+    odorImpact: 160,
+    substantivityHours: 240,
+    averageUsePercent: '1% – 15%',
+    scentBreakdown: [
+      { facet: 'Powdery Floral Violet', family: 'floral', percent: 60 },
+      { facet: 'Warm Pencil Cedarwood', family: 'woody', percent: 25 },
+      { facet: 'Sweet Blackberry Fruit', family: 'gourmand', percent: 15 },
+    ],
+    scentDescription: 'Классический бархатистый фиалково-ирисовый метилионон с теплым древесно-кедровым ядром и мягким малиново-пудровым шлейфом.',
+    volatilityLabel: 'Low (Base)',
+  },
+  {
+    id: 'fw-oakmoss-res',
+    name: 'Oakmoss Resinoid / Absolute (Evernia prunastri)',
+    inciOrCas: '90028-68-5',
+    synonyms: ['Oakmoss Res. 50%', 'Oakmoss Resinoid 50%', 'Oakmoss Absolute', 'Дубовый мох', 'Резиноид дубового мха'],
+    family: 'woody',
+    tier: 'base',
+    origin: 'natural',
+    odorImpact: 260,
+    substantivityHours: 400,
+    averageUsePercent: '0.05% – 1%',
+    ifraLimitPercent: 0.1,
+    scentBreakdown: [
+      { facet: 'Damp Mossy Green', family: 'green', percent: 55 },
+      { facet: 'Earthy Root & Dry Wood', family: 'woody', percent: 30 },
+      { facet: 'Smoky Leather / Vetiverol', family: 'leathery', percent: 15 },
+    ],
+    scentDescription: 'Фундамент классических шипров и фужеров: глубокий лесной аромат влажного дубового мха, коры, земли и морского бриза.',
+    volatilityLabel: 'Fixative (Ultra-Base)',
+  },
 ];
 
 const SECONDARY_FAMILY_KEYWORDS: Array<{
@@ -474,17 +570,17 @@ const SECONDARY_FAMILY_KEYWORDS: Array<{
 }> = [
   { regex: /citrus|bergamot|lemon|orange|mandarin|grapefruit|lime|yuzu|citral|цитрус|бергамот|лимон|апельсин|грейпфрут|мандарин/i, family: 'citrus', facet: 'Citrus Zest' },
   { regex: /floral|rose|jasmin|violet|iris|orris|lily|muguet|neroli|ylang|orange blossom|peony|роза|жасмин|фиалк|ирис|ландыш|цветоч|нероли|иланг/i, family: 'floral', facet: 'Floral Nuance' },
-  { regex: /wood|cedar|sandal|vetiver|patchouli|oud|guaiac|pine|cypress|древес|кедр|сандал|ветивер|пачули|уд|хвойн/i, family: 'woody', facet: 'Woody Core' },
+  { regex: /wood|cedar|sandal|vetiver|patchouli|oud|guaiac|pine|cypress|древес|кедр|сандал|ветивер|пачули|уд\b|хвойн/i, family: 'woody', facet: 'Woody Core' },
   { regex: /spic|pepper|cardamom|cinnamon|clove|nutmeg|ginger|saffron|прян|перец|кардамон|кориц|гвоздик|имбир|шафран/i, family: 'spicy', facet: 'Warm Spice' },
   { regex: /amber|balsam|resin|incense|frankincense|myrrh|labdanum|benzoin|амбр|смол|бальзам|ладан|мирр|бензоин/i, family: 'amber', facet: 'Balsamic Amber' },
   { regex: /green|grass|leaf|herb|galbanum|fig|mint|tea|bamboo|зелен|трав|лист|гальбанум|инжир|мят|чай/i, family: 'green', facet: 'Green Foliage' },
-  { regex: /musk|powdery|clean|skin|cashmere|ambrette|мускус|пудр|чист|кож/i, family: 'musk', facet: 'Soft Musk' },
+  { regex: /musk|powdery|clean|skin|cashmere|ambrette|мускус|пудр|чист|второй кожи|телесн|кашемир|амбретт/i, family: 'musk', facet: 'Soft Musk' },
   { regex: /gourmand|vanilla|caramel|sweet|coffee|cocoa|chocolate|honey|tonka|almond|berry|fruit|peach|plum|гурман|ванил|карамел|сладк|кофе|шоколад|мед|фрукт|ягод|персик|слив/i, family: 'gourmand', facet: 'Sweet / Fruity' },
   { regex: /aquatic|marine|sea|ocean|ozone|water|melon|акватик|морск|океан|озон|водн|арбуз/i, family: 'aquatic', facet: 'Marine / Ozone' },
-  { regex: /leather|suede|smoke|birch|tobacco|animal|castoreum|civet|кожа|замш|дым|табак|животн|деготь/i, family: 'leathery', facet: 'Leather & Smoke' },
+  { regex: /leather|suede|smoke|birch|tobacco|animal|castoreum|civet|кожан|замш|дым|табак|животн|деготь|дёготь/i, family: 'leathery', facet: 'Leather & Smoke' },
 ];
 
-const DEFAULT_PRIMARY_FACET_LABEL: Record<OlfactoryFamilyKey, string> = {
+export const DEFAULT_PRIMARY_FACET_LABEL: Record<OlfactoryFamilyKey, string> = {
   citrus: 'Fresh Citrus Peel',
   floral: 'Radiant Floral Heart',
   woody: 'Dry Wood Structure',
@@ -496,6 +592,8 @@ const DEFAULT_PRIMARY_FACET_LABEL: Record<OlfactoryFamilyKey, string> = {
   aquatic: 'Fresh Marine Breeze',
   leathery: 'Smoky Suede Leather',
 };
+
+const GENERIC_AUTO_FACET_SET = new Set<string>(Object.values(DEFAULT_PRIMARY_FACET_LABEL));
 
 const COMPLEMENTARY_FAMILY_MAP: Record<OlfactoryFamilyKey, { family: OlfactoryFamilyKey; facet: string }> = {
   citrus: { family: 'green', facet: 'Petitgrain / Zesty Green' },
@@ -509,6 +607,171 @@ const COMPLEMENTARY_FAMILY_MAP: Record<OlfactoryFamilyKey, { family: OlfactoryFa
   aquatic: { family: 'citrus', facet: 'Sparkling Ozonic Air' },
   leathery: { family: 'woody', facet: 'Smoky Birch Wood' },
 };
+
+const MATERIAL_NAME_FAMILY_RULES: Array<{ family: OlfactoryFamilyKey; regex: RegExp }> = [
+  {
+    family: 'musk',
+    regex:
+      /musk|муск|habanolide|габанолид|хабанолид|globalide|ambrettolide|амбреттолид|ambretone|амбретон|velvione|вельвион|galaxolide|галаксолид|abbalide|exaltolide|экзальтолид|muscenone|мусценон|helvetolide|гельветолид|romandolide|романдолид|cashmeran|кашмеран|tonalide|тоналид|celestolide|целестолид|cosmone|космон|muscone|мускон|ambrette\s*seed|семена\s*амбретт|edenolide|эденолид|silvanone|сильванон|globanone|глобанон|moxalone|моксалон|brassylate|брассилат|applelide|апплелид|exaltone|экзальтон|civetone|циветон|aldron|альдрон|aurelione|аурелион|zenolide|зенолид|nebula|небулон|muskogene|мускоген/i,
+  },
+  {
+    family: 'amber',
+    regex:
+      /ambrox|амброкс|ambrofix|амброфикс|ambermax|амбермакс|amber\s*xtreme|амбер\s*экстрим|amberwood|амбервуд|ambrocenide|амброценид|ambrostar|амбростар|ambrinol|амбринол|aldambre|альдамбре|cetalox|цеталокс|orcanox|орканокс|grisalva|грисальва|sylvamber|сильвамбер|timbersilk|тимберсилк|karanal|караналь|okoumal|окумаль|operanide|операнид|trimofix|тримофикс|labdanum|лабданум|cistus|цистус|ладанник|benzoin|бензоин|tolu\b|толуан|peru\s*balsam|перуанск|opoponax|опопонакс|myrrh|мирра|olibanum|олибанум|frankincense|ладан\b|ambergris|серая\s*амбра|amber\s*core|амберкор|amberketal|амберкеталь|amboryl|амборил|ambrarome|амбраром/i,
+  },
+  {
+    family: 'leathery',
+    regex:
+      /suederal|суедераль|sudal|судаль|birch\s*tar|березов\w*\s*дегот|дёгот|isobutyl\s*quinoline|изобутилхинолин|quinoline|хинолин|castoreum|кастореум|бобров\w*\s*стру|civet\b|цивет\b|hyraceum|хирацеум|skatole|скатол|costus|костус|cade\b|можжевелов\w*\s*дегот|guaiacol|гваякол|cresol|крезол|paracresol|паракрезол|shangralide|шангралид|kephalis|кефалис|tabanon|табанон|safraleine|сафралеин|tobacco|табак\b|табачн|leather\b|suede\b|замша\b/i,
+  },
+  {
+    family: 'aquatic',
+    regex:
+      /calone|калон|cascalone|каскалон|floralozone|флоралозон|scentenal|сентеналь|helional|гелиональ|aquamor|аквамор|ultrashift|ультрашифт|adoxal|адоксаль|farenal|фареналь|pino\s*acetaldehyde|пиноацетальдегид|precyclemone|прециклемон|vernaldehyde|вернальдегид|melonal|мелональ|seaweed|водоросл|fucus|фукус|maritime|ozon|озон/i,
+  },
+  {
+    family: 'citrus',
+    regex:
+      /bergamot|бергамот|lemon\b|лимон\b|orange(?!\s*(?:flower|blossom))|апельсин|mandarin|мандарин|tangerine|танжерин|grapefruit|грейпфрут|pamplemousse|пампл|lime\b|лайм\b|yuzu|юдзу|юзу|citral|цитраль|limonene|лимонен|citronellal|цитронеллаль|citronitrile|цитронитрил|amarocit|амароцит|rhubofix|рубофикс|nootkatone|нуткатон|valencene|валенсен|sinensal|синенсаль|litsea|литсея|verbena|вербен|lemongrass|лемонграсс|petitgrain|петитгрейн|aldehyde\s*c-?(?:8|9|10|11|12)\b|альдегид\s*с-?(?:8|9|10|11|12)\b|aldehyde\s*supra|альдегид\s*супра|decanal|деканаль|nonanal|нонаналь|octanal|октаналь|undecanal|ундеканаль|dodecanal|додеканаль|lauryl|mna\b|cedrat|цедрат|kumquat|кумкват|pomelo|помело|neroli\b|нероли\b/i,
+  },
+  {
+    family: 'gourmand',
+    regex:
+      /vanil|ванил|maltol|мальтол|coumarin|кумарин|tonka|тонка|cocoa|cacao|какао|coffee|кофе\b|chocolate|шоколад|caramel|карамел|sotolon|сотолон|furaneol|фуранеол|maple|кленов|honey\b|мёд\b|медов|praline|пралине|almond|миндал|benzaldehyde|бензальдегид|acetophenone|ацетофенон|cherry|вишн|peach|персик|apricot|абрикос|strawberry|клубник|земляник|raspberry|малин|frambinone|фрамбинон|blackberry|ежевик|berryflor|беррифлор|fragolane|фраголан|fructone|фруктон|fructalate|фрукталат|fraistone|фрейстон|nectaryl|нектарил|veloutone|велутон|prune|слива|сливов|coconut|кокос|aldehyde\s*c-?(?:14|16|18)\b|альдегид\s*с-?(?:14|16|18)\b|nonalactone|ноналактон|undecalactone|ундекалактон|decalactone|декалактон|dodecalactone|додекалактон|lactone|лактон|diacetyl|диацетил|acetoin|ацетоин|filbertone|фильбертон|hazelnut|фундук|furfural|фурфурал|pyrazine|пиразин|rum\s*ether|ромов|cognac|коньяк|davana|давана|damascone|дамаскон|ethyl\s*butyrate|этилбутират|isoamyl\s*acetate|изоамилацетат|isoamyl\s*butyrate|prenyl\s*acetate|пренилацетат|allyl\s*caproate|аллил\s*капроат|allyl\s*heptanoate|аллил\s*гептаноат|allyl\s*cyclohexyl\s*propionate|аллил\s*циклогексил|dulcinyl|дульцинил|datilat|датилат|ethyl\s*safranate|этилсафранат|anisyl\s*acetate|анизилацетат|bicycle\s*nonalactone|бициклононалактон/i,
+  },
+  {
+    family: 'spicy',
+    regex:
+      /pepper\b|перец|перц|cardamom|кардамон|cinnamon|кориц|(?<!amyl\s)(?<!hexyl\s)cinnamic\s*aldehyde|(?<!амил\s)(?<!гексил\s)коричный\s*альдегид|cinnamal|циннамаль|clove|гвоздик(?!\w*\s*цвет)|eugenol|эвгенол|isoeugenol|изоэвгенол|nutmeg|мускатн\w*\s*орех|mace\b|мацис|ginger|имбир|zingiber|saffron|шафран|safranal|сафраналь|cumin|кумин|зира|coriander|кориандр|fennel|фенхел|anise|анис|anethole|анетол|estragole|эстрагол|tarragon|тархун|эстрагон|bay\b|лавр\b|pimento|пименто|allspice|душистый\s*перец|elemi|элеми|angelica|ангелик|дягил|caraway|тмин|dill\b|укроп|curry|карри|fenugreek|пажитник|schinus|timur|тимур/i,
+  },
+  {
+    family: 'green',
+    regex:
+      /galbanum|гальбанум|cis-?3-?hexen|цис-?3-?гексен|hexenol|гексенол|hexenyl|гексенил|hexanal|гексаналь|aldehyde\s*c-?6\b|альдегид\s*с-?6\b|triplal|триплаль|ligustral|лигустраль|stemone|стемон|fig\s*leaf|лист\s*инжир|violet\s*leaf|лист\s*фиалк|folione|фолион|undecavertol|ундекавертол|viridine|виридин|allyl\s*amyl\s*glycolate|алил\s*амил|алиламилгликолят|cyclogalbanate|циклогальбанат|galbascone|гальбаскон|dynascone|динаскон|neobutenone|необутенон|mint\b|мята\b|мятн|menthol|ментол|carvone|карвон|eucalypt|эвкалипт|cineole|цинеол|rosemary|розмарин|thyme|тимьян|чабрец|basil|базилик|sage|шалфей|sclareol|склареол|wormwood|artemisia|полынь|absinth|абсент|tea\s*tree|чайное\s*дерево|green\s*tea|зелен\w*\s*чай|mate\b|мате\b|tomato\s*leaf|лист\s*томат|rhubarb|ревень|blackcurrant\s*bud|cassis|бутон\w*\s*смородин|чёрн\w*\s*смородин|bamboo|бамбук|grass|трава\b|heptanol|гептанол|octanol|октанол|nonanol|нонанол|acetate\s*pa\b|ацетат\s*па\b|allyl\s*phenoxy\s*acetate/i,
+  },
+  {
+    family: 'woody',
+    regex:
+      /cedar|кедр|cedrol|цедрол|кедрол|cedrone|цедрон|cedroxyde|цедроксид|cedryl|цедрил|vertofix|вертофикс|clearwood|клирвуд|patchoul|пачул|healingwood|sandal|сандал|сантал|javanol|яванол|ebanol|эбанол|bacdanol|бакданол|polysantol|полисантол|santalol|санталол|sanjinol|санджинол|dartanol|дартанол|brahmanol|брахманол|firsantol|фирсантол|hindinol|хиндинол|sandalore|сандалор|sandela|сандела|vetiver|ветивер|vetiveryl|ветиверил|khusimol|iso\s*e\s*super|изо\s*е\s*супер|orbitone|орбитон|timberol|тимберол|norlimbanol|норлимбанол|akigalawood|акигалавуд|georgywood|георгивуд|cashmere\s*wood|oud\b|уд\b|удов|agarwood|агаров|guaiac|гваяк|гуаяк|guaiyl|гвайил|hinoki|хиноки|cypress|кипарис|pine\b|сосн|fir\b|пихт|spruce|ель\b|елов|juniper|можжевельник|pinene|пинен|thujene|туйен|camphene|камфен|bornyl|борнил|isobornyl|изоборнил|camphor|камфор|oakmoss|дубовый\s*мох|резиноид\s*дубового\s*мха|moss\b|мох\b|evernyl|эвернил|veramoss|верамосс|treemoss|древесный\s*мох|geosmin|геосмин|terrasol|террасол|humus|гумус|mushroom|грибн|1-octen-3-ol|octen-3-ol|caryophyllene|кариофиллен|amyris|амирис|cabreuva|кабреува|rosewood|розовое\s*дерево|bois\s*de\s*rose|palo\s*santo|пало\s*санто|papyrus|папирус|cypriol|циприол|nagarmotha|нагармота|koavone|коавон|kohinool|кохинол|wood\b|вуд\b/i,
+  },
+  {
+    family: 'floral',
+    regex:
+      /rose\b|роза\b|розов|jasmin|жасмин|hedione|гедион|kharismal|харизмаль|muguet|ландыш|lily|лили|lilial|лилиаль|lyral|лираль|florol|флороль|florosa|флороза|florhydral|флоргидраль|nympheal|нимфеаль|mahonial|махониаль|dupical|дюпикаль|mayol|майоль|cyclamen|цикламен|hydroxycitronellal|гидроксицитронеллаль|bourgeonal|буржеональ|silvial|сильвиаль|suzaral|сузараль|hivernal|хиверналь|meijiff|мейджифф|tuberose|тубероз|gardenia|гардени|ylang|иланг|orange\s*flower|orange\s*blossom|флердоранж|пион\b|peony|peonile|пеониль|magnolia|магноли|freesia|фрези|iris\b|ирис|orris|оррис|violet\b|фиалк|ionone|ионон|iralia|иралия|irone\b|ирон\b|isoraldeine|изоральдеин|heliotrop|гелиотроп|mimosa|мимоз|acalea|акалея|lilac|сирен|terpineol|терпинеол|hyacinth|гиацинт|narcissus|нарцисс|champaca|чампак|frangipani|франжипани|tiare|тиаре|lotus|лотос|osmanthus|османтус|carnation|geranium|герань|geraniol|гераниол|citronellol|цитронеллол|rhodinol|родинол|linalool|линалоол|linalyl\s*acetate|линалилацетат|coranol|коранол|muguesia|мугезия|phenethyl|phenyl\s*ethyl|фенилэтил|benzyl\s*acetate|бензилацетат|benzyl\s*salicylate|бензилсалицилат|amyl\s*salicylate|амил\s*салицилат|амилсалицилат|jasmone|жасмон|jasmolactone|жасмолактон|jasmaprunat|жасмапрунат|jasmopyrane|жасмопиран|indol|индол|aurantiol|аурантиол|methyl\s*anthranilate|метилантранилат|amyl\s*cinnamic|амил\s*коричн|hexyl\s*cinnamic|гексил\s*коричн|diphenyl\s*oxide|дифенилоксид|acetanisole|ацетанисол|hawthorn|боярышник|lavender|лаванд|lavandin|лавандин|chamomile|ромашк|tagetes|бархатц|immortelle|бессмертник|damascenone|дамасценон/i,
+  },
+];
+
+export function stripApplicationAndNegations(rawText?: string): string {
+  if (!rawText) return '';
+  return rawText
+    .replace(/Применение(?:\s+в\s+композициях)?\s*:[\s\S]*/i, '')
+    .replace(/Application(?:s|\s+in\s+compositions)?\s*:[\s\S]*/i, '')
+    .replace(/Синонимы\s*:[\s\S]*/i, '')
+    .replace(/(?:Скетч\s+ParfClub|ParfClub\s+sketch|Sketch\s+ParfClub|Boceto\s+ParfClub|ParfClub-Skizze)[\s\S]*/i, '')
+    .replace(/\bбез\s+[а-яёa-z\s,-]{2,45}/gi, ' ')
+    .replace(/\bwithout\s+[a-z\s,-]{2,45}/gi, ' ')
+    .trim();
+}
+
+/**
+ * Deterministically infers a material's primary olfactory family from its name/synonyms
+ * and primary scent description (ignoring application suggestions and negations).
+ */
+export function inferMaterialOlfactoryFamily(
+  name: string,
+  primaryScentText?: string,
+  fallbackFamily: OlfactoryFamilyKey = 'floral'
+): OlfactoryFamilyKey {
+  const cleanName = (name || '').trim();
+  for (const rule of MATERIAL_NAME_FAMILY_RULES) {
+    if (rule.regex.test(cleanName)) {
+      return rule.family;
+    }
+  }
+
+  const coreDesc = stripApplicationAndNegations(primaryScentText);
+  if (coreDesc) {
+    const firstSentence = coreDesc.split(/[.!?;]/)[0] || coreDesc;
+    const target = firstSentence.toLowerCase();
+    if (/мускус|амбретт/i.test(target)) return 'musk';
+    if (/серой\s+амбры|китовой\s+амбры|древесно\s*-\s*амбров|амброво\s*-\s*древесн|амбровый|лабданум|бензоин|ладан|смолист/i.test(target)) return 'amber';
+    if (/цитрус|грейпфрут|бергамот|лимон|апельсин|мандарин|лайм|цедр/i.test(target)) return 'citrus';
+    if (/кожан|замш|дегт|дёгт|табачн|животн|кастореум|цивет|окисленного\s+металла/i.test(target)) return 'leathery';
+    if (/морск\w*\s+бриз|океан|озоново|акватич|водн|арбуз|огурц/i.test(target)) return 'aquatic';
+    if (/карамел|ванил|шоколад|кофе\b|кокосов|клубник|персик|абрикос|ягодн|сливочн|миндал|медов|гурман|ананас|яблочн|яблок|груш|слив/i.test(target)) return 'gourmand';
+    if (/прян|специ|перец|перч|кориц|гвоздик|кардамон|имбир|мускатн|аниса|анисов/i.test(target)) return 'spicy';
+    if (/зелен|травян|травы|листьев|листвы|стеблей|хвойн|соснов|мятн|гальбанум|овощн/i.test(target)) return 'green';
+    if (/древесн|кедр|сандал|пачул|ветивер|удов|мшист|землист|грибн|камфор/i.test(target)) return 'woody';
+    if (/цветочн|розы|розов|жасмин|ландыш|фиалк|ирис|мимоз|тубероз|геран|лаванд|нероли|лили|сирен|гелиотроп|боярышник|ромашки/i.test(target)) return 'floral';
+  }
+
+  return fallbackFamily;
+}
+
+export function extractMaterialLookupKeys(rawName: string, synonyms?: string[]): string[] {
+  const keys = new Set<string>();
+  const rawParts = [
+    rawName,
+    ...rawName.split('/'),
+    ...(synonyms || []),
+  ];
+
+  for (const part of rawParts) {
+    if (!part) continue;
+    const base = part
+      .toLowerCase()
+      .replace(/ё/g, 'е')
+      .replace(/[®™©]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!base) continue;
+    keys.add(base);
+
+    const stripped = base
+      .replace(/\([^)]*\)/g, ' ')
+      .replace(/\b(?:n°|no\.?|#)\s*\d+\b/gi, ' ')
+      .replace(/\b\d{5,7}\b/g, ' ')
+      .replace(/\b\d+(?:[.,]\d+)?\s*%\s*(?:in\s+|в\s+)?(?:dpg|дпг|tec|тэк|pg|dep|etoh|dowanol|bb|ipm|спирт\w*)?\b/gi, ' ')
+      .replace(/\b(?:in\s+|в\s+)(?:dpg|дпг|tec|тэк|pg|dep|etoh|dowanol|bb|ipm)\b/gi, ' ')
+      .replace(/\b(?:кристаллическое\s+вещество|кристаллы|crystals|crist|natural|натуральный|aka\b.*)\b/gi, ' ')
+      .replace(/\b(?:firmenich|givaudan|iff|symrise|takasago|ventos|bedoukian|synarome|robertet|biolandes|vigon|kao|mane)\b/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    if (stripped.length >= 2) {
+      keys.add(stripped);
+      // Also add variant without quality grade suffixes (HC, TT, Total, Super, DL, F, LT, Coeur)
+      const withoutGrade = stripped
+        .replace(/\b(?:hc|tt|total|тотал|super|супер|dl|lt|coeur|forte|форте)\b/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (withoutGrade.length >= 3) {
+        keys.add(withoutGrade);
+      }
+      // Normalize Res. <-> Resinoid and Abs. <-> Absolute and EO <-> Essential Oil
+      if (/\bres\.?\b/i.test(stripped)) {
+        keys.add(stripped.replace(/\bres\.?\b/gi, 'resinoid').replace(/\s+/g, ' ').trim());
+        keys.add(stripped.replace(/\bres\.?\b/gi, '').replace(/\s+/g, ' ').trim());
+      }
+      if (/\bresinoid\b/i.test(stripped)) {
+        keys.add(stripped.replace(/\bresinoid\b/gi, 'res.').replace(/\s+/g, ' ').trim());
+        keys.add(stripped.replace(/\bresinoid\b/gi, 'res').replace(/\s+/g, ' ').trim());
+        keys.add(stripped.replace(/\bresinoid\b/gi, '').replace(/\s+/g, ' ').trim());
+      }
+      if (/\babs\.?\b/i.test(stripped)) {
+        keys.add(stripped.replace(/\babs\.?\b/gi, 'absolute').replace(/\s+/g, ' ').trim());
+      }
+    }
+  }
+
+  return Array.from(keys).filter((k) => k.length >= 2);
+}
+
+function normalizeCasKey(rawCas?: string): string {
+  if (!rawCas) return '';
+  const m = rawCas.match(/\b(\d{2,7}-\d{2}-\d)\b/);
+  return m ? m[1] : rawCas.replace(/^cas\s*[:#-]?\s*/i, '').trim().toLowerCase();
+}
 
 function parseLongevityHours(raw?: string, tier?: NoteTier): number {
   if (raw) {
@@ -536,40 +799,37 @@ export function getVolatilityLabel(hours: number, tier: NoteTier): FraterworksMa
 }
 
 const REF_BY_CAS = new Map<string, FraterworksMaterialPassport>();
-const REF_BY_NAME = new Map<string, FraterworksMaterialPassport>();
-const REF_BY_SHORT_NAME = new Map<string, FraterworksMaterialPassport>();
-const REF_BY_SYNONYM = new Map<string, FraterworksMaterialPassport>();
+const REF_BY_KEY = new Map<string, FraterworksMaterialPassport>();
 
 for (const ref of FRATERWORKS_REFERENCE_MATERIALS) {
-  if (ref.inciOrCas) REF_BY_CAS.set(ref.inciOrCas.toLowerCase(), ref);
-  const lower = ref.name.toLowerCase();
-  REF_BY_NAME.set(lower, ref);
-  const shortLower = lower.split(' (')[0].trim();
-  if (shortLower.length >= 4) REF_BY_SHORT_NAME.set(shortLower, ref);
-  for (const syn of ref.synonyms) {
-    REF_BY_SYNONYM.set(syn.toLowerCase(), ref);
+  const cas = normalizeCasKey(ref.inciOrCas);
+  if (cas) REF_BY_CAS.set(cas, ref);
+  for (const key of extractMaterialLookupKeys(ref.name, ref.synonyms)) {
+    if (!REF_BY_KEY.has(key)) {
+      REF_BY_KEY.set(key, ref);
+    }
   }
 }
 
 const PASSPORT_OBJECT_CACHE = new WeakMap<object, FraterworksMaterialPassport>();
 
-function findReferencePassport(nameClean: string, casClean: string): FraterworksMaterialPassport | undefined {
+function findReferencePassport(rawName: string, rawCas?: string, synonyms?: string[]): FraterworksMaterialPassport | undefined {
+  const casClean = normalizeCasKey(rawCas);
   if (casClean) {
     const byCas = REF_BY_CAS.get(casClean);
     if (byCas) return byCas;
   }
-  if (!nameClean) return undefined;
-  const exact = REF_BY_NAME.get(nameClean) || REF_BY_SHORT_NAME.get(nameClean) || REF_BY_SYNONYM.get(nameClean);
-  if (exact) return exact;
-  if (nameClean.length >= 4) {
-    for (const ref of FRATERWORKS_REFERENCE_MATERIALS) {
-      const refNameLower = ref.name.toLowerCase();
-      if (refNameLower.includes(nameClean) || nameClean.includes(refNameLower.split(' (')[0])) {
-        return ref;
-      }
-    }
+  const lookupKeys = extractMaterialLookupKeys(rawName, synonyms);
+  for (const key of lookupKeys) {
+    const exact = REF_BY_KEY.get(key);
+    if (exact) return exact;
   }
   return undefined;
+}
+
+function isStaleAutoBreakdown(breakdown?: ScentFacetBreakdown[]): boolean {
+  if (!breakdown || breakdown.length === 0) return true;
+  return GENERIC_AUTO_FACET_SET.has(breakdown[0].facet);
 }
 
 /**
@@ -598,11 +858,10 @@ export function getMaterialScentPassport(item: {
   const cached = PASSPORT_OBJECT_CACHE.get(item);
   if (cached) return cached;
 
-  const casClean = (item.inciOrCas || '').trim().toLowerCase();
   const nameClean = (item.name || '').trim().toLowerCase();
 
-  // 1. Check reference database match by CAS or exact/partial name
-  const refMatch = findReferencePassport(nameClean, casClean);
+  // 1. Check reference database match by CAS or normalized lookup keys
+  const refMatch = findReferencePassport(item.name || '', item.inciOrCas, item.synonyms);
   const ifraStd = resolveIfraStandard({
     name: item.name,
     inciOrCas: item.inciOrCas || refMatch?.inciOrCas,
@@ -617,14 +876,17 @@ export function getMaterialScentPassport(item: {
           ? undefined
           : ifraStd.category4LimitPercent
         : (item.ifraLimitPercent ?? refMatch.ifraLimitPercent);
+    const useCustomBreakdown =
+      item.scentBreakdown && item.scentBreakdown.length > 0 && !isStaleAutoBreakdown(item.scentBreakdown);
     const resolved: FraterworksMaterialPassport = {
       ...refMatch,
       id: item.id || refMatch.id,
       name: item.name || refMatch.name,
+      family: refMatch.family,
       odorImpact: item.odorImpact ?? refMatch.odorImpact,
       substantivityHours: hours,
       averageUsePercent: item.averageUsePercent ?? refMatch.averageUsePercent,
-      scentBreakdown: item.scentBreakdown && item.scentBreakdown.length > 0 ? item.scentBreakdown : refMatch.scentBreakdown,
+      scentBreakdown: useCustomBreakdown ? item.scentBreakdown! : refMatch.scentBreakdown,
       ifraLimitPercent: resolvedIfraLimit,
       ifraStatus: ifraStd?.status,
       volatilityLabel: getVolatilityLabel(hours, item.tier || refMatch.tier),
@@ -633,21 +895,31 @@ export function getMaterialScentPassport(item: {
     return resolved;
   }
 
+  const trueFamily: OlfactoryFamilyKey =
+    item.tier === 'solvent'
+      ? item.family
+      : inferMaterialOlfactoryFamily(item.name, item.scentDescription || item.olfactoryNotes, item.family);
+
   // 2. Infer substantivity hours
   const substantivityHours =
     item.substantivityHours ??
     parseLongevityHours(item.longevityLabel || item.blotterLongevity, item.tier);
 
-  // 3. Infer Odor Impact (10 - 1000)
+  // 3. Infer Odor Impact (10 - 1000) using name + primary scent description (without application notes)
   let odorImpact = item.odorImpact;
-  const combinedText = `${item.name} ${item.olfactoryNotes || ''} ${item.scentDescription || ''} ${item.properties || ''}`.toLowerCase();
+  const primaryScentText = stripApplicationAndNegations(item.scentDescription || item.olfactoryNotes);
+  const combinedPrimaryText = `${item.name} ${primaryScentText}`.toLowerCase();
 
   if (odorImpact === undefined) {
     if (item.tier === 'solvent') {
       odorImpact = 1;
-    } else if (/aldehyde|альдегид|damascen|дамасцен|pyrazine|пиразин|javanol|ambrocenide|civet|castoreum|calone|калон|geosmin|геосмин|safraleine|акро|indol|индол|skatole|oxide|оксид/i.test(combinedText)) {
+    } else if (
+      /aldehyde\s*c-?(?:6|7|8|9|10|11|12)|альдегид\s*с-?(?:6|7|8|9|10|11|12)|aldehyde\s*supra|альдегид\s*супра|damascen|дамасцен|pyrazine|пиразин|javanol|яванол|ambrocenide|амброценид|ambermax|амбермакс|amber\s*xtreme|амбер\s*экстрим|civet\b|цивет|castoreum|кастореум|calone|калон|geosmin|геосмин|safraleine|сафралеин|indol|индол|skatole|скатол|rose\s*oxide|роза\s*оксид|1-octen-3-one/i.test(
+        item.name
+      )
+    ) {
       odorImpact = 550;
-    } else if (/absolute|абсолют|co2|cinnamon|кориц|clove|гвоздик|patchouli|пачули|oud|уд|maltol|мальтол|vanillin|ванилин|ionone|ионон|lactone|лактон|coumarin|кумарин|oakmoss|дубовый мох/i.test(combinedText)) {
+    } else if (/absolute|абсолют|co2|cinnamon|кориц|clove|гвоздик|patchouli|пачули|oud\b|уд\b|maltol|мальтол|vanillin|ванилин|ionone|ионон|iralia|иралия|lactone|лактон|coumarin|кумарин|oakmoss|дубовый мох|evernyl|эвернил/i.test(combinedPrimaryText)) {
       odorImpact = 220;
     } else if (item.sillage === 'strong') {
       odorImpact = 240;
@@ -668,41 +940,47 @@ export function getMaterialScentPassport(item: {
   }
 
   // 5. Infer multi-facet scentBreakdown
-  let scentBreakdown = item.scentBreakdown;
+  const hasValidCustomBreakdown =
+    item.scentBreakdown &&
+    item.scentBreakdown.length > 0 &&
+    item.scentBreakdown[0].family === trueFamily &&
+    !isStaleAutoBreakdown(item.scentBreakdown);
+
+  let scentBreakdown = hasValidCustomBreakdown ? item.scentBreakdown : undefined;
   if (!scentBreakdown || scentBreakdown.length === 0) {
     const detectedSecondary: Array<{ family: OlfactoryFamilyKey; facet: string }> = [];
     for (const rule of SECONDARY_FAMILY_KEYWORDS) {
-      if (rule.family !== item.family && rule.regex.test(combinedText)) {
+      if (rule.family !== trueFamily && rule.regex.test(combinedPrimaryText)) {
         detectedSecondary.push({ family: rule.family, facet: rule.facet });
         if (detectedSecondary.length >= 2) break;
       }
     }
 
-    const primaryLabel = DEFAULT_PRIMARY_FACET_LABEL[item.family] || 'Primary Accord';
+    const primaryLabel = DEFAULT_PRIMARY_FACET_LABEL[trueFamily] || 'Primary Accord';
     if (detectedSecondary.length === 2) {
       scentBreakdown = [
-        { facet: primaryLabel, family: item.family, percent: 65 },
+        { facet: primaryLabel, family: trueFamily, percent: 65 },
         { facet: detectedSecondary[0].facet, family: detectedSecondary[0].family, percent: 22 },
         { facet: detectedSecondary[1].facet, family: detectedSecondary[1].family, percent: 13 },
       ];
     } else if (detectedSecondary.length === 1) {
-      const fallback = COMPLEMENTARY_FAMILY_MAP[item.family];
+      const fallback = COMPLEMENTARY_FAMILY_MAP[trueFamily];
       if (fallback && fallback.family !== detectedSecondary[0].family) {
         scentBreakdown = [
-          { facet: primaryLabel, family: item.family, percent: 65 },
+          { facet: primaryLabel, family: trueFamily, percent: 65 },
           { facet: detectedSecondary[0].facet, family: detectedSecondary[0].family, percent: 25 },
           { facet: fallback.facet, family: fallback.family, percent: 10 },
         ];
       } else {
         scentBreakdown = [
-          { facet: primaryLabel, family: item.family, percent: 75 },
+          { facet: primaryLabel, family: trueFamily, percent: 75 },
           { facet: detectedSecondary[0].facet, family: detectedSecondary[0].family, percent: 25 },
         ];
       }
     } else {
-      const fallback = COMPLEMENTARY_FAMILY_MAP[item.family];
+      const fallback = COMPLEMENTARY_FAMILY_MAP[trueFamily];
       scentBreakdown = [
-        { facet: primaryLabel, family: item.family, percent: 80 },
+        { facet: primaryLabel, family: trueFamily, percent: 80 },
         { facet: fallback.facet, family: fallback.family, percent: 20 },
       ];
     }
@@ -720,7 +998,7 @@ export function getMaterialScentPassport(item: {
     name: item.name,
     inciOrCas: item.inciOrCas,
     synonyms: item.synonyms || [],
-    family: item.family,
+    family: trueFamily,
     tier: item.tier,
     origin: item.origin || 'synthetic',
     odorImpact,
@@ -738,7 +1016,7 @@ export function getMaterialScentPassport(item: {
 
 const INGREDIENTS_INDEX_CACHE = new WeakMap<
   Ingredient[],
-  { byId: Map<string, Ingredient>; byName: Map<string, Ingredient> }
+  { byId: Map<string, Ingredient>; byKey: Map<string, Ingredient> }
 >();
 const LIBRARY_INDEX_CACHE = new WeakMap<LibraryIngredient[], Map<string, LibraryIngredient>>();
 
@@ -746,12 +1024,14 @@ function getIngredientsIndex(ingredients: Ingredient[]) {
   let cached = INGREDIENTS_INDEX_CACHE.get(ingredients);
   if (cached) return cached;
   const byId = new Map<string, Ingredient>();
-  const byName = new Map<string, Ingredient>();
+  const byKey = new Map<string, Ingredient>();
   for (const ing of ingredients) {
     byId.set(ing.id, ing);
-    byName.set(ing.name.toLowerCase(), ing);
+    for (const key of extractMaterialLookupKeys(ing.name, ing.synonyms)) {
+      if (!byKey.has(key)) byKey.set(key, ing);
+    }
   }
-  cached = { byId, byName };
+  cached = { byId, byKey };
   INGREDIENTS_INDEX_CACHE.set(ingredients, cached);
   return cached;
 }
@@ -759,12 +1039,14 @@ function getIngredientsIndex(ingredients: Ingredient[]) {
 function getLibraryIndex(library: LibraryIngredient[]) {
   let cached = LIBRARY_INDEX_CACHE.get(library);
   if (cached) return cached;
-  const byName = new Map<string, LibraryIngredient>();
+  const byKey = new Map<string, LibraryIngredient>();
   for (const lib of library) {
-    byName.set(lib.name.toLowerCase(), lib);
+    for (const key of extractMaterialLookupKeys(lib.name, lib.synonyms)) {
+      if (!byKey.has(key)) byKey.set(key, lib);
+    }
   }
-  LIBRARY_INDEX_CACHE.set(library, byName);
-  return byName;
+  LIBRARY_INDEX_CACHE.set(library, byKey);
+  return byKey;
 }
 
 export function resolveComponentPassport(
@@ -773,59 +1055,59 @@ export function resolveComponentPassport(
   library: LibraryIngredient[] = []
 ): FraterworksMaterialPassport {
   const ingIdx = getIngredientsIndex(ingredients);
-  const compNameLower = comp.name.toLowerCase();
-  const ing = comp.ingredientId
-    ? ingIdx.byId.get(comp.ingredientId) || ingIdx.byName.get(compNameLower)
-    : ingIdx.byName.get(compNameLower);
+  const compKeys = extractMaterialLookupKeys(comp.name);
+  let ing = comp.ingredientId ? ingIdx.byId.get(comp.ingredientId) : undefined;
+  if (!ing) {
+    for (const k of compKeys) {
+      const found = ingIdx.byKey.get(k);
+      if (found) {
+        ing = found;
+        break;
+      }
+    }
+  }
 
   if (ing) {
-    if (
-      comp.odorImpact === undefined &&
-      comp.substantivityHours === undefined &&
-      comp.scentBreakdown === undefined
-    ) {
-      return getMaterialScentPassport(ing);
-    }
-    return getMaterialScentPassport({
-      ...ing,
-      odorImpact: comp.odorImpact ?? ing.odorImpact,
-      substantivityHours: comp.substantivityHours ?? ing.substantivityHours,
-      scentBreakdown: comp.scentBreakdown ?? ing.scentBreakdown,
-    });
+    return getMaterialScentPassport(ing);
   }
 
   if (library.length > 0) {
-    const lib = getLibraryIndex(library).get(compNameLower);
-    if (lib) {
-      if (
-        comp.odorImpact === undefined &&
-        comp.substantivityHours === undefined &&
-        comp.scentBreakdown === undefined
-      ) {
+    const libIdx = getLibraryIndex(library);
+    for (const k of compKeys) {
+      const lib = libIdx.get(k);
+      if (lib) {
         return getMaterialScentPassport(lib);
       }
-      return getMaterialScentPassport({
-        ...lib,
-        odorImpact: comp.odorImpact ?? lib.odorImpact,
-        substantivityHours: comp.substantivityHours ?? lib.substantivityHours,
-        scentBreakdown: comp.scentBreakdown ?? lib.scentBreakdown,
-      });
     }
   }
+
+  const trueFamily =
+    comp.tier === 'solvent'
+      ? comp.family
+      : inferMaterialOlfactoryFamily(comp.name, undefined, comp.family);
+  const cleanNote = stripApplicationAndNegations(comp.note);
 
   return getMaterialScentPassport({
     id: comp.id,
     name: comp.name,
-    family: comp.family,
+    family: trueFamily,
     tier: comp.tier,
-    odorImpact: comp.odorImpact,
-    substantivityHours: comp.substantivityHours,
-    scentBreakdown: comp.scentBreakdown,
-    olfactoryNotes: comp.note,
+    olfactoryNotes: cleanNote || undefined,
   });
 }
 
 const FACET_TRANSLATIONS: Record<string, Record<AppLanguage, string>> = {
+  "Fresh Citrus Peel": { ru: "Свежая цитрусовая цедра", en: "Fresh Citrus Peel", it: "Scorza di agrumi fresca", es: "Piel cítrica fresca", de: "Frische Zitrusschale" },
+  "Radiant Floral Heart": { ru: "Сияющее цветочное сердце", en: "Radiant Floral Heart", it: "Cuore floreale radioso", es: "Corazón floral radiante", de: "Strahlendes Blütenherz" },
+  "Dry Wood Structure": { ru: "Сухая древесная структура", en: "Dry Wood Structure", it: "Struttura legnosa secca", es: "Estructura de madera seca", de: "Trockene Holzstruktur" },
+  "Aromatic Spice": { ru: "Ароматическая пряность", en: "Aromatic Spice", it: "Spezia aromatica", es: "Especia aromática", de: "Aromatische Würze" },
+  "Warm Resinous Amber": { ru: "Тёплая смолистая амбра", en: "Warm Resinous Amber", it: "Ambra resinosa calda", es: "Ámbar resinoso cálido", de: "Warmer harziger Amber" },
+  "Crisp Green Leaf": { ru: "Хрустящий зелёный лист", en: "Crisp Green Leaf", it: "Foglia verde croccante", es: "Hoja verde crujiente", de: "Knackiges grünes Blatt" },
+  "Velvety Skin Musk": { ru: "Бархатистый мускус кожи", en: "Velvety Skin Musk", it: "Muschio vellutato sulla pelle", es: "Almizcle aterciopelado de piel", de: "Samtiger Hautmoschus" },
+  "Sweet Gourmand Note": { ru: "Сладкая гурманская нота", en: "Sweet Gourmand Note", it: "Nota gourmand dolce", es: "Nota gourmand dulce", de: "Süße Gourmand-Note" },
+  "Fresh Marine Breeze": { ru: "Свежий морской бриз", en: "Fresh Marine Breeze", it: "Brezza marina fresca", es: "Brisa marina fresca", de: "Frische Meeresbrise" },
+  "Smoky Suede Leather": { ru: "Дымная замшевая кожа", en: "Smoky Suede Leather", it: "Pelle scamosciata affumicata", es: "Cuero de ante ahumado", de: "Rauchiges Veloursleder" },
+  "Primary Accord": { ru: "Основной аккорд", en: "Primary Accord", it: "Accordo primario", es: "Acorde primario", de: "Hauptakkord" },
   "Animalic Leather Nuance": { ru: "Анималистично-кожаный нюанс", en: "Animalic Leather Nuance", it: "Sfumatura animale cuoiata", es: "Matiz animal de cuero", de: "Animalische Ledernuance" },
   "Animalic Musk Skin": { ru: "Анималистичный мускус кожи", en: "Animalic Musk Skin", it: "Muschio animale pelle", es: "Almizcle animal de piel", de: "Animalischer Hautmoschus" },
   "Balsamic Amber": { ru: "Бальзамическая амбра", en: "Balsamic Amber", it: "Ambra balsamica", es: "Ámbar balsámico", de: "Balsamischer Bernstein" },

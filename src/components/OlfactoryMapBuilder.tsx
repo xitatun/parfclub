@@ -53,6 +53,7 @@ import {
   calculatePerceivedFormulaImpact,
 } from '../utils/calculations';
 import { generateId } from '../utils/storage';
+import { UnifiedSelect } from './UnifiedSelect';
 
 interface OlfactoryMapBuilderProps {
   project: PerfumeProject;
@@ -781,7 +782,7 @@ export function OlfactoryMapBuilder({
             {allProjects.length > 1 && onSwitchProject && (
               <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E0] bg-[#FAFBF9] px-2.5 py-1.5">
                 <FolderOpen className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
-                <select
+                <UnifiedSelect
                   value={project.id}
                   onChange={(e) => onSwitchProject(e.target.value)}
                   aria-label="Project Switcher"
@@ -792,7 +793,7 @@ export function OlfactoryMapBuilder({
                       {p.code} — {p.title}
                     </option>
                   ))}
-                </select>
+                </UnifiedSelect>
               </div>
             )}
 
@@ -800,7 +801,7 @@ export function OlfactoryMapBuilder({
             {(project.variants || []).length > 0 && onSelectVariantId && (
               <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E0] bg-[#FAFBF9] px-2.5 py-1.5">
                 <Layers className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
-                <select
+                <UnifiedSelect
                   value={selectedVariantId || ''}
                   onChange={(e) => onSelectVariantId(e.target.value || null)}
                   aria-label="Formula Variant"
@@ -820,7 +821,7 @@ export function OlfactoryMapBuilder({
                       {v.name} ({v.components.length})
                     </option>
                   ))}
-                </select>
+                </UnifiedSelect>
               </div>
             )}
 
@@ -1066,7 +1067,7 @@ export function OlfactoryMapBuilder({
               </div>
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
                 <div className="sm:col-span-3">
-                  <select
+                  <UnifiedSelect
                     value={customTier}
                     onChange={(e) => setCustomTier(e.target.value as PyramidTier)}
                     className="w-full rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
@@ -1080,7 +1081,7 @@ export function OlfactoryMapBuilder({
                     <option value="base">
                       {tr(language, { ru: 'Базовые ноты (Фиксаторы)', en: 'Base Notes (Fixatives)', it: 'Note di Fondo', es: 'Notas de Fondo', de: 'Basisnoten' })}
                     </option>
-                  </select>
+                  </UnifiedSelect>
                 </div>
                 <div className="sm:col-span-4">
                   <input
@@ -1393,7 +1394,7 @@ export function OlfactoryMapBuilder({
                     })}
                   </span>
                 </div>
-                <select
+                <UnifiedSelect
                   value={selectedBenchmarkId}
                   onChange={(e) => setSelectedBenchmarkId(e.target.value)}
                   className="w-full rounded-lg border border-[#E4E4E0] bg-white px-3 py-2 text-xs font-semibold text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
@@ -1403,7 +1404,7 @@ export function OlfactoryMapBuilder({
                       {bm.label[language]}
                     </option>
                   ))}
-                </select>
+                </UnifiedSelect>
                 <p className="text-[11px] text-[#6B6D68] leading-relaxed pt-0.5">
                   {activeBenchmark.desc[language]}
                 </p>

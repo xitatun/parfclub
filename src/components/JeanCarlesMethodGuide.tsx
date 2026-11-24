@@ -15,6 +15,15 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { tr } from '../data/i18n';
+import {
+  ELLENA_BOOK_META,
+  ELLENA_CHAPTERS,
+  ELLENA_GLOSSARY,
+  ELLENA_ILLUSIONS,
+  ELLENA_ODOR_CATEGORIES,
+  ELLENA_PROPORTION_SCALE,
+  ELLENA_TYPOLOGIES,
+} from '../data/ellenaBookSummary';
 import type { AppLanguage } from '../types/perfume';
 import type { StarterFormulaSpec } from '../data/starterFormulasData';
 
@@ -24,7 +33,7 @@ interface JeanCarlesMethodGuideProps {
   onSelectFormulaInCatalog?: (formulaId: string) => void;
 }
 
-type GuideSection = 'overview' | 'training' | 'pyramid' | 'accords' | 'books';
+type GuideSection = 'overview' | 'training' | 'pyramid' | 'accords' | 'ellena' | 'books';
 
 interface AccordSeriesRow {
   materialA: number;
@@ -95,6 +104,17 @@ export function JeanCarlesMethodGuide({
         it: '3. Tabelle degli Accordi',
         es: '3. Tablas de Acordes',
         de: '3. Akkord-Serientabellen',
+      }),
+    },
+    {
+      id: 'ellena',
+      icon: BookOpen,
+      label: tr(language, {
+        ru: 'Ж.-К. Эллена: Алхимия аромата',
+        en: 'J.-C. Ellena: Alchemy of Scent',
+        it: 'J.-C. Ellena: Alchimia',
+        es: 'J.-C. Ellena: Alquimia',
+        de: 'J.-C. Ellena: Alchemie',
       }),
     },
     {
@@ -184,8 +204,8 @@ export function JeanCarlesMethodGuide({
   const volatilityColumns = [
     {
       badge: '15–25%',
-      badgeClass: 'bg-[#FFF4CE] text-[#5C4300]',
-      headerClass: 'bg-[#FFFDF5]',
+      badgeClass: 'bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]',
+      headerClass: 'bg-[#FAF9F8]',
       title: tr(language, {
         ru: '1. Верхние ноты (Голова)',
         en: '1. Top Notes (Head)',
@@ -245,8 +265,8 @@ export function JeanCarlesMethodGuide({
     },
     {
       badge: '30–40%',
-      badgeClass: 'bg-[#FDE7E9] text-[#A4262C]',
-      headerClass: 'bg-[#FFF9FA]',
+      badgeClass: 'bg-[#EDEBE9] text-[#323130]',
+      headerClass: 'bg-[#FAF9F8]',
       title: tr(language, {
         ru: '2. Модификаторы / Ноты сердца',
         en: '2. Modifiers / Heart Notes',
@@ -453,7 +473,7 @@ export function JeanCarlesMethodGuide({
       }),
     },
     {
-      dotClass: 'bg-[#D13438]',
+      dotClass: 'bg-[var(--theme-accent)]/70',
       title: tr(language, {
         ru: '2. Красный карандаш — Модификаторы сердца (~30%)',
         en: '2. Red Pencil — Heart Modifiers (~30%)',
@@ -530,7 +550,7 @@ export function JeanCarlesMethodGuide({
         es: 'Libro n.º 2 · Mejor Manual de Iniciación',
         de: 'Buch Nr. 2 · Bestes Einsteiger-Lehrbuch',
       }),
-      badgeClass: 'bg-[#E6F4EA] text-[#137333]',
+      badgeClass: 'bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]',
       author: tr(language, {
         ru: 'Роберт Калкин и Стивен Джеллинек (R. Calkin & J.S. Jellinek)',
         en: 'Robert R. Calkin & J. Stephan Jellinek',
@@ -561,7 +581,7 @@ export function JeanCarlesMethodGuide({
         es: 'Libro n.º 3 · Biblia de Materias Primas',
         de: 'Buch Nr. 3 · Bibel der Riechstoffe',
       }),
-      badgeClass: 'bg-[#FFF4CE] text-[#5C4300]',
+      badgeClass: 'bg-[#EDEBE9] text-[#323130]',
       author: tr(language, {
         ru: 'Штеффен Арктандер (Steffen Arctander)',
         en: 'Steffen Arctander',
@@ -594,7 +614,7 @@ export function JeanCarlesMethodGuide({
         es: 'Libro n.º 4 · Química del Perfume',
         de: 'Buch Nr. 4 · Duftstoffchemie',
       }),
-      badgeClass: 'bg-[#F3E8FF] text-[#6B21A8]',
+      badgeClass: 'bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]',
       author: tr(language, {
         ru: 'Чарльз Селл / Royal Society of Chemistry (Charles S. Sell)',
         en: 'Charles S. Sell (Royal Society of Chemistry)',
@@ -625,7 +645,7 @@ export function JeanCarlesMethodGuide({
         es: 'Libro n.º 5 · Estética del Minimalismo',
         de: 'Buch Nr. 5 · Ästhetik des Minimalismus',
       }),
-      badgeClass: 'bg-[#FDE7E9] text-[#A4262C]',
+      badgeClass: 'bg-[#F3F2F1] text-[#323130]',
       author: tr(language, {
         ru: 'Эдмон Рудницка и Жан-Клод Эллена (E. Roudnitska / J.-C. Ellena)',
         en: 'Edmond Roudnitska & Jean-Claude Ellena',
@@ -863,7 +883,7 @@ export function JeanCarlesMethodGuide({
           {/* Golden Rules Box */}
           <div className="rounded-xl border border-[#E1DFDD] bg-[#FAF9F8] p-5 space-y-3">
             <div className="flex items-center gap-2 text-[#181917]">
-              <Lightbulb className="h-4 w-4 text-[#D97706]" />
+              <Lightbulb className="h-4 w-4 text-[var(--theme-accent)]" />
               <h3 className="text-sm font-bold">
                 {tr(language, {
                   ru: '5 золотых правил для новичка',
@@ -876,7 +896,7 @@ export function JeanCarlesMethodGuide({
             </div>
             <ul className="space-y-2.5 text-xs leading-relaxed text-[#323130]">
               <li className="flex items-start gap-2">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#107C41]" />
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--theme-accent)]" />
                 <span>
                   <b>
                     {tr(language, {
@@ -897,7 +917,7 @@ export function JeanCarlesMethodGuide({
                 </span>
               </li>
               <li className="flex items-start gap-2">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#107C41]" />
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--theme-accent)]" />
                 <span>
                   <b>
                     {tr(language, {
@@ -918,7 +938,7 @@ export function JeanCarlesMethodGuide({
                 </span>
               </li>
               <li className="flex items-start gap-2">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#107C41]" />
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--theme-accent)]" />
                 <span>
                   <b>
                     {tr(language, {
@@ -939,7 +959,7 @@ export function JeanCarlesMethodGuide({
                 </span>
               </li>
               <li className="flex items-start gap-2">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#107C41]" />
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--theme-accent)]" />
                 <span>
                   <b>
                     {tr(language, {
@@ -960,7 +980,7 @@ export function JeanCarlesMethodGuide({
                 </span>
               </li>
               <li className="flex items-start gap-2">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#107C41]" />
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--theme-accent)]" />
                 <span>
                   <b>
                     {tr(language, {
@@ -1261,7 +1281,320 @@ export function JeanCarlesMethodGuide({
         </div>
       )}
 
-      {/* SECTION 4: LITERATURE FOR BEGINNERS */}
+      {/* SECTION 4: JEAN-CLAUDE ELLENA BOOK SUMMARY / TRANSLATION */}
+      {activeTab === 'ellena' && (
+        <div className="space-y-5">
+          {/* Book Header */}
+          <div className="rounded-xl border border-[#E1DFDD] bg-white p-5 sm:p-6 space-y-3">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#605E5C]">
+              <span className="font-semibold text-[var(--theme-accent)]">
+                {ELLENA_BOOK_META.author}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>{ELLENA_BOOK_META.titleOriginal}</span>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono tabular-nums">{ELLENA_BOOK_META.publisher}</span>
+            </div>
+            <h3 className="text-xl sm:text-2xl font-bold text-[#181917]">
+              {tr(language, {
+                ru: `${ELLENA_BOOK_META.titleRu} — краткий перевод и конспект`,
+                en: `${ELLENA_BOOK_META.titleOriginal} — Concise Practical Digest`,
+                it: `${ELLENA_BOOK_META.titleOriginal} — Sintesi pratica`,
+                es: `${ELLENA_BOOK_META.titleOriginal} — Resumen práctico`,
+                de: `${ELLENA_BOOK_META.titleOriginal} — Praxis-Zusammenfassung`,
+              })}
+            </h3>
+            <p className="text-sm leading-relaxed text-[#4B4E49] max-w-4xl">
+              {ELLENA_BOOK_META.introLead[language]}
+            </p>
+
+            {/* Key Lab Numbers Strip */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+              <div className="rounded-lg border border-[#EDEBE9] bg-[#FAF9F8] px-3.5 py-2.5">
+                <div className="text-[11px] text-[#605E5C]">
+                  {tr(language, {
+                    ru: 'Личная палитра',
+                    en: 'Personal Palette',
+                    it: 'Palette personale',
+                    es: 'Paleta personal',
+                    de: 'Eigene Palette',
+                  })}
+                </div>
+                <div className="mt-0.5 font-mono text-base font-bold tabular-nums text-[#181917]">
+                  &lt; 200{' '}
+                  <span className="text-xs font-normal text-[#605E5C]">
+                    {tr(language, { ru: 'веществ', en: 'materials', it: 'materie', es: 'materias', de: 'Stoffe' })}
+                  </span>
+                </div>
+              </div>
+              <div className="rounded-lg border border-[#EDEBE9] bg-[#FAF9F8] px-3.5 py-2.5">
+                <div className="text-[11px] text-[#605E5C]">
+                  {tr(language, {
+                    ru: 'Соотношение сырья',
+                    en: 'Natural / Synthetic',
+                    it: 'Naturale / Sintetico',
+                    es: 'Natural / Sintético',
+                    de: 'Natur / Synthetik',
+                  })}
+                </div>
+                <div className="mt-0.5 font-mono text-base font-bold tabular-nums text-[#181917]">
+                  1/3 · 2/3
+                </div>
+              </div>
+              <div className="rounded-lg border border-[#EDEBE9] bg-[#FAF9F8] px-3.5 py-2.5">
+                <div className="text-[11px] text-[#605E5C]">
+                  {tr(language, {
+                    ru: 'Шаг правки дозы',
+                    en: 'Trial Adjustment',
+                    it: 'Passo di variazione',
+                    es: 'Paso de ajuste',
+                    de: 'Änderungsfaktor',
+                  })}
+                </div>
+                <div className="mt-0.5 font-mono text-base font-bold tabular-nums text-[var(--theme-accent)]">
+                  ×2 / 1:3
+                </div>
+              </div>
+              <div className="rounded-lg border border-[#EDEBE9] bg-[#FAF9F8] px-3.5 py-2.5">
+                <div className="text-[11px] text-[#605E5C]">
+                  {tr(language, {
+                    ru: 'Проверка на блоттере',
+                    en: 'Blotter Verdict',
+                    it: 'Verifica mouillette',
+                    es: 'Veredicto secante',
+                    de: 'Riechstreifen-Regel',
+                  })}
+                </div>
+                <div className="mt-0.5 font-mono text-base font-bold tabular-nums text-[#181917]">
+                  48 {tr(language, { ru: 'часов', en: 'hours', it: 'ore', es: 'horas', de: 'Std.' })}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Chapters Digest */}
+          <div className="grid grid-cols-1 gap-4">
+            {ELLENA_CHAPTERS.map((chapter) => (
+              <div
+                key={chapter.id}
+                className="rounded-xl border border-[#E1DFDD] bg-white p-5 space-y-3"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#EDEBE9] pb-2.5">
+                  <div>
+                    <div className="text-xs font-medium text-[var(--theme-accent)]">
+                      {chapter.roman === '0'
+                        ? tr(language, {
+                            ru: 'Введение',
+                            en: 'Introduction',
+                            it: 'Introduzione',
+                            es: 'Introducción',
+                            de: 'Einleitung',
+                          })
+                        : tr(language, {
+                            ru: `Глава ${chapter.roman}`,
+                            en: `Chapter ${chapter.roman}`,
+                            it: `Capitolo ${chapter.roman}`,
+                            es: `Capítulo ${chapter.roman}`,
+                            de: `Kapitel ${chapter.roman}`,
+                          })}
+                      {' · '}
+                      <span className="font-mono text-[#605E5C]">{chapter.pages}</span>
+                    </div>
+                    <h4 className="mt-0.5 text-base font-bold text-[#181917]">
+                      {chapter.title[language]}
+                    </h4>
+                    <p className="text-xs text-[#605E5C]">{chapter.subtitle[language]}</p>
+                  </div>
+                </div>
+
+                {chapter.keyQuote && (
+                  <blockquote className="rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] px-4 py-2.5 text-xs italic text-[#323130]">
+                    {chapter.keyQuote[language]}
+                  </blockquote>
+                )}
+
+                <ul className="space-y-2 text-xs leading-relaxed text-[#323130]">
+                  {chapter.takeaways[language].map((point, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          {/* Ellena's Fixed Proportion Scale (1–300 on 1000g base) */}
+          <div className="rounded-xl border border-[#E1DFDD] bg-white p-5 space-y-3">
+            <div>
+              <h4 className="text-sm font-bold text-[#181917]">
+                {tr(language, {
+                  ru: 'Шкала дозировок Эллены (на 1000 г концентрата)',
+                  en: 'Ellena’s Fixed Proportion Scale (per 1000 g Concentrate)',
+                  it: 'Scala delle proporzioni di Ellena (su 1000 g)',
+                  es: 'Escala de proporciones de Ellena (sobre 1000 g)',
+                  de: 'Ellenas feste Dosierskala (auf 1000 g Konzentrat)',
+                })}
+              </h4>
+              <p className="mt-1 text-xs text-[#605E5C]">
+                {tr(language, {
+                  ru: 'Эллена работает на бланке 30 строк × 6 столбцов и выбирает доли только из этого ряда, сдвигая дозу при правках минимум на шаг ×2:',
+                  en: 'Ellena drafts on a 30-row × 6-column sheet and restricts dosages to this logarithmic ladder, moving at least ×2 per revision:',
+                  it: 'Ellena usa un foglio 30×6 con questa scala logaritmica, variando almeno ×2 per prova:',
+                  es: 'Ellena trabaja en hoja 30×6 con esta escala fija, cambiando al menos ×2 por ensayo:',
+                  de: 'Ellena arbeitet auf einem 30×6-Blatt mit dieser Skala und ändert pro Versuch mindestens ×2:',
+                })}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {ELLENA_PROPORTION_SCALE.map((n) => (
+                <span
+                  key={n}
+                  className="rounded-md border border-[#E1DFDD] bg-[#FAF9F8] px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-[#181917]"
+                >
+                  {n}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Olfactory Illusions Table (1 + 1 = 3) */}
+          <div className="rounded-xl border border-[#E1DFDD] bg-white overflow-hidden">
+            <div className="border-b border-[#EDEBE9] px-5 py-4">
+              <h4 className="text-sm font-bold text-[#181917]">
+                {tr(language, {
+                  ru: 'Ольфакторные иллюзии (1 + 1 = 3): веер фруктовых аккордов (с. 48)',
+                  en: 'Olfactory Illusions (1 + 1 = 3): Fruit Accord Blotter Fan (p. 48)',
+                  it: 'Illusioni olfattive (1 + 1 = 3): accordi fruttati (p. 48)',
+                  es: 'Ilusiones olfativas (1 + 1 = 3): abanico de frutas (p. 48)',
+                  de: 'Olfaktorische Illusionen (1 + 1 = 3): Fruchtakkorde (S. 48)',
+                })}
+              </h4>
+              <p className="mt-0.5 text-xs text-[#605E5C]">
+                {tr(language, {
+                  ru: 'Классическая демонстрация Эллены: добавляя по одной молекуле на веере блоттеров, парфюмер превращает один фрукт в другой.',
+                  en: 'Ellena’s signature demonstration: adding one molecule at a time transforms one recognizable fruit illusion into the next.',
+                  it: 'Aggiungendo una molecola alla volta si passa da un frutto all’altro.',
+                  es: 'Añadiendo una molécula a la vez, una ilusión frutal se transforma en la siguiente.',
+                  de: 'Durch Hinzufügen je eines Moleküls verwandelt sich eine Fruchtillusion in die nächste.',
+                })}
+              </p>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[620px] border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[#EDEBE9] bg-[#FAF9F8] text-[11px] font-semibold text-[#605E5C]">
+                    <th className="py-2.5 px-4">
+                      {tr(language, { ru: 'Иллюзия', en: 'Illusion', it: 'Illusione', es: 'Ilusión', de: 'Illusion' })}
+                    </th>
+                    <th className="py-2.5 px-4">
+                      {tr(language, { ru: 'Связка молекул', en: 'Molecule Combination', it: 'Molecole', es: 'Moléculas', de: 'Molekülkombination' })}
+                    </th>
+                    <th className="py-2.5 px-4">
+                      {tr(language, { ru: 'Как работает', en: 'How It Works', it: 'Meccanismo', es: 'Mecanismo', de: 'Wirkprinzip' })}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EDEBE9]">
+                  {ELLENA_ILLUSIONS.map((item, idx) => (
+                    <tr key={idx} className="hover:bg-[#FAF9F8]">
+                      <td className="py-2.5 px-4 font-semibold text-[#181917] whitespace-nowrap">
+                        {item.fruit[language]}
+                      </td>
+                      <td className="py-2.5 px-4 font-mono text-[11.5px] text-[var(--theme-accent)]">
+                        {item.formula[language]}
+                      </td>
+                      <td className="py-2.5 px-4 text-[#4B4E49]">{item.mechanism[language]}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* 9 Odor Categories */}
+          <div className="rounded-xl border border-[#E1DFDD] bg-white p-5 space-y-3">
+            <h4 className="text-sm font-bold text-[#181917]">
+              {tr(language, {
+                ru: '9 ольфакторных категорий Жан-Клода Эллены',
+                en: 'Jean-Claude Ellena’s 9 Odor Categories',
+                it: 'Le 9 categorie olfattive di Jean-Claude Ellena',
+                es: 'Las 9 categorías olfativas de Jean-Claude Ellena',
+                de: 'Jean-Claude Ellenas 9 Duftkategorien',
+              })}
+            </h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {ELLENA_ODOR_CATEGORIES.map((cat) => (
+                <div
+                  key={cat.id}
+                  className="rounded-lg border border-[#EDEBE9] bg-[#FAF9F8] p-3.5 space-y-1.5"
+                >
+                  <div className="text-xs font-bold text-[#181917]">{cat.name[language]}</div>
+                  <div className="text-[11.5px] text-[#4B4E49]">{cat.subgroups[language]}</div>
+                  <div className="font-mono text-[10.5px] text-[#605E5C] pt-1 border-t border-[#E1DFDD]">
+                    {cat.benchmarks}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 6 Perfume Form Typologies */}
+          <div className="rounded-xl border border-[#E1DFDD] bg-white p-5 space-y-3">
+            <h4 className="text-sm font-bold text-[#181917]">
+              {tr(language, {
+                ru: '6 типологий парфюмерной формы (Глава VI)',
+                en: '6 Perfume Form Typologies (Chapter VI)',
+                it: '6 tipologie di forma del profumo (Capitolo VI)',
+                es: '6 tipologías de forma del perfume (Capítulo VI)',
+                de: '6 Typologien der Parfümform (Kapitel VI)',
+              })}
+            </h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {ELLENA_TYPOLOGIES.map((t) => (
+                <div
+                  key={t.id}
+                  className="rounded-lg border border-[#EDEBE9] bg-[#FAF9F8] p-3.5 space-y-1"
+                >
+                  <div className="text-xs font-bold text-[var(--theme-accent)]">
+                    {t.name[language]}
+                  </div>
+                  <p className="text-xs leading-relaxed text-[#323130]">{t.essence[language]}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Glossary */}
+          <div className="rounded-xl border border-[#E1DFDD] bg-white p-5 space-y-3">
+            <h4 className="text-sm font-bold text-[#181917]">
+              {tr(language, {
+                ru: 'Краткий глоссарий из приложения книги (с. 97–103)',
+                en: 'Glossary from the Appendix (pp. 97–103)',
+                it: 'Glossario dall’appendice (pp. 97–103)',
+                es: 'Glosario del apéndice (pp. 97–103)',
+                de: 'Glossar aus dem Anhang (S. 97–103)',
+              })}
+            </h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {ELLENA_GLOSSARY.map((item, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-lg border border-[#EDEBE9] bg-[#FAF9F8] p-3.5 space-y-1"
+                >
+                  <div className="text-xs font-bold text-[#181917]">{item.term[language]}</div>
+                  <p className="text-xs leading-relaxed text-[#4B4E49]">
+                    {item.definition[language]}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* SECTION 5: LITERATURE FOR BEGINNERS */}
       {activeTab === 'books' && (
         <div className="rounded-xl border border-[#E1DFDD] bg-white p-5 space-y-5">
           <div>
@@ -1283,6 +1616,49 @@ export function JeanCarlesMethodGuide({
                 de: 'Auswahl klassischer Lehrbücher, Rohstoff-Enzyklopädien und offener Datenbanken aus der Parfümeursausbildung.',
               })}
             </p>
+          </div>
+
+          {/* Featured Built-in Book Summary Banner */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--theme-accent)]/40 bg-[var(--theme-accent-soft)]/50 p-4">
+            <div className="min-w-0 space-y-1">
+              <div className="text-xs font-semibold text-[var(--theme-accent)]">
+                {tr(language, {
+                  ru: 'Встроенный краткий перевод в приложении',
+                  en: 'Built-in Book Digest Available',
+                  it: 'Sintesi integrata nell’app',
+                  es: 'Resumen integrado en la app',
+                  de: 'Integrierte Buchzusammenfassung',
+                })}
+              </div>
+              <div className="text-sm font-bold text-[#181917]">
+                {ELLENA_BOOK_META.author} — «{ELLENA_BOOK_META.titleRu}» ({ELLENA_BOOK_META.titleOriginal})
+              </div>
+              <p className="text-xs text-[#4B4E49]">
+                {tr(language, {
+                  ru: 'Все XI глав, шкала пропорций 1–300, веер ольфакторных иллюзий (1+1=3), 9 категорий запахов и глоссарий.',
+                  en: 'All XI chapters, 1–300 proportion scale, fruit olfactory illusions (1+1=3), 9 odor categories, and glossary.',
+                  it: 'Tutti i capitoli I–XI, scala 1–300, illusioni olfattive, 9 categorie e glossario.',
+                  es: 'Capítulos I–XI, escala 1–300, ilusiones olfativas, 9 categorías y glosario.',
+                  de: 'Alle Kapitel I–XI, 1–300-Skala, Duftillusionen, 9 Kategorien und Glossar.',
+                })}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab('ellena')}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--theme-accent)] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[var(--theme-accent-hover)] whitespace-nowrap shrink-0"
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              <span>
+                {tr(language, {
+                  ru: 'Читать конспект книги',
+                  en: 'Read Book Digest',
+                  it: 'Leggi la sintesi',
+                  es: 'Leer resumen',
+                  de: 'Zusammenfassung lesen',
+                })}
+              </span>
+            </button>
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">

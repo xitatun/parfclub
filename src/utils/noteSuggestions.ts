@@ -6,6 +6,7 @@ import {
 } from '../data/fraterworksProfiles';
 import { tr } from '../data/i18n';
 import { resolveIfraStandard } from '../data/ifraStandards';
+import { STARTER_FORMULAS } from '../data/starterFormulasData';
 import type {
   AppLanguage,
   FormulaComponent,
@@ -1123,6 +1124,986 @@ const ACCORD_THESAURUS: AccordThesaurusEntry[] = [
       },
     ],
   },
+  {
+    id: 'white_floral',
+    displayLabel: {
+      ru: 'Белые цветы и жасмин',
+      en: 'White Florals & Jasmine',
+      it: 'Fiori bianchi e gelsomino',
+      es: 'Flores blancas y jazmín',
+      de: 'Weiße Blüten & Jasmin',
+    },
+    patterns: [
+      /бел[ыоа][еяй]?\s*цвет/i,
+      /white\s*floral/i,
+      /жасмин/i,
+      /jasmin/i,
+      /нероли/i,
+      /neroli/i,
+      /флердоранж/i,
+      /orange\s*blossom/i,
+      /тубероз/i,
+      /tuberose/i,
+      /гардени/i,
+      /gardenia/i,
+      /иланг/i,
+      /ylang/i,
+    ],
+    searchKeywords: [
+      'hedione', 'гедион', 'benzyl acetate', 'бензилацетат', 'indole', 'индол',
+      'methyl anthranilate', 'neroli', 'нероли', 'jasmine', 'жасмин', 'linalool', 'линалоол',
+    ],
+    preferredTier: 'heart',
+    ingredients: [
+      {
+        name: 'Hedione (Firmenich)',
+        synonyms: ['Гедион'],
+        inciOrCas: '24851-98-7',
+        tier: 'heart',
+        family: 'floral',
+        origin: 'synthetic',
+        suggestedPercent: 14.0,
+        odorImpact: 55,
+        substantivityHours: 72,
+        averageUsePercent: '3% – 35%',
+        reason: {
+          ru: 'Воздушная жасминовая прозрачность и диффузия лепестков',
+          en: 'Radiant airy jasmine translucence and petal lift',
+          it: 'Luminosità trasparente di gelsomino',
+          es: 'Transparencia luminosa de pétalos de jazmín',
+          de: 'Strahlende Jasmin-Transparenz und Blütenfülle',
+        },
+      },
+      {
+        name: 'Benzyl Acetate',
+        synonyms: ['Бензилацетат'],
+        inciOrCas: '140-11-4',
+        tier: 'top',
+        family: 'floral',
+        origin: 'synthetic',
+        suggestedPercent: 4.0,
+        odorImpact: 140,
+        substantivityHours: 16,
+        averageUsePercent: '0.5% – 10%',
+        reason: {
+          ru: 'Свежий цветочно-фруктовый старт жасмина и флердоранжа',
+          en: 'Crisp fruity-floral jasmine top-note brightness',
+          it: 'Apertura fresca floreale di gelsomino',
+          es: 'Salida floral-frutal fresca de jazmín',
+          de: 'Frischer fruchtig-floraler Jasmin-Auftakt',
+        },
+      },
+      {
+        name: 'Linalool',
+        synonyms: ['Линалоол'],
+        inciOrCas: '78-70-6',
+        tier: 'top',
+        family: 'floral',
+        origin: 'synthetic',
+        suggestedPercent: 4.5,
+        odorImpact: 110,
+        substantivityHours: 12,
+        averageUsePercent: '1% – 15%',
+        reason: {
+          ru: 'Природная лёгкость нероли и живых белых лепестков',
+          en: 'Natural dewy lift connecting citrus and white petals',
+          it: 'Freschezza naturale di petali bianchi e neroli',
+          es: 'Ligereza natural de pétalos blancos y neroli',
+          de: 'Natürliche Leichtigkeit weißer Blütenblätter',
+        },
+      },
+      {
+        name: 'Benzyl Salicylate',
+        synonyms: ['Бензилсалицилат'],
+        inciOrCas: '118-58-1',
+        tier: 'base',
+        family: 'floral',
+        origin: 'synthetic',
+        suggestedPercent: 6.0,
+        odorImpact: 45,
+        substantivityHours: 180,
+        averageUsePercent: '2% – 18%',
+        reason: {
+          ru: 'Солнечная кремовая фиксация и мягкость белых цветов',
+          en: 'Solar creamy floral fixative smoothing jasmine and ylang',
+          it: 'Fissativo floreale solare e cremoso',
+          es: 'Fijador floral solar y cremoso',
+          de: 'Sonniger cremiger Blütenfixateur',
+        },
+      },
+      {
+        name: 'Indole (10%)',
+        synonyms: ['Индол'],
+        inciOrCas: '120-72-9',
+        tier: 'heart',
+        family: 'floral',
+        origin: 'synthetic',
+        suggestedPercent: 0.3,
+        odorImpact: 520,
+        substantivityHours: 140,
+        averageUsePercent: '0.02% – 0.8%',
+        reason: {
+          ru: 'Живая «плотская» реалистичность натурального жасмина и туберозы',
+          en: 'Naturalistic narcotic bloom of real jasmine and tuberose',
+          it: 'Realismo floreale naturale e narcotico',
+          es: 'Realismo floral natural y narcótico',
+          de: 'Authentische Fülle natürlicher weißer Blüten',
+        },
+      },
+    ],
+  },
+  {
+    id: 'iris_violet',
+    displayLabel: {
+      ru: 'Ирис, фиалка и пудра',
+      en: 'Iris, Violet & Powder',
+      it: 'Iris, violetta e cipria',
+      es: 'Iris, violeta y polvo',
+      de: 'Iris, Veilchen & Puder',
+    },
+    patterns: [/ирис/i, /оррис/i, /фиалк/i, /iris/i, /orris/i, /violet/i, /пудр/i, /замшев/i],
+    searchKeywords: ['methyl ionone', 'ionone', 'ионон', 'orris', 'оррис', 'iris', 'ирис', 'heliotropin', 'гелиотропин'],
+    preferredTier: 'heart',
+    ingredients: [
+      {
+        name: 'Methyl Ionone Gamma (Isoraldeine)',
+        synonyms: ['Метилионон гамма', 'Isoraldeine 70'],
+        inciOrCas: '127-51-5',
+        tier: 'heart',
+        family: 'floral',
+        origin: 'synthetic',
+        suggestedPercent: 5.5,
+        odorImpact: 145,
+        substantivityHours: 190,
+        averageUsePercent: '1% – 15%',
+        reason: {
+          ru: 'Бархатистая ирисово-фиалковая основа и пудровый шлейф',
+          en: 'Velvety iris-violet heart giving plush powdery elegance',
+          it: 'Cuore vellutato di iris e violetta',
+          es: 'Corazón aterciopelado de iris y violeta',
+          de: 'Samtiger Iris-Veilchen-Kern mit pudriger Eleganz',
+        },
+      },
+      {
+        name: 'Alpha-Ionone / Beta-Ionone',
+        synonyms: ['Альфа-ионон', 'Ионон'],
+        inciOrCas: '127-41-3',
+        tier: 'heart',
+        family: 'floral',
+        origin: 'synthetic',
+        suggestedPercent: 2.0,
+        odorImpact: 170,
+        substantivityHours: 140,
+        averageUsePercent: '0.3% – 6%',
+        reason: {
+          ru: 'Свежий древесно-лепестковый оттенок живой фиалки',
+          en: 'Fresh woody-petal violet radiance',
+          it: 'Freschezza legnosa di petali di violetta',
+          es: 'Frescor amaderado de pétalos de violeta',
+          de: 'Frische holzig-florale Veilchenfacette',
+        },
+      },
+      {
+        name: 'Heliotropin (Piperonal)',
+        synonyms: ['Гелиотропин'],
+        inciOrCas: '120-57-0',
+        tier: 'base',
+        family: 'floral',
+        origin: 'synthetic',
+        suggestedPercent: 1.5,
+        odorImpact: 140,
+        substantivityHours: 210,
+        averageUsePercent: '0.2% – 4%',
+        reason: {
+          ru: 'Мягкая миндально-косметическая пудровость',
+          en: 'Soft almond-cosmetic powdery sweetness',
+          it: 'Morbida nota cipriata di mandorla',
+          es: 'Suave nota empolvada de almendra',
+          de: 'Weiche Mandel-Puder-Süße',
+        },
+      },
+      {
+        name: 'Iso E Super (IFF)',
+        synonyms: ['Изо Е Супер'],
+        inciOrCas: '54464-57-2',
+        tier: 'base',
+        family: 'woody',
+        origin: 'synthetic',
+        suggestedPercent: 10.0,
+        odorImpact: 65,
+        substantivityHours: 172,
+        averageUsePercent: '5% – 45%',
+        reason: {
+          ru: 'Прозрачная кедровая сухость корня ириса',
+          en: 'Transparent dry cedar aura supporting orris root',
+          it: 'Aura legnosa trasparente a supporto dell’iris',
+          es: 'Aura amaderada seca para sostener el lirio',
+          de: 'Transparente Zedernholz-Hülle für Iriswurzel',
+        },
+      },
+    ],
+  },
+  {
+    id: 'sandalwood',
+    displayLabel: {
+      ru: 'Сандал и сливочное дерево',
+      en: 'Sandalwood & Creamy Woods',
+      it: 'Sandalo e legni cremosi',
+      es: 'Sándalo y maderas cremosas',
+      de: 'Sandelholz & cremige Hölzer',
+    },
+    patterns: [/сандал/i, /sandal/i, /сливочн\w*\s*дерев/i],
+    searchKeywords: ['sandal', 'сандал', 'javanol', 'яванол', 'sandalore', 'ebanol', 'bacdanol', 'polysantol'],
+    preferredTier: 'base',
+    ingredients: [
+      {
+        name: 'Sandalore (Givaudan)',
+        synonyms: ['Сандалор'],
+        inciOrCas: '65113-99-7',
+        tier: 'base',
+        family: 'woody',
+        origin: 'synthetic',
+        suggestedPercent: 5.0,
+        odorImpact: 145,
+        substantivityHours: 340,
+        averageUsePercent: '1% – 15%',
+        reason: {
+          ru: 'Тёплый сливочно-молочный сандаловый объём',
+          en: 'Rich milky warm sandalwood volume',
+          it: 'Volume caldo e lattiginoso di sandalo',
+          es: 'Volumen cálido y cremoso de sándalo',
+          de: 'Warmes milchig-cremiges Sandelholzvolumen',
+        },
+      },
+      {
+        name: 'Ebanol (Givaudan)',
+        synonyms: ['Эбанол'],
+        inciOrCas: '67801-20-1',
+        tier: 'base',
+        family: 'woody',
+        origin: 'synthetic',
+        suggestedPercent: 2.0,
+        odorImpact: 320,
+        substantivityHours: 360,
+        averageUsePercent: '0.2% – 5%',
+        reason: {
+          ru: 'Мощное индийское сандаловое сердце с глубоким шлейфом',
+          en: 'Intense Mysore-style sandalwood core and drydown',
+          it: 'Cuore intenso di sandalo stile Mysore',
+          es: 'Núcleo intenso de sándalo de Mysore',
+          de: 'Intensiver Mysore-Sandelholzkern',
+        },
+      },
+      {
+        name: 'Javanol (Givaudan)',
+        synonyms: ['Яванол'],
+        inciOrCas: '198404-98-7',
+        tier: 'base',
+        family: 'woody',
+        origin: 'synthetic',
+        suggestedPercent: 0.6,
+        odorImpact: 720,
+        substantivityHours: 400,
+        averageUsePercent: '0.1% – 2.5%',
+        reason: {
+          ru: 'Лучистый современный сандал, поднимающий композицию',
+          en: 'Luminous radiant sandalwood boosting sillage',
+          it: 'Sandalo moderno luminoso ad alta diffusione',
+          es: 'Sándalo moderno luminoso de gran proyección',
+          de: 'Strahlendes modernes Sandelholz mit starker Sillage',
+        },
+      },
+    ],
+  },
+  {
+    id: 'fig',
+    displayLabel: {
+      ru: 'Инжир (лист и плод)',
+      en: 'Fig & Fig Leaf',
+      it: 'Fico e foglia di fico',
+      es: 'Higo y hoja de higuera',
+      de: 'Feige & Feigenblatt',
+    },
+    patterns: [/инжир/i, /смоковниц/i, /\bfig\b/i, /fico/i, /higo/i, /feige/i],
+    searchKeywords: ['stemone', 'стемон', 'gamma octalactone', 'coconut', 'кокос', 'hexenol', 'гексенол', 'coumarin'],
+    preferredTier: 'heart',
+    ingredients: [
+      {
+        name: 'Stemone (Givaudan)',
+        synonyms: ['Стемон'],
+        inciOrCas: '22457-23-4',
+        tier: 'top',
+        family: 'green',
+        origin: 'synthetic',
+        suggestedPercent: 0.6,
+        odorImpact: 460,
+        substantivityHours: 32,
+        averageUsePercent: '0.05% – 2%',
+        reason: {
+          ru: 'Характерная зелёная сочность разломленного листа инжира',
+          en: 'Signature crisp green sap of crushed fig leaves',
+          it: 'Linfa verde croccante della foglia di fico',
+          es: 'Savia verde crujiente de hoja de higuera',
+          de: 'Charakteristisches grünes Feigenblatt-Aroma',
+        },
+      },
+      {
+        name: 'Gamma-Octalactone (Aldehyde C-18 base)',
+        synonyms: ['Гамма-окталактон', 'Кокосовый лактон'],
+        inciOrCas: '104-50-7',
+        tier: 'heart',
+        family: 'gourmand',
+        origin: 'synthetic',
+        suggestedPercent: 0.8,
+        odorImpact: 240,
+        substantivityHours: 140,
+        averageUsePercent: '0.1% – 2.5%',
+        reason: {
+          ru: 'Млечный кокосово-сливочный сок спелого инжира',
+          en: 'Milky lactonic sap of ripe Mediterranean fig pulp',
+          it: 'Latte cremoso della polpa di fico maturo',
+          es: 'Leche cremosa de la pulpa de higo maduro',
+          de: 'Milchig-cremiger Saft reifer Feigen',
+        },
+      },
+      {
+        name: 'Cis-3-Hexenol (Leaf Alcohol)',
+        synonyms: ['Цис-3-гексенол'],
+        inciOrCas: '928-96-1',
+        tier: 'top',
+        family: 'green',
+        origin: 'synthetic',
+        suggestedPercent: 0.2,
+        odorImpact: 580,
+        substantivityHours: 4,
+        averageUsePercent: '0.02% – 0.5%',
+        reason: {
+          ru: 'Хрустящая свежесть зелёной листвы на старте',
+          en: 'Fresh snapped green stem opening',
+          it: 'Apertura verde fresca di steli spezzati',
+          es: 'Salida verde fresca de tallos recién cortados',
+          de: 'Frischer grüner Blattauftakt',
+        },
+      },
+      {
+        name: 'Iso E Super (IFF)',
+        synonyms: ['Изо Е Супер'],
+        inciOrCas: '54464-57-2',
+        tier: 'base',
+        family: 'woody',
+        origin: 'synthetic',
+        suggestedPercent: 10.0,
+        odorImpact: 65,
+        substantivityHours: 172,
+        averageUsePercent: '5% – 45%',
+        reason: {
+          ru: 'Сухая светлая кора инжирного дерева в базе',
+          en: 'Dry pale fig-tree bark undertone in the drydown',
+          it: 'Corteccia chiara e secca di fico nel fondo',
+          es: 'Corteza clara y seca de higuera en el fondo',
+          de: 'Helle trockene Feigenbaumrinde in der Basis',
+        },
+      },
+    ],
+  },
+  {
+    id: 'tea',
+    displayLabel: {
+      ru: 'Чай (чёрный, зелёный, матча)',
+      en: 'Tea (Black, Green, Matcha)',
+      it: 'Tè (nero, verde, matcha)',
+      es: 'Té (negro, verde, matcha)',
+      de: 'Tee (Schwarz, Grün, Matcha)',
+    },
+    patterns: [/\bчай\b/i, /ча[йяею]/i, /\btea\b/i, /matcha/i, /матча/i, /эрл\s*грей/i, /earl\s*grey/i, /oolong/i, /улун/i],
+    searchKeywords: ['bergamot', 'бергамот', 'hedione', 'гедион', 'linalool', 'ionone', 'ионон', 'damascenone', 'coumarin'],
+    preferredTier: 'heart',
+    ingredients: [
+      {
+        name: 'Bergamot Essential Oil FCF (Calabria)',
+        synonyms: ['Бергамот Калабрия'],
+        inciOrCas: '89957-91-5',
+        tier: 'top',
+        family: 'citrus',
+        origin: 'natural',
+        suggestedPercent: 8.0,
+        odorImpact: 100,
+        substantivityHours: 6,
+        averageUsePercent: '2% – 25%',
+        reason: {
+          ru: 'Классический терпко-цитрусовый акцент чая Эрл Грей',
+          en: 'Classic Earl Grey citrus-tea top lift',
+          it: 'Tocco classico di tè Earl Grey al bergamotto',
+          es: 'Acento clásico de té Earl Grey y bergamota',
+          de: 'Klassische Earl-Grey-Bergamottenote',
+        },
+      },
+      {
+        name: 'Hedione (Firmenich)',
+        synonyms: ['Гедион'],
+        inciOrCas: '24851-98-7',
+        tier: 'heart',
+        family: 'floral',
+        origin: 'synthetic',
+        suggestedPercent: 12.0,
+        odorImpact: 55,
+        substantivityHours: 72,
+        averageUsePercent: '3% – 35%',
+        reason: {
+          ru: 'Прозрачность заваренных чайных листьев и белого чая',
+          en: 'Airy brewed white & jasmine tea transparency',
+          it: 'Trasparenza ariosa di tè bianco e foglie in infusione',
+          es: 'Transparencia de hojas de té blanco infusionadas',
+          de: 'Luftige Transparenz von weißem & Jasmintee',
+        },
+      },
+      {
+        name: 'Beta-Ionone',
+        synonyms: ['Бета-ионон'],
+        inciOrCas: '79-77-6',
+        tier: 'heart',
+        family: 'floral',
+        origin: 'synthetic',
+        suggestedPercent: 1.5,
+        odorImpact: 170,
+        substantivityHours: 140,
+        averageUsePercent: '0.2% – 5%',
+        reason: {
+          ru: 'Сухая бархатистость и османтусово-древесный дух чёрного чая',
+          en: 'Dry woody-osmanthus character of fermented tea leaves',
+          it: 'Carattere secco di foglie di tè e osmanto',
+          es: 'Carácter seco de hojas de té y osmanto',
+          de: 'Trockener Charakter fermentierter Teeblätter',
+        },
+      },
+      {
+        name: 'Guaiacwood Essential Oil',
+        synonyms: ['Гваяковое дерево', 'Гваяк'],
+        inciOrCas: '8016-23-7',
+        tier: 'base',
+        family: 'woody',
+        origin: 'natural',
+        suggestedPercent: 2.0,
+        odorImpact: 140,
+        substantivityHours: 240,
+        averageUsePercent: '0.3% – 6%',
+        reason: {
+          ru: 'Лёгкий дымно-танинный шлейф копчёного чая и улуна',
+          en: 'Soft smoky tannic warmth for oolong & black tea',
+          it: 'Calore leggermente affumicato e tannico per tè nero',
+          es: 'Calidez ligeramente ahumada y tánica para té negro',
+          de: 'Leicht rauchige Tanninwärme für Oolong & Schwarztee',
+        },
+      },
+    ],
+  },
+  {
+    id: 'tobacco',
+    displayLabel: {
+      ru: 'Табак и сухофрукты',
+      en: 'Tobacco & Hay',
+      it: 'Tabacco e fieno',
+      es: 'Tabaco y heno',
+      de: 'Tabak & Heu',
+    },
+    patterns: [/табак/i, /сигар/i, /tobacco/i, /tabac/i, /tabak/i],
+    searchKeywords: ['coumarin', 'кумарин', 'tonka', 'тонка', 'vanillin', 'ванилин', 'damascenone', 'дамасценон', 'tobacco', 'табак'],
+    preferredTier: 'base',
+    ingredients: [
+      {
+        name: 'Coumarin',
+        synonyms: ['Кумарин'],
+        inciOrCas: '91-64-5',
+        tier: 'base',
+        family: 'gourmand',
+        origin: 'synthetic',
+        suggestedPercent: 3.5,
+        odorImpact: 165,
+        substantivityHours: 280,
+        averageUsePercent: '0.5% – 8%',
+        reason: {
+          ru: 'Сладкое пряное сено и основа трубочного табака',
+          en: 'Sweet spiced hay core of pipe & Virginia tobacco',
+          it: 'Fieno dolce speziato tipico del tabacco biondo',
+          es: 'Heno dulce especiado base del tabaco de pipa',
+          de: 'Süßes würziges Heu als Tabakgrundlage',
+        },
+      },
+      {
+        name: 'Damascenone Total (Firmenich)',
+        synonyms: ['Дамасценон'],
+        inciOrCas: '23696-85-7',
+        tier: 'heart',
+        family: 'floral',
+        origin: 'synthetic',
+        suggestedPercent: 0.1,
+        odorImpact: 850,
+        substantivityHours: 140,
+        averageUsePercent: '0.01% – 0.25%',
+        reason: {
+          ru: 'Черносливово-медовый оттенок выдержанного табачного листа',
+          en: 'Dried plum & honey depth of cured tobacco leaves',
+          it: 'Profondità di prugna secca e miele del tabacco stagionato',
+          es: 'Profundidad de ciruela pasa y miel de hoja curada',
+          de: 'Trockenpflaumen- und Honignote gereifter Tabakblätter',
+        },
+      },
+      {
+        name: 'Vanillin',
+        synonyms: ['Ванилин'],
+        inciOrCas: '121-33-5',
+        tier: 'base',
+        family: 'gourmand',
+        origin: 'synthetic',
+        suggestedPercent: 2.5,
+        odorImpact: 220,
+        substantivityHours: 360,
+        averageUsePercent: '0.2% – 8%',
+        reason: {
+          ru: 'Тёплое гурманское обрамление листа табака',
+          en: 'Warm rich vanilla rounding cured tobacco facets',
+          it: 'Calda vaniglia che arrotonda le foglie di tabacco',
+          es: 'Vainilla cálida que redondea el tabaco',
+          de: 'Warme Vanille zum Abrunden der Tabakblätter',
+        },
+      },
+      {
+        name: 'Guaiacwood Essential Oil',
+        synonyms: ['Гваяковое дерево'],
+        inciOrCas: '8016-23-7',
+        tier: 'base',
+        family: 'woody',
+        origin: 'natural',
+        suggestedPercent: 3.0,
+        odorImpact: 140,
+        substantivityHours: 240,
+        averageUsePercent: '0.5% – 8%',
+        reason: {
+          ru: 'Благородная дымность деревянной трубки и сигарного хьюмидора',
+          en: 'Gentle smoky pipe-wood and cigar humidor warmth',
+          it: 'Legno affumicato elegante da humidor',
+          es: 'Madera suavemente ahumada de humidor',
+          de: 'Edle rauchige Holzigkeit',
+        },
+      },
+    ],
+  },
+  {
+    id: 'coffee_cacao',
+    displayLabel: {
+      ru: 'Кофе, какао и шоколад',
+      en: 'Coffee, Cacao & Chocolate',
+      it: 'Caffè, cacao e cioccolato',
+      es: 'Café, cacao y chocolate',
+      de: 'Kaffee, Kakao & Schokolade',
+    },
+    patterns: [/кофе/i, /какао/i, /шоколад/i, /coffee/i, /espresso/i, /cacao/i, /cocoa/i, /chocolat/i],
+    searchKeywords: ['coffee', 'кофе', 'cocoa', 'какао', 'vanillin', 'ванилин', 'ethyl maltol', 'patchouli'],
+    preferredTier: 'base',
+    ingredients: [
+      {
+        name: 'Coffee CO2 / Roasted Coffee Extract',
+        synonyms: ['Кофе CO2', 'Экстракт кофе'],
+        inciOrCas: '84650-00-0',
+        tier: 'heart',
+        family: 'gourmand',
+        origin: 'natural',
+        suggestedPercent: 1.5,
+        odorImpact: 420,
+        substantivityHours: 140,
+        averageUsePercent: '0.1% – 3%',
+        reason: {
+          ru: 'Подлинный аромат свежеобжаренных зёрен эспрессо',
+          en: 'Authentic freshly roasted espresso bean aroma',
+          it: 'Autentico aroma di chicchi di caffè tostati',
+          es: 'Aroma auténtico de granos de café recién tostados',
+          de: 'Authentisches Aroma frisch gerösteter Kaffeebohnen',
+        },
+      },
+      {
+        name: 'Ethyl Maltol',
+        synonyms: ['Этилмальтол'],
+        inciOrCas: '4940-11-8',
+        tier: 'base',
+        family: 'gourmand',
+        origin: 'synthetic',
+        suggestedPercent: 1.0,
+        odorImpact: 280,
+        substantivityHours: 240,
+        averageUsePercent: '0.1% – 3%',
+        reason: {
+          ru: 'Карамелизированная сладость латте и горячего шоколада',
+          en: 'Caramelized sweetness for mocha & roasted cacao',
+          it: 'Dolcezza caramellata per moka e cacao',
+          es: 'Dulzor caramelizado para moka y cacao',
+          de: 'Karamellisierte Süße für Mokka & Kakao',
+        },
+      },
+      {
+        name: 'Patchouli Essential Oil (Dark Aged)',
+        synonyms: ['Пачули темные'],
+        inciOrCas: '8014-09-3',
+        tier: 'base',
+        family: 'woody',
+        origin: 'natural',
+        suggestedPercent: 3.5,
+        odorImpact: 195,
+        substantivityHours: 360,
+        averageUsePercent: '0.5% – 15%',
+        reason: {
+          ru: 'Бархатистая какао-горчинка тёмного шоколада',
+          en: 'Natural bitter dark-cacao undertone and richness',
+          it: 'Sfumatura naturale di cacao amaro fondente',
+          es: 'Matiz natural de cacao amargo oscuro',
+          de: 'Natürliche dunkle Kakaobitterkeit',
+        },
+      },
+      {
+        name: 'Vanillin',
+        synonyms: ['Ванилин'],
+        inciOrCas: '121-33-5',
+        tier: 'base',
+        family: 'gourmand',
+        origin: 'synthetic',
+        suggestedPercent: 2.5,
+        odorImpact: 220,
+        substantivityHours: 360,
+        averageUsePercent: '0.2% – 8%',
+        reason: {
+          ru: 'Сливочная сладость, объединяющая кофе и бобы какао',
+          en: 'Creamy gourmand bridge linking coffee and chocolate',
+          it: 'Ponte gourmand cremoso tra caffè e cioccolato',
+          es: 'Puente cremoso entre café y chocolate',
+          de: 'Cremige Verbindung zwischen Kaffee und Schokolade',
+        },
+      },
+    ],
+  },
+  {
+    id: 'oud_dark_wood',
+    displayLabel: {
+      ru: 'Уд и тёмная смолистая древесина',
+      en: 'Oud & Dark Resinous Woods',
+      it: 'Oud e legni scuri',
+      es: 'Oud y maderas oscuras',
+      de: 'Oud & dunkle Harzhölzer',
+    },
+    patterns: [/\bуд\b/i, /\bуда\b/i, /\boud\b/i, /агаров\w*\s*дерев/i, /agarwood/i],
+    searchKeywords: ['oud', 'уд', 'cypriol', 'циприол', 'nagarmotha', 'patchouli', 'пачули', 'saffron', 'шафран', 'castoreum'],
+    preferredTier: 'base',
+    ingredients: [
+      {
+        name: 'Oud Synth Base / Agarwood Replacer',
+        synonyms: ['Уд база', 'Oud Assafi Base'],
+        tier: 'base',
+        family: 'woody',
+        origin: 'base',
+        suggestedPercent: 4.0,
+        odorImpact: 320,
+        substantivityHours: 380,
+        averageUsePercent: '0.5% – 10%',
+        reason: {
+          ru: 'Глубокий бальзамически-древесный стержень восточного уда',
+          en: 'Rich balsamic-woody agarwood backbone',
+          it: 'Struttura profonda e balsamica di legno di oud',
+          es: 'Estructura profunda y balsámica de madera de oud',
+          de: 'Tiefer balsamisch-holziger Oud-Kern',
+        },
+      },
+      {
+        name: 'Cypriol / Nagarmotha Essential Oil',
+        synonyms: ['Циприол', 'Нагармота'],
+        inciOrCas: '68916-60-9',
+        tier: 'base',
+        family: 'woody',
+        origin: 'natural',
+        suggestedPercent: 2.5,
+        odorImpact: 240,
+        substantivityHours: 280,
+        averageUsePercent: '0.3% – 6%',
+        reason: {
+          ru: 'Сухая пряно-кожаная и дымная текстура натурального агара',
+          en: 'Dry earthy-leathery & smoky nuance authentic to oud',
+          it: 'Sfumatura secca, terrosa e affumicata tipica dell’oud',
+          es: 'Matiz seco, terroso y ahumado auténtico del oud',
+          de: 'Trocken-erdige Rauchnote wie echtes Adlerholz',
+        },
+      },
+      {
+        name: 'Safraleine (Givaudan)',
+        synonyms: ['Сафралеин'],
+        inciOrCas: '54440-17-4',
+        tier: 'heart',
+        family: 'leathery',
+        origin: 'synthetic',
+        suggestedPercent: 0.8,
+        odorImpact: 390,
+        substantivityHours: 200,
+        averageUsePercent: '0.1% – 3%',
+        reason: {
+          ru: 'Шафранно-кожаный акцент ближневосточных удов',
+          en: 'Saffron-leather signature pairing naturally with oud',
+          it: 'Accento zafferano-cuoio per accordi oud',
+          es: 'Acento de azafrán y cuero para acordes de oud',
+          de: 'Safran-Leder-Signatur für Oud-Akkorde',
+        },
+      },
+    ],
+  },
+  {
+    id: 'lavender_fougere',
+    displayLabel: {
+      ru: 'Лаванда и фужер',
+      en: 'Lavender & Fougère',
+      it: 'Lavanda e fougère',
+      es: 'Lavanda y fougère',
+      de: 'Lavendel & Fougère',
+    },
+    patterns: [/лаванд/i, /фужер/i, /lavender/i, /lavandin/i, /fougere/i, /fougère/i, /розмарин/i, /шалфей/i, /sage/i],
+    searchKeywords: ['lavender', 'лаванда', 'linalyl acetate', 'линалилацетат', 'coumarin', 'кумарин', 'evernyl', 'dihydromyrcenol'],
+    preferredTier: 'top',
+    ingredients: [
+      {
+        name: 'Lavender Fine Essential Oil (High Altitude)',
+        synonyms: ['Лаванда', 'Lavandula angustifolia'],
+        inciOrCas: '8000-28-0',
+        tier: 'top',
+        family: 'green',
+        origin: 'natural',
+        suggestedPercent: 6.0,
+        odorImpact: 120,
+        substantivityHours: 14,
+        averageUsePercent: '1% – 15%',
+        reason: {
+          ru: 'Чистый травянисто-цветочный старт прованской лаванды',
+          en: 'Clean herbal-floral French lavender opening',
+          it: 'Apertura erbacea e pulita di lavanda francese',
+          es: 'Salida herbácea y limpia de lavanda francesa',
+          de: 'Klarer krautig-floraler Lavendelauftakt',
+        },
+      },
+      {
+        name: 'Linalyl Acetate',
+        synonyms: ['Линалилацетат'],
+        inciOrCas: '115-95-7',
+        tier: 'top',
+        family: 'citrus',
+        origin: 'synthetic',
+        suggestedPercent: 5.0,
+        odorImpact: 95,
+        substantivityHours: 16,
+        averageUsePercent: '1% – 15%',
+        reason: {
+          ru: 'Шелковистая свежесть лаванды и бергамота без камфоры',
+          en: 'Silky bergamot-lavender ester smoothing herbal sharpness',
+          it: 'Freschezza setosa di lavanda e bergamotto',
+          es: 'Frescor sedoso de lavanda y bergamota',
+          de: 'Seidige Bergamotte-Lavendel-Frische',
+        },
+      },
+      {
+        name: 'Coumarin',
+        synonyms: ['Кумарин'],
+        inciOrCas: '91-64-5',
+        tier: 'base',
+        family: 'gourmand',
+        origin: 'synthetic',
+        suggestedPercent: 2.5,
+        odorImpact: 165,
+        substantivityHours: 280,
+        averageUsePercent: '0.5% – 8%',
+        reason: {
+          ru: 'Классическая фужерная база сена и бобов тонка',
+          en: 'Classic fougère hay-tonka drydown anchor',
+          it: 'Base classica fougère di fieno e tonka',
+          es: 'Base clásica fougère de heno y tonka',
+          de: 'Klassische Fougère-Heubasis',
+        },
+      },
+      {
+        name: 'Evernyl (Veramoss)',
+        synonyms: ['Эвернил', 'Верамосс'],
+        inciOrCas: '4707-47-5',
+        tier: 'base',
+        family: 'green',
+        origin: 'synthetic',
+        suggestedPercent: 2.0,
+        odorImpact: 155,
+        substantivityHours: 360,
+        averageUsePercent: '0.3% – 5%',
+        reason: {
+          ru: 'Чистый барбершопный дубовый мох и глубина шипра/фужера',
+          en: 'Clean oakmoss foundation completing the fougère structure',
+          it: 'Muschio di quercia pulito per struttura fougère',
+          es: 'Musgo de roble limpio para estructura fougère',
+          de: 'Klares Eichenmoos für die Fougère-Struktur',
+        },
+      },
+    ],
+  },
+  {
+    id: 'sea_marine',
+    displayLabel: {
+      ru: 'Море, соль и бриз',
+      en: 'Sea Salt, Marine & Breeze',
+      it: 'Mare, sale e brezza',
+      es: 'Mar, sal y brisa',
+      de: 'Meer, Salz & Brise',
+    },
+    patterns: [/мор[ея]/i, /морск/i, /соль/i, /сол[её]н/i, /бриз/i, /аквати/i, /океан/i, /\bsea\b/i, /salt/i, /marine/i, /ocean/i, /aquatic/i],
+    searchKeywords: ['calone', 'калон', 'helional', 'ambroxan', 'dihydromyrcenol', 'salicylate', 'салицилат'],
+    preferredTier: 'heart',
+    ingredients: [
+      {
+        name: 'Calone 1951 (Firmenich)',
+        synonyms: ['Калон'],
+        inciOrCas: '28940-11-6',
+        tier: 'heart',
+        family: 'aquatic',
+        origin: 'synthetic',
+        suggestedPercent: 0.4,
+        odorImpact: 640,
+        substantivityHours: 168,
+        averageUsePercent: '0.02% – 1.5%',
+        reason: {
+          ru: 'Прохладный морской бриз и свежесть прибоя',
+          en: 'Signature sea-breeze ozone and coastal spray',
+          it: 'Brezza marina e freschezza costiera',
+          es: 'Brisa marina y frescor de oleaje',
+          de: 'Kühle Meeresbrise und Gischtfrische',
+        },
+      },
+      {
+        name: 'Ambroxan / Ambrox Super',
+        synonyms: ['Амброксан'],
+        inciOrCas: '6790-58-5',
+        tier: 'base',
+        family: 'amber',
+        origin: 'synthetic',
+        suggestedPercent: 5.0,
+        odorImpact: 240,
+        substantivityHours: 400,
+        averageUsePercent: '0.5% – 10%',
+        reason: {
+          ru: 'Минеральная солоноватость выбеленного морем плавника',
+          en: 'Mineral sea-salt & sun-bleached driftwood trail',
+          it: 'Scia minerale salata di legno marino',
+          es: 'Estela mineral salada de madera a la deriva',
+          de: 'Mineralische Salzigkeit und Treibholz-Sillage',
+        },
+      },
+      {
+        name: 'Benzyl Salicylate',
+        synonyms: ['Бензилсалицилат'],
+        inciOrCas: '118-58-1',
+        tier: 'base',
+        family: 'floral',
+        origin: 'synthetic',
+        suggestedPercent: 4.5,
+        odorImpact: 45,
+        substantivityHours: 180,
+        averageUsePercent: '2% – 15%',
+        reason: {
+          ru: 'Эффект тёплого солнечного воздуха над морским берегом',
+          en: 'Warm solar skin-on-the-beach radiance',
+          it: 'Calore solare di pelle al sole sulla spiaggia',
+          es: 'Calidez solar de piel junto al mar',
+          de: 'Sonnige Küstenwärme',
+        },
+      },
+    ],
+  },
+  {
+    id: 'fruits_stone',
+    displayLabel: {
+      ru: 'Вишня, персик, груша и фрукты',
+      en: 'Cherry, Peach, Pear & Fruits',
+      it: 'Ciliegia, pesca, pera e frutta',
+      es: 'Cereza, melocotón, pera y frutas',
+      de: 'Kirsche, Pfirsich, Birne & Früchte',
+    },
+    patterns: [/вишн/i, /черешн/i, /персик/i, /абрикос/i, /груш/i, /яблок/i, /кокос/i, /манго/i, /фрукт/i, /слив/i, /cherry/i, /peach/i, /pear/i, /apple/i, /coconut/i, /mango/i, /plum/i, /fruit/i],
+    searchKeywords: ['undecalactone', 'benzaldehyde', 'damascenone', 'hexyl acetate', 'raspberry', 'maltol'],
+    preferredTier: 'heart',
+    ingredients: [
+      {
+        name: 'Gamma-Undecalactone (Aldehyde C-14)',
+        synonyms: ['Альдегид C-14', 'Персиковый лактон'],
+        inciOrCas: '104-67-6',
+        tier: 'heart',
+        family: 'gourmand',
+        origin: 'synthetic',
+        suggestedPercent: 0.6,
+        odorImpact: 220,
+        substantivityHours: 160,
+        averageUsePercent: '0.05% – 2%',
+        reason: {
+          ru: 'Бархатистая сливочная мякоть спелого персика и косточковых плодов',
+          en: 'Velvety creamy peach & stone-fruit nectar core',
+          it: 'Polpa cremosa e vellutata di pesca matura',
+          es: 'Pulpa cremosa y aterciopelada de melocotón',
+          de: 'Samtig-cremiges Pfirsich- und Steinobstfruchtfleisch',
+        },
+      },
+      {
+        name: 'Benzaldehyde (10%)',
+        synonyms: ['Бензальдегид'],
+        inciOrCas: '100-52-7',
+        tier: 'top',
+        family: 'gourmand',
+        origin: 'synthetic',
+        suggestedPercent: 0.4,
+        odorImpact: 340,
+        substantivityHours: 10,
+        averageUsePercent: '0.02% – 1%',
+        reason: {
+          ru: 'Классический миндально-вишнёвый ликёрный старт косточки',
+          en: 'Classic bitter-almond & ripe maraschino cherry lift',
+          it: 'Classico tocco di mandorla amara e ciliegia',
+          es: 'Toque clásico de almendra amarga y cereza',
+          de: 'Klassische Bittermandel- und Kirschnote',
+        },
+      },
+      {
+        name: 'Damascenone Total (Firmenich)',
+        synonyms: ['Дамасценон'],
+        inciOrCas: '23696-85-7',
+        tier: 'heart',
+        family: 'floral',
+        origin: 'synthetic',
+        suggestedPercent: 0.08,
+        odorImpact: 850,
+        substantivityHours: 140,
+        averageUsePercent: '0.01% – 0.2%',
+        reason: {
+          ru: 'Сочная винно-сливовая глубина тёмных ягод и фруктов',
+          en: 'Juicy jammy plum and rich dark-fruit depth',
+          it: 'Profondità succosa di prugna e frutti scuri',
+          es: 'Profundidad jugosa de ciruela y fruta madura',
+          de: 'Saftige Pflaumen- und dunkle Fruchttiefe',
+        },
+      },
+      {
+        name: 'Galaxolide (Abbalide)',
+        synonyms: ['Галаксолид'],
+        inciOrCas: '1222-05-5',
+        tier: 'base',
+        family: 'musk',
+        origin: 'synthetic',
+        suggestedPercent: 5.0,
+        odorImpact: 80,
+        substantivityHours: 360,
+        averageUsePercent: '2% – 20%',
+        reason: {
+          ru: 'Свежий фруктово-ягодный мускус, продлевающий сочность',
+          en: 'Fresh berry-softened musk holding fruit brightness',
+          it: 'Muschio fruttato che prolunga la succosità',
+          es: 'Almizcle frutal que prolonga el frescor',
+          de: 'Fruchtiger Moschus zur Verlängerung der Saftigkeit',
+        },
+      },
+    ],
+  },
 ];
 
 const STOP_WORDS = new Set([
@@ -1194,6 +2175,124 @@ function findMatchingLibraryItem(
   return undefined;
 }
 
+const RU_TO_EN_NOTE_HINTS: [RegExp, string[]][] = [
+  [/цвет|флорал/i, ['floral', 'rose', 'jasmine', 'neroli', 'ylang', 'hedione']],
+  [/дерев|древ/i, ['wood', 'cedar', 'sandal', 'vetiver', 'patchouli', 'iso e']],
+  [/зелен|трав|лист/i, ['green', 'leaf', 'galbanum', 'fig', 'tea', 'moss']],
+  [/цитрус/i, ['citrus', 'bergamot', 'lemon', 'orange', 'mandarin', 'grapefruit']],
+  [/роза|роз[аеуы]/i, ['rose', 'geranium', 'citronellol', 'damascenone']],
+  [/жасмин/i, ['jasmine', 'hedione', 'indole', 'benzyl acetate']],
+  [/лаванд/i, ['lavender', 'lavandin', 'fougere']],
+  [/инжир/i, ['fig', 'stemone', 'green']],
+  [/табак/i, ['tobacco', 'coumarin', 'tonka']],
+  [/кофе/i, ['coffee', 'espresso', 'cacao']],
+  [/какао|шоколад/i, ['cacao', 'chocolate', 'cocoa']],
+  [/чай|матча/i, ['tea', 'matcha', 'bergamot']],
+  [/вишн|черешн/i, ['cherry', 'almond', 'benzaldehyde']],
+  [/персик|абрикос/i, ['peach', 'apricot', 'osmanthus']],
+  [/груш/i, ['pear', 'amyl']],
+  [/яблок/i, ['apple', 'green']],
+  [/кокос/i, ['coconut', 'lactone']],
+  [/уд/i, ['oud', 'agarwood', 'cypriol']],
+  [/сандал/i, ['sandal', 'sandalwood']],
+  [/ирис|оррис/i, ['iris', 'orris', 'ionone']],
+  [/фиалк/i, ['violet', 'ionone']],
+  [/мох/i, ['oakmoss', 'moss', 'chypre', 'evernyl']],
+  [/ладан|олибанум|мирр/i, ['incense', 'frankincense', 'olibanum', 'myrrh']],
+  [/мор[ея]|соль|акват/i, ['marine', 'sea', 'salt', 'aquatic', 'calone']],
+  [/мускус/i, ['musk', 'galaxolide', 'ambrettolide', 'habanolide']],
+  [/амбр/i, ['amber', 'ambroxan', 'labdanum']],
+  [/ваниль/i, ['vanilla', 'vanillin']],
+  [/перец|прян/i, ['pepper', 'spice', 'cardamom', 'saffron']],
+  [/кож[аеиу]|замш/i, ['leather', 'suede']],
+  [/пион|ландыш|магноли|тубероз|нероли|османтус|мимоз/i, ['peony', 'muguet', 'magnolia', 'tuberose', 'neroli', 'osmanthus', 'mimosa']],
+];
+
+function buildFormulaDerivedCandidates(
+  termClean: string,
+  expandedTokens: string[]
+): AccordIngredientTemplate[] {
+  const hintTokens = new Set<string>(expandedTokens);
+  for (const [rx, hints] of RU_TO_EN_NOTE_HINTS) {
+    if (rx.test(termClean)) {
+      hints.forEach((h) => hintTokens.add(h));
+    }
+  }
+  const tokens = Array.from(hintTokens).filter((t) => t.length >= 3 && !STOP_WORDS.has(t));
+  if (tokens.length === 0) return [];
+
+  const matchedFormulas = STARTER_FORMULAS.filter((f) => {
+    const titleHay = `${f.title.ru} ${f.title.en} ${f.description.ru} ${f.description.en}`.toLowerCase();
+    return tokens.some((tok) => titleHay.includes(tok));
+  }).slice(0, 24);
+
+  if (matchedFormulas.length === 0) return [];
+
+  const acc = new Map<
+    string,
+    {
+      name: string;
+      tier: NoteTier;
+      family: OlfactoryFamilyKey;
+      pcts: number[];
+      aliases: string[];
+    }
+  >();
+
+  for (const f of matchedFormulas) {
+    const totalParts =
+      f.components.reduce((sum, c) => sum + Math.max(0, c.partsPerThousand), 0) || 1000;
+    for (const c of f.components) {
+      if (c.tier === 'solvent') continue;
+      const lower = c.name.toLowerCase();
+      if (/\b(?:dpg|dipg|ethanol|alcohol|tec|ipm|dep|bb)\b/.test(lower)) continue;
+      const key = lower.split('(')[0].replace(/\d+(?:[.,]\d+)?%/g, '').trim();
+      if (key.length < 3) continue;
+      const pct = (Math.max(0, c.partsPerThousand) / totalParts) * 100;
+      const existing = acc.get(key);
+      if (existing) {
+        existing.pcts.push(pct);
+      } else {
+        acc.set(key, {
+          name: c.name,
+          tier: c.tier,
+          family: c.family,
+          pcts: [pct],
+          aliases: c.aliases || [],
+        });
+      }
+    }
+  }
+
+  return Array.from(acc.values())
+    .filter((entry) => entry.pcts.length >= (matchedFormulas.length >= 4 ? 2 : 1))
+    .map((entry) => {
+      const sorted = [...entry.pcts].sort((a, b) => a - b);
+      const medianPct = sorted[Math.floor(sorted.length / 2)] || 2;
+      const clampedPct = Math.min(22, Math.max(0.1, Number(medianPct.toFixed(2))));
+      return {
+        name: entry.name,
+        synonyms: entry.aliases,
+        tier: entry.tier,
+        family: entry.family,
+        origin: 'synthetic' as IngredientOrigin,
+        suggestedPercent: clampedPct,
+        reason: {
+          ru: `Встречается в ${entry.pcts.length} из ${matchedFormulas.length} релевантных формул каталога (~${clampedPct}%)`,
+          en: `Appears in ${entry.pcts.length} of ${matchedFormulas.length} matching catalog formulas (~${clampedPct}%)`,
+          it: `Presente in ${entry.pcts.length} di ${matchedFormulas.length} formule (~${clampedPct}%)`,
+          es: `Presente en ${entry.pcts.length} de ${matchedFormulas.length} fórmulas (~${clampedPct}%)`,
+          de: `In ${entry.pcts.length} von ${matchedFormulas.length} passenden Formeln (~${clampedPct}%)`,
+        },
+        _count: entry.pcts.length,
+        _med: clampedPct,
+      };
+    })
+    .sort((a, b) => b._count - a._count || b._med - a._med)
+    .slice(0, 8)
+    .map(({ _count: _c, _med: _m, ...rest }) => rest);
+}
+
 function buildSuggestionsForTerm(
   rawTerm: string,
   preferredTier: 'top' | 'heart' | 'base' | 'concept',
@@ -1204,11 +2303,18 @@ function buildSuggestionsForTerm(
 ): SuggestedIngredientItem[] {
   const results = new Map<string, SuggestedIngredientItem>();
   const termClean = normalizeText(rawTerm);
+  const translatedHints: string[] = [];
+  for (const [rx, hints] of RU_TO_EN_NOTE_HINTS) {
+    if (rx.test(termClean)) {
+      translatedHints.push(...hints);
+    }
+  }
   const searchTerms = Array.from(
     new Set([
       termClean,
       ...termClean.split(/\s+/).filter((w) => w.length >= 3 && !STOP_WORDS.has(w)),
       ...(matchedThesaurus?.searchKeywords.map(normalizeText) || []),
+      ...translatedHints.map(normalizeText),
     ])
   ).filter(Boolean);
 
@@ -1277,6 +2383,49 @@ function buildSuggestionsForTerm(
       });
     });
   }
+
+  // 1b. Real catalog formula-mined accord ingredients (978 formulas & sketches)
+  const catalogCandidates = buildFormulaDerivedCandidates(termClean, searchTerms);
+  catalogCandidates.forEach((tpl, idx) => {
+    const stockIng = findMatchingStockIngredient(tpl.name, tpl.inciOrCas, tpl.synonyms, ingredients);
+    const libItem = findMatchingLibraryItem(tpl.name, tpl.inciOrCas, tpl.synonyms, library);
+    const passport = getMaterialScentPassport({
+      name: stockIng?.name || tpl.name,
+      inciOrCas: stockIng?.inciOrCas || tpl.inciOrCas,
+      synonyms: tpl.synonyms,
+      family: stockIng?.family || tpl.family,
+      tier: stockIng?.tier || tpl.tier,
+      origin: stockIng?.origin || tpl.origin,
+      odorImpact: stockIng?.odorImpact,
+      substantivityHours: stockIng?.substantivityHours,
+      averageUsePercent: stockIng?.averageUsePercent,
+      scentBreakdown: stockIng?.scentBreakdown,
+      olfactoryNotes: stockIng?.olfactoryNotes,
+    });
+    const stockVal = stockIng ? getIngredientStockGrams(stockIng) : null;
+    const isInStock = Boolean(
+      stockIng && stockIng.status === 'in_stock' && (stockVal === null || stockVal > 0)
+    );
+    addCandidate({
+      id: `cat-${idx}-${tpl.name}`,
+      name: stockIng?.name || tpl.name,
+      inciOrCas: stockIng?.inciOrCas || tpl.inciOrCas,
+      tier: stockIng?.tier || tpl.tier,
+      family: stockIng?.family || tpl.family,
+      origin: stockIng?.origin || tpl.origin,
+      reason: tr(language, tpl.reason),
+      suggestedPercent: tpl.suggestedPercent,
+      odorImpact: passport.odorImpact,
+      substantivityHours: passport.substantivityHours,
+      averageUsePercent: passport.averageUsePercent,
+      scentBreakdown: passport.scentBreakdown,
+      stockIngredient: stockIng,
+      inStockGrams: stockVal,
+      isInStock,
+      libraryItem: libItem,
+      score: 96 - idx * 3 + (isInStock ? 10 : 0),
+    });
+  });
 
   // 2. Live search across Studio Stock / Catalog
   for (const ing of ingredients) {
@@ -1403,9 +2552,7 @@ function buildSuggestionsForTerm(
     }
   }
 
-  return Array.from(results.values())
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 12);
+  return Array.from(results.values()).sort((a, b) => b.score - a.score);
 }
 
 export function buildProjectSuggestedNoteGroups(
@@ -1475,53 +2622,25 @@ export function buildProjectSuggestedNoteGroups(
     }
   }
 
-  // 2. Parse project idea + inspiration text for accord thesaurus concepts AND explicit comma-separated keywords
-  const freeText = `${project.idea || ''}\n${project.inspiration || ''}`.trim();
-  if (freeText.length > 0) {
-    // Detect known accords mentioned anywhere in idea/inspiration
-    for (const entry of ACCORD_THESAURUS) {
-      if (entry.patterns.some((rx) => rx.test(freeText))) {
-        registerGroup(
-          tr(language, entry.displayLabel),
-          entry.preferredTier,
-          'idea',
-          entry
-        );
-      }
-    }
+  // 2. Parse structured olfactoryMap notes (Top, Heart, Base) strictly from notes (not idea/inspiration prose)
+  const mapBuckets: Array<{
+    notes: Array<{ name: string }> | undefined;
+    tier: 'top' | 'heart' | 'base';
+    source: SuggestionNoteSource;
+  }> = [
+    { notes: project.olfactoryMap?.topNotes, tier: 'top', source: 'desired_top' },
+    { notes: project.olfactoryMap?.heartNotes, tier: 'heart', source: 'desired_heart' },
+    { notes: project.olfactoryMap?.baseNotes, tier: 'base', source: 'desired_base' },
+  ];
 
-    // Also inspect short tokens in idea/inspiration that match Studio/Library/Fraterworks directly
-    const rawTokens = freeText
-      .split(/[,;.\n!?:()—–/-]+|\s+/)
-      .map((s) => s.trim())
-      .filter((s) => s.length >= 4 && !STOP_WORDS.has(normalizeText(s)));
-
-    for (const token of rawTokens) {
-      if (groups.length >= 14) break;
-      const tokenNorm = normalizeText(token);
-      if (seenKeys.has(`txt:${tokenNorm}`)) continue;
-      // Check if it already matched a thesaurus pattern
-      const matchedAcc = ACCORD_THESAURUS.find((entry) =>
-        entry.patterns.some((rx) => rx.test(token))
+  for (const bucket of mapBuckets) {
+    for (const item of bucket.notes || []) {
+      const cleanName = (item.name || '').trim();
+      if (cleanName.length < 2) continue;
+      const matched = ACCORD_THESAURUS.find((entry) =>
+        entry.patterns.some((rx) => rx.test(cleanName))
       );
-      if (matchedAcc) {
-        if (!seenKeys.has(`acc:${matchedAcc.id}`)) {
-          registerGroup(tr(language, matchedAcc.displayLabel), matchedAcc.preferredTier, 'idea', matchedAcc);
-        }
-        continue;
-      }
-      // Check if directly hits studio catalog or library or fraterworks by name
-      const directHit =
-        ingredients.some((i) => normalizeText(i.name).includes(tokenNorm)) ||
-        library.some((l) => normalizeText(l.name).includes(tokenNorm)) ||
-        FRATERWORKS_REFERENCE_MATERIALS.some(
-          (fw) =>
-            normalizeText(fw.name).includes(tokenNorm) ||
-            fw.synonyms.some((s) => normalizeText(s).includes(tokenNorm))
-        );
-      if (directHit) {
-        registerGroup(token, 'concept', 'idea');
-      }
+      registerGroup(cleanName, bucket.tier, bucket.source, matched);
     }
   }
 
@@ -1569,6 +2688,15 @@ export function isSuggestionInFormula(
       (targetShort.length >= 4 && (compShort.includes(targetShort) || targetShort.includes(compShort)))
     );
   });
+}
+
+export function computeSuggestedWeightGrams(
+  item: SuggestedIngredientItem,
+  targetConcentrateGrams: number
+): number {
+  const base = targetConcentrateGrams > 0 ? targetConcentrateGrams : 10;
+  const pct = Math.max(0.05, Math.min(40, item.suggestedPercent || 3));
+  return Math.max(0.02, Number(((pct / 100) * base).toFixed(2)));
 }
 
 export interface ParsedDosageRange {

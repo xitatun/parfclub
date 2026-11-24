@@ -776,6 +776,7 @@ export const DEFAULT_VIEW_SETTINGS: ViewSettings = {
   showIngredientSpecsExtra: true,
   showIngredientPurchaseBar: true,
   widePageLayout: true,
+  compactMode: false,
 };
 
 export const DEFAULT_INGREDIENT_FILTERS: IngredientFilters = {
@@ -913,4 +914,5 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   criticalStockGrams: 10,
   defaultConcentrateGrams: 10,
   bottleVolumesMl: DEFAULT_BOTTLE_VOLUMES_ML,
+  autoFillRfShopUrl: false,
 };

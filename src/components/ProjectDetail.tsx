@@ -3,14 +3,25 @@ import {
   AlertTriangle,
   ArrowRight,
   ArrowUp,
+  ArrowUpDown,
   BellRing,
+  BookOpen,
+  Calendar,
+  CalendarPlus,
   Check,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Droplets,
   FlaskConical,
+  GitCompareArrows,
   Layers,
+  NotebookPen,
+  PackageMinus,
+  Pencil,
   Plus,
+  RotateCcw,
   Search,
   ShoppingBag,
   ShoppingCart,
@@ -19,6 +30,8 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { FormulaExcelSheet } from './ExcelSpreadsheetViews';
+import { GenericExcelSheet } from './GenericExcelSheet';
 import {
   BUDGET_CATEGORY_LABELS,
   CONCENTRATION_TARGET_PERCENT,
@@ -35,6 +48,7 @@ import {
   OLFACTORY_FAMILIES,
   PROJECT_STATUS_LABELS,
 } from '../data/constants';
+import { UnifiedSelect } from './UnifiedSelect';
 import type {
   AppCurrency,
   AppLanguage,
@@ -69,14 +83,20 @@ import {
   formatGrams,
   formatPercent,
   getEffectiveConcentrateGrams,
+  getIngredientCostPerGram,
   getIngredientStockGrams,
+  getIngredientUnitPriceForUnit,
   getMacerationStatus,
 } from '../utils/calculations';
 import { tr } from '../data/i18n';
 import { getLocalizedFacetName } from '../data/fraterworksProfiles';
 import { resolveIfraStandard } from '../data/ifraStandards';
 import { generateId, todayIsoDate } from '../utils/storage';
+import { downloadMacerationIcs } from '../utils/icsCalendar';
 import { BottleCostCalculator } from './BottleCostCalculator';
+import { DiaryFeed, parseDiaryDateParts } from './DiaryFeed';
+import { FormulaDiffModal } from './FormulaDiffModal';
+import { IfraCompliancePanel } from './IfraCompliancePanel';
 import { IngredientDilutionCalculator } from './IngredientDilutionCalculator';
 import { OlfactoryMapBuilder } from './OlfactoryMapBuilder';
 import {
@@ -104,6 +124,7 @@ interface ProjectDetailProps {
   onAddPurchaseRecord: (record: PurchaseRecord) => void;
   onSaveDilutedIngredient?: (ingredient: Ingredient) => void;
   onUpdateIngredient?: (ingredient: Ingredient) => void;
+  onDeductIngredientsStock?: (deductions: Array<{ ingredientId: string; gramsUsed: number }>) => void;
   onAddToCart?: (payload: CartAddPayload, projectId?: string) => void;
   onToast?: (message: string) => void;
   viewSettings?: ViewSettings;
@@ -1047,6 +1068,7 @@ export function ProjectDetail({
   onSaveDilutedIngredient,
   onToast,
   onUpdateIngredient,
+  onDeductIngredientsStock,
   onAddToCart,
   viewSettings = DEFAULT_VIEW_SETTINGS,
   language = 'ru',
@@ -1057,7 +1079,29 @@ export function ProjectDetail({
 }: ProjectDetailProps) {
   const t = PROJECT_DETAIL_TEXT[language];
   const currencySymbol = getCurrencySymbol(currency);
-  const summary = useMemo(() => calculateFormulaSummary(project.components), [project.components]);
+  const summary = useMemo(() => {
+    const ingById = new Map<string, Ingredient>();
+    const ingByName = new Map<string, Ingredient>();
+    for (const ing of ingredients) {
+      ingById.set(ing.id, ing);
+      ingByName.set(ing.name.trim().toLowerCase(), ing);
+    }
+    const resolvedComponents = project.components.map((comp) => {
+      if ((comp.costPerGram || 0) > 0) return comp;
+      const linked =
+        (comp.ingredientId ? ingById.get(comp.ingredientId) : undefined) ||
+        ingByName.get(comp.name.trim().toLowerCase());
+      const resolvedCostPerG = linked ? getIngredientCostPerGram(linked) : 0;
+      if (resolvedCostPerG > 0) {
+        return {
+          ...comp,
+          costPerGram: Number(resolvedCostPerG.toFixed(2)),
+        };
+      }
+      return comp;
+    });
+    return calculateFormulaSummary(resolvedComponents);
+  }, [project.components, ingredients]);
   const effectiveConcentrateGrams = useMemo(
     () => getEffectiveConcentrateGrams(project, defaultConcentrateGrams),
     [project.components, project.targetConcentrateGrams, defaultConcentrateGrams]
@@ -1075,7 +1119,12 @@ export function ProjectDetail({
   const [ingredientsViewMode, setIngredientsViewMode] = useState<'composition' | 'stock'>('composition');
   const [projIngSearch, setProjIngSearch] = useState('');
   const [projIngTierFilter, setProjIngTierFilter] = useState<'all' | NoteTier>('all');
+  const [projIngFamilyFilter, setProjIngFamilyFilter] = useState<'all' | OlfactoryFamilyKey>('all');
+  const [projIngIfraOnly, setProjIngIfraOnly] = useState(false);
   const [estPickerSearch, setEstPickerSearch] = useState('');
+  const [diffModalOpen, setDiffModalOpen] = useState(false);
+  const [macDeductStock, setMacDeductStock] = useState(false);
+  const [macBatchScale, setMacBatchScale] = useState('1');
 
   const studioIngredientNamesSet = useMemo(
     () => new Set(ingredients.map((ing) => ing.name.trim().toLowerCase())),
@@ -1119,6 +1168,19 @@ export function ProjectDetail({
     () => project.journal.find((j) => j.scentEvolution && j.scentEvolution.length > 0)?.id || null
   );
   const [verdictFilter, setVerdictFilter] = useState<'all' | JournalVerdict>('all');
+  const [diarySearch, setDiarySearch] = useState('');
+  const [diarySortOrder, setDiarySortOrder] = useState<'desc' | 'asc'>('desc');
+  const [diaryViewMode, setDiaryViewMode] = useState<'timeline' | 'pages'>('timeline');
+  const [diaryShowEvolution, setDiaryShowEvolution] = useState(false);
+  const [diaryComposerOpen, setDiaryComposerOpen] = useState(false);
+  const [selectedDiaryPageId, setSelectedDiaryPageId] = useState<string | null>(
+    () => project.journal[0]?.id || null
+  );
+  const [editingEntryId, setEditingEntryId] = useState<string | null>(null);
+  const [editEntryDate, setEditEntryDate] = useState('');
+  const [editEntryTrial, setEditEntryTrial] = useState('');
+  const [editEntryVerdict, setEditEntryVerdict] = useState<JournalVerdict>('promising');
+  const [editEntryContent, setEditEntryContent] = useState('');
 
   // Maceration Timer State
   const [macStage, setMacStage] = useState<MacerationStage>('concentrate');
@@ -1126,6 +1188,14 @@ export function ProjectDetail({
   const [macStartDate, setMacStartDate] = useState(todayIsoDate());
   const [macDurationDays, setMacDurationDays] = useState('14');
   const [macNotes, setMacNotes] = useState('');
+  const [macFilter, setMacFilter] = useState<'all' | 'active' | 'ready' | 'acknowledged'>('all');
+  const [editingMacId, setEditingMacId] = useState<string | null>(null);
+  const [editMacStage, setEditMacStage] = useState<MacerationStage>('perfume');
+  const [editMacLabel, setEditMacLabel] = useState('');
+  const [editMacStartDate, setEditMacStartDate] = useState('');
+  const [editMacDays, setEditMacDays] = useState('14');
+  const [editMacNotes, setEditMacNotes] = useState('');
+  const isCompactMode = Boolean(viewSettings.compactMode);
 
   useEffect(() => {
     setJournalTrial((prev) => {
@@ -1239,8 +1309,7 @@ export function ProjectDetail({
     updateActiveComponents(activeComponents.filter((c) => c.id !== id));
   };
 
-  const handleAdjustSolventToTargetConcentration = () => {
-    const targetPct = CONCENTRATION_TARGET_PERCENT[project.targetConcentration].defaultPct;
+  const handleAdjustSolventToPercent = (targetPct: number, label: string) => {
     if (activeSummary.pureAromaticGrams <= 0 || targetPct <= 0 || targetPct >= 100) return;
 
     const requiredTotalMass = activeSummary.pureAromaticGrams / (targetPct / 100);
@@ -1259,8 +1328,8 @@ export function ProjectDetail({
     } else {
       const ethanolIng = ingredients.find((i) => i.tier === 'solvent');
       const costPerG =
-        ethanolIng && ethanolIng.quantityGrams > 0
-          ? ethanolIng.priceTotal / ethanolIng.quantityGrams
+        ethanolIng && getIngredientCostPerGram(ethanolIng) > 0
+          ? getIngredientCostPerGram(ethanolIng)
           : 3;
       const solventComp: FormulaComponent = {
         id: generateId('fc'),
@@ -1271,19 +1340,24 @@ export function ProjectDetail({
         dilutionPercent: 100,
         weightGrams: neededSolventWeight,
         costPerGram: Number(costPerG.toFixed(2)),
-        note: t.autoCalculatedNote(project.targetConcentration, targetPct),
+        note: t.autoCalculatedNote(label, targetPct),
       };
       updateActiveComponents([...activeComponents, solventComp]);
     }
     onToast?.(
       tr(language, {
-        ru: `Спирт подобран: ${formatGrams(neededSolventWeight, 2, language)} под ${project.targetConcentration} (${targetPct}%)`,
-        en: `Alcohol matched: ${formatGrams(neededSolventWeight, 2, language)} for ${project.targetConcentration} (${targetPct}%)`,
-        it: `Alcol adattato: ${formatGrams(neededSolventWeight, 2, language)} per ${project.targetConcentration} (${targetPct}%)`,
-        es: `Alcohol ajustado: ${formatGrams(neededSolventWeight, 2, language)} para ${project.targetConcentration} (${targetPct}%)`,
-        de: `Alkohol angepasst: ${formatGrams(neededSolventWeight, 2, language)} für ${project.targetConcentration} (${targetPct}%)`,
+        ru: `Спирт подобран: ${formatGrams(neededSolventWeight, 2, language)} под ${label} (${targetPct}%)`,
+        en: `Alcohol matched: ${formatGrams(neededSolventWeight, 2, language)} for ${label} (${targetPct}%)`,
+        it: `Alcol adattato: ${formatGrams(neededSolventWeight, 2, language)} per ${label} (${targetPct}%)`,
+        es: `Alcohol ajustado: ${formatGrams(neededSolventWeight, 2, language)} para ${label} (${targetPct}%)`,
+        de: `Alkohol angepasst: ${formatGrams(neededSolventWeight, 2, language)} für ${label} (${targetPct}%)`,
       })
     );
+  };
+
+  const handleAdjustSolventToTargetConcentration = () => {
+    const targetPct = CONCENTRATION_TARGET_PERCENT[project.targetConcentration].defaultPct;
+    handleAdjustSolventToPercent(targetPct, project.targetConcentration);
   };
 
   const handleAddJournalEntry = (e: React.FormEvent) => {
@@ -1316,10 +1390,39 @@ export function ProjectDetail({
     if (entry.scentEvolution) {
       setSelectedEvolutionEntryId(entryId);
     }
+    setSelectedDiaryPageId(entryId);
+    setDiaryComposerOpen(false);
     setJournalTrial(`${t.trialPrefix}${project.journal.length + 2}`);
     setJournalContent('');
     setRecordEvolution(false);
     setEvolutionPoints(createDefaultEvolutionCheckpoints(language));
+  };
+
+  const handleStartEditJournalEntry = (entry: JournalEntry) => {
+    setEditingEntryId(entry.id);
+    setEditEntryDate(entry.date);
+    setEditEntryTrial(entry.trialLabel);
+    setEditEntryVerdict(entry.verdict);
+    setEditEntryContent(entry.content);
+  };
+
+  const handleSaveEditJournalEntry = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingEntryId || !editEntryContent.trim()) return;
+    patchProject({
+      journal: project.journal.map((j) =>
+        j.id === editingEntryId
+          ? {
+              ...j,
+              date: editEntryDate || j.date,
+              trialLabel: editEntryTrial.trim() || j.trialLabel,
+              verdict: editEntryVerdict,
+              content: editEntryContent.trim(),
+            }
+          : j
+      ),
+    });
+    setEditingEntryId(null);
   };
 
   const handleUpdateJournalEntryEvolution = (
@@ -1338,6 +1441,11 @@ export function ProjectDetail({
     patchProject({
       journal: project.journal.filter((j) => j.id !== entryId),
     });
+    if (editingEntryId === entryId) setEditingEntryId(null);
+    if (selectedDiaryPageId === entryId) {
+      const next = project.journal.find((j) => j.id !== entryId);
+      setSelectedDiaryPageId(next?.id || null);
+    }
     if (selectedEvolutionEntryId === entryId) {
       const next = project.journal.find((j) => j.id !== entryId);
       setSelectedEvolutionEntryId(next?.id || null);
@@ -1354,6 +1462,74 @@ export function ProjectDetail({
     [projectMacerations, todayIso]
   );
 
+  const macerationStockPreview = useMemo(() => {
+    const scale = Math.max(0.05, Number(macBatchScale.replace(',', '.')) || 1);
+    const ingById = new Map(ingredients.map((i) => [i.id, i]));
+    const ingByName = new Map(ingredients.map((i) => [i.name.trim().toLowerCase(), i]));
+    const sourceComponents =
+      selectedVariantId && (project.variants || []).some((v) => v.id === selectedVariantId)
+        ? (project.variants || []).find((v) => v.id === selectedVariantId)?.components ||
+          project.components
+        : project.components;
+
+    const aggregated = new Map<
+      string,
+      {
+        componentName: string;
+        ingredient: Ingredient | null;
+        requiredGrams: number;
+      }
+    >();
+
+    for (const comp of sourceComponents) {
+      if (macStage === 'concentrate' && comp.tier === 'solvent') continue;
+      const w = Math.max(0, Number(comp.weightGrams) || 0) * scale;
+      if (w <= 0) continue;
+      const matched =
+        (comp.ingredientId ? ingById.get(comp.ingredientId) : undefined) ||
+        ingByName.get(comp.name.trim().toLowerCase()) ||
+        null;
+      const key = matched ? `ing:${matched.id}` : `raw:${comp.name.trim().toLowerCase()}`;
+      const prev = aggregated.get(key);
+      if (prev) {
+        prev.requiredGrams += w;
+      } else {
+        aggregated.set(key, {
+          componentName: matched?.name || comp.name,
+          ingredient: matched,
+          requiredGrams: w,
+        });
+      }
+    }
+
+    const rows = Array.from(aggregated.values()).map((item) => {
+      const ing = item.ingredient;
+      const canDeduct = Boolean(ing && ing.status === 'in_stock' && ing.unit !== 'шт');
+      const availableGrams = ing ? getIngredientStockGrams(ing) : null;
+      const remainingAfter =
+        availableGrams !== null ? Math.max(0, availableGrams - item.requiredGrams) : null;
+      const deficitGrams =
+        availableGrams !== null && item.requiredGrams > availableGrams + 0.001
+          ? item.requiredGrams - availableGrams
+          : 0;
+      return {
+        ...item,
+        canDeduct,
+        availableGrams,
+        remainingAfter,
+        deficitGrams,
+      };
+    });
+
+    const totalDeductibleGrams = rows
+      .filter((r) => r.canDeduct)
+      .reduce((acc, r) => acc + r.requiredGrams, 0);
+    const deficitCount = rows.filter((r) => r.deficitGrams > 0).length;
+    const unlinkedCount = rows.filter((r) => !r.canDeduct).length;
+
+    return { scale, rows, totalDeductibleGrams, deficitCount, unlinkedCount };
+  }, [ingredients, project.components, project.variants, selectedVariantId, macStage, macBatchScale]);
+
   const handleAddMacerationBatch = (e: React.FormEvent) => {
     e.preventDefault();
     const defaultLabel =
@@ -1361,13 +1537,56 @@ export function ProjectDetail({
         ? t.macConcentrateDefault
         : t.macPerfumeDefault(project.targetConcentration);
 
+    let finalNotes = macNotes.trim();
+
+    if (macDeductStock && onDeductIngredientsStock) {
+      const deductions = macerationStockPreview.rows
+        .filter((r) => r.canDeduct && r.ingredient && r.requiredGrams > 0)
+        .map((r) => ({
+          ingredientId: r.ingredient!.id,
+          gramsUsed: Number(r.requiredGrams.toFixed(3)),
+        }));
+      if (deductions.length > 0) {
+        onDeductIngredientsStock(deductions);
+        const deductTag = tr(language, {
+          ru: `Списано со склада: ${deductions.length} поз. (${formatGrams(
+            macerationStockPreview.totalDeductibleGrams,
+            2,
+            language
+          )}, ×${macerationStockPreview.scale})`,
+          en: `Deducted from stock: ${deductions.length} items (${formatGrams(
+            macerationStockPreview.totalDeductibleGrams,
+            2,
+            language
+          )}, ×${macerationStockPreview.scale})`,
+          it: `Scaricato da magazzino: ${deductions.length} voci (${formatGrams(
+            macerationStockPreview.totalDeductibleGrams,
+            2,
+            language
+          )})`,
+          es: `Descontado del stock: ${deductions.length} ítems (${formatGrams(
+            macerationStockPreview.totalDeductibleGrams,
+            2,
+            language
+          )})`,
+          de: `Vom Lager abgebucht: ${deductions.length} Pos. (${formatGrams(
+            macerationStockPreview.totalDeductibleGrams,
+            2,
+            language
+          )})`,
+        });
+        finalNotes = finalNotes ? `${finalNotes} · ${deductTag}` : deductTag;
+        onToast?.(deductTag);
+      }
+    }
+
     const newBatch: MacerationBatch = {
       id: generateId('mac'),
       stage: macStage,
       label: macLabel.trim() || defaultLabel,
       startDate: macStartDate || todayIsoDate(),
       durationDays: Math.max(1, Math.min(365, Math.round(Number(macDurationDays) || 14))),
-      notes: macNotes.trim() || undefined,
+      notes: finalNotes || undefined,
       acknowledged: false,
     };
 
@@ -1376,6 +1595,8 @@ export function ProjectDetail({
     });
     setMacLabel('');
     setMacNotes('');
+    setMacDeductStock(false);
+    setMacBatchScale('1');
   };
 
   const handleAcknowledgeMacerationBatch = (batchId: string) => {
@@ -1386,10 +1607,63 @@ export function ProjectDetail({
     });
   };
 
+  const handleToggleAckMacerationBatch = (batchId: string) => {
+    patchProject({
+      macerations: projectMacerations.map((m) =>
+        m.id === batchId ? { ...m, acknowledged: !m.acknowledged } : m
+      ),
+    });
+  };
+
+  const handleExtendMacerationBatch = (batchId: string, extraDays: number) => {
+    patchProject({
+      macerations: projectMacerations.map((m) =>
+        m.id === batchId
+          ? {
+              ...m,
+              durationDays: Math.max(1, Math.min(365, m.durationDays + extraDays)),
+              acknowledged: false,
+            }
+          : m
+      ),
+    });
+  };
+
+  const handleStartEditMaceration = (batch: MacerationBatch) => {
+    setEditingMacId(batch.id);
+    setEditMacStage(batch.stage);
+    setEditMacLabel(batch.label);
+    setEditMacStartDate(batch.startDate);
+    setEditMacDays(String(batch.durationDays));
+    setEditMacNotes(batch.notes || '');
+  };
+
+  const handleSaveEditMaceration = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingMacId) return;
+    const nextDays = Math.max(1, Math.min(365, Math.round(Number(editMacDays) || 14)));
+    patchProject({
+      macerations: projectMacerations.map((m) =>
+        m.id === editingMacId
+          ? {
+              ...m,
+              stage: editMacStage,
+              label: editMacLabel.trim() || m.label,
+              startDate: editMacStartDate || m.startDate,
+              durationDays: nextDays,
+              notes: editMacNotes.trim() || undefined,
+            }
+          : m
+      ),
+    });
+    setEditingMacId(null);
+  };
+
   const handleDeleteMacerationBatch = (batchId: string) => {
     patchProject({
       macerations: projectMacerations.filter((m) => m.id !== batchId),
     });
+    if (editingMacId === batchId) setEditingMacId(null);
   };
 
   const handlePrepareTrialFromMaceration = (batch: MacerationBatch) => {
@@ -1397,7 +1671,9 @@ export function ProjectDetail({
       batch.stage === 'concentrate' ? t.macCheckConcentrate : t.macCheckPerfume;
     setJournalTrial(`${stageText}: ${batch.label}`);
     setJournalDate(todayIsoDate());
+    setDiaryComposerOpen(true);
     handleAcknowledgeMacerationBatch(batch.id);
+    onChangeTab('journal');
   };
 
   // Project Estimates & Matched Purchases
@@ -1468,21 +1744,29 @@ export function ProjectDetail({
       );
       if (alreadyInEstimate) continue;
 
-      const linkedIng = ingredients.find((i) => i.id === comp.ingredientId);
+      const linkedIng =
+        ingredients.find((i) => i.id === comp.ingredientId) ||
+        ingredients.find((i) => i.name.trim().toLowerCase() === comp.name.trim().toLowerCase());
       // Only suggest adding if it's missing or not yet in estimate
+      const targetUnit: MeasurementUnit =
+        linkedIng && linkedIng.unit !== 'кг' ? linkedIng.unit : 'г';
       const unitPrice =
-        linkedIng && linkedIng.quantityGrams > 0
-          ? linkedIng.priceTotal / linkedIng.quantityGrams
+        linkedIng && linkedIng.quantityGrams > 0 && linkedIng.priceTotal > 0
+          ? getIngredientUnitPriceForUnit(linkedIng, targetUnit)
           : comp.costPerGram || 0;
+      const requiredQuantity =
+        linkedIng && linkedIng.unit === 'кг'
+          ? Math.max(comp.weightGrams, 1)
+          : Math.max(comp.weightGrams, linkedIng?.quantityGrams || comp.weightGrams);
 
       onAddEstimateItem({
         id: generateId('est'),
         projectId: project.id,
-        ingredientId: comp.ingredientId,
+        ingredientId: comp.ingredientId || linkedIng?.id,
         ingredientName: comp.name,
         category: comp.tier === 'solvent' ? 'solvent' : 'raw_materials',
-        requiredQuantity: Math.max(comp.weightGrams, linkedIng?.quantityGrams || comp.weightGrams),
-        unit: linkedIng?.unit || 'г',
+        requiredQuantity,
+        unit: targetUnit,
         estimatedUnitPrice: Number(unitPrice.toFixed(2)),
         notes: linkedIng
           ? `${t.fromFormula} (${getIngredientStatusLabel(linkedIng.status, language)})`
@@ -1493,11 +1777,28 @@ export function ProjectDetail({
     return added;
   };
 
+  const getEffectiveEstimateUnitPrice = (item: ProjectEstimateItem): number => {
+    if (item.estimatedUnitPrice > 0) return item.estimatedUnitPrice;
+    const linked = ingredients.find(
+      (i) =>
+        (item.ingredientId && i.id === item.ingredientId) ||
+        i.name.trim().toLowerCase() === item.ingredientName.trim().toLowerCase()
+    );
+    if (linked && linked.quantityGrams > 0 && linked.priceTotal > 0) {
+      return Number(getIngredientUnitPriceForUnit(linked, item.unit).toFixed(2));
+    }
+    return 0;
+  };
+
   const openQuickPurchase = (item: ProjectEstimateItem) => {
     setQuickPurchaseEstimateId(item.id);
     setQpQty(String(item.requiredQuantity));
-    setQpUnitPrice(String(item.estimatedUnitPrice));
-    const linked = ingredients.find((i) => i.id === item.ingredientId);
+    setQpUnitPrice(String(getEffectiveEstimateUnitPrice(item)));
+    const linked = ingredients.find(
+      (i) =>
+        (item.ingredientId && i.id === item.ingredientId) ||
+        i.name.trim().toLowerCase() === item.ingredientName.trim().toLowerCase()
+    );
     setQpSupplier(linked?.supplier || '');
     setQpDate(todayIsoDate());
   };
@@ -1527,7 +1828,18 @@ export function ProjectDetail({
     let plannedCost = 0;
     let matchedPurchaseCost = 0;
     for (const est of projectEstimates) {
-      plannedCost += est.requiredQuantity * est.estimatedUnitPrice;
+      let unitPrice = est.estimatedUnitPrice;
+      if (unitPrice <= 0) {
+        const linked = ingredients.find(
+          (i) =>
+            (est.ingredientId && i.id === est.ingredientId) ||
+            i.name.trim().toLowerCase() === est.ingredientName.trim().toLowerCase()
+        );
+        if (linked && linked.quantityGrams > 0 && linked.priceTotal > 0) {
+          unitPrice = Number(getIngredientUnitPriceForUnit(linked, est.unit).toFixed(2));
+        }
+      }
+      plannedCost += est.requiredQuantity * unitPrice;
     }
     for (const p of projectPurchases) {
       matchedPurchaseCost += p.totalCost;
@@ -1537,12 +1849,62 @@ export function ProjectDetail({
       matchedPurchaseCost,
       diff: matchedPurchaseCost - plannedCost,
     };
-  }, [projectEstimates, projectPurchases]);
+  }, [projectEstimates, projectPurchases, ingredients]);
 
-  const filteredJournal = useMemo(() => {
-    if (verdictFilter === 'all') return project.journal;
-    return project.journal.filter((j) => j.verdict === verdictFilter);
-  }, [project.journal, verdictFilter]);
+  const { filteredJournal, entryNumberById, dateSpanLabel, evolutionCurvesCount } = useMemo(() => {
+    const chronological = project.journal
+      .map((entry, idx) => ({ entry, idx }))
+      .sort((a, b) => {
+        const cmp = a.entry.date.localeCompare(b.entry.date);
+        if (cmp !== 0) return cmp;
+        return b.idx - a.idx;
+      });
+    const numMap = new Map<string, number>();
+    chronological.forEach(({ entry }, i) => {
+      numMap.set(entry.id, i + 1);
+    });
+
+    const firstDate = chronological[0]?.entry.date;
+    const lastDate = chronological[chronological.length - 1]?.entry.date;
+    const span =
+      firstDate && lastDate
+        ? firstDate === lastDate
+          ? firstDate
+          : `${firstDate} — ${lastDate}`
+        : null;
+
+    const q = diarySearch.trim().toLowerCase();
+    const filtered = project.journal
+      .map((entry, idx) => ({ entry, idx }))
+      .filter(({ entry }) => {
+        if (verdictFilter !== 'all' && entry.verdict !== verdictFilter) return false;
+        if (q) {
+          const hay = `${entry.trialLabel} ${entry.content} ${entry.date} ${entry.formulaSnapshotSummary || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        const cmp =
+          diarySortOrder === 'desc'
+            ? b.entry.date.localeCompare(a.entry.date)
+            : a.entry.date.localeCompare(b.entry.date);
+        if (cmp !== 0) return cmp;
+        return diarySortOrder === 'desc' ? a.idx - b.idx : b.idx - a.idx;
+      })
+      .map(({ entry }) => entry);
+
+    const curvesCount = project.journal.filter(
+      (j) => j.scentEvolution && j.scentEvolution.length > 0
+    ).length;
+
+    return {
+      filteredJournal: filtered,
+      entryNumberById: numMap,
+      dateSpanLabel: span,
+      evolutionCurvesCount: curvesCount,
+    };
+  }, [project.journal, verdictFilter, diarySearch, diarySortOrder]);
 
   const homeOverview = useMemo(() => {
     const ingById = new Map<string, Ingredient>();
@@ -1790,7 +2152,7 @@ export function ProjectDetail({
             {projectMacerations.length > 0 && (
               <button
                 type="button"
-                onClick={() => onChangeTab('journal')}
+                onClick={() => onChangeTab('maceration')}
                 className={`inline-flex items-center gap-1.5 text-xs font-medium hover:underline transition-colors ${
                   readyMacerationCount > 0 ? 'text-[#15803D]' : 'text-[var(--theme-accent)]'
                 }`}
@@ -2584,6 +2946,19 @@ export function ProjectDetail({
                   </button>
                   <button
                     type="button"
+                    onClick={() => onChangeTab('maceration')}
+                    className="rounded-md border border-[#E4E4E0] bg-white px-2.5 py-1 text-[11px] font-medium text-[#3F413D] hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)]"
+                  >
+                    {tr(language, {
+                      ru: `Мацерация (${projectMacerations.length})`,
+                      en: `Maceration (${projectMacerations.length})`,
+                      it: `Macerazione (${projectMacerations.length})`,
+                      es: `Maceración (${projectMacerations.length})`,
+                      de: `Mazeration (${projectMacerations.length})`,
+                    })}
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => onChangeTab('cost')}
                     className="rounded-md border border-[#E4E4E0] bg-white px-2.5 py-1 text-[11px] font-medium text-[#3F413D] hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)]"
                   >
@@ -2623,8 +2998,81 @@ export function ProjectDetail({
               i.name.trim().toLowerCase() === comp.name.trim().toLowerCase()
           );
 
+        const isCompIfraExceeded = (comp: FormulaComponent) => {
+          if (comp.tier === 'solvent') return false;
+          const pureMass =
+            Math.max(0, comp.weightGrams) *
+            (Math.min(100, Math.max(0, comp.dilutionPercent)) / 100);
+          const pctPureTotal =
+            activeSummary.totalWeightGrams > 0
+              ? (pureMass / activeSummary.totalWeightGrams) * 100
+              : 0;
+          const linkedIng = findLinkedIng(comp);
+          const compPerceived = activePerceivedFormula.byComponentId[comp.id];
+          const passport = compPerceived?.passport;
+          const ifraStd = resolveIfraStandard({
+            name: comp.name,
+            inciOrCas: linkedIng?.inciOrCas || passport?.inciOrCas,
+          });
+          const ifraLimit =
+            ifraStd !== undefined
+              ? ifraStd.category4LimitPercent
+              : (linkedIng?.ifraLimitPercent ?? passport?.ifraLimitPercent);
+          const isBanned =
+            ifraStd?.status === 'prohibited' ||
+            ifraStd?.status === 'eu_banned' ||
+            ifraLimit === 0;
+          return isBanned
+            ? comp.weightGrams > 0
+            : ifraLimit !== undefined && pctPureTotal > ifraLimit;
+        };
+
+        // Compute active olfactory families & express audit metrics for the current formula
+        const familyMassMap = new Map<OlfactoryFamilyKey, { pureGrams: number; count: number }>();
+        let ifraExceededCount = 0;
+        let weightedSubstantivitySum = 0;
+        let weightedSubstantivityMass = 0;
+
+        for (const comp of activeComponents) {
+          if (comp.tier === 'solvent') continue;
+          const pureMass =
+            Math.max(0, comp.weightGrams) *
+            (Math.min(100, Math.max(0, comp.dilutionPercent)) / 100);
+          const prevFam = familyMassMap.get(comp.family) || { pureGrams: 0, count: 0 };
+          familyMassMap.set(comp.family, {
+            pureGrams: prevFam.pureGrams + pureMass,
+            count: prevFam.count + 1,
+          });
+          if (isCompIfraExceeded(comp)) {
+            ifraExceededCount += 1;
+          }
+          const passport = activePerceivedFormula.byComponentId[comp.id]?.passport;
+          if (passport && pureMass > 0) {
+            weightedSubstantivitySum += passport.substantivityHours * pureMass;
+            weightedSubstantivityMass += pureMass;
+          }
+        }
+
+        const activeFormulaFamilies = Array.from(familyMassMap.entries())
+          .map(([family, stats]) => ({
+            family,
+            count: stats.count,
+            pctConcentrate:
+              activeSummary.pureAromaticGrams > 0
+                ? (stats.pureGrams / activeSummary.pureAromaticGrams) * 100
+                : 0,
+          }))
+          .sort((a, b) => b.pctConcentrate - a.pctConcentrate);
+
+        const avgSubstantivityHours =
+          weightedSubstantivityMass > 0
+            ? Math.round(weightedSubstantivitySum / weightedSubstantivityMass)
+            : 0;
+
         const displayComponents = activeComponents.filter((comp) => {
           if (projIngTierFilter !== 'all' && comp.tier !== projIngTierFilter) return false;
+          if (projIngFamilyFilter !== 'all' && comp.family !== projIngFamilyFilter) return false;
+          if (projIngIfraOnly && !isCompIfraExceeded(comp)) return false;
           if (!q) return true;
           const matched = findLinkedIng(comp);
           return (
@@ -2648,7 +3096,11 @@ export function ProjectDetail({
           }
         }
 
-        const isFiltered = projIngTierFilter !== 'all' || q.length > 0;
+        const isFiltered =
+          projIngTierFilter !== 'all' ||
+          projIngFamilyFilter !== 'all' ||
+          projIngIfraOnly ||
+          q.length > 0;
 
         return (
           <div id="formula-composition-section" className="space-y-3">
@@ -2864,6 +3316,29 @@ export function ProjectDetail({
                   <span title={t.pureAromaticBaseLabel}>
                     {formatPercent(activeSummary.pureConcentrationPercent, 1)}
                   </span>
+                  <button
+                    type="button"
+                    onClick={() => setDiffModalOpen(true)}
+                    className="ml-1 inline-flex items-center gap-1 rounded border border-[#D2D0CE] bg-white px-2 py-0.5 text-[11px] font-medium text-[#181917] hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)] transition-colors whitespace-nowrap"
+                    title={tr(language, {
+                      ru: 'Сравнить основную формулу, варианты и сохранённые ревизии (A / B)',
+                      en: 'Compare main formula, parallel variants, and saved revisions (A / B)',
+                      it: 'Confronta formula principale, varianti e revisioni (A / B)',
+                      es: 'Comparar fórmula principal, variantes y revisiones (A / B)',
+                      de: 'Hauptformel, Varianten und Revisionen vergleichen (A / B)',
+                    })}
+                  >
+                    <GitCompareArrows className="h-3 w-3 text-[var(--theme-accent)]" />
+                    <span>
+                      {tr(language, {
+                        ru: 'Сравнить A/B',
+                        en: 'Compare A/B',
+                        it: 'Confronta A/B',
+                        es: 'Comparar A/B',
+                        de: 'Vergleich A/B',
+                      })}
+                    </span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -2896,9 +3371,194 @@ export function ProjectDetail({
               </div>
             )}
 
+            {/* Interactive Olfactory Family Filter & Express Formula Audit Strip */}
+            {activeFormulaFamilies.length > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E4E4E0] bg-white px-3 py-1.5 text-[11px]">
+                <div className="flex flex-wrap items-center gap-1">
+                  <span className="text-[#605E5C] font-medium mr-1">
+                    {tr(language, {
+                      ru: 'Семейства:',
+                      en: 'Families:',
+                      it: 'Famiglie:',
+                      es: 'Familias:',
+                      de: 'Familien:',
+                    })}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setProjIngFamilyFilter('all')}
+                    className={`rounded px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                      projIngFamilyFilter === 'all'
+                        ? 'bg-[#181917] text-white'
+                        : 'bg-[#FAF9F8] border border-[#E4E4E0] text-[#575955] hover:text-[#181917]'
+                    }`}
+                  >
+                    {tr(language, { ru: 'Все', en: 'All', it: 'Tutte', es: 'Todas', de: 'Alle' })}
+                  </button>
+                  {activeFormulaFamilies.map((item) => {
+                    const isActive = projIngFamilyFilter === item.family;
+                    return (
+                      <button
+                        key={item.family}
+                        type="button"
+                        onClick={() =>
+                          setProjIngFamilyFilter(isActive ? 'all' : item.family)
+                        }
+                        className={`inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                          isActive
+                            ? 'bg-[var(--theme-accent)] text-white'
+                            : 'bg-[#FAF9F8] border border-[#E4E4E0] text-[#3F413D] hover:border-[#C8C6C4] hover:bg-white'
+                        }`}
+                        title={tr(language, {
+                          ru: `Фильтровать состав по семейству «${getOlfactoryFamilyShort(item.family, language)}» (${item.count} комп.)`,
+                          en: `Filter formula by ${getOlfactoryFamilyShort(item.family, language)} (${item.count} items)`,
+                          it: `Filtra per ${getOlfactoryFamilyShort(item.family, language)} (${item.count})`,
+                          es: `Filtrar por ${getOlfactoryFamilyShort(item.family, language)} (${item.count})`,
+                          de: `Filtern nach ${getOlfactoryFamilyShort(item.family, language)} (${item.count})`,
+                        })}
+                      >
+                        <span
+                          className="h-2 w-2 rounded-full shrink-0"
+                          style={{
+                            backgroundColor: isActive ? '#FFFFFF' : FAMILY_HEX_MAP[item.family],
+                          }}
+                        />
+                        <span>{getOlfactoryFamilyShort(item.family, language)}</span>
+                        <span
+                          className={`font-mono text-[10px] tabular-nums ${
+                            isActive ? 'text-white/90' : 'text-[#6B6D68]'
+                          }`}
+                        >
+                          {Math.round(item.pctConcentrate)}%
+                        </span>
+                      </button>
+                    );
+                  })}
+                  {(projIngFamilyFilter !== 'all' || projIngIfraOnly) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProjIngFamilyFilter('all');
+                        setProjIngIfraOnly(false);
+                      }}
+                      className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10.5px] text-[#605E5C] hover:text-[#181917]"
+                    >
+                      <X className="h-3 w-3" />
+                      <span>
+                        {tr(language, {
+                          ru: 'Сброс',
+                          en: 'Reset',
+                          it: 'Reset',
+                          es: 'Restablecer',
+                          de: 'Zurücksetzen',
+                        })}
+                      </span>
+                    </button>
+                  )}
+                </div>
+
+                {/* Right: Express Formula Audit Badges (Substantivity & IFRA 51) */}
+                <div className="flex flex-wrap items-center gap-2 text-[11px] shrink-0">
+                  {avgSubstantivityHours > 0 && (
+                    <span
+                      className="inline-flex items-center gap-1 rounded border border-[#E4E4E0] bg-[#FAF9F8] px-2 py-0.5 font-mono text-[10.5px] text-[#575955]"
+                      title={tr(language, {
+                        ru: 'Средневзвешенная субстантивность (стойкость на блоттере) ароматического концентрата',
+                        en: 'Weighted average substantivity (longevity on blotter) of the aromatic concentrate',
+                        it: 'Sostantività media ponderata del concentrato aromatico',
+                        es: 'Sustantividad media ponderada del concentrado aromático',
+                        de: 'Gewichtete durchschnittliche Substantivität des Duftkonzentrats',
+                      })}
+                    >
+                      <Clock className="h-3 w-3 text-[var(--theme-accent)]" />
+                      <span>
+                        {tr(language, {
+                          ru: `Стойкость ~${avgSubstantivityHours}ч`,
+                          en: `Longevity ~${avgSubstantivityHours}h`,
+                          it: `Durata ~${avgSubstantivityHours}h`,
+                          es: `Duración ~${avgSubstantivityHours}h`,
+                          de: `Haltbarkeit ~${avgSubstantivityHours}Std.`,
+                        })}
+                      </span>
+                    </span>
+                  )}
+                  {ifraExceededCount > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => setProjIngIfraOnly((v) => !v)}
+                      className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10.5px] font-medium transition-colors ${
+                        projIngIfraOnly
+                          ? 'border-[#B91C1C] bg-[#B91C1C] text-white'
+                          : 'border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] hover:bg-[#FEE2E2]'
+                      }`}
+                      title={tr(language, {
+                        ru: 'Нажмите, чтобы отфильтровать компоненты с превышением лимита IFRA 51 (Кат. 4)',
+                        en: 'Click to filter components exceeding IFRA 51 Category 4 limits',
+                        it: 'Clicca per filtrare i componenti oltre i limiti IFRA 51 Cat. 4',
+                        es: 'Haz clic para filtrar componentes que superan IFRA 51 Cat. 4',
+                        de: 'Klicken, um Komponenten über dem IFRA-51-Limit (Kat. 4) zu filtern',
+                      })}
+                    >
+                      <AlertTriangle className="h-3 w-3 shrink-0" />
+                      <span>
+                        {tr(language, {
+                          ru: `IFRA 51: ${ifraExceededCount} прев.`,
+                          en: `IFRA 51: ${ifraExceededCount} alert${ifraExceededCount > 1 ? 's' : ''}`,
+                          it: `IFRA 51: ${ifraExceededCount} avvisi`,
+                          es: `IFRA 51: ${ifraExceededCount} alertas`,
+                          de: `IFRA 51: ${ifraExceededCount} Warn.`,
+                        })}
+                      </span>
+                    </button>
+                  ) : (
+                    <span
+                      className="inline-flex items-center gap-1 rounded border border-[#BBF7D0] bg-[#F0FDF4] px-2 py-0.5 text-[10.5px] font-medium text-[#15803D]"
+                      title={tr(language, {
+                        ru: 'Все компоненты формулы укладываются в лимиты IFRA 51 (Категория 4)',
+                        en: 'All formula components comply with IFRA 51 Category 4 limits',
+                        it: 'Tutti i componenti rispettano i limiti IFRA 51 Categoria 4',
+                        es: 'Todos los componentes cumplen los límites IFRA 51 Categoría 4',
+                        de: 'Alle Komponenten entsprechen den IFRA-51-Grenzwerten (Kategorie 4)',
+                      })}
+                    >
+                      <CheckCircle2 className="h-3 w-3 shrink-0" />
+                      <span>IFRA 51 OK</span>
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* IFRA 51st Category Selector & Cumulative Allergens Breakdown */}
+            <IfraCompliancePanel
+              components={activeComponents}
+              ingredients={ingredients}
+              category={project.ifraCategory || 'cat4'}
+              onChangeCategory={(nextCat) => patchProject({ ifraCategory: nextCat })}
+              targetConcentration={currentVariant?.targetConcentration || project.targetConcentration}
+              language={language}
+            />
+
             {/* Single Unified Table Surface */}
             <div className="rounded-lg border border-[#E4E4E0] bg-white overflow-hidden">
-              {ingredientsViewMode === 'composition' ? (
+              {ingredientsViewMode === 'composition' && isCompactMode ? (
+                <FormulaExcelSheet
+                  projectCode={project.code}
+                  projectTitle={project.title}
+                  components={displayComponents}
+                  allComponentsCount={activeComponents.length}
+                  ingredients={ingredients}
+                  language={language}
+                  currency={currency}
+                  activeConcentrateGrams={activeConcentrateGrams}
+                  onUpdateComponent={handleUpdateComponent}
+                  onDeleteComponent={handleDeleteComponent}
+                  onAddComponent={(comp) =>
+                    updateActiveComponents([...activeComponents, comp])
+                  }
+                  onToast={onToast}
+                />
+              ) : ingredientsViewMode === 'composition' ? (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[900px] border-collapse text-left text-sm">
                     <thead>
@@ -2961,8 +3621,8 @@ export function ProjectDetail({
                         const unitCost =
                           comp.costPerGram && comp.costPerGram > 0
                             ? comp.costPerGram
-                            : linkedIng && linkedIng.quantityGrams > 0 && linkedIng.priceTotal > 0
-                              ? linkedIng.priceTotal / linkedIng.quantityGrams
+                            : linkedIng
+                              ? getIngredientCostPerGram(linkedIng)
                               : 0;
                         const lineCost = (comp.weightGrams || 0) * unitCost;
 
@@ -3068,7 +3728,7 @@ export function ProjectDetail({
                               </div>
                             </td>
                             <td className="py-2 px-2">
-                              <select
+                              <UnifiedSelect
                                 value={comp.tier}
                                 onChange={(e) =>
                                   handleUpdateComponent(comp.id, { tier: e.target.value as NoteTier })
@@ -3080,10 +3740,10 @@ export function ProjectDetail({
                                     {getNoteTierShort(tierKey, language)}
                                   </option>
                                 ))}
-                              </select>
+                              </UnifiedSelect>
                             </td>
                             <td className="py-2 px-2">
-                              <select
+                              <UnifiedSelect
                                 value={comp.family}
                                 onChange={(e) =>
                                   handleUpdateComponent(comp.id, {
@@ -3097,7 +3757,7 @@ export function ProjectDetail({
                                     {getOlfactoryFamilyShort(f.key, language)}
                                   </option>
                                 ))}
-                              </select>
+                              </UnifiedSelect>
                             </td>
                             <td className="py-2 px-2 text-right">
                               <input
@@ -3369,21 +4029,45 @@ export function ProjectDetail({
                       {displayComponents.length === 0 && (
                         <tr>
                           <td colSpan={11} className="py-10 text-center text-xs text-[#787A74]">
-                            {activeComponents.length === 0
-                              ? tr(language, {
-                                  ru: 'В формуле пока нет компонентов — нажмите «+» на верхней ленте, чтобы добавить аромат из библиотеки или склада.',
-                                  en: 'No components yet — use "+" on the top ribbon to search and add materials.',
-                                  it: 'Nessun componente ancora — usa "+" sulla barra in alto per aggiungere essenze.',
-                                  es: 'Sin componentes aún — usa "+" en la cinta superior para añadir aromas.',
-                                  de: 'Noch keine Rohstoffe — oben im Menüband über "+" suchen und hinzufügen.',
-                                })
-                              : tr(language, {
-                                  ru: 'По заданному фильтру ничего не найдено.',
-                                  en: 'No matching components for current filters.',
-                                  it: 'Nessun componente corrispondente ai filtri.',
-                                  es: 'Ningún componente coincide con el filtro.',
-                                  de: 'Keine passenden Rohstoffe gefunden.',
-                                })}
+                            {activeComponents.length === 0 ? (
+                              tr(language, {
+                                ru: 'В формуле пока нет компонентов — нажмите «+» на верхней ленте, чтобы добавить аромат из библиотеки или склада.',
+                                en: 'No components yet — use "+" on the top ribbon to search and add materials.',
+                                it: 'Nessun componente ancora — usa "+" sulla barra in alto per aggiungere essenze.',
+                                es: 'Sin componentes aún — usa "+" en la cinta superior para añadir aromas.',
+                                de: 'Noch keine Rohstoffe — oben im Menüband über "+" suchen und hinzufügen.',
+                              })
+                            ) : (
+                              <div className="flex flex-col items-center gap-2">
+                                <span>
+                                  {tr(language, {
+                                    ru: 'По заданному фильтру ничего не найдено.',
+                                    en: 'No matching components for current filters.',
+                                    it: 'Nessun componente corrispondente ai filtri.',
+                                    es: 'Ningún componente coincide con el filtro.',
+                                    de: 'Keine passenden Rohstoffe gefunden.',
+                                  })}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setProjIngSearch('');
+                                    setProjIngTierFilter('all');
+                                    setProjIngFamilyFilter('all');
+                                    setProjIngIfraOnly(false);
+                                  }}
+                                  className="rounded border border-[#D2D0CE] bg-white px-2.5 py-1 text-[11px] font-medium text-[var(--theme-accent)] hover:bg-[#FAF9F8]"
+                                >
+                                  {tr(language, {
+                                    ru: 'Сбросить все фильтры',
+                                    en: 'Reset all filters',
+                                    it: 'Ripristina filtri',
+                                    es: 'Restablecer filtros',
+                                    de: 'Filter zurücksetzen',
+                                  })}
+                                </button>
+                              </div>
+                            )}
                           </td>
                         </tr>
                       )}
@@ -3768,230 +4452,66 @@ export function ProjectDetail({
         </div>
       )}
 
-      {/* TAB 3: PROJECT JOURNAL / NOTES */}
-      {activeTab === 'journal' && (
-        <div className="space-y-6">
-          {/* Maceration Timers Section */}
-          <section className="rounded-xl border border-[#E4E4E0] bg-white p-6 space-y-4">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-[#EAEAE6] pb-3.5">
+      {/* TAB 3: PROJECT DIARY (Дневник проекта) */}
+      {activeTab === 'journal' && (() => {
+        const draftDateParts = parseDiaryDateParts(journalDate || todayIsoDate(), language);
+        const verdictColorClass = (v: JournalVerdict) =>
+          v === 'approved'
+            ? 'text-[#15803D]'
+            : v === 'rejected'
+              ? 'text-[#B91C1C]'
+              : v === 'needs_work'
+                ? 'text-[#B45309]'
+                : 'text-[var(--theme-accent)]';
+
+        const activePageIdx = Math.max(
+          0,
+          filteredJournal.findIndex((e) => e.id === selectedDiaryPageId)
+        );
+        const activePageEntry = filteredJournal[activePageIdx] || filteredJournal[0] || null;
+
+        const renderComposerForm = (fullWidth = false) => (
+          <form
+            id="diary-composer"
+            onSubmit={handleAddJournalEntry}
+            className="rounded-xl border border-[#E4E4E0] bg-white p-6 space-y-4"
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-[#EAEAE6] pb-3.5">
               <div>
-                <h2 className="font-serif text-xl font-semibold text-[#181917] flex items-center gap-2">
-                  <FlaskConical className="h-4 w-4 text-[var(--theme-accent)]" />
-                  <span>{t.macSectionTitle}</span>
+                <div className="flex items-center gap-2 text-[11px] font-medium text-[#6B6D68] tabular-nums">
+                  <Calendar className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
+                  <span>
+                    {draftDateParts.fullFormatted}
+                    {draftDateParts.weekdayLong ? ` · ${draftDateParts.weekdayLong}` : ''}
+                  </span>
+                </div>
+                <h2 className="mt-1 font-serif text-xl font-semibold text-[#181917]">
+                  {tr(language, {
+                    ru: `Новая страница дневника`,
+                    en: 'New Diary Entry',
+                    it: 'Nuova Pagina di Diario',
+                    es: 'Nueva Entrada de Diario',
+                    de: 'Neuer Tagebucheintrag',
+                  })}
                 </h2>
-                <p className="mt-0.5 text-xs text-[#6B6D68]">{t.macSectionDesc}</p>
               </div>
-              {readyMacerationCount > 0 && (
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-[#A7F3D0] dark:border-[#107C41]/50 bg-[#ECFDF5] px-2.5 py-1 text-xs font-medium text-[#15803D] tabular-nums">
-                  <BellRing className="h-3.5 w-3.5" />
-                  {t.readyForTrial(readyMacerationCount)}
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-xs text-[#787A74] tabular-nums">
+                  №{project.journal.length + 1}
                 </span>
-              )}
+                {fullWidth && filteredJournal.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setDiaryComposerOpen(false)}
+                    className="rounded p-1 text-[#787A74] hover:bg-[#F3F2F1] hover:text-[#181917]"
+                    aria-label={t.cancelBtn}
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
             </div>
 
-            {projectMacerations.length > 0 && (
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                {projectMacerations.map((batch) => {
-                  const status = getMacerationStatus(batch, todayIso);
-                  const isReadyAlert = status.isComplete && !batch.acknowledged;
-                  const stageTitle =
-                    batch.stage === 'concentrate' ? t.macStageConcentrate : t.macStagePerfume;
-
-                  return (
-                    <div
-                      key={batch.id}
-                      className={`rounded-lg border p-4 space-y-2.5 ${
-                        isReadyAlert
-                          ? 'border-[#A7F3D0] dark:border-[#107C41]/50 bg-[#ECFDF5]'
-                          : 'border-[#E4E4E0] bg-[#FAFBF9]'
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-[#6B6D68]">
-                            <span className="text-[var(--theme-accent)] font-semibold">
-                              {stageTitle}
-                            </span>
-                            <span aria-hidden="true">·</span>
-                            <span className="font-mono tabular-nums">
-                              {batch.startDate} → {status.endDate} ({status.totalDays}{' '}
-                              {t.daysShort})
-                            </span>
-                          </div>
-                          <div className="mt-0.5 text-sm font-semibold text-[#181917]">
-                            {batch.label}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteMacerationBatch(batch.id)}
-                          className="rounded p-1 text-[#787A74] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
-                          aria-label={t.deleteTimerAria}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-
-                      {batch.notes && (
-                        <p className="text-xs text-[#575955] leading-relaxed">{batch.notes}</p>
-                      )}
-
-                      <div className="space-y-1">
-                        <div className="flex items-center justify-between text-[11px] font-mono tabular-nums">
-                          <span
-                            className={
-                              isReadyAlert
-                                ? 'font-semibold text-[#15803D]'
-                                : status.isComplete
-                                  ? 'text-[#6B6D68]'
-                                  : 'text-[#3F413D]'
-                            }
-                          >
-                            {isReadyAlert
-                              ? status.overdueDays === 0
-                                ? t.macFinishedToday
-                                : t.macFinishedDaysAgo(status.overdueDays)
-                              : status.isComplete
-                                ? t.macCheckedCompleted
-                                : t.macDaysLeft(
-                                    status.remainingDays,
-                                    status.elapsedDays,
-                                    status.totalDays
-                                  )}
-                          </span>
-                          <span className="text-[#6B6D68]">{status.progressPercent}%</span>
-                        </div>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E4E4E0]">
-                          <div
-                            style={{ width: `${status.progressPercent}%` }}
-                            className={
-                              isReadyAlert
-                                ? 'h-full bg-[#15803D]'
-                                : 'h-full bg-[var(--theme-accent)]'
-                            }
-                          />
-                        </div>
-                      </div>
-
-                      {isReadyAlert && (
-                        <div className="flex flex-wrap items-center gap-2 pt-1">
-                          <button
-                            type="button"
-                            onClick={() => handlePrepareTrialFromMaceration(batch)}
-                            className="inline-flex items-center gap-1 rounded-md bg-[var(--theme-accent)] px-2.5 py-1 text-xs font-medium text-white hover:bg-[var(--theme-accent-hover)]"
-                          >
-                            <Plus className="h-3 w-3" />
-                            <span>{t.logTrialNoteBtn}</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleAcknowledgeMacerationBatch(batch.id)}
-                            className="inline-flex items-center gap-1 rounded-md border border-[#E4E4E0] bg-white px-2.5 py-1 text-xs font-medium text-[#3F413D] hover:bg-[#F3F2F1]"
-                          >
-                            <Check className="h-3 w-3" />
-                            <span>{t.markCheckedBtn}</span>
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            <form
-              onSubmit={handleAddMacerationBatch}
-              className="rounded-lg border border-[#EAEAE6] bg-[#FAFBF9] p-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12 items-end"
-            >
-              <div className="lg:col-span-2">
-                <label className="block text-[11px] text-[#6B6D68] mb-1">
-                  {t.stageLabel}
-                </label>
-                <select
-                  value={macStage}
-                  onChange={(e) => setMacStage(e.target.value as MacerationStage)}
-                  className="w-full rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-2 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
-                >
-                  <option value="concentrate">{t.macStageConcentrate}</option>
-                  <option value="perfume">{t.finishedPerfumeOption}</option>
-                </select>
-              </div>
-              <div className="lg:col-span-3">
-                <label className="block text-[11px] text-[#6B6D68] mb-1">
-                  {t.batchLabel}
-                </label>
-                <input
-                  type="text"
-                  value={macLabel}
-                  onChange={(e) => setMacLabel(e.target.value)}
-                  placeholder={
-                    macStage === 'concentrate'
-                      ? t.batchPlaceholderConcentrate
-                      : t.batchPlaceholderPerfume
-                  }
-                  className="w-full rounded-lg border border-[#E4E4E0] bg-white px-3 py-2 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
-                />
-              </div>
-              <div className="lg:col-span-2">
-                <label className="block text-[11px] text-[#6B6D68] mb-1">
-                  {t.startDateLabel}
-                </label>
-                <input
-                  type="date"
-                  value={macStartDate}
-                  onChange={(e) => setMacStartDate(e.target.value)}
-                  className="w-full rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-2 font-mono text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
-                />
-              </div>
-              <div className="lg:col-span-2">
-                <label className="block text-[11px] text-[#6B6D68] mb-1">
-                  {t.daysLabel}
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  max={365}
-                  value={macDurationDays}
-                  onChange={(e) => setMacDurationDays(e.target.value)}
-                  className="w-full rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-2 font-mono text-xs tabular-nums text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
-                />
-              </div>
-              <div className="lg:col-span-3 flex items-center gap-2">
-                <input
-                  type="text"
-                  value={macNotes}
-                  onChange={(e) => setMacNotes(e.target.value)}
-                  placeholder={t.storageNotePlaceholder}
-                  className="flex-1 min-w-0 rounded-lg border border-[#E4E4E0] bg-white px-3 py-2 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-1 rounded-lg bg-[var(--theme-accent)] px-3 py-2 text-xs font-medium text-white hover:bg-[var(--theme-accent-hover)] whitespace-nowrap shrink-0"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>{t.startTimerBtn}</span>
-                </button>
-              </div>
-            </form>
-          </section>
-
-          <ScentEvolutionVisualizer
-            journal={project.journal}
-            selectedEntryId={selectedEvolutionEntryId}
-            onSelectEntry={(id) => setSelectedEvolutionEntryId(id)}
-            onSaveEntryEvolution={handleUpdateJournalEntryEvolution}
-            language={language}
-          />
-
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
-          {/* Add Note Form */}
-          <form
-            onSubmit={handleAddJournalEntry}
-            className="lg:col-span-5 rounded-xl border border-[#E4E4E0] bg-white p-6 space-y-4"
-          >
-            <h2 className="font-serif text-2xl font-semibold text-[#181917]">
-              {t.newNoteTitle}
-            </h2>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label htmlFor="j-date" className="block text-xs font-medium text-[#575955] mb-1">
@@ -4002,31 +4522,37 @@ export function ProjectDetail({
                   type="date"
                   value={journalDate}
                   onChange={(e) => setJournalDate(e.target.value)}
-                  className="w-full rounded-lg border border-[#E4E4E0] bg-white px-3 py-2 text-xs font-mono text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
+                  className="w-full rounded-lg border border-[#E4E4E0] bg-[#FAFBF9] px-3 py-2 text-xs font-mono text-[#181917] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
                 />
               </div>
               <div>
                 <label htmlFor="j-verdict" className="block text-xs font-medium text-[#575955] mb-1">
                   {t.verdictLabel}
                 </label>
-                <select
+                <UnifiedSelect
                   id="j-verdict"
                   value={journalVerdict}
                   onChange={(e) => setJournalVerdict(e.target.value as JournalVerdict)}
-                  className="w-full rounded-lg border border-[#E4E4E0] bg-white px-3 py-2 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
+                  className="w-full rounded-lg border border-[#E4E4E0] bg-[#FAFBF9] px-3 py-2 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
                 >
                   {(Object.keys(JOURNAL_VERDICT_LABELS) as JournalVerdict[]).map((v) => (
                     <option key={v} value={v}>
                       {getJournalVerdictLabel(v, language)}
                     </option>
                   ))}
-                </select>
+                </UnifiedSelect>
               </div>
             </div>
 
             <div>
               <label htmlFor="j-trial" className="block text-xs font-medium text-[#575955] mb-1">
-                {t.trialTitleLabel}
+                {tr(language, {
+                  ru: 'Заголовок страницы / проба',
+                  en: 'Entry title / trial',
+                  it: 'Titolo pagina / prova',
+                  es: 'Título de la entrada / prueba',
+                  de: 'Eintragstitel / Probe',
+                })}
               </label>
               <input
                 id="j-trial"
@@ -4034,26 +4560,32 @@ export function ProjectDetail({
                 value={journalTrial}
                 onChange={(e) => setJournalTrial(e.target.value)}
                 placeholder={t.trialPlaceholder}
-                className="w-full rounded-lg border border-[#E4E4E0] bg-white px-3 py-2 text-sm text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
+                className="w-full rounded-lg border border-[#E4E4E0] bg-[#FAFBF9] px-3 py-2 text-sm font-medium text-[#181917] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div>
               <label htmlFor="j-content" className="block text-xs font-medium text-[#575955] mb-1">
-                {t.observationsLabel}
+                {tr(language, {
+                  ru: 'Дневниковая запись и наблюдения',
+                  en: 'Diary observations & impressions',
+                  it: 'Osservazioni e impressioni',
+                  es: 'Observaciones e impresiones',
+                  de: 'Tagebuchnotizen & Eindrücke',
+                })}
               </label>
               <textarea
                 id="j-content"
-                rows={5}
+                rows={6}
                 required
                 value={journalContent}
                 onChange={(e) => setJournalContent(e.target.value)}
                 placeholder={t.observationsPlaceholder}
-                className="w-full rounded-lg border border-[#E4E4E0] bg-white px-3 py-2 text-sm leading-relaxed text-[#181917] placeholder:text-[#8B8D87] focus:border-[var(--theme-accent)] focus:outline-none"
+                className="w-full rounded-lg border border-[#E4E4E0] bg-[#FAFBF9] px-3.5 py-2.5 text-sm leading-[1.7] text-[#181917] placeholder:text-[#8B8D87] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
               />
             </div>
 
-            <label className="flex items-center gap-2 text-xs text-[#575955]">
+            <label className="flex items-center gap-2 text-xs text-[#575955] cursor-pointer">
               <input
                 type="checkbox"
                 checked={attachSnapshot}
@@ -4078,9 +4610,7 @@ export function ProjectDetail({
                   <span>{t.recordEvolutionLabel}</span>
                 </span>
                 <span className="font-mono text-[11px] text-[#6B6D68]">
-                  {recordEvolution
-                    ? `${evolutionPoints.length} ${t.ptsShort}`
-                    : t.optionalLabel}
+                  {recordEvolution ? `${evolutionPoints.length} ${t.ptsShort}` : t.optionalLabel}
                 </span>
               </label>
 
@@ -4099,21 +4629,179 @@ export function ProjectDetail({
               className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--theme-accent)] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--theme-accent-hover)]"
             >
               <Plus className="h-4 w-4" />
-              <span>{t.saveEntryBtn}</span>
+              <span>
+                {tr(language, {
+                  ru: 'Сохранить в дневник',
+                  en: 'Save to Diary',
+                  it: 'Salva nel Diario',
+                  es: 'Guardar en el Diario',
+                  de: 'Im Tagebuch speichern',
+                })}
+              </span>
             </button>
           </form>
+        );
 
-          {/* Journal Timeline */}
-          <div className="lg:col-span-7 rounded-xl border border-[#E4E4E0] bg-white p-6 space-y-5">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[#EAEAE6] pb-4">
-              <h2 className="font-serif text-2xl font-semibold text-[#181917]">
-                {t.labJournalTitle}
-              </h2>
+        return (
+          <div className="space-y-5">
+            {/* Diary Cover Header Bar */}
+            <div className="rounded-xl border border-[#E4E4E0] bg-white p-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2.5">
+                  <BookOpen className="h-5 w-5 text-[var(--theme-accent)] shrink-0" />
+                  <h2 className="font-serif text-2xl font-semibold text-[#181917] tracking-tight">
+                    {tr(language, {
+                      ru: 'Дневник проекта',
+                      en: 'Project Diary',
+                      it: 'Diario del Progetto',
+                      es: 'Diario del Proyecto',
+                      de: 'Projekttagebuch',
+                    })}
+                  </h2>
+                </div>
+                <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#6B6D68] tabular-nums">
+                  <span className="font-mono font-semibold text-[var(--theme-accent)]">
+                    {project.code}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span className="truncate max-w-xs">{project.title}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    {tr(language, {
+                      ru: `Записей: ${project.journal.length}`,
+                      en: `Entries: ${project.journal.length}`,
+                      it: `Voci: ${project.journal.length}`,
+                      es: `Entradas: ${project.journal.length}`,
+                      de: `Einträge: ${project.journal.length}`,
+                    })}
+                  </span>
+                  {dateSpanLabel && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono">{dateSpanLabel}</span>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {/* Diary Mode Switcher */}
+                <div className="flex items-center gap-1 rounded-lg bg-[#EEEEEC] p-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDiaryViewMode('timeline');
+                      setDiaryComposerOpen(false);
+                    }}
+                    className={`rounded px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                      diaryViewMode === 'timeline'
+                        ? 'bg-white text-[#181917] shadow-xs'
+                        : 'text-[#575955] hover:text-[#181917]'
+                    }`}
+                  >
+                    {tr(language, {
+                      ru: 'Хроника',
+                      en: 'Chronicle',
+                      it: 'Cronologia',
+                      es: 'Crónica',
+                      de: 'Chronik',
+                    })}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDiaryViewMode('pages');
+                      setDiaryComposerOpen(false);
+                      if (!selectedDiaryPageId && filteredJournal[0]) {
+                        setSelectedDiaryPageId(filteredJournal[0].id);
+                      }
+                    }}
+                    className={`rounded px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                      diaryViewMode === 'pages'
+                        ? 'bg-white text-[#181917] shadow-xs'
+                        : 'text-[#575955] hover:text-[#181917]'
+                    }`}
+                  >
+                    {tr(language, {
+                      ru: 'По страницам',
+                      en: 'Page Reader',
+                      it: 'Pagine',
+                      es: 'Por Páginas',
+                      de: 'Seitenansicht',
+                    })}
+                  </button>
+                </div>
+
+                {/* Toggle Scent Evolution Curve */}
+                <button
+                  type="button"
+                  onClick={() => setDiaryShowEvolution((v) => !v)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                    diaryShowEvolution
+                      ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                      : 'border-[#E4E4E0] bg-white text-[#3F413D] hover:bg-[#FAFBF9]'
+                  }`}
+                >
+                  <Activity className="h-3.5 w-3.5" />
+                  <span>
+                    {tr(language, {
+                      ru: 'Кривая раскрытия',
+                      en: 'Scent Curve',
+                      it: 'Curva Olfattiva',
+                      es: 'Curva Olfativa',
+                      de: 'Duftverlauf',
+                    })}
+                  </span>
+                  {evolutionCurvesCount > 0 && (
+                    <span className="font-mono text-[11px] opacity-80 tabular-nums">
+                      ({evolutionCurvesCount})
+                    </span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (diaryViewMode === 'pages') {
+                      setDiaryComposerOpen(true);
+                    } else {
+                      document.getElementById('j-content')?.focus();
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--theme-accent)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--theme-accent-hover)] whitespace-nowrap"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>
+                    {tr(language, {
+                      ru: 'Новая запись',
+                      en: 'New Entry',
+                      it: 'Nuova Voce',
+                      es: 'Nueva Entrada',
+                      de: 'Neuer Eintrag',
+                    })}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* Collapsible Scent Evolution Panel */}
+            {diaryShowEvolution && (
+              <ScentEvolutionVisualizer
+                journal={project.journal}
+                selectedEntryId={selectedEvolutionEntryId}
+                onSelectEntry={(id) => setSelectedEvolutionEntryId(id)}
+                onSaveEntryEvolution={handleUpdateJournalEntryEvolution}
+                language={language}
+              />
+            )}
+
+            {/* Filter & Search Bar */}
+            <div className="rounded-xl border border-[#E4E4E0] bg-white px-4 py-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex flex-wrap gap-1 rounded-lg bg-[#EEEEEC] p-1">
                 <button
                   type="button"
                   onClick={() => setVerdictFilter('all')}
-                  className={`rounded px-2.5 py-1 text-xs font-medium ${
+                  className={`rounded px-2.5 py-1 text-xs font-medium whitespace-nowrap ${
                     verdictFilter === 'all' ? 'bg-white text-[#181917]' : 'text-[#575955]'
                   }`}
                 >
@@ -4124,7 +4812,7 @@ export function ProjectDetail({
                     key={v}
                     type="button"
                     onClick={() => setVerdictFilter(v)}
-                    className={`rounded px-2.5 py-1 text-xs font-medium ${
+                    className={`rounded px-2.5 py-1 text-xs font-medium whitespace-nowrap ${
                       verdictFilter === v ? 'bg-white text-[#181917]' : 'text-[#575955]'
                     }`}
                   >
@@ -4132,86 +4820,1393 @@ export function ProjectDetail({
                   </button>
                 ))}
               </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative min-w-[210px] flex-1 sm:flex-initial">
+                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#787A74]" />
+                  <input
+                    type="text"
+                    value={diarySearch}
+                    onChange={(e) => setDiarySearch(e.target.value)}
+                    placeholder={tr(language, {
+                      ru: 'Поиск в дневнике...',
+                      en: 'Search diary...',
+                      it: 'Cerca nel diario...',
+                      es: 'Buscar en el diario...',
+                      de: 'Im Tagebuch suchen...',
+                    })}
+                    className="w-full rounded-lg border border-[#E4E4E0] bg-[#FAFBF9] pl-8 pr-3 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setDiarySortOrder((prev) => (prev === 'desc' ? 'asc' : 'desc'))
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E0] bg-[#FAFBF9] px-2.5 py-1.5 text-xs font-medium text-[#3F413D] hover:bg-white whitespace-nowrap"
+                >
+                  <ArrowUpDown className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
+                  <span>
+                    {diarySortOrder === 'desc'
+                      ? tr(language, {
+                          ru: 'Сначала новые',
+                          en: 'Newest first',
+                          it: 'Più recenti',
+                          es: 'Más recientes',
+                          de: 'Neueste zuerst',
+                        })
+                      : tr(language, {
+                          ru: 'Сначала старые',
+                          en: 'Oldest first',
+                          it: 'Meno recenti',
+                          es: 'Más antiguas',
+                          de: 'Älteste zuerst',
+                        })}
+                  </span>
+                </button>
+              </div>
             </div>
 
-            {filteredJournal.length === 0 ? (
-              <p className="py-8 text-center text-sm text-[#787A74]">
-                {t.noJournalEntries}
-              </p>
-            ) : (
-              <div className="divide-y divide-[#EAEAE6]">
-                {filteredJournal.map((entry) => (
-                  <article key={entry.id} className="py-4 first:pt-0 last:pb-0">
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#6B6D68]">
-                          <span className="font-mono tabular-nums">{entry.date}</span>
-                          <span aria-hidden="true">·</span>
-                          <span
-                            className={`font-medium ${
-                              entry.verdict === 'approved'
-                                ? 'text-[#15803D]'
-                                : entry.verdict === 'rejected'
-                                  ? 'text-[#B91C1C]'
-                                  : entry.verdict === 'needs_work'
-                                    ? 'text-[#B45309]'
-                                    : 'text-[var(--theme-accent)]'
+            {/* MODE 1: CHRONICLE / TIMELINE DIARY */}
+            {diaryViewMode === 'timeline' && (
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+                <div className="lg:col-span-5">{renderComposerForm(false)}</div>
+
+                <div className="lg:col-span-7">
+                  <DiaryFeed
+                    entries={filteredJournal}
+                    entryNumberById={entryNumberById}
+                    language={language}
+                    sortOrder={diarySortOrder}
+                    emptyMessage={t.noJournalEntries}
+                    dateLabel={t.dateLabel}
+                    verdictLabel={t.verdictLabel}
+                    cancelLabel={t.cancelBtn}
+                    focusChartLabel={t.focusChartBtn}
+                    addEvolutionLabel={t.addEvolutionBtn}
+                    deleteEntryAria={t.deleteEntryAria}
+                    selectedEvolutionEntryId={selectedEvolutionEntryId}
+                    evolutionPanelOpen={diaryShowEvolution}
+                    editingEntryId={editingEntryId}
+                    editEntryDate={editEntryDate}
+                    editEntryTrial={editEntryTrial}
+                    editEntryVerdict={editEntryVerdict}
+                    editEntryContent={editEntryContent}
+                    onChangeEditDate={setEditEntryDate}
+                    onChangeEditTrial={setEditEntryTrial}
+                    onChangeEditVerdict={setEditEntryVerdict}
+                    onChangeEditContent={setEditEntryContent}
+                    onStartEdit={handleStartEditJournalEntry}
+                    onSaveEdit={handleSaveEditJournalEntry}
+                    onCancelEdit={() => setEditingEntryId(null)}
+                    onDeleteEntry={handleDeleteJournalEntry}
+                    onOpenPage={(entryId) => {
+                      setSelectedDiaryPageId(entryId);
+                      setDiaryViewMode('pages');
+                    }}
+                    onFocusEvolution={(entryId) => {
+                      setSelectedEvolutionEntryId(entryId);
+                      setDiaryShowEvolution(true);
+                    }}
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* MODE 2: BOOK PAGE READER (По страницам) */}
+            {diaryViewMode === 'pages' && (
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+                {/* Left Page Index Sidebar */}
+                <aside className="lg:col-span-4 rounded-xl border border-[#E4E4E0] bg-white p-4 space-y-3">
+                  <div className="flex items-center justify-between border-b border-[#EAEAE6] pb-2.5">
+                    <span className="text-xs font-semibold text-[#181917]">
+                      {tr(language, {
+                        ru: 'Оглавление дневника',
+                        en: 'Diary Index',
+                        it: 'Indice del Diario',
+                        es: 'Índice del Diario',
+                        de: 'Tagebuch-Index',
+                      })}
+                    </span>
+                    <span className="font-mono text-[11px] text-[#787A74] tabular-nums">
+                      {filteredJournal.length}
+                    </span>
+                  </div>
+
+                  {filteredJournal.length === 0 ? (
+                    <p className="py-6 text-center text-xs text-[#787A74]">
+                      {t.noJournalEntries}
+                    </p>
+                  ) : (
+                    <div className="space-y-1.5 max-h-[540px] overflow-y-auto pr-1">
+                      {filteredJournal.map((entry) => {
+                        const isSelected = !diaryComposerOpen && activePageEntry?.id === entry.id;
+                        const seqNum = entryNumberById.get(entry.id) ?? 1;
+                        return (
+                          <button
+                            key={entry.id}
+                            type="button"
+                            onClick={() => {
+                              setDiaryComposerOpen(false);
+                              setSelectedDiaryPageId(entry.id);
+                            }}
+                            className={`w-full rounded-lg border px-3 py-2.5 text-left transition-colors ${
+                              isSelected
+                                ? 'border-[var(--theme-accent)] bg-[#FAFBF9]'
+                                : 'border-transparent hover:border-[#E4E4E0] hover:bg-[#FAFBF9]'
                             }`}
                           >
-                            {getJournalVerdictLabel(entry.verdict, language)}
-                          </span>
-                          {entry.formulaSnapshotSummary && (
-                            <>
-                              <span aria-hidden="true">·</span>
-                              <span className="tabular-nums">{entry.formulaSnapshotSummary}</span>
-                            </>
-                          )}
-                        </div>
-                        <h3 className="mt-1 text-base font-semibold text-[#181917]">
-                          {entry.trialLabel}
-                        </h3>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedEvolutionEntryId(entry.id)}
-                          className={`rounded px-2 py-1 text-[11px] font-medium transition-colors ${
-                            selectedEvolutionEntryId === entry.id
-                              ? 'bg-[#EAF1FB] text-[var(--theme-accent)]'
-                              : 'text-[#6B6D68] hover:bg-[#FAFBF9] hover:text-[#181917]'
-                          }`}
-                        >
-                          {entry.scentEvolution?.length
-                            ? t.focusChartBtn
-                            : t.addEvolutionBtn}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteJournalEntry(entry.id)}
-                          className="rounded p-1.5 text-[#787A74] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
-                          aria-label={t.deleteEntryAria(entry.trialLabel)}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
+                            <div className="flex items-center justify-between gap-2 text-[11px] text-[#6B6D68] tabular-nums">
+                              <span className="font-mono">
+                                {entry.date} · №{seqNum}
+                              </span>
+                              <span className={`font-medium ${verdictColorClass(entry.verdict)}`}>
+                                {getJournalVerdictLabel(entry.verdict, language)}
+                              </span>
+                            </div>
+                            <div className="mt-0.5 truncate text-xs font-semibold text-[#181917]">
+                              {entry.trialLabel}
+                            </div>
+                          </button>
+                        );
+                      })}
                     </div>
-                    <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[#3F413D]">
-                      {entry.content}
-                    </p>
-                    {entry.scentEvolution && entry.scentEvolution.length > 0 && (
-                      <ScentEvolutionMiniPreview
-                        points={entry.scentEvolution}
-                        language={language}
-                      />
-                    )}
-                  </article>
-                ))}
+                  )}
+                </aside>
+
+                {/* Right Open Diary Page */}
+                <div className="lg:col-span-8">
+                  {diaryComposerOpen || !activePageEntry ? (
+                    renderComposerForm(true)
+                  ) : (() => {
+                    const parts = parseDiaryDateParts(activePageEntry.date, language);
+                    const seqNum = entryNumberById.get(activePageEntry.id) ?? 1;
+                    const prevEntry = activePageIdx > 0 ? filteredJournal[activePageIdx - 1] : null;
+                    const nextEntry =
+                      activePageIdx < filteredJournal.length - 1
+                        ? filteredJournal[activePageIdx + 1]
+                        : null;
+                    const isEditing = editingEntryId === activePageEntry.id;
+
+                    return (
+                      <article className="rounded-xl border border-[#E4E4E0] bg-white p-6 sm:p-8 space-y-6">
+                        {/* Page Turn Controls */}
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAEAE6] pb-4">
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              disabled={!prevEntry}
+                              onClick={() => prevEntry && setSelectedDiaryPageId(prevEntry.id)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#E4E4E0] bg-[#FAFBF9] px-2.5 py-1.5 text-xs font-medium text-[#3F413D] hover:bg-white disabled:opacity-40"
+                            >
+                              <ChevronLeft className="h-3.5 w-3.5" />
+                              <span>
+                                {tr(language, {
+                                  ru: 'Пред.',
+                                  en: 'Prev',
+                                  it: 'Prec.',
+                                  es: 'Ant.',
+                                  de: 'Vorh.',
+                                })}
+                              </span>
+                            </button>
+                            <span className="font-mono text-xs text-[#6B6D68] tabular-nums px-1">
+                              {activePageIdx + 1} / {filteredJournal.length}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={!nextEntry}
+                              onClick={() => nextEntry && setSelectedDiaryPageId(nextEntry.id)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#E4E4E0] bg-[#FAFBF9] px-2.5 py-1.5 text-xs font-medium text-[#3F413D] hover:bg-white disabled:opacity-40"
+                            >
+                              <span>
+                                {tr(language, {
+                                  ru: 'След.',
+                                  en: 'Next',
+                                  it: 'Succ.',
+                                  es: 'Sig.',
+                                  de: 'Näch.',
+                                })}
+                              </span>
+                              <ChevronRight className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedEvolutionEntryId(activePageEntry.id);
+                                setDiaryShowEvolution(true);
+                              }}
+                              className="rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#3F413D] hover:bg-[#FAFBF9]"
+                            >
+                              {activePageEntry.scentEvolution?.length
+                                ? t.focusChartBtn
+                                : t.addEvolutionBtn}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleStartEditJournalEntry(activePageEntry)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#3F413D] hover:bg-[#FAFBF9]"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                              <span>
+                                {tr(language, {
+                                  ru: 'Изменить',
+                                  en: 'Edit',
+                                  it: 'Modifica',
+                                  es: 'Editar',
+                                  de: 'Bearbeiten',
+                                })}
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteJournalEntry(activePageEntry.id)}
+                              className="rounded-lg p-1.5 text-[#787A74] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+                              aria-label={t.deleteEntryAria(activePageEntry.trialLabel)}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </div>
+
+                        {isEditing ? (
+                          <form onSubmit={handleSaveEditJournalEntry} className="space-y-3">
+                            <div className="grid grid-cols-2 gap-3">
+                              <div>
+                                <label className="block text-xs text-[#575955] mb-1">
+                                  {t.dateLabel}
+                                </label>
+                                <input
+                                  type="date"
+                                  value={editEntryDate}
+                                  onChange={(e) => setEditEntryDate(e.target.value)}
+                                  className="w-full rounded-lg border border-[#E4E4E0] bg-[#FAFBF9] px-3 py-2 font-mono text-xs"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-xs text-[#575955] mb-1">
+                                  {t.verdictLabel}
+                                </label>
+                                <UnifiedSelect
+                                  value={editEntryVerdict}
+                                  onChange={(e) =>
+                                    setEditEntryVerdict(e.target.value as JournalVerdict)
+                                  }
+                                  className="w-full rounded-lg border border-[#E4E4E0] bg-[#FAFBF9] px-3 py-2 text-xs"
+                                >
+                                  {(Object.keys(JOURNAL_VERDICT_LABELS) as JournalVerdict[]).map(
+                                    (v) => (
+                                      <option key={v} value={v}>
+                                        {getJournalVerdictLabel(v, language)}
+                                      </option>
+                                    )
+                                  )}
+                                </UnifiedSelect>
+                              </div>
+                            </div>
+                            <input
+                              type="text"
+                              value={editEntryTrial}
+                              onChange={(e) => setEditEntryTrial(e.target.value)}
+                              className="w-full rounded-lg border border-[#E4E4E0] bg-[#FAFBF9] px-3 py-2 font-serif text-lg font-semibold text-[#181917]"
+                            />
+                            <textarea
+                              rows={8}
+                              required
+                              value={editEntryContent}
+                              onChange={(e) => setEditEntryContent(e.target.value)}
+                              className="w-full rounded-lg border border-[#E4E4E0] bg-[#FAFBF9] px-3.5 py-2.5 text-[15px] leading-[1.8] text-[#181917]"
+                            />
+                            <div className="flex items-center justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setEditingEntryId(null)}
+                                className="rounded-lg border border-[#E4E4E0] bg-white px-3.5 py-1.5 text-xs font-medium text-[#3F413D]"
+                              >
+                                {t.cancelBtn}
+                              </button>
+                              <button
+                                type="submit"
+                                className="inline-flex items-center gap-1 rounded-lg bg-[var(--theme-accent)] px-3.5 py-1.5 text-xs font-medium text-white"
+                              >
+                                <Check className="h-3.5 w-3.5" />
+                                <span>
+                                  {tr(language, {
+                                    ru: 'Сохранить',
+                                    en: 'Save',
+                                    it: 'Salva',
+                                    es: 'Guardar',
+                                    de: 'Speichern',
+                                  })}
+                                </span>
+                              </button>
+                            </div>
+                          </form>
+                        ) : (
+                          <>
+                            <header className="space-y-2">
+                              <div className="flex flex-wrap items-center gap-2 text-xs text-[#6B6D68] tabular-nums">
+                                <span className="font-mono font-semibold text-[#181917]">
+                                  {parts.fullFormatted}
+                                </span>
+                                {parts.weekdayLong && (
+                                  <>
+                                    <span aria-hidden="true">·</span>
+                                    <span className="capitalize">{parts.weekdayLong}</span>
+                                  </>
+                                )}
+                                <span aria-hidden="true">·</span>
+                                <span className="font-mono">№{seqNum}</span>
+                                <span aria-hidden="true">·</span>
+                                <span
+                                  className={`font-medium ${verdictColorClass(activePageEntry.verdict)}`}
+                                >
+                                  {getJournalVerdictLabel(activePageEntry.verdict, language)}
+                                </span>
+                                {activePageEntry.formulaSnapshotSummary && (
+                                  <>
+                                    <span aria-hidden="true">·</span>
+                                    <span>{activePageEntry.formulaSnapshotSummary}</span>
+                                  </>
+                                )}
+                              </div>
+                              <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-[#181917] leading-tight">
+                                {activePageEntry.trialLabel}
+                              </h3>
+                            </header>
+
+                            <div className="border-t border-[#EAEAE6] pt-5">
+                              <p className="whitespace-pre-line text-[15px] leading-[1.85] text-[#3F413D] max-w-[72ch]">
+                                {activePageEntry.content}
+                              </p>
+                            </div>
+
+                            {activePageEntry.scentEvolution &&
+                              activePageEntry.scentEvolution.length > 0 && (
+                                <div className="border-t border-[#EAEAE6] pt-4">
+                                  <ScentEvolutionMiniPreview
+                                    points={activePageEntry.scentEvolution}
+                                    language={language}
+                                  />
+                                </div>
+                              )}
+                          </>
+                        )}
+                      </article>
+                    );
+                  })()}
+                </div>
               </div>
             )}
           </div>
-        </div>
-        </div>
-      )}
+        );
+      })()}
+
+      {/* TAB 3B: MACERATION */}
+      {activeTab === 'maceration' && (() => {
+        const activeMacCount = projectMacerations.filter(
+          (m) => !getMacerationStatus(m, todayIso).isComplete
+        ).length;
+        const checkedMacCount = projectMacerations.filter(
+          (m) => getMacerationStatus(m, todayIso).isComplete && m.acknowledged
+        ).length;
+        const filteredMacerations = projectMacerations.filter((batch) => {
+          const st = getMacerationStatus(batch, todayIso);
+          if (macFilter === 'ready') return st.isComplete && !batch.acknowledged;
+          if (macFilter === 'active') return !st.isComplete;
+          if (macFilter === 'acknowledged') return st.isComplete && Boolean(batch.acknowledged);
+          return true;
+        });
+
+        return (
+          <div className="space-y-6">
+            {/* Maceration Summary Strip */}
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+              <div className="rounded-xl border border-[#E4E4E0] bg-white p-4">
+                <div className="text-xs text-[#6B6D68]">
+                  {tr(language, {
+                    ru: 'Всего партий',
+                    en: 'Total batches',
+                    it: 'Lotti totali',
+                    es: 'Lotes totales',
+                    de: 'Chargen gesamt',
+                  })}
+                </div>
+                <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#181917]">
+                  {projectMacerations.length}
+                </div>
+              </div>
+              <div className="rounded-xl border border-[#E4E4E0] bg-white p-4">
+                <div className="text-xs text-[#6B6D68]">
+                  {tr(language, {
+                    ru: 'На мацерации сейчас',
+                    en: 'In progress',
+                    it: 'In corso',
+                    es: 'En curso',
+                    de: 'Aktiv',
+                  })}
+                </div>
+                <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[var(--theme-accent)]">
+                  {activeMacCount}
+                </div>
+              </div>
+              <div
+                className={`rounded-xl border p-4 ${
+                  readyMacerationCount > 0
+                    ? 'border-[#A7F3D0] dark:border-[#107C41]/50 bg-[#ECFDF5]'
+                    : 'border-[#E4E4E0] bg-white'
+                }`}
+              >
+                <div className="text-xs text-[#6B6D68]">
+                  {tr(language, {
+                    ru: 'Готовы к пробе',
+                    en: 'Ready for trial',
+                    it: 'Pronte alla prova',
+                    es: 'Listas para prueba',
+                    de: 'Bereit zum Test',
+                  })}
+                </div>
+                <div
+                  className={`mt-1 font-mono text-2xl font-bold tabular-nums ${
+                    readyMacerationCount > 0 ? 'text-[#15803D]' : 'text-[#181917]'
+                  }`}
+                >
+                  {readyMacerationCount}
+                </div>
+              </div>
+              <div className="rounded-xl border border-[#E4E4E0] bg-white p-4">
+                <div className="text-xs text-[#6B6D68]">
+                  {tr(language, {
+                    ru: 'Проверено',
+                    en: 'Checked',
+                    it: 'Verificati',
+                    es: 'Revisados',
+                    de: 'Geprüft',
+                  })}
+                </div>
+                <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#181917]">
+                  {checkedMacCount}
+                </div>
+              </div>
+            </div>
+
+            {/* Start New Maceration Timer Card */}
+            <section className="rounded-xl border border-[#E4E4E0] bg-white p-6 space-y-4">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-[#EAEAE6] pb-3.5">
+                <div>
+                  <h2 className="font-serif text-xl font-semibold text-[#181917] flex items-center gap-2">
+                    <Clock className="h-4 w-4 text-[var(--theme-accent)]" />
+                    <span>{t.macSectionTitle}</span>
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[#6B6D68]">{t.macSectionDesc}</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {readyMacerationCount > 0 && (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#15803D] tabular-nums">
+                      <BellRing className="h-3.5 w-3.5" />
+                      {t.readyForTrial(readyMacerationCount)}
+                    </span>
+                  )}
+                  {projectMacerations.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        downloadMacerationIcs(project, projectMacerations, language, 'all-batches');
+                        onToast?.(
+                          tr(language, {
+                            ru: `Скачан календарь (.ics) для всех партий (${projectMacerations.length})`,
+                            en: `Downloaded calendar (.ics) for all batches (${projectMacerations.length})`,
+                            it: `Calendario (.ics) scaricato per tutti i lotti (${projectMacerations.length})`,
+                            es: `Calendario (.ics) descargado para todos los lotes (${projectMacerations.length})`,
+                            de: `Kalenderdatei (.ics) für alle Chargen (${projectMacerations.length}) geladen`,
+                          })
+                        );
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#181917] hover:bg-[#F3F2F1]"
+                    >
+                      <CalendarPlus className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
+                      <span>
+                        {tr(language, {
+                          ru: 'Все в календарь (.ics)',
+                          en: 'Export all (.ics)',
+                          it: 'Esporta (.ics)',
+                          es: 'Exportar (.ics)',
+                          de: 'Alle (.ics)',
+                        })}
+                      </span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <form
+                onSubmit={handleAddMacerationBatch}
+                className="rounded-lg border border-[#EAEAE6] bg-[#FAFBF9] p-4 space-y-3"
+              >
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12 items-end">
+                  <div className="lg:col-span-2">
+                    <label className="block text-[11px] text-[#6B6D68] mb-1">
+                      {t.stageLabel}
+                    </label>
+                    <UnifiedSelect
+                      value={macStage}
+                      onChange={(e) => setMacStage(e.target.value as MacerationStage)}
+                      className="w-full rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-2 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
+                    >
+                      <option value="concentrate">{t.macStageConcentrate}</option>
+                      <option value="perfume">{t.finishedPerfumeOption}</option>
+                    </UnifiedSelect>
+                  </div>
+                  <div className="lg:col-span-4">
+                    <label className="block text-[11px] text-[#6B6D68] mb-1">
+                      {tr(language, {
+                        ru: 'Название партии / подпись на флаконе',
+                        en: 'Batch / bottle label',
+                        it: 'Etichetta flacone / lotto',
+                        es: 'Etiqueta del frasco / lote',
+                        de: 'Chargenname / Flakon-Etikett',
+                      })}
+                    </label>
+                    <input
+                      type="text"
+                      value={macLabel}
+                      onChange={(e) => setMacLabel(e.target.value)}
+                      placeholder={
+                        macStage === 'concentrate'
+                          ? t.batchPlaceholderConcentrate
+                          : t.batchPlaceholderPerfume
+                      }
+                      className="w-full rounded-lg border border-[#E4E4E0] bg-white px-3 py-2 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
+                    />
+                  </div>
+                  <div className="lg:col-span-2">
+                    <label className="block text-[11px] text-[#6B6D68] mb-1">
+                      {t.startDateLabel}
+                    </label>
+                    <input
+                      type="date"
+                      value={macStartDate}
+                      onChange={(e) => setMacStartDate(e.target.value)}
+                      className="w-full rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-2 font-mono text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
+                    />
+                  </div>
+                  <div className="lg:col-span-2">
+                    <label className="block text-[11px] text-[#6B6D68] mb-1">
+                      {t.daysLabel}
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={365}
+                      value={macDurationDays}
+                      onChange={(e) => setMacDurationDays(e.target.value)}
+                      className="w-full rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-2 font-mono text-xs tabular-nums text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
+                    />
+                  </div>
+                  <div className="lg:col-span-2 flex justify-end">
+                    <button
+                      type="submit"
+                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--theme-accent)] px-3 py-2 text-xs font-medium text-white hover:bg-[var(--theme-accent-hover)] whitespace-nowrap"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>{t.startTimerBtn}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                  <div className="flex flex-wrap items-center gap-1 shrink-0">
+                    {[7, 14, 21, 30, 45].map((daysOpt) => (
+                      <button
+                        key={daysOpt}
+                        type="button"
+                        onClick={() => setMacDurationDays(String(daysOpt))}
+                        className={`rounded border px-2 py-1 font-mono text-[11px] tabular-nums transition-colors ${
+                          Number(macDurationDays) === daysOpt
+                            ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] font-semibold text-[var(--theme-accent)]'
+                            : 'border-[#E4E4E0] bg-white text-[#575955] hover:border-[#C8C6C4]'
+                        }`}
+                      >
+                        {daysOpt} {t.daysShort}
+                      </button>
+                    ))}
+                  </div>
+                  <input
+                    type="text"
+                    value={macNotes}
+                    onChange={(e) => setMacNotes(e.target.value)}
+                    placeholder={t.storageNotePlaceholder}
+                    className="flex-1 min-w-0 rounded-lg border border-[#E4E4E0] bg-white px-3 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
+                  />
+                </div>
+
+                {/* Auto-deduct formula ingredients from stock on compounding */}
+                {onDeductIngredientsStock && project.components.length > 0 && (
+                  <div className="border-t border-[#EAEAE6] pt-3 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label className="inline-flex items-center gap-2 text-xs font-medium text-[#181917] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={macDeductStock}
+                          onChange={(e) => setMacDeductStock(e.target.checked)}
+                          className="h-4 w-4 rounded border-[#C8C6C4] accent-[var(--theme-accent)]"
+                        />
+                        <PackageMinus className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
+                        <span>
+                          {tr(language, {
+                            ru: 'Списать компоненты формулы со склада при запуске партии',
+                            en: 'Deduct formula ingredients from inventory stock',
+                            it: 'Scarica i componenti della formula dal magazzino',
+                            es: 'Descontar los componentes de la fórmula del inventario',
+                            de: 'Formelkomponenten automatisch vom Lagerbestand abbuchen',
+                          })}
+                        </span>
+                      </label>
+
+                      {macDeductStock && (
+                        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                          <span className="text-[#6B6D68]">
+                            {tr(language, {
+                              ru: 'Масштаб партии:',
+                              en: 'Batch scale:',
+                              it: 'Scala lotto:',
+                              es: 'Escala lote:',
+                              de: 'Chargenfaktor:',
+                            })}
+                          </span>
+                          {[0.5, 1, 2, 5].map((mult) => (
+                            <button
+                              key={mult}
+                              type="button"
+                              onClick={() => setMacBatchScale(String(mult))}
+                              className={`rounded border px-1.5 py-0.5 font-mono text-[11px] tabular-nums ${
+                                Number(macBatchScale.replace(',', '.')) === mult
+                                  ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] font-semibold text-[var(--theme-accent)]'
+                                  : 'border-[#E4E4E0] bg-white text-[#575955]'
+                              }`}
+                            >
+                              ×{mult}
+                            </button>
+                          ))}
+                          <input
+                            type="number"
+                            min={0.05}
+                            max={100}
+                            step={0.1}
+                            value={macBatchScale}
+                            onChange={(e) => setMacBatchScale(e.target.value)}
+                            className="w-16 rounded border border-[#E4E4E0] bg-white px-2 py-0.5 font-mono text-xs tabular-nums text-[#181917]"
+                          />
+                        </div>
+                      )}
+                    </div>
+
+                    {macDeductStock && (
+                      <div className="rounded-lg border border-[#E4E4E0] bg-white overflow-hidden">
+                        <div className="flex flex-wrap items-center justify-between gap-2 bg-[#FAF9F8] px-3 py-1.5 text-[11px] text-[#605E5C] border-b border-[#EAEAE6]">
+                          <span>
+                            {tr(language, {
+                              ru: `Будет списано: ${formatGrams(
+                                macerationStockPreview.totalDeductibleGrams,
+                                2,
+                                language
+                              )} (${macerationStockPreview.rows.filter((r) => r.canDeduct).length} поз. на складе)`,
+                              en: `Will deduct: ${formatGrams(
+                                macerationStockPreview.totalDeductibleGrams,
+                                2,
+                                language
+                              )} (${macerationStockPreview.rows.filter((r) => r.canDeduct).length} in-stock items)`,
+                              it: `Scarico previsto: ${formatGrams(
+                                macerationStockPreview.totalDeductibleGrams,
+                                2,
+                                language
+                              )}`,
+                              es: `A descontar: ${formatGrams(
+                                macerationStockPreview.totalDeductibleGrams,
+                                2,
+                                language
+                              )}`,
+                              de: `Abbuchung: ${formatGrams(
+                                macerationStockPreview.totalDeductibleGrams,
+                                2,
+                                language
+                              )}`,
+                            })}
+                          </span>
+                          {macerationStockPreview.deficitCount > 0 && (
+                            <span className="font-semibold text-[#B91C1C]">
+                              {tr(language, {
+                                ru: `Нехватка по ${macerationStockPreview.deficitCount} поз. (обнулится до 0)`,
+                                en: `Shortage on ${macerationStockPreview.deficitCount} items (clamped to 0)`,
+                                it: `Carenza su ${macerationStockPreview.deficitCount} voci`,
+                                es: `Déficit en ${macerationStockPreview.deficitCount} ítems`,
+                                de: `Fehlbestand bei ${macerationStockPreview.deficitCount} Pos.`,
+                              })}
+                            </span>
+                          )}
+                        </div>
+                        <div className="max-h-44 overflow-y-auto">
+                          <table className="w-full text-[11px]">
+                            <thead className="bg-[#FAFBF9] text-[#6B6D68] border-b border-[#EAEAE6]">
+                              <tr>
+                                <th className="py-1 px-2.5 text-left">
+                                  {tr(language, {
+                                    ru: 'Компонент',
+                                    en: 'Component',
+                                    it: 'Componente',
+                                    es: 'Componente',
+                                    de: 'Komponente',
+                                  })}
+                                </th>
+                                <th className="py-1 px-2 text-right">
+                                  {tr(language, {
+                                    ru: 'Расход',
+                                    en: 'Required',
+                                    it: 'Richiesto',
+                                    es: 'Requerido',
+                                    de: 'Bedarf',
+                                  })}
+                                </th>
+                                <th className="py-1 px-2 text-right">
+                                  {tr(language, {
+                                    ru: 'На складе',
+                                    en: 'In stock',
+                                    it: 'Disponibile',
+                                    es: 'En stock',
+                                    de: 'Bestand',
+                                  })}
+                                </th>
+                                <th className="py-1 px-2.5 text-right">
+                                  {tr(language, {
+                                    ru: 'Останется',
+                                    en: 'Remaining',
+                                    it: 'Residuo',
+                                    es: 'Restante',
+                                    de: 'Rest',
+                                  })}
+                                </th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-[#F0F0EC]">
+                              {macerationStockPreview.rows.map((row, idx) => (
+                                <tr
+                                  key={`${row.componentName}-${idx}`}
+                                  className={row.deficitGrams > 0 ? 'bg-[#FEF2F2]/60' : ''}
+                                >
+                                  <td className="py-1 px-2.5 font-medium text-[#181917]">
+                                    {row.componentName}
+                                  </td>
+                                  <td className="py-1 px-2 text-right font-mono tabular-nums text-[#181917]">
+                                    -{formatGrams(row.requiredGrams, 2, language)}
+                                  </td>
+                                  <td className="py-1 px-2 text-right font-mono tabular-nums text-[#6B6D68]">
+                                    {row.canDeduct && row.availableGrams !== null
+                                      ? formatGrams(row.availableGrams, 2, language)
+                                      : tr(language, {
+                                          ru: 'Нет на складе',
+                                          en: 'Not in stock',
+                                          it: 'Non in stock',
+                                          es: 'Sin stock',
+                                          de: 'Nicht im Lager',
+                                        })}
+                                  </td>
+                                  <td
+                                    className={`py-1 px-2.5 text-right font-mono tabular-nums font-medium ${
+                                      !row.canDeduct
+                                        ? 'text-[#8B8D87]'
+                                        : row.deficitGrams > 0
+                                          ? 'text-[#B91C1C]'
+                                          : 'text-[#15803D]'
+                                    }`}
+                                  >
+                                    {!row.canDeduct
+                                      ? '—'
+                                      : row.deficitGrams > 0
+                                        ? `0 (${tr(language, {
+                                            ru: 'дефицит',
+                                            en: 'short',
+                                            it: 'manc.',
+                                            es: 'falta',
+                                            de: 'fehlt',
+                                          })} ${formatGrams(row.deficitGrams, 2, language)})`
+                                        : formatGrams(row.remainingAfter ?? 0, 2, language)}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </form>
+
+              {/* Filter & Batches List */}
+              {projectMacerations.length > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <div className="flex flex-wrap gap-1 rounded-lg bg-[#EEEEEC] p-1">
+                    {(
+                      [
+                        ['all', tr(language, { ru: 'Все', en: 'All', it: 'Tutti', es: 'Todos', de: 'Alle' })],
+                        ['active', tr(language, { ru: 'В процессе', en: 'Active', it: 'Attivi', es: 'Activos', de: 'Aktiv' })],
+                        ['ready', tr(language, { ru: 'Готовые', en: 'Ready', it: 'Pronti', es: 'Listos', de: 'Fertig' })],
+                        ['acknowledged', tr(language, { ru: 'Проверенные', en: 'Checked', it: 'Verificati', es: 'Revisados', de: 'Geprüft' })],
+                      ] as const
+                    ).map(([key, label]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => setMacFilter(key)}
+                        className={`rounded px-2.5 py-1 text-xs font-medium whitespace-nowrap ${
+                          macFilter === key ? 'bg-white text-[#181917]' : 'text-[#575955]'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {projectMacerations.length === 0 ? (
+                <div className="rounded-lg border border-dashed border-[#D4D4CE] bg-[#FAFBF9] p-8 text-center text-sm text-[#787A74]">
+                  {tr(language, {
+                    ru: 'Таймеров мацерации по этому проекту пока нет. Запустите первый таймер выше или через кнопку «Масштабировать → ОК».',
+                    en: 'No maceration timers for this project yet. Start your first timer above or via Scale → OK.',
+                    it: 'Nessun timer di macerazione per questo progetto. Avviane uno sopra o tramite Scala → OK.',
+                    es: 'Aún no hay temporizadores de maceración. Inicia uno arriba o mediante Escalar → OK.',
+                    de: 'Noch keine Mazerationstimer für dieses Projekt. Starte oben den ersten Timer oder über Skalieren → OK.',
+                  })}
+                </div>
+              ) : filteredMacerations.length === 0 ? (
+                <p className="py-6 text-center text-xs text-[#787A74]">
+                  {tr(language, {
+                    ru: 'Нет партий, подходящих под выбранный фильтр.',
+                    en: 'No batches match the selected filter.',
+                    it: 'Nessun lotto corrisponde al filtro.',
+                    es: 'Ningún lote coincide con el filtro.',
+                    de: 'Keine Chargen für diesen Filter gefunden.',
+                  })}
+                </p>
+              ) : isCompactMode ? (
+                <div className="space-y-3">
+                  {editingMacId && (
+                    <form
+                      onSubmit={handleSaveEditMaceration}
+                      className="rounded-lg border border-[var(--theme-accent)] bg-[#FAFBF9] p-4 space-y-2.5"
+                    >
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
+                        <div>
+                          <label className="block text-[10.5px] text-[#6B6D68] mb-0.5">
+                            {t.stageLabel}
+                          </label>
+                          <UnifiedSelect
+                            value={editMacStage}
+                            onChange={(e) => setEditMacStage(e.target.value as MacerationStage)}
+                            className="w-full rounded border border-[#E4E4E0] bg-white px-2 py-1 text-xs"
+                          >
+                            <option value="concentrate">{t.macStageConcentrate}</option>
+                            <option value="perfume">{t.finishedPerfumeOption}</option>
+                          </UnifiedSelect>
+                        </div>
+                        <div>
+                          <label className="block text-[10.5px] text-[#6B6D68] mb-0.5">
+                            {t.daysLabel}
+                          </label>
+                          <input
+                            type="number"
+                            min={1}
+                            max={365}
+                            value={editMacDays}
+                            onChange={(e) => setEditMacDays(e.target.value)}
+                            className="w-full rounded border border-[#E4E4E0] bg-white px-2 py-1 font-mono text-xs tabular-nums"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10.5px] text-[#6B6D68] mb-0.5">
+                            {t.startDateLabel}
+                          </label>
+                          <input
+                            type="date"
+                            value={editMacStartDate}
+                            onChange={(e) => setEditMacStartDate(e.target.value)}
+                            className="w-full rounded border border-[#E4E4E0] bg-white px-2 py-1 font-mono text-xs"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10.5px] text-[#6B6D68] mb-0.5">
+                            {tr(language, {
+                              ru: 'Подпись на флаконе / партия',
+                              en: 'Bottle label / batch',
+                              it: 'Etichetta flacone',
+                              es: 'Etiqueta del frasco',
+                              de: 'Flakon-Etikett',
+                            })}
+                          </label>
+                          <input
+                            type="text"
+                            value={editMacLabel}
+                            onChange={(e) => setEditMacLabel(e.target.value)}
+                            className="w-full rounded border border-[#E4E4E0] bg-white px-2.5 py-1 text-xs"
+                          />
+                        </div>
+                      </div>
+                      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                        <div className="flex-1">
+                          <label className="block text-[10.5px] text-[#6B6D68] mb-0.5">
+                            {t.storageNotePlaceholder}
+                          </label>
+                          <input
+                            type="text"
+                            value={editMacNotes}
+                            onChange={(e) => setEditMacNotes(e.target.value)}
+                            className="w-full rounded border border-[#E4E4E0] bg-white px-2 py-1 text-xs"
+                          />
+                        </div>
+                        <div className="flex items-center justify-end gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => setEditingMacId(null)}
+                            className="rounded border border-[#E4E4E0] bg-white px-2.5 py-1 text-xs text-[#3F413D] hover:bg-[#F3F2F1]"
+                          >
+                            {t.cancelBtn}
+                          </button>
+                          <button
+                            type="submit"
+                            className="inline-flex items-center gap-1 rounded bg-[var(--theme-accent)] px-2.5 py-1 text-xs font-medium text-white"
+                          >
+                            <Check className="h-3 w-3" />
+                            <span>
+                              {tr(language, {
+                                ru: 'Сохранить',
+                                en: 'Save',
+                                it: 'Salva',
+                                es: 'Guardar',
+                                de: 'Speichern',
+                              })}
+                            </span>
+                          </button>
+                        </div>
+                      </div>
+                    </form>
+                  )}
+                  <GenericExcelSheet
+                  rows={filteredMacerations}
+                  getRowId={(b) => b.id}
+                  language={language}
+                  sheetName={tr(language, {
+                    ru: 'Мацерация',
+                    en: 'Maceration',
+                    it: 'Macerazione',
+                    es: 'Maceración',
+                    de: 'Mazeration',
+                  })}
+                  filePrefix={`${project.code}-maceration`}
+                  minTableWidthClass="min-w-[960px]"
+                  onToast={onToast}
+                  columns={[
+                    {
+                      key: 'label',
+                      label: tr(language, { ru: 'Партия', en: 'Batch', it: 'Lotto', es: 'Lote', de: 'Charge' }),
+                      minWidth: 'min-w-[180px]',
+                      exportWidth: 26,
+                      getValue: (b) => b.label,
+                      render: (b) => <span className="font-semibold text-[#181917]">{b.label}</span>,
+                    },
+                    {
+                      key: 'stage',
+                      label: t.stageLabel,
+                      minWidth: 'min-w-[120px]',
+                      exportWidth: 16,
+                      getValue: (b) =>
+                        b.stage === 'concentrate' ? t.macStageConcentrate : t.macStagePerfume,
+                    },
+                    {
+                      key: 'startDate',
+                      label: t.startDateLabel,
+                      mono: true,
+                      minWidth: 'min-w-[98px]',
+                      exportWidth: 12,
+                      getValue: (b) => b.startDate,
+                    },
+                    {
+                      key: 'durationDays',
+                      label: t.daysLabel,
+                      align: 'right',
+                      mono: true,
+                      minWidth: 'min-w-[85px]',
+                      exportWidth: 10,
+                      getValue: (b) => b.durationDays,
+                      render: (b) => `${b.durationDays} ${t.daysShort}`,
+                    },
+                    {
+                      key: 'endDate',
+                      label: tr(language, { ru: 'Готовность', en: 'Ready Date', it: 'Fine', es: 'Fin', de: 'Fertig am' }),
+                      mono: true,
+                      computed: true,
+                      minWidth: 'min-w-[100px]',
+                      exportWidth: 12,
+                      getValue: (b) => getMacerationStatus(b, todayIso).endDate,
+                      getFormulaHint: (_b, rowNum) => `=C${rowNum}+D${rowNum}`,
+                    },
+                    {
+                      key: 'progress',
+                      label: tr(language, { ru: 'Прогресс %', en: 'Progress %', it: 'Avanzamento %', es: 'Progreso %', de: 'Fortschritt %' }),
+                      align: 'right',
+                      mono: true,
+                      computed: true,
+                      minWidth: 'min-w-[95px]',
+                      exportWidth: 12,
+                      getValue: (b) => Math.round(getMacerationStatus(b, todayIso).progressPercent),
+                      render: (b) => {
+                        const pct = Math.round(getMacerationStatus(b, todayIso).progressPercent);
+                        return (
+                          <span className={pct >= 100 ? 'font-semibold text-[#15803D]' : 'text-[#181917]'}>
+                            {pct}%
+                          </span>
+                        );
+                      },
+                    },
+                    {
+                      key: 'status',
+                      label: tr(language, { ru: 'Статус', en: 'Status', it: 'Stato', es: 'Estado', de: 'Status' }),
+                      minWidth: 'min-w-[125px]',
+                      exportWidth: 16,
+                      getValue: (b) => {
+                        const st = getMacerationStatus(b, todayIso);
+                        if (st.isComplete && b.acknowledged) {
+                          return tr(language, { ru: 'Проверено', en: 'Checked', it: 'Verificato', es: 'Revisado', de: 'Geprüft' });
+                        }
+                        if (st.isComplete) {
+                          return tr(language, { ru: 'Готово к пробе', en: 'Ready', it: 'Pronto', es: 'Listo', de: 'Bereit' });
+                        }
+                        return tr(language, {
+                          ru: `Осталось ${st.remainingDays} дн.`,
+                          en: `${st.remainingDays}d left`,
+                          it: `${st.remainingDays}g rimasti`,
+                          es: `Faltan ${st.remainingDays}d`,
+                          de: `Noch ${st.remainingDays}T`,
+                        });
+                      },
+                    },
+                    {
+                      key: 'notes',
+                      label: tr(language, { ru: 'Примечание', en: 'Notes', it: 'Note', es: 'Notas', de: 'Notiz' }),
+                      minWidth: 'min-w-[160px]',
+                      exportWidth: 26,
+                      getValue: (b) => b.notes || '—',
+                    },
+                  ]}
+                  renderActions={(batch) => (
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => handleStartEditMaceration(batch)}
+                        className="rounded border border-[#D2D0CE] bg-white p-1 text-[#787A74] hover:text-[#181917]"
+                        title={tr(language, { ru: 'Редактировать', en: 'Edit', it: 'Modifica', es: 'Editar', de: 'Bearbeiten' })}
+                      >
+                        <Pencil className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteMacerationBatch(batch.id)}
+                        className="rounded border border-[#D2D0CE] bg-white p-1 text-[#787A74] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+                        aria-label={t.deleteTimerAria}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
+                  )}
+                />
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  {filteredMacerations.map((batch) => {
+                    const status = getMacerationStatus(batch, todayIso);
+                    const isReadyAlert = status.isComplete && !batch.acknowledged;
+                    const stageTitle =
+                      batch.stage === 'concentrate' ? t.macStageConcentrate : t.macStagePerfume;
+                    const isEditing = editingMacId === batch.id;
+
+                    if (isEditing) {
+                      return (
+                        <form
+                          key={batch.id}
+                          onSubmit={handleSaveEditMaceration}
+                          className="rounded-lg border border-[var(--theme-accent)] bg-[#FAFBF9] p-4 space-y-2.5"
+                        >
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <label className="block text-[10.5px] text-[#6B6D68] mb-0.5">
+                                {t.stageLabel}
+                              </label>
+                              <UnifiedSelect
+                                value={editMacStage}
+                                onChange={(e) => setEditMacStage(e.target.value as MacerationStage)}
+                                className="w-full rounded border border-[#E4E4E0] bg-white px-2 py-1 text-xs"
+                              >
+                                <option value="concentrate">{t.macStageConcentrate}</option>
+                                <option value="perfume">{t.finishedPerfumeOption}</option>
+                              </UnifiedSelect>
+                            </div>
+                            <div>
+                              <label className="block text-[10.5px] text-[#6B6D68] mb-0.5">
+                                {t.daysLabel}
+                              </label>
+                              <input
+                                type="number"
+                                min={1}
+                                max={365}
+                                value={editMacDays}
+                                onChange={(e) => setEditMacDays(e.target.value)}
+                                className="w-full rounded border border-[#E4E4E0] bg-white px-2 py-1 font-mono text-xs tabular-nums"
+                              />
+                            </div>
+                          </div>
+                          <div>
+                            <label className="block text-[10.5px] text-[#6B6D68] mb-0.5">
+                              {tr(language, {
+                                ru: 'Подпись на флаконе / партия',
+                                en: 'Bottle label / batch',
+                                it: 'Etichetta flacone',
+                                es: 'Etiqueta del frasco',
+                                de: 'Flakon-Etikett',
+                              })}
+                            </label>
+                            <input
+                              type="text"
+                              value={editMacLabel}
+                              onChange={(e) => setEditMacLabel(e.target.value)}
+                              className="w-full rounded border border-[#E4E4E0] bg-white px-2.5 py-1 text-xs"
+                            />
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <label className="block text-[10.5px] text-[#6B6D68] mb-0.5">
+                                {t.startDateLabel}
+                              </label>
+                              <input
+                                type="date"
+                                value={editMacStartDate}
+                                onChange={(e) => setEditMacStartDate(e.target.value)}
+                                className="w-full rounded border border-[#E4E4E0] bg-white px-2 py-1 font-mono text-xs"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[10.5px] text-[#6B6D68] mb-0.5">
+                                {t.storageNotePlaceholder}
+                              </label>
+                              <input
+                                type="text"
+                                value={editMacNotes}
+                                onChange={(e) => setEditMacNotes(e.target.value)}
+                                className="w-full rounded border border-[#E4E4E0] bg-white px-2 py-1 text-xs"
+                              />
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-end gap-2 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => setEditingMacId(null)}
+                              className="rounded border border-[#E4E4E0] bg-white px-2.5 py-1 text-xs text-[#3F413D] hover:bg-[#F3F2F1]"
+                            >
+                              {t.cancelBtn}
+                            </button>
+                            <button
+                              type="submit"
+                              className="inline-flex items-center gap-1 rounded bg-[var(--theme-accent)] px-2.5 py-1 text-xs font-medium text-white"
+                            >
+                              <Check className="h-3 w-3" />
+                              <span>
+                                {tr(language, {
+                                  ru: 'Сохранить',
+                                  en: 'Save',
+                                  it: 'Salva',
+                                  es: 'Guardar',
+                                  de: 'Speichern',
+                                })}
+                              </span>
+                            </button>
+                          </div>
+                        </form>
+                      );
+                    }
+
+                    return (
+                      <div
+                        key={batch.id}
+                        className={`rounded-lg border p-4 space-y-2.5 ${
+                          isReadyAlert
+                            ? 'border-[#A7F3D0] dark:border-[#107C41]/50 bg-[#ECFDF5]'
+                            : 'border-[#E4E4E0] bg-[#FAFBF9]'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-[#6B6D68]">
+                              <span className="text-[var(--theme-accent)] font-semibold">
+                                {stageTitle}
+                              </span>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-mono tabular-nums">
+                                {batch.startDate} → {status.endDate} ({status.totalDays}{' '}
+                                {t.daysShort})
+                              </span>
+                            </div>
+                            <div className="mt-0.5 text-sm font-semibold text-[#181917]">
+                              {batch.label}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleStartEditMaceration(batch)}
+                              className="rounded p-1 text-[#787A74] hover:bg-white hover:text-[#181917]"
+                              aria-label={tr(language, {
+                                ru: 'Редактировать таймер',
+                                en: 'Edit timer',
+                                it: 'Modifica timer',
+                                es: 'Editar temporizador',
+                                de: 'Timer bearbeiten',
+                              })}
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteMacerationBatch(batch.id)}
+                              className="rounded p-1 text-[#787A74] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+                              aria-label={t.deleteTimerAria}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </div>
+
+                        {batch.notes && (
+                          <p className="text-xs text-[#575955] leading-relaxed">{batch.notes}</p>
+                        )}
+
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between text-[11px] font-mono tabular-nums">
+                            <span
+                              className={
+                                isReadyAlert
+                                  ? 'font-semibold text-[#15803D]'
+                                  : status.isComplete
+                                    ? 'text-[#6B6D68]'
+                                    : 'text-[#3F413D]'
+                              }
+                            >
+                              {isReadyAlert
+                                ? status.overdueDays === 0
+                                  ? t.macFinishedToday
+                                  : t.macFinishedDaysAgo(status.overdueDays)
+                                : status.isComplete
+                                  ? t.macCheckedCompleted
+                                  : t.macDaysLeft(
+                                      status.remainingDays,
+                                      status.elapsedDays,
+                                      status.totalDays
+                                    )}
+                            </span>
+                            <span className="text-[#6B6D68]">{status.progressPercent}%</span>
+                          </div>
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E4E4E0]">
+                            <div
+                              style={{ width: `${status.progressPercent}%` }}
+                              className={
+                                isReadyAlert
+                                  ? 'h-full bg-[#15803D]'
+                                  : 'h-full bg-[var(--theme-accent)]'
+                              }
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => handlePrepareTrialFromMaceration(batch)}
+                            className="inline-flex items-center gap-1 rounded-md bg-[var(--theme-accent)] px-2.5 py-1 text-xs font-medium text-white hover:bg-[var(--theme-accent-hover)]"
+                          >
+                            <NotebookPen className="h-3 w-3" />
+                            <span>{t.logTrialNoteBtn}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleExtendMacerationBatch(batch.id, 7)}
+                            className="inline-flex items-center gap-1 rounded-md border border-[#E4E4E0] bg-white px-2 py-1 font-mono text-xs font-medium text-[#3F413D] hover:bg-[#F3F2F1] tabular-nums"
+                          >
+                            <span>+7 {t.daysShort}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              downloadMacerationIcs(project, [batch], language, batch.label);
+                              onToast?.(
+                                tr(language, {
+                                  ru: `Скачан файл календаря (.ics) для «${batch.label}»`,
+                                  en: `Downloaded calendar reminder (.ics) for "${batch.label}"`,
+                                  it: `Promemoria calendario (.ics) scaricato per "${batch.label}"`,
+                                  es: `Evento de calendario (.ics) descargado para "${batch.label}"`,
+                                  de: `Kalenderdatei (.ics) für „${batch.label}“ heruntergeladen`,
+                                })
+                              );
+                            }}
+                            className="inline-flex items-center gap-1 rounded-md border border-[#E4E4E0] bg-white px-2 py-1 text-xs font-medium text-[#3F413D] hover:bg-[#F3F2F1]"
+                            title={tr(language, {
+                              ru: 'Скачать напоминание для Google / Apple / Outlook Календаря (.ics)',
+                              en: 'Download reminder for Google / Apple / Outlook Calendar (.ics)',
+                              it: 'Scarica promemoria per calendario (.ics)',
+                              es: 'Descargar recordatorio para calendario (.ics)',
+                              de: 'Kalendererinnerung herunterladen (.ics)',
+                            })}
+                          >
+                            <CalendarPlus className="h-3 w-3 text-[var(--theme-accent)]" />
+                            <span>.ics</span>
+                          </button>
+                          {isReadyAlert ? (
+                            <button
+                              type="button"
+                              onClick={() => handleAcknowledgeMacerationBatch(batch.id)}
+                              className="inline-flex items-center gap-1 rounded-md border border-[#E4E4E0] bg-white px-2.5 py-1 text-xs font-medium text-[#3F413D] hover:bg-[#F3F2F1]"
+                            >
+                              <Check className="h-3 w-3 text-[#15803D]" />
+                              <span>{t.markCheckedBtn}</span>
+                            </button>
+                          ) : batch.acknowledged ? (
+                            <button
+                              type="button"
+                              onClick={() => handleToggleAckMacerationBatch(batch.id)}
+                              className="inline-flex items-center gap-1 rounded-md border border-[#E4E4E0] bg-white px-2.5 py-1 text-xs font-medium text-[#575955] hover:bg-[#F3F2F1]"
+                            >
+                              <RotateCcw className="h-3 w-3" />
+                              <span>
+                                {tr(language, {
+                                  ru: 'Вернуть в активные',
+                                  en: 'Reopen',
+                                  it: 'Riapri',
+                                  es: 'Reabrir',
+                                  de: 'Wieder öffnen',
+                                })}
+                              </span>
+                            </button>
+                          ) : null}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          </div>
+        );
+      })()}
 
       {/* TAB 4: PROJECT ESTIMATE & COST MATCHING */}
       {activeTab === 'cost' && (
@@ -4282,15 +6277,17 @@ export function ProjectDetail({
             </div>
           </div>
 
-          {/* Interactive Bottle Cost Calculator */}
-          <BottleCostCalculator
-            projects={allProjects}
-            ingredients={ingredients}
-            language={language}
-            currency={currency}
-            lockedProjectId={project.id}
-            onUpdateProject={onUpdateProject}
-          />
+          {/* Interactive Bottle Cost Calculator (hidden in compact view for dense spreadsheet workflow) */}
+          {!isCompactMode && (
+            <BottleCostCalculator
+              projects={allProjects}
+              ingredients={ingredients}
+              language={language}
+              currency={currency}
+              lockedProjectId={project.id}
+              onUpdateProject={onUpdateProject}
+            />
+          )}
 
           {/* Project Estimate Table with Purchase Reconciliation */}
           <section className="rounded-xl border border-[#E4E4E0] bg-white p-6 space-y-5">
@@ -4313,6 +6310,211 @@ export function ProjectDetail({
               </button>
             </div>
 
+            {isCompactMode ? (
+              (() => {
+                const enrichedEstimates = projectEstimates.map((item) => {
+                  const matched = purchases.filter(
+                    (p) =>
+                      p.estimateItemId === item.id ||
+                      (p.projectId === project.id &&
+                        item.ingredientId &&
+                        p.ingredientId === item.ingredientId)
+                  );
+                  const boughtQty = matched.reduce((s, p) => s + p.quantity, 0);
+                  const boughtSum = matched.reduce((s, p) => s + p.totalCost, 0);
+                  const linkedStockIng = ingredients.find(
+                    (i) =>
+                      (item.ingredientId && i.id === item.ingredientId) ||
+                      i.name.trim().toLowerCase() === item.ingredientName.trim().toLowerCase()
+                  );
+                  const effectiveUnitPrice =
+                    item.estimatedUnitPrice > 0
+                      ? item.estimatedUnitPrice
+                      : linkedStockIng && linkedStockIng.quantityGrams > 0 && linkedStockIng.priceTotal > 0
+                        ? Number(getIngredientUnitPriceForUnit(linkedStockIng, item.unit).toFixed(2))
+                        : 0;
+                  const plannedSum = item.requiredQuantity * effectiveUnitPrice;
+                  const isCovered = boughtQty >= item.requiredQuantity && item.requiredQuantity > 0;
+                  const isPartial = boughtQty > 0 && !isCovered;
+                  return {
+                    item,
+                    boughtQty,
+                    boughtSum,
+                    effectiveUnitPrice,
+                    plannedSum,
+                    diff: boughtSum - plannedSum,
+                    isCovered,
+                    isPartial,
+                    unitLabel: formatUnit(item.unit, language),
+                  };
+                });
+                const sumPlanned = enrichedEstimates.reduce((s, r) => s + r.plannedSum, 0);
+                const sumBought = enrichedEstimates.reduce((s, r) => s + r.boughtSum, 0);
+                const sumDiff = sumBought - sumPlanned;
+
+                return (
+                  <GenericExcelSheet
+                    rows={enrichedEstimates}
+                    getRowId={(r) => r.item.id}
+                    language={language}
+                    sheetName={tr(language, {
+                      ru: 'Смета проекта',
+                      en: 'Project Estimate',
+                      it: 'Preventivo progetto',
+                      es: 'Presupuesto del proyecto',
+                      de: 'Projektkalkulation',
+                    })}
+                    filePrefix={`${project.code}-estimate`}
+                    minTableWidthClass="min-w-[980px]"
+                    emptyText={t.emptyProjectEstimate}
+                    onToast={onToast}
+                    columns={[
+                      {
+                        key: 'name',
+                        label: t.colItemIngredient,
+                        minWidth: 'min-w-[190px]',
+                        exportWidth: 28,
+                        getValue: (r) => r.item.ingredientName,
+                        render: (r) => (
+                          <div className="truncate font-semibold text-[#181917]" title={r.item.notes || r.item.ingredientName}>
+                            {r.item.ingredientName}
+                          </div>
+                        ),
+                        footerValue: `${enrichedEstimates.length} ${t.itemsWord}`,
+                      },
+                      {
+                        key: 'category',
+                        label: t.colCategory,
+                        minWidth: 'min-w-[125px]',
+                        exportWidth: 16,
+                        getValue: (r) => getBudgetCategoryLabel(r.item.category, language),
+                      },
+                      {
+                        key: 'qty',
+                        label: t.colRequiredPlan,
+                        align: 'right',
+                        mono: true,
+                        minWidth: 'min-w-[95px]',
+                        exportWidth: 12,
+                        getValue: (r) => r.item.requiredQuantity,
+                        render: (r) => `${r.item.requiredQuantity} ${r.unitLabel}`,
+                      },
+                      {
+                        key: 'unitPrice',
+                        label: t.colUnitPrice,
+                        align: 'right',
+                        mono: true,
+                        minWidth: 'min-w-[95px]',
+                        exportWidth: 12,
+                        getValue: (r) => Number(r.effectiveUnitPrice.toFixed(2)),
+                        render: (r) => formatCurrencyDecimal(r.effectiveUnitPrice, language, currency),
+                      },
+                      {
+                        key: 'planned',
+                        label: t.colPlanCurrency(currencySymbol),
+                        align: 'right',
+                        mono: true,
+                        computed: true,
+                        minWidth: 'min-w-[105px]',
+                        exportWidth: 14,
+                        getValue: (r) => Number(r.plannedSum.toFixed(2)),
+                        getFormulaHint: (_r, rowNum) => `=C${rowNum}*D${rowNum}`,
+                        render: (r) => (
+                          <span className="font-semibold text-[#181917]">
+                            {formatCurrencyRub(r.plannedSum, language, currency)}
+                          </span>
+                        ),
+                        footerValue: formatCurrencyRub(sumPlanned, language, currency),
+                      },
+                      {
+                        key: 'bought',
+                        label: t.colBoughtActual,
+                        align: 'right',
+                        mono: true,
+                        minWidth: 'min-w-[115px]',
+                        exportWidth: 15,
+                        getValue: (r) => Number(r.boughtSum.toFixed(2)),
+                        render: (r) => (
+                          <span>
+                            {formatCurrencyRub(r.boughtSum, language, currency)}{' '}
+                            <span className="text-[10px] text-[#6B6D68]">({r.boughtQty} {r.unitLabel})</span>
+                          </span>
+                        ),
+                        footerValue: formatCurrencyRub(sumBought, language, currency),
+                      },
+                      {
+                        key: 'diff',
+                        label: tr(language, {
+                          ru: 'Разница',
+                          en: 'Variance',
+                          it: 'Scarto',
+                          es: 'Diferencia',
+                          de: 'Differenz',
+                        }),
+                        align: 'right',
+                        mono: true,
+                        computed: true,
+                        minWidth: 'min-w-[95px]',
+                        exportWidth: 13,
+                        getValue: (r) => Number(r.diff.toFixed(2)),
+                        getFormulaHint: (_r, rowNum) => `=F${rowNum}-E${rowNum}`,
+                        render: (r) => (
+                          <span
+                            className={
+                              r.diff > 0
+                                ? 'text-[#B91C1C]'
+                                : r.diff < 0
+                                  ? 'text-[#15803D]'
+                                  : 'text-[#605E5C]'
+                            }
+                          >
+                            {r.diff > 0 ? '+' : ''}
+                            {formatCurrencyRub(r.diff, language, currency)}
+                          </span>
+                        ),
+                        footerValue: `${sumDiff > 0 ? '+' : ''}${formatCurrencyRub(sumDiff, language, currency)}`,
+                      },
+                      {
+                        key: 'status',
+                        label: t.colStatus,
+                        minWidth: 'min-w-[110px]',
+                        exportWidth: 14,
+                        getValue: (r) =>
+                          r.isCovered ? t.statusCovered : r.isPartial ? t.statusPartial : t.statusNotBought,
+                        render: (r) =>
+                          r.isCovered ? (
+                            <span className="font-semibold text-[#15803D]">{t.statusCovered}</span>
+                          ) : r.isPartial ? (
+                            <span className="font-semibold text-[#B45309]">{t.statusPartial}</span>
+                          ) : (
+                            <span className="text-[#6B6D68]">{t.statusNotBought}</span>
+                          ),
+                      },
+                    ]}
+                    renderActions={(r) => (
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => openQuickPurchase(r.item)}
+                          className="inline-flex items-center gap-1 rounded border border-[#D2D0CE] bg-white px-2 py-0.5 text-[11px] font-medium text-[var(--theme-accent)] hover:bg-[#FAF9F8] whitespace-nowrap"
+                        >
+                          <ShoppingBag className="h-3 w-3" />
+                          <span>{t.buyBtn}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteEstimateItem(r.item.id)}
+                          className="rounded border border-[#D2D0CE] bg-white p-1 text-[#787A74] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+                          aria-label={t.deleteItemAria(r.item.ingredientName)}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </div>
+                    )}
+                  />
+                );
+              })()
+            ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[820px] border-collapse text-left text-sm">
                 <thead>
@@ -4347,7 +6549,7 @@ export function ProjectDetail({
                       item.estimatedUnitPrice > 0
                         ? item.estimatedUnitPrice
                         : linkedStockIng && linkedStockIng.quantityGrams > 0 && linkedStockIng.priceTotal > 0
-                          ? Number((linkedStockIng.priceTotal / linkedStockIng.quantityGrams).toFixed(2))
+                          ? Number(getIngredientUnitPriceForUnit(linkedStockIng, item.unit).toFixed(2))
                           : 0;
                     const plannedSum = item.requiredQuantity * effectiveUnitPrice;
                     const isCovered = boughtQty >= item.requiredQuantity && item.requiredQuantity > 0;
@@ -4432,6 +6634,7 @@ export function ProjectDetail({
                 </tbody>
               </table>
             </div>
+            )}
 
             {/* Quick Purchase Inline Bar */}
             {quickPurchaseEstimateId && (
@@ -4543,23 +6746,30 @@ export function ProjectDetail({
                 </div>
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <select
+                <UnifiedSelect
                   value={estIngredientId}
                   onChange={(e) => handleSelectEstIngredient(e.target.value)}
                   className="rounded-lg border border-[#E4E4E0] bg-white px-3 py-2 text-xs text-[#3F413D] focus:border-[var(--theme-accent)] focus:outline-none"
                 >
                   <option value="">{t.chooseFromCatalogOption}</option>
-                  {estSelectOptions.ingList.map((i) => (
-                    <option key={i.id} value={i.id}>
-                      {i.name}
-                    </option>
-                  ))}
+                  {estSelectOptions.ingList.map((i) => {
+                    const uPrice =
+                      i.quantityGrams > 0 && i.priceTotal > 0 ? i.priceTotal / i.quantityGrams : 0;
+                    return (
+                      <option key={i.id} value={i.id}>
+                        {i.name}
+                        {uPrice > 0
+                          ? ` — ${formatCurrencyDecimal(uPrice, language, currency)}/${formatUnit(i.unit, language)}`
+                          : ''}
+                      </option>
+                    );
+                  })}
                   {estSelectOptions.libList.map((l) => (
                     <option key={`est-lib-${l.id}`} value={`lib:${l.id}`}>
                       [{language === 'ru' ? 'Библиотека' : 'Library'}] {l.name}
                     </option>
                   ))}
-                </select>
+                </UnifiedSelect>
                 <input
                   type="text"
                   required
@@ -4568,7 +6778,7 @@ export function ProjectDetail({
                   placeholder={t.ingOrBottlePlaceholder}
                   className="rounded-lg border border-[#E4E4E0] bg-white px-3 py-2 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
                 />
-                <select
+                <UnifiedSelect
                   value={estCategory}
                   onChange={(e) => setEstCategory(e.target.value as BudgetCategory)}
                   className="rounded-lg border border-[#E4E4E0] bg-white px-3 py-2 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
@@ -4578,7 +6788,7 @@ export function ProjectDetail({
                       {getBudgetCategoryLabel(cat, language)}
                     </option>
                   ))}
-                </select>
+                </UnifiedSelect>
                 <input
                   type="text"
                   value={estNotes}
@@ -4605,7 +6815,7 @@ export function ProjectDetail({
                   <label className="block text-[11px] text-[#6B6D68] mb-1">
                     {t.unitLabel}
                   </label>
-                  <select
+                  <UnifiedSelect
                     value={estUnit}
                     onChange={(e) => setEstUnit(e.target.value as MeasurementUnit)}
                     className="w-full rounded-lg border border-[#E4E4E0] bg-white px-3 py-2 text-xs"
@@ -4615,7 +6825,7 @@ export function ProjectDetail({
                         {formatUnit(u, language)}
                       </option>
                     ))}
-                  </select>
+                  </UnifiedSelect>
                 </div>
                 <div>
                   <label className="block text-[11px] text-[#6B6D68] mb-1">
@@ -4709,29 +6919,422 @@ export function ProjectDetail({
             </button>
           </div>
 
-          <SolventDilutionCalculator
-            projects={allProjects}
-            ingredients={ingredients}
-            language={language}
-            lockedProjectId={project.id}
-            onUpdateProject={onUpdateProject}
-          />
-          <IngredientDilutionCalculator
-            ingredients={ingredients}
-            projects={allProjects}
-            language={language}
-            currency={currency}
-            activeProject={project}
-            onAddToProjectFormula={(_, comp) => {
-              patchProject({
-                components: [...project.components, comp],
+          {isCompactMode ? (
+            (() => {
+              const pureGrams = activeSummary.pureAromaticGrams;
+              const concMixtureGrams = activeSummary.aromaticMixtureGrams;
+              const ethanolDensity = 0.805;
+              const concentrateDensity = 0.96;
+              const presets = [
+                { id: 'edc-4', label: 'EDC (Eau de Cologne)', short: 'EDC', pct: 4 },
+                { id: 'edt-10', label: 'EDT (Eau de Toilette)', short: 'EDT', pct: 10 },
+                { id: 'edp-15', label: 'EDP (Eau de Parfum)', short: 'EDP', pct: 15 },
+                { id: 'edp-20', label: 'EDP Intense', short: 'EDP+', pct: 20 },
+                { id: 'extrait-25', label: 'Extrait de Parfum', short: 'Extrait', pct: 25 },
+                { id: 'extrait-30', label: 'Extrait (Pure Parfum)', short: 'Parfum', pct: 30 },
+              ];
+              const dilutionMatrixRows = presets.map((p) => {
+                const totalGrams = pureGrams > 0 ? pureGrams / (p.pct / 100) : 0;
+                const ethanolGrams = Math.max(0, totalGrams - concMixtureGrams);
+                const ethanolMl = ethanolGrams / ethanolDensity;
+                const totalMl = concMixtureGrams / concentrateDensity + ethanolMl;
+                const ratio = concMixtureGrams > 0 ? ethanolGrams / concMixtureGrams : 0;
+                return {
+                  ...p,
+                  pureGrams,
+                  concMixtureGrams,
+                  ethanolGrams,
+                  ethanolMl,
+                  totalGrams,
+                  totalMl,
+                  ratio,
+                };
               });
-            }}
-            onSaveDilutedIngredient={onSaveDilutedIngredient}
-            onToast={onToast}
-          />
+
+              const compDilutionRows = activeComponents.map((c) => {
+                const pure = c.tier === 'solvent' ? 0 : c.weightGrams * (c.dilutionPercent / 100);
+                const solventInside = c.tier === 'solvent' ? c.weightGrams : Math.max(0, c.weightGrams - pure);
+                const pctConcentrate =
+                  c.tier === 'solvent' || activeSummary.aromaticMixtureGrams <= 0
+                    ? 0
+                    : (c.weightGrams / activeSummary.aromaticMixtureGrams) * 100;
+                const pctFinished =
+                  activeSummary.totalWeightGrams > 0
+                    ? (c.weightGrams / activeSummary.totalWeightGrams) * 100
+                    : 0;
+                return {
+                  comp: c,
+                  pure,
+                  solventInside,
+                  pctConcentrate,
+                  pctFinished,
+                };
+              });
+              const totalCompWeight = compDilutionRows.reduce((s, r) => s + r.comp.weightGrams, 0);
+              const totalCompPure = compDilutionRows.reduce((s, r) => s + r.pure, 0);
+              const totalCompSolvent = compDilutionRows.reduce((s, r) => s + r.solventInside, 0);
+              const unitG = formatUnit('г', language);
+              const unitMl = formatUnit('мл', language);
+
+              return (
+                <div className="space-y-4">
+                  <GenericExcelSheet
+                    rows={dilutionMatrixRows}
+                    getRowId={(r) => r.id}
+                    language={language}
+                    sheetName={tr(language, {
+                      ru: 'Матрица разбавления',
+                      en: 'Dilution Matrix',
+                      it: 'Matrice diluizione',
+                      es: 'Matriz de dilución',
+                      de: 'Verdünnungsmatrix',
+                    })}
+                    filePrefix={`${project.code}-dilution-matrix`}
+                    minTableWidthClass="min-w-[940px]"
+                    onToast={onToast}
+                    columns={[
+                      {
+                        key: 'type',
+                        label: tr(language, {
+                          ru: 'Концентрация',
+                          en: 'Concentration',
+                          it: 'Concentrazione',
+                          es: 'Concentración',
+                          de: 'Konzentration',
+                        }),
+                        minWidth: 'min-w-[175px]',
+                        exportWidth: 24,
+                        getValue: (r) => r.label,
+                        render: (r) => <span className="font-semibold text-[#181917]">{r.label}</span>,
+                      },
+                      {
+                        key: 'pct',
+                        label: tr(language, {
+                          ru: 'Цель (%)',
+                          en: 'Target (%)',
+                          it: 'Target (%)',
+                          es: 'Meta (%)',
+                          de: 'Ziel (%)',
+                        }),
+                        align: 'right',
+                        mono: true,
+                        minWidth: 'min-w-[82px]',
+                        exportWidth: 10,
+                        getValue: (r) => r.pct,
+                        render: (r) => (
+                          <span className="font-semibold text-[var(--theme-accent)]">{r.pct}%</span>
+                        ),
+                      },
+                      {
+                        key: 'concentrate',
+                        label: `${tr(language, {
+                          ru: 'Концентрат',
+                          en: 'Concentrate',
+                          it: 'Concentrato',
+                          es: 'Concentrado',
+                          de: 'Konzentrat',
+                        })} (${unitG})`,
+                        align: 'right',
+                        mono: true,
+                        minWidth: 'min-w-[110px]',
+                        exportWidth: 14,
+                        getValue: (r) => Number(r.concMixtureGrams.toFixed(2)),
+                        render: (r) => formatGrams(r.concMixtureGrams, 2, language),
+                      },
+                      {
+                        key: 'ethanolG',
+                        label: `${tr(language, {
+                          ru: 'Спирт 96%',
+                          en: 'Ethanol 96%',
+                          it: 'Etanolo 96%',
+                          es: 'Etanol 96%',
+                          de: 'Ethanol 96%',
+                        })} (${unitG})`,
+                        align: 'right',
+                        mono: true,
+                        computed: true,
+                        minWidth: 'min-w-[115px]',
+                        exportWidth: 14,
+                        getValue: (r) => Number(r.ethanolGrams.toFixed(2)),
+                        getFormulaHint: (_r, rowNum) => `=F${rowNum}-C${rowNum}`,
+                        render: (r) => (
+                          <span className="font-semibold text-[#181917]">
+                            {formatGrams(r.ethanolGrams, 2, language)}
+                          </span>
+                        ),
+                      },
+                      {
+                        key: 'ethanolMl',
+                        label: `${tr(language, {
+                          ru: 'Спирт 96%',
+                          en: 'Ethanol 96%',
+                          it: 'Etanolo 96%',
+                          es: 'Etanol 96%',
+                          de: 'Ethanol 96%',
+                        })} (${unitMl})`,
+                        align: 'right',
+                        mono: true,
+                        computed: true,
+                        minWidth: 'min-w-[115px]',
+                        exportWidth: 14,
+                        getValue: (r) => Number(r.ethanolMl.toFixed(1)),
+                        getFormulaHint: (_r, rowNum) => `=D${rowNum}/0.805`,
+                        render: (r) => `${r.ethanolMl.toFixed(1)} ${unitMl}`,
+                      },
+                      {
+                        key: 'totalG',
+                        label: `${tr(language, {
+                          ru: 'Итого масса',
+                          en: 'Total mass',
+                          it: 'Massa tot.',
+                          es: 'Masa total',
+                          de: 'Gesamtmasse',
+                        })} (${unitG})`,
+                        align: 'right',
+                        mono: true,
+                        computed: true,
+                        minWidth: 'min-w-[110px]',
+                        exportWidth: 14,
+                        getValue: (r) => Number(r.totalGrams.toFixed(2)),
+                        getFormulaHint: (_r, rowNum) => `=${pureGrams.toFixed(2)}/(B${rowNum}/100)`,
+                        render: (r) => formatGrams(r.totalGrams, 2, language),
+                      },
+                      {
+                        key: 'totalMl',
+                        label: `${tr(language, {
+                          ru: 'Итого объём',
+                          en: 'Total vol.',
+                          it: 'Volume tot.',
+                          es: 'Vol. total',
+                          de: 'Gesamtvol.',
+                        })} (${unitMl})`,
+                        align: 'right',
+                        mono: true,
+                        computed: true,
+                        minWidth: 'min-w-[110px]',
+                        exportWidth: 14,
+                        getValue: (r) => Number(r.totalMl.toFixed(1)),
+                        getFormulaHint: (_r, rowNum) => `=(C${rowNum}/0.96)+E${rowNum}`,
+                        render: (r) => `${r.totalMl.toFixed(1)} ${unitMl}`,
+                      },
+                      {
+                        key: 'ratio',
+                        label: tr(language, {
+                          ru: 'Пропорция',
+                          en: 'Ratio',
+                          it: 'Rapporto',
+                          es: 'Proporción',
+                          de: 'Verhältnis',
+                        }),
+                        align: 'center',
+                        mono: true,
+                        minWidth: 'min-w-[90px]',
+                        exportWidth: 12,
+                        getValue: (r) => `1 : ${r.ratio.toFixed(1)}`,
+                      },
+                    ]}
+                    renderActions={(r) => (
+                      <button
+                        type="button"
+                        disabled={pureGrams <= 0}
+                        onClick={() => handleAdjustSolventToPercent(r.pct, r.short)}
+                        className="inline-flex items-center gap-1 rounded border border-[#D2D0CE] bg-white px-2 py-0.5 text-[11px] font-medium text-[var(--theme-accent)] hover:bg-[#FAF9F8] disabled:opacity-40 whitespace-nowrap"
+                      >
+                        <Droplets className="h-3 w-3" />
+                        <span>
+                          {tr(language, {
+                            ru: 'Применить',
+                            en: 'Apply',
+                            it: 'Applica',
+                            es: 'Aplicar',
+                            de: 'Anwenden',
+                          })}
+                        </span>
+                      </button>
+                    )}
+                  />
+
+                  <GenericExcelSheet
+                    rows={compDilutionRows}
+                    getRowId={(r) => r.comp.id}
+                    language={language}
+                    sheetName={tr(language, {
+                      ru: 'Разбавление компонентов',
+                      en: 'Component Dilutions',
+                      it: 'Diluizioni componenti',
+                      es: 'Diluciones de componentes',
+                      de: 'Komponenten-Verdünnung',
+                    })}
+                    filePrefix={`${project.code}-components-dilution`}
+                    minTableWidthClass="min-w-[920px]"
+                    emptyText={tr(language, {
+                      ru: 'В формуле пока нет компонентов.',
+                      en: 'No components in formula yet.',
+                      it: 'Nessun componente nella formula.',
+                      es: 'Aún no hay componentes en la fórmula.',
+                      de: 'Noch keine Komponenten in der Formel.',
+                    })}
+                    onToast={onToast}
+                    columns={[
+                      {
+                        key: 'name',
+                        label: t.colComponent,
+                        minWidth: 'min-w-[190px]',
+                        exportWidth: 28,
+                        getValue: (r) => r.comp.name,
+                        render: (r) => <span className="font-semibold text-[#181917]">{r.comp.name}</span>,
+                        footerValue: `${compDilutionRows.length}`,
+                      },
+                      {
+                        key: 'tier',
+                        label: t.colTier,
+                        minWidth: 'min-w-[95px]',
+                        exportWidth: 13,
+                        getValue: (r) => getNoteTierShort(r.comp.tier, language),
+                      },
+                      {
+                        key: 'dilution',
+                        label: t.colDilution,
+                        align: 'right',
+                        mono: true,
+                        minWidth: 'min-w-[85px]',
+                        exportWidth: 10,
+                        getValue: (r) => r.comp.dilutionPercent,
+                        render: (r) => `${r.comp.dilutionPercent}%`,
+                      },
+                      {
+                        key: 'weight',
+                        label: t.colMassG(unitG),
+                        align: 'right',
+                        mono: true,
+                        minWidth: 'min-w-[95px]',
+                        exportWidth: 12,
+                        getValue: (r) => Number(r.comp.weightGrams.toFixed(3)),
+                        render: (r) => formatGrams(r.comp.weightGrams, 2, language),
+                        footerValue: formatGrams(totalCompWeight, 2, language),
+                      },
+                      {
+                        key: 'pure',
+                        label: `${tr(language, {
+                          ru: 'Чистое 100%',
+                          en: 'Pure 100%',
+                          it: 'Puro 100%',
+                          es: 'Puro 100%',
+                          de: 'Rein 100%',
+                        })} (${unitG})`,
+                        align: 'right',
+                        mono: true,
+                        computed: true,
+                        minWidth: 'min-w-[115px]',
+                        exportWidth: 14,
+                        getValue: (r) => Number(r.pure.toFixed(3)),
+                        getFormulaHint: (r, rowNum) =>
+                          r.comp.tier === 'solvent' ? '0' : `=D${rowNum}*(C${rowNum}/100)`,
+                        render: (r) => (
+                          <span className="font-semibold text-[#181917]">
+                            {formatGrams(r.pure, 3, language)}
+                          </span>
+                        ),
+                        footerValue: formatGrams(totalCompPure, 3, language),
+                      },
+                      {
+                        key: 'solventIn',
+                        label: `${tr(language, {
+                          ru: 'Растворитель',
+                          en: 'Solvent inside',
+                          it: 'Solvente',
+                          es: 'Disolvente',
+                          de: 'Lösungsmittel',
+                        })} (${unitG})`,
+                        align: 'right',
+                        mono: true,
+                        computed: true,
+                        minWidth: 'min-w-[115px]',
+                        exportWidth: 14,
+                        getValue: (r) => Number(r.solventInside.toFixed(3)),
+                        getFormulaHint: (_r, rowNum) => `=D${rowNum}-E${rowNum}`,
+                        render: (r) => formatGrams(r.solventInside, 3, language),
+                        footerValue: formatGrams(totalCompSolvent, 3, language),
+                      },
+                      {
+                        key: 'pctConc',
+                        label: tr(language, {
+                          ru: '% в конц.',
+                          en: '% in conc.',
+                          it: '% nel conc.',
+                          es: '% en conc.',
+                          de: '% im Konz.',
+                        }),
+                        align: 'right',
+                        mono: true,
+                        computed: true,
+                        minWidth: 'min-w-[95px]',
+                        exportWidth: 12,
+                        getValue: (r) => Number(r.pctConcentrate.toFixed(2)),
+                        render: (r) =>
+                          r.comp.tier === 'solvent' ? '—' : formatPercent(r.pctConcentrate, 2),
+                        footerValue: activeSummary.aromaticMixtureGrams > 0 ? '100.0%' : '—',
+                      },
+                      {
+                        key: 'pctFinal',
+                        label: tr(language, {
+                          ru: '% в духах',
+                          en: '% in perfume',
+                          it: '% nel profumo',
+                          es: '% en perfume',
+                          de: '% im Parfüm',
+                        }),
+                        align: 'right',
+                        mono: true,
+                        computed: true,
+                        minWidth: 'min-w-[95px]',
+                        exportWidth: 12,
+                        getValue: (r) => Number(r.pctFinished.toFixed(2)),
+                        render: (r) => formatPercent(r.pctFinished, 2),
+                        footerValue: activeSummary.totalWeightGrams > 0 ? '100.0%' : '—',
+                      },
+                    ]}
+                  />
+                </div>
+              );
+            })()
+          ) : (
+            <>
+              <SolventDilutionCalculator
+                projects={allProjects}
+                ingredients={ingredients}
+                language={language}
+                lockedProjectId={project.id}
+                onUpdateProject={onUpdateProject}
+              />
+              <IngredientDilutionCalculator
+                ingredients={ingredients}
+                projects={allProjects}
+                language={language}
+                currency={currency}
+                activeProject={project}
+                onAddToProjectFormula={(_, comp) => {
+                  patchProject({
+                    components: [...project.components, comp],
+                  });
+                }}
+                onSaveDilutedIngredient={onSaveDilutedIngredient}
+                onToast={onToast}
+              />
+            </>
+          )}
         </div>
       )}
+
+      <FormulaDiffModal
+        open={diffModalOpen}
+        onClose={() => setDiffModalOpen(false)}
+        project={project}
+        ingredients={ingredients}
+        language={language}
+        currency={currency}
+        initialRightId={selectedVariantId ? `variant:${selectedVariantId}` : 'main'}
+      />
     </div>
   );
 }

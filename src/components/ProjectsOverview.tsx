@@ -1,16 +1,10 @@
 import {
   ArrowRight,
   Clock,
-  Coins,
   Copy,
-  Droplet,
   FlaskConical,
-  Layers,
-  Percent,
   Plus,
-  Scale,
   Search,
-  Sparkles,
   Trash2,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -147,21 +141,23 @@ export function ProjectsOverview({
           ))}
         </div>
 
-        <div className="relative w-full lg:w-72">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#787A74]" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={tr(language, {
-              ru: 'Поиск по названию, нотам, коду...',
-              en: 'Search by title, notes, code...',
-              it: 'Cerca per titolo, note, codice...',
-              es: 'Buscar por título, notas, código...',
-              de: 'Suche nach Titel, Noten, Code...',
-            })}
-            className="w-full rounded-lg border border-[#E4E4E0] bg-white py-2 pl-9 pr-3 text-sm text-[#181917] placeholder:text-[#8B8D87] focus:border-[var(--theme-accent)] focus:outline-none"
-          />
+        <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+          <div className="relative flex-1 lg:w-64 lg:flex-none">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#787A74]" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={tr(language, {
+                ru: 'Поиск по названию, нотам, коду...',
+                en: 'Search by title, notes, code...',
+                it: 'Cerca per titolo, note, codice...',
+                es: 'Buscar por título, notas, código...',
+                de: 'Suche nach Titel, Noten, Code...',
+              })}
+              className="w-full rounded-lg border border-[#E4E4E0] bg-white py-2 pl-9 pr-3 text-sm text-[#181917] placeholder:text-[#8B8D87] focus:border-[var(--theme-accent)] focus:outline-none"
+            />
+          </div>
         </div>
       </div>
 
@@ -383,69 +379,53 @@ export function ProjectsOverview({
                   </div>
                 </div>
 
-                {/* MODERN VISUAL KEY INDICATORS GRID */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
-                  {/* Key Indicator 1: Concentration */}
-                  <div className="rounded-lg border border-[#EDEBE9] bg-[#FAF9F8] p-2.5 transition-colors group-hover:bg-[#F5F4F2]">
-                    <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-[#797775]">
-                      <Percent className="h-3 w-3 text-[var(--theme-accent)] shrink-0" />
-                      <span className="whitespace-nowrap">
-                        {tr(language, { ru: 'Концентрация', en: 'Concentration', it: 'Concentrazione', es: 'Concentración', de: 'Konzentration' })}
-                      </span>
+                {/* Clean Unboxed Hairline Key Indicators Strip */}
+                <div className="mt-3.5 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 border-t border-[#EAEAE6] pt-3.5">
+                  <div>
+                    <div className="text-[11px] font-medium text-[#797775] whitespace-nowrap">
+                      {tr(language, { ru: 'Концентрация', en: 'Concentration', it: 'Concentrazione', es: 'Concentración', de: 'Konzentration' })}
                     </div>
-                    <div className="mt-1 font-mono text-base font-bold text-[#181917] tabular-nums">
+                    <div className="mt-0.5 font-mono text-sm font-semibold text-[#181917] tabular-nums">
                       {project.targetConcentration}
                     </div>
-                    <div className="text-[11px] text-[#605E5C] tabular-nums whitespace-nowrap">
+                    <div className="text-[11px] text-[#6B6D68] tabular-nums whitespace-nowrap">
                       {formatPercent(summary.pureConcentrationPercent, 1)}{' '}
                       {tr(language, { ru: 'факт.', en: 'actual', it: 'eff.', es: 'real', de: 'ist' })}
                     </div>
                   </div>
 
-                  {/* Key Indicator 2: Components Count */}
-                  <div className="rounded-lg border border-[#EDEBE9] bg-[#FAF9F8] p-2.5 transition-colors group-hover:bg-[#F5F4F2]">
-                    <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-[#797775]">
-                      <FlaskConical className="h-3 w-3 text-[var(--theme-accent)] shrink-0" />
-                      <span className="whitespace-nowrap">
-                        {tr(language, { ru: 'Компоненты', en: 'Components', it: 'Componenti', es: 'Componentes', de: 'Komponenten' })}
-                      </span>
+                  <div>
+                    <div className="text-[11px] font-medium text-[#797775] whitespace-nowrap">
+                      {tr(language, { ru: 'Компоненты', en: 'Components', it: 'Componenti', es: 'Componentes', de: 'Komponenten' })}
                     </div>
-                    <div className="mt-1 font-mono text-base font-bold text-[#181917] tabular-nums">
+                    <div className="mt-0.5 font-mono text-sm font-semibold text-[#181917] tabular-nums">
                       {project.components.length}
                     </div>
-                    <div className="text-[11px] text-[#605E5C] tabular-nums whitespace-nowrap">
+                    <div className="text-[11px] text-[#6B6D68] tabular-nums whitespace-nowrap">
                       {topCount}в · {heartCount}с · {baseCount}б
                     </div>
                   </div>
 
-                  {/* Key Indicator 3: Bottle & Batch Mass */}
-                  <div className="rounded-lg border border-[#EDEBE9] bg-[#FAF9F8] p-2.5 transition-colors group-hover:bg-[#F5F4F2]">
-                    <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-[#797775]">
-                      <Scale className="h-3 w-3 text-[var(--theme-accent)] shrink-0" />
-                      <span className="whitespace-nowrap">
-                        {tr(language, { ru: 'Флакон / Вес', en: 'Bottle / Mass', it: 'Flacone / Peso', es: 'Frasco / Masa', de: 'Flasche / Masse' })}
-                      </span>
+                  <div>
+                    <div className="text-[11px] font-medium text-[#797775] whitespace-nowrap">
+                      {tr(language, { ru: 'Флакон / Вес', en: 'Bottle / Mass', it: 'Flacone / Peso', es: 'Frasco / Masa', de: 'Flasche / Masse' })}
                     </div>
-                    <div className="mt-1 font-mono text-base font-bold text-[#181917] tabular-nums">
+                    <div className="mt-0.5 font-mono text-sm font-semibold text-[#181917] tabular-nums">
                       {project.targetBottleMl} {tr(language, { ru: 'мл', en: 'ml', it: 'ml', es: 'ml', de: 'ml' })}
                     </div>
-                    <div className="text-[11px] text-[#605E5C] tabular-nums whitespace-nowrap">
+                    <div className="text-[11px] text-[#6B6D68] tabular-nums whitespace-nowrap">
                       {formatGrams(summary.totalWeightGrams, 1, language)}
                     </div>
                   </div>
 
-                  {/* Key Indicator 4: Cost */}
-                  <div className="rounded-lg border border-[#EDEBE9] bg-[#FAF9F8] p-2.5 transition-colors group-hover:bg-[#F5F4F2]">
-                    <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-[#797775]">
-                      <Coins className="h-3 w-3 text-[var(--theme-accent)] shrink-0" />
-                      <span className="whitespace-nowrap">
-                        {tr(language, { ru: 'Себестоимость', en: 'Unit Cost', it: 'Costo unit.', es: 'Coste', de: 'Selbstkosten' })}
-                      </span>
+                  <div>
+                    <div className="text-[11px] font-medium text-[#797775] whitespace-nowrap">
+                      {tr(language, { ru: 'Себестоимость', en: 'Unit Cost', it: 'Costo unit.', es: 'Coste', de: 'Selbstkosten' })}
                     </div>
-                    <div className="mt-1 font-mono text-sm font-bold text-[#181917] tabular-nums">
+                    <div className="mt-0.5 font-mono text-sm font-semibold text-[#181917] tabular-nums">
                       {formatCurrencyRub(summary.totalFormulaCost, language, currency)}
                     </div>
-                    <div className="text-[11px] text-[#605E5C] tabular-nums whitespace-nowrap">
+                    <div className="text-[11px] text-[#6B6D68] tabular-nums whitespace-nowrap">
                       {tr(language, { ru: 'сырьё / флакон', en: 'materials/bottle', it: 'materiali/flac.', es: 'materias/frasco', de: 'Rohstoffe/Fl.' })}
                     </div>
                   </div>
@@ -453,16 +433,16 @@ export function ProjectsOverview({
 
                   {/* Active Maceration Notice if present */}
                   {activeMaceration && (
-                    <div className="mt-2 flex items-center justify-between rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-3 py-1.5 text-xs text-[#92400E]">
-                      <div className="flex items-center gap-2">
-                        <Clock className="h-3.5 w-3.5 text-[#D97706]" />
-                        <span className="font-medium">
+                    <div className="mt-3 flex items-center justify-between rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-3 py-1.5 text-xs text-[#92400E]">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Clock className="h-3.5 w-3.5 shrink-0 text-[#D97706]" />
+                        <span className="font-medium truncate">
                           {activeMaceration.stage === 'concentrate'
                             ? tr(language, { ru: 'Мацерация концентрата', en: 'Concentrate maturation', it: 'Macerazione concentrato', es: 'Maceración de concentrado', de: 'Konzentrat-Reifung' })
                             : tr(language, { ru: 'Мацерация парфюма', en: 'Perfume maceration', it: 'Macerazione profumo', es: 'Maceración de perfume', de: 'Parfüm-Reifung' })}
                         </span>
                       </div>
-                      <span className="font-mono text-[11px] tabular-nums">
+                      <span className="font-mono text-[11px] tabular-nums shrink-0 ml-2">
                         {activeMaceration.durationDays}{' '}
                         {tr(language, { ru: 'дн.', en: 'days', it: 'gg.', es: 'días', de: 'Tage' })}
                       </span>
@@ -470,18 +450,21 @@ export function ProjectsOverview({
                   )}
 
                   {/* Card Actions & Open Link */}
-                  <div className="mt-4 flex items-center justify-between border-t border-[#EDEBE9] pt-3 text-xs text-[#797775]">
-                    <div className="flex items-center gap-2">
+                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#EAEAE6] pt-3 text-xs text-[#6B6D68]">
+                    <div className="flex items-center gap-2 min-w-0 truncate tabular-nums">
                       {notesCount > 0 && (
-                        <span className="tabular-nums">
+                        <span>
                           {notesCount}{' '}
                           {tr(language, { ru: 'проб в дневнике', en: 'journal trials', it: 'prove nel diario', es: 'pruebas en diario', de: 'Proben im Tagebuch' })}
                         </span>
                       )}
+                      {notesCount > 0 && variantsCount > 0 && (
+                        <span aria-hidden="true">·</span>
+                      )}
                       {variantsCount > 0 && (
-                        <span className="inline-flex items-center gap-1 rounded bg-[#F3F2F1] px-1.5 py-0.5 text-[10px] font-medium text-[#605E5C]">
-                          <Layers className="h-3 w-3" />
-                          <span>{variantsCount + 1} вар.</span>
+                        <span className="font-medium text-[#575955]">
+                          {variantsCount + 1}{' '}
+                          {tr(language, { ru: 'вар.', en: 'var.', it: 'var.', es: 'var.', de: 'Var.' })}
                         </span>
                       )}
                     </div>

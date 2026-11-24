@@ -1,9 +1,12 @@
 import {
   Activity,
+  ArrowLeft,
+  ArrowUpRight,
   BookOpen,
   Check,
   Clock,
   Flame,
+  FlaskConical,
   Lightbulb,
   NotebookPen,
   Pencil,
@@ -32,6 +35,11 @@ import {
 } from '../data/fraterworksProfiles';
 import { tr } from '../data/i18n';
 import { resolveIfraStandard } from '../data/ifraStandards';
+import {
+  findProjectFormulasForLibraryItem,
+  findTopFormulasForLibraryItem,
+  getFormulaSourceLabel,
+} from '../data/starterFormulasData';
 import type {
   AppLanguage,
   Ingredient,
@@ -43,7 +51,9 @@ import type {
   PerfumeProject,
   ScentFacetBreakdown,
 } from '../types/perfume';
+import { formatPercent } from '../utils/calculations';
 import { generateId, todayIsoDate } from '../utils/storage';
+import { UnifiedSelect } from './UnifiedSelect';
 
 interface IngredientLibraryProps {
   library: LibraryIngredient[];
@@ -60,6 +70,9 @@ interface IngredientLibraryProps {
     projectId: string,
     weightGrams: number
   ) => void;
+  onOpenStarterFormula?: (formulaId: string) => void;
+  onOpenProjectFormula?: (projectId: string) => void;
+  initialSelectedItemId?: string | null;
 }
 
 type LibrarySortBy =
@@ -146,6 +159,9 @@ export function IngredientLibrary({
   onDeleteLibraryItem,
   onAddToStudioWishlist,
   onAddToProjectFormula,
+  onOpenStarterFormula,
+  onOpenProjectFormula,
+  initialSelectedItemId = null,
 }: IngredientLibraryProps) {
   // Filters & search
   const [searchQuery, setSearchQuery] = useState('');
@@ -157,8 +173,8 @@ export function IngredientLibrary({
   const [sortBy, setSortBy] = useState<LibrarySortBy>('updated');
   const [visibleCount, setVisibleCount] = useState<number>(40);
 
-  // Selection & editor state
-  const [selectedId, setSelectedId] = useState<string | null>(library[0]?.id || null);
+  // Selection & editor state (list-first: open detail full-screen only on click or deep link)
+  const [selectedId, setSelectedId] = useState<string | null>(initialSelectedItemId || null);
   const [formMode, setFormMode] = useState<'closed' | 'create' | 'edit'>('closed');
 
   // Formula quick-add state inside Library Inspector
@@ -292,9 +308,36 @@ export function IngredientLibrary({
   );
 
   useEffect(() => {
-    if (selectedId && library.some((item) => item.id === selectedId)) return;
-    setSelectedId(filteredLibrary[0]?.id || library[0]?.id || null);
-  }, [library, filteredLibrary, selectedId]);
+    if (initialSelectedItemId && library.some((item) => item.id === initialSelectedItemId)) {
+      setSelectedId(initialSelectedItemId);
+      setFormMode('closed');
+      setSearchQuery('');
+      setTierFilter('all');
+      setFamilyFilter('all');
+      setOriginFilter('all');
+      setRatingFilter('all');
+      setImpactFilter('all');
+    }
+  }, [initialSelectedItemId, library]);
+
+  useEffect(() => {
+    if (selectedId && !library.some((item) => item.id === selectedId)) {
+      setSelectedId(null);
+    }
+  }, [library, selectedId]);
+
+  useEffect(() => {
+    if (!selectedId || formMode === 'edit') return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        setSelectedId(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => window.removeEventListener('keydown', handleKeyDown, true);
+  }, [selectedId, formMode]);
 
   const selectedItem = useMemo(
     () => library.find((item) => item.id === selectedId) || null,
@@ -308,6 +351,29 @@ export function IngredientLibrary({
         : null,
     [selectedItem, passportById]
   );
+
+  const [formulasVisibleLimit, setFormulasVisibleLimit] = useState(8);
+
+  useEffect(() => {
+    setFormulasVisibleLimit(8);
+  }, [selectedId]);
+
+  const topStarterFormulaHits = useMemo(() => {
+    if (!selectedItem) return [];
+    return findTopFormulasForLibraryItem(
+      selectedItem,
+      selectedPassport?.synonyms || []
+    );
+  }, [selectedItem, selectedPassport]);
+
+  const topProjectFormulaHits = useMemo(() => {
+    if (!selectedItem || projects.length === 0) return [];
+    return findProjectFormulasForLibraryItem(
+      selectedItem,
+      projects,
+      selectedPassport?.synonyms || []
+    );
+  }, [selectedItem, selectedPassport, projects]);
 
   const stats = useMemo(() => {
     const count = library.length;
@@ -466,7 +532,7 @@ export function IngredientLibrary({
       return;
     }
 
-    const newId = generateId('lib');
+    const newId = generateId('customlib');
     const initialNotes: LibraryNote[] = formInitialNote.trim()
       ? [{ id: generateId('libn'), date: today, text: formInitialNote.trim() }]
       : [];
@@ -671,7 +737,7 @@ export function IngredientLibrary({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <select
+              <UnifiedSelect
                 defaultValue=""
                 onChange={(e) => {
                   if (e.target.value) handlePrefillFromFraterworks(e.target.value);
@@ -692,10 +758,10 @@ export function IngredientLibrary({
                     {fw.name} (Impact {fw.odorImpact})
                   </option>
                 ))}
-              </select>
+              </UnifiedSelect>
 
               {formMode === 'create' && studioIngredients.length > 0 && (
-                <select
+                <UnifiedSelect
                   defaultValue=""
                   onChange={(e) => {
                     if (e.target.value) handlePrefillFromStudio(e.target.value);
@@ -716,7 +782,7 @@ export function IngredientLibrary({
                       {ing.name}
                     </option>
                   ))}
-                </select>
+                </UnifiedSelect>
               )}
               <button
                 type="button"
@@ -772,7 +838,7 @@ export function IngredientLibrary({
                   de: 'Duftebene',
                 })}
               </label>
-              <select
+              <UnifiedSelect
                 value={formTier}
                 onChange={(e) => setFormTier(e.target.value as NoteTier)}
                 className="w-full rounded-lg border border-[#D2D0CE] bg-white px-2.5 py-2 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
@@ -782,7 +848,7 @@ export function IngredientLibrary({
                     {getNoteTierShort(t, language)}
                   </option>
                 ))}
-              </select>
+              </UnifiedSelect>
             </div>
 
             <div className="sm:col-span-2">
@@ -795,7 +861,7 @@ export function IngredientLibrary({
                   de: 'Duftfamilie',
                 })}
               </label>
-              <select
+              <UnifiedSelect
                 value={formFamily}
                 onChange={(e) => setFormFamily(e.target.value as OlfactoryFamilyKey)}
                 className="w-full rounded-lg border border-[#D2D0CE] bg-white px-2.5 py-2 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
@@ -805,7 +871,7 @@ export function IngredientLibrary({
                     {getOlfactoryFamilyLabel(f.key, language)}
                   </option>
                 ))}
-              </select>
+              </UnifiedSelect>
             </div>
           </div>
 
@@ -821,7 +887,7 @@ export function IngredientLibrary({
                   de: 'Herkunft',
                 })}
               </label>
-              <select
+              <UnifiedSelect
                 value={formOrigin}
                 onChange={(e) => setFormOrigin(e.target.value as IngredientOrigin)}
                 className="w-full rounded-lg border border-[#D2D0CE] bg-white px-2.5 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
@@ -831,7 +897,7 @@ export function IngredientLibrary({
                     {getIngredientOriginLabel(o, language)}
                   </option>
                 ))}
-              </select>
+              </UnifiedSelect>
             </div>
 
             <div className="sm:col-span-4">
@@ -923,7 +989,7 @@ export function IngredientLibrary({
                     placeholder="Velvety Cedarwood, Sparkling Bergamot..."
                     className="col-span-6 rounded border border-[#D2D0CE] bg-white px-2.5 py-1 text-xs text-[#181917]"
                   />
-                  <select
+                  <UnifiedSelect
                     value={fc.family}
                     onChange={(e) =>
                       setFormFacets(
@@ -941,7 +1007,7 @@ export function IngredientLibrary({
                         {getOlfactoryFamilyLabel(f.key, language)}
                       </option>
                     ))}
-                  </select>
+                  </UnifiedSelect>
                   <div className="col-span-2 flex items-center gap-1">
                     <input
                       type="number"
@@ -1103,7 +1169,7 @@ export function IngredientLibrary({
           />
         </div>
 
-        <select
+        <UnifiedSelect
           value={tierFilter}
           onChange={(e) => setTierFilter(e.target.value as 'all' | NoteTier)}
           className="rounded-lg border border-[#E1DFDD] bg-white px-2.5 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
@@ -1122,9 +1188,9 @@ export function IngredientLibrary({
               {getNoteTierShort(t, language)}
             </option>
           ))}
-        </select>
+        </UnifiedSelect>
 
-        <select
+        <UnifiedSelect
           value={familyFilter}
           onChange={(e) => setFamilyFilter(e.target.value as 'all' | OlfactoryFamilyKey)}
           className="rounded-lg border border-[#E1DFDD] bg-white px-2.5 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
@@ -1143,9 +1209,9 @@ export function IngredientLibrary({
               {getOlfactoryFamilyLabel(f.key, language)}
             </option>
           ))}
-        </select>
+        </UnifiedSelect>
 
-        <select
+        <UnifiedSelect
           value={impactFilter}
           onChange={(e) => setImpactFilter(e.target.value as LibraryImpactFilter)}
           className="rounded-lg border border-[#E1DFDD] bg-white px-2.5 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
@@ -1195,9 +1261,9 @@ export function IngredientLibrary({
               de: 'Fixateure (≥ 168 Std.)',
             })}
           </option>
-        </select>
+        </UnifiedSelect>
 
-        <select
+        <UnifiedSelect
           value={ratingFilter}
           onChange={(e) => setRatingFilter(e.target.value as LibraryRatingFilter)}
           className="rounded-lg border border-[#E1DFDD] bg-white px-2.5 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
@@ -1229,9 +1295,9 @@ export function IngredientLibrary({
               de: 'Für Ideen ≥ 8',
             })}
           </option>
-        </select>
+        </UnifiedSelect>
 
-        <select
+        <UnifiedSelect
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as LibrarySortBy)}
           className="rounded-lg border border-[#E1DFDD] bg-white px-2.5 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
@@ -1290,43 +1356,43 @@ export function IngredientLibrary({
               de: 'Name A–Z',
             })}
           </option>
-        </select>
+        </UnifiedSelect>
       </div>
 
-      {/* Master-Detail Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Left List */}
-        <div className="lg:col-span-5 space-y-2.5">
-          {filteredLibrary.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[#D2D0CE] bg-white p-8 text-center space-y-2">
-              <p className="text-sm font-medium text-[#181917]">
+      {/* Full-Width Ingredients Directory */}
+      <div className="space-y-3">
+        {filteredLibrary.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-[#D2D0CE] bg-white p-10 text-center space-y-2">
+            <BookOpen className="h-7 w-7 mx-auto text-[#8A8886]" />
+            <p className="text-sm font-medium text-[#181917]">
+              {tr(language, {
+                ru: 'Ничего не найдено по фильтрам',
+                en: 'No matching materials',
+                it: 'Nessun ingrediente trovato',
+                es: 'Sin materiales coincidentes',
+                de: 'Keine passenden Rohstoffe',
+              })}
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[#605E5C]">
+              <span>
                 {tr(language, {
-                  ru: 'Ничего не найдено по фильтрам',
-                  en: 'No matching materials',
-                  it: 'Nessun ingrediente trovato',
-                  es: 'Sin materiales coincidentes',
-                  de: 'Keine passenden Rohstoffe',
+                  ru: `Найдено: ${filteredLibrary.length} (показано ${visibleLibrary.length}) · Нажмите на ингредиент для полного паспорта`,
+                  en: `Found: ${filteredLibrary.length} (showing ${visibleLibrary.length}) · Click any material to open full passport`,
+                  it: `Trovati: ${filteredLibrary.length} (mostrati ${visibleLibrary.length}) · Clicca per il passaporto completo`,
+                  es: `Encontrados: ${filteredLibrary.length} (mostrando ${visibleLibrary.length}) · Pulsa para ver la ficha completa`,
+                  de: `Gefunden: ${filteredLibrary.length} (angezeigt ${visibleLibrary.length}) · Zum Öffnen anklicken`,
                 })}
-              </p>
+              </span>
+              <span className="font-mono text-[11px] text-[#797775]">
+                Fraterworks · IFF · Symrise · Givaudan
+              </span>
             </div>
-          ) : (
-            <>
-              <div className="flex items-center justify-between px-1 text-xs text-[#605E5C]">
-                <span>
-                  {tr(language, {
-                    ru: `Найдено: ${filteredLibrary.length} (показано ${visibleLibrary.length})`,
-                    en: `Found: ${filteredLibrary.length} (showing ${visibleLibrary.length})`,
-                    it: `Trovati: ${filteredLibrary.length} (mostrati ${visibleLibrary.length})`,
-                    es: `Encontrados: ${filteredLibrary.length} (mostrando ${visibleLibrary.length})`,
-                    de: `Gefunden: ${filteredLibrary.length} (angezeigt ${visibleLibrary.length})`,
-                  })}
-                </span>
-                <span className="font-mono text-[11px] text-[#797775]">
-                  Fraterworks · IFF · Symrise · Givaudan
-                </span>
-              </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
               {visibleLibrary.map((item) => {
-                const active = selectedItem?.id === item.id;
                 const passport = passportById.get(item.id) || getMaterialScentPassport(item);
 
                 return (
@@ -1337,71 +1403,70 @@ export function IngredientLibrary({
                       setSelectedId(item.id);
                       if (formMode === 'edit') setFormMode('closed');
                     }}
-                    className={`w-full rounded-xl border p-4 text-left transition-colors ${
-                      active
-                        ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)]/50'
-                        : 'border-[#E1DFDD] bg-white hover:border-[#8A8886]'
-                    }`}
+                    className="group w-full rounded-xl border border-[#E1DFDD] bg-white p-4 text-left transition-colors hover:border-[var(--theme-accent)] hover:bg-[#FAF9F8]/60 flex flex-col justify-between"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="text-sm font-semibold text-[#181917] truncate">
-                          {item.name}
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="text-sm font-semibold text-[#181917] group-hover:text-[var(--theme-accent)] transition-colors truncate">
+                            {item.name}
+                          </div>
+                          <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#605E5C]">
+                            <span>{getNoteTierShort(item.tier, language)}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{getOlfactoryFamilyLabel(item.family, language)}</span>
+                            {(item.inciOrCas || passport.inciOrCas) && (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span className="font-mono">
+                                  {item.inciOrCas || passport.inciOrCas}
+                                </span>
+                              </>
+                            )}
+                          </div>
                         </div>
-                        <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#605E5C]">
-                          <span>{getNoteTierShort(item.tier, language)}</span>
-                          <span aria-hidden="true">·</span>
-                          <span>{getOlfactoryFamilyLabel(item.family, language)}</span>
-                          {(item.inciOrCas || passport.inciOrCas) && (
-                            <>
-                              <span aria-hidden="true">·</span>
-                              <span className="font-mono">
-                                {item.inciOrCas || passport.inciOrCas}
-                              </span>
-                            </>
-                          )}
-                        </div>
+                        <span className="font-mono text-[11px] font-semibold tabular-nums text-[#323130] shrink-0">
+                          {tr(language, { ru: 'Импакт', en: 'Impact', it: 'Impatto', es: 'Impacto', de: 'Impact' })}{' '}
+                          {passport.odorImpact}
+                        </span>
                       </div>
-                      <span className="rounded bg-[#FAF9F8] border border-[#E1DFDD] px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[#181917] shrink-0">
-                        {tr(language, { ru: 'Импакт', en: 'Impact', it: 'Impatto', es: 'Impacto', de: 'Impact' })} {passport.odorImpact}
-                      </span>
-                    </div>
 
-                    {/* Fraterworks Scent Breakdown Mini Bar */}
-                    <div className="mt-2.5 space-y-1">
-                      <div className="flex h-2 w-full overflow-hidden rounded-full bg-[#EAEAE6]">
-                        {passport.scentBreakdown.map((facet, fIdx) => (
-                          <div
-                            key={`${item.id}-f-${fIdx}`}
-                            style={{
-                              width: `${facet.percent}%`,
-                              backgroundColor: FAMILY_HEX_MAP[facet.family],
-                            }}
-                            title={`${getLocalizedFacetName(facet.facet, language)}: ${facet.percent}%`}
-                            className="h-full"
-                          />
-                        ))}
-                      </div>
-                      <div className="flex flex-wrap items-center gap-x-2 text-[11px] text-[#575955] truncate">
-                        {passport.scentBreakdown.slice(0, 3).map((b, idx) => (
-                          <span key={idx} className="inline-flex items-center gap-1">
-                            <span
-                              className="h-1.5 w-1.5 rounded-full"
-                              style={{ backgroundColor: FAMILY_HEX_MAP[b.family] }}
+                      {/* Fraterworks Scent Breakdown Mini Bar */}
+                      <div className="mt-2.5 space-y-1">
+                        <div className="flex h-2 w-full overflow-hidden rounded-full bg-[#EAEAE6]">
+                          {passport.scentBreakdown.map((facet, fIdx) => (
+                            <div
+                              key={`${item.id}-f-${fIdx}`}
+                              style={{
+                                width: `${facet.percent}%`,
+                                backgroundColor: FAMILY_HEX_MAP[facet.family],
+                              }}
+                              title={`${getLocalizedFacetName(facet.facet, language)}: ${facet.percent}%`}
+                              className="h-full"
                             />
-                            <span>
-                              {getLocalizedFacetName(b.facet, language)} <strong>{b.percent}%</strong>
+                          ))}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-x-2 text-[11px] text-[#575955] truncate">
+                          {passport.scentBreakdown.slice(0, 3).map((b, idx) => (
+                            <span key={idx} className="inline-flex items-center gap-1">
+                              <span
+                                className="h-1.5 w-1.5 rounded-full"
+                                style={{ backgroundColor: FAMILY_HEX_MAP[b.family] }}
+                              />
+                              <span>
+                                {getLocalizedFacetName(b.facet, language)} <strong>{b.percent}%</strong>
+                              </span>
                             </span>
-                          </span>
-                        ))}
+                          ))}
+                        </div>
                       </div>
-                    </div>
 
-                    {item.scentDescription && (
-                      <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#575955]">
-                        {item.scentDescription}
-                      </p>
-                    )}
+                      {item.scentDescription && (
+                        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#575955]">
+                          {item.scentDescription}
+                        </p>
+                      )}
+                    </div>
 
                     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[#EDEBE9] pt-2.5 text-xs">
                       <div className="flex items-center gap-1.5">
@@ -1426,118 +1491,182 @@ export function IngredientLibrary({
                   </button>
                 );
               })}
+            </div>
 
-              {visibleLibrary.length < filteredLibrary.length && (
-                <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setVisibleCount((prev) => prev + 60)}
-                    className="rounded-lg border border-[#D2D0CE] bg-white px-4 py-2 text-xs font-medium text-[#181917] hover:bg-[#F3F2F1]"
-                  >
-                    {tr(language, {
-                      ru: `Показать ещё 60 (осталось ${filteredLibrary.length - visibleLibrary.length})`,
-                      en: `Show 60 more (${filteredLibrary.length - visibleLibrary.length} left)`,
-                      it: `Mostra altri 60 (${filteredLibrary.length - visibleLibrary.length} rimanenti)`,
-                      es: `Mostrar 60 más (${filteredLibrary.length - visibleLibrary.length} restantes)`,
-                      de: `60 weitere anzeigen (${filteredLibrary.length - visibleLibrary.length} übrig)`,
-                    })}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setVisibleCount(filteredLibrary.length)}
-                    className="rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] px-3.5 py-2 text-xs text-[#605E5C] hover:bg-white hover:text-[#181917]"
-                  >
-                    {tr(language, {
-                      ru: 'Показать все',
-                      en: 'Show all',
-                      it: 'Mostra tutti',
-                      es: 'Mostrar todos',
-                      de: 'Alle anzeigen',
-                    })}
-                  </button>
+            {visibleLibrary.length < filteredLibrary.length && (
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((prev) => prev + 60)}
+                  className="rounded-lg border border-[#D2D0CE] bg-white px-4 py-2 text-xs font-medium text-[#181917] hover:bg-[#F3F2F1]"
+                >
+                  {tr(language, {
+                    ru: `Показать ещё 60 (осталось ${filteredLibrary.length - visibleLibrary.length})`,
+                    en: `Show 60 more (${filteredLibrary.length - visibleLibrary.length} left)`,
+                    it: `Mostra altri 60 (${filteredLibrary.length - visibleLibrary.length} rimanenti)`,
+                    es: `Mostrar 60 más (${filteredLibrary.length - visibleLibrary.length} restantes)`,
+                    de: `60 weitere anzeigen (${filteredLibrary.length - visibleLibrary.length} übrig)`,
+                  })}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount(filteredLibrary.length)}
+                  className="rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] px-3.5 py-2 text-xs text-[#605E5C] hover:bg-white hover:text-[#181917]"
+                >
+                  {tr(language, {
+                    ru: 'Показать все',
+                    en: 'Show all',
+                    it: 'Mostra tutti',
+                    es: 'Mostrar todos',
+                    de: 'Alle anzeigen',
+                  })}
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      {/* Full-Screen Ingredient Passport Overlay (opens only on click) */}
+      {selectedItem && selectedPassport && formMode !== 'edit' && (
+        <div
+          className="fixed inset-0 z-[60] flex flex-col bg-[#FAF9F8]"
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedItem.name}
+        >
+          {/* Sticky Top Navigation Bar */}
+          <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[#E1DFDD] bg-white px-4 sm:px-8 py-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => setSelectedId(null)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D2D0CE] bg-[#FAF9F8] px-3 py-1.5 text-xs font-medium text-[#181917] hover:bg-white whitespace-nowrap shrink-0"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>
+                  {tr(language, {
+                    ru: 'Назад к библиотеке',
+                    en: 'Back to Library',
+                    it: 'Torna alla Libreria',
+                    es: 'Volver a la Biblioteca',
+                    de: 'Zurück zur Bibliothek',
+                  })}
+                </span>
+              </button>
+              <div className="min-w-0 hidden sm:block">
+                <div className="truncate text-sm font-semibold text-[#181917]">
+                  {selectedItem.name}
                 </div>
+                <div className="truncate text-[11px] text-[#605E5C]">
+                  {getNoteTierShort(selectedItem.tier, language)} ·{' '}
+                  {getOlfactoryFamilyLabel(selectedItem.family, language)}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              {!studioNamesLower.has(selectedItem.name.trim().toLowerCase()) && (
+                <button
+                  type="button"
+                  onClick={() => onAddToStudioWishlist(selectedItem)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#D2D0CE] bg-[#FAF9F8] px-2.5 py-1.5 text-xs font-medium text-[#181917] hover:bg-white whitespace-nowrap shrink-0"
+                >
+                  <ShoppingBag className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
+                  <span>
+                    {tr(language, {
+                      ru: 'В список покупок',
+                      en: 'To Wishlist',
+                      it: 'Da acquistare',
+                      es: 'A la lista',
+                      de: 'Wunschliste',
+                    })}
+                  </span>
+                </button>
               )}
-            </>
-          )}
-        </div>
+              <button
+                type="button"
+                onClick={() => openEditForm(selectedItem)}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#D2D0CE] bg-white px-2.5 py-1.5 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1] whitespace-nowrap shrink-0"
+              >
+                <Pencil className="h-3.5 w-3.5" />
+                <span>
+                  {tr(language, {
+                    ru: 'Изменить',
+                    en: 'Edit',
+                    it: 'Modifica',
+                    es: 'Editar',
+                    de: 'Bearbeiten',
+                  })}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onDeleteLibraryItem(selectedItem.id);
+                  setSelectedId(null);
+                }}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1.5 text-xs font-medium text-[#B91C1C] hover:bg-[#FEE2E2] shrink-0"
+                title={tr(language, {
+                  ru: 'Удалить из библиотеки',
+                  en: 'Delete from library',
+                  it: 'Elimina',
+                  es: 'Eliminar',
+                  de: 'Löschen',
+                })}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedId(null)}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E1DFDD] bg-white text-[#605E5C] hover:bg-[#F3F2F1] hover:text-[#181917] shrink-0"
+                aria-label={tr(language, {
+                  ru: 'Закрыть',
+                  en: 'Close',
+                  it: 'Chiudi',
+                  es: 'Cerrar',
+                  de: 'Schließen',
+                })}
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
 
-        {/* Right Detail & Fraterworks Passport Inspector */}
-        <div className="lg:col-span-7 lg:sticky lg:top-4 lg:self-start">
-          {selectedItem && selectedPassport ? (
-            <div className="rounded-xl border border-[#E1DFDD] bg-white p-6 space-y-5">
+          {/* Scrollable Full-Screen Passport Body */}
+          <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-6">
+            <div className="mx-auto max-w-5xl rounded-xl border border-[#E1DFDD] bg-white p-6 space-y-6">
               {/* Item Header */}
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between border-b border-[#EDEBE9] pb-4">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#605E5C]">
-                    <span className="font-medium text-[var(--theme-accent)]">
-                      {getNoteTierShort(selectedItem.tier, language)}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span>{getOlfactoryFamilyLabel(selectedItem.family, language)}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{getIngredientOriginLabel(selectedItem.origin, language)}</span>
-                    {(selectedItem.inciOrCas || selectedPassport.inciOrCas) && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span className="font-mono">
-                          CAS {selectedItem.inciOrCas || selectedPassport.inciOrCas}
-                        </span>
-                      </>
-                    )}
-                  </div>
-                  <h2 className="mt-1 text-xl font-bold text-[#181917]">
-                    {selectedItem.name}
-                  </h2>
-                  {selectedPassport.synonyms.length > 0 && (
-                    <p className="mt-0.5 text-xs text-[#797775]">
-                      {selectedPassport.synonyms.join(' · ')}
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                  {!studioNamesLower.has(selectedItem.name.trim().toLowerCase()) && (
-                    <button
-                      type="button"
-                      onClick={() => onAddToStudioWishlist(selectedItem)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#D2D0CE] bg-[#FAF9F8] px-2.5 py-1.5 text-xs font-medium text-[#181917] hover:bg-white"
-                    >
-                      <ShoppingBag className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
-                      <span>
-                        {tr(language, {
-                          ru: 'В список покупок',
-                          en: 'To Wishlist',
-                          it: 'Da acquistare',
-                          es: 'A la lista',
-                          de: 'Wunschliste',
-                        })}
+              <div className="border-b border-[#EDEBE9] pb-4">
+                <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#605E5C]">
+                  <span className="font-medium text-[var(--theme-accent)]">
+                    {getNoteTierShort(selectedItem.tier, language)}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>{getOlfactoryFamilyLabel(selectedItem.family, language)}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{getIngredientOriginLabel(selectedItem.origin, language)}</span>
+                  {(selectedItem.inciOrCas || selectedPassport.inciOrCas) && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono">
+                        {(() => {
+                          const rawCas = (selectedItem.inciOrCas || selectedPassport.inciOrCas || '').trim();
+                          return /^cas\b/i.test(rawCas) ? rawCas : `CAS ${rawCas}`;
+                        })()}
                       </span>
-                    </button>
+                    </>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => openEditForm(selectedItem)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#D2D0CE] bg-white px-2.5 py-1.5 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1]"
-                  >
-                    <Pencil className="h-3.5 w-3.5" />
-                    <span>
-                      {tr(language, {
-                        ru: 'Изменить',
-                        en: 'Edit',
-                        it: 'Modifica',
-                        es: 'Editar',
-                        de: 'Bearbeiten',
-                      })}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onDeleteLibraryItem(selectedItem.id)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1.5 text-xs font-medium text-[#B91C1C] hover:bg-[#FEE2E2]"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
                 </div>
+                <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold text-[#181917]">
+                  {selectedItem.name}
+                </h2>
+                {selectedPassport.synonyms.length > 0 && (
+                  <p className="mt-1 text-xs text-[#797775]">
+                    {selectedPassport.synonyms.join(' · ')}
+                  </p>
+                )}
               </div>
 
               {/* FRATERWORKS SCENT PASSPORT: Scent Breakdown + Odor Impact + Volatility */}
@@ -1701,7 +1830,7 @@ export function IngredientLibrary({
                         de: 'Zur Formel:',
                       })}
                     </span>
-                    <select
+                    <UnifiedSelect
                       value={targetProjectId}
                       onChange={(e) => setTargetProjectId(e.target.value)}
                       className="min-w-[160px] flex-1 rounded-lg border border-[#D2D0CE] bg-white px-2.5 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
@@ -1711,11 +1840,11 @@ export function IngredientLibrary({
                           {p.code} · {p.title}
                         </option>
                       ))}
-                    </select>
+                    </UnifiedSelect>
                     <input
                       type="number"
                       min={0.01}
-                      step="0.05"
+                      step="any"
                       value={addWeight}
                       onChange={(e) => setAddWeight(e.target.value)}
                       className="w-20 rounded-lg border border-[#D2D0CE] bg-white px-2 py-1.5 text-right font-mono text-xs tabular-nums text-[#181917]"
@@ -2072,23 +2201,226 @@ export function IngredientLibrary({
                   </div>
                 )}
               </div>
-            </div>
-          ) : (
-            <div className="rounded-xl border border-dashed border-[#D2D0CE] bg-white p-10 text-center space-y-3">
-              <BookOpen className="h-8 w-8 mx-auto text-[#8A8886]" />
-              <div className="text-sm font-semibold text-[#181917]">
-                {tr(language, {
-                  ru: 'Выберите или добавьте вещество',
-                  en: 'Select or add a material',
-                  it: 'Seleziona o aggiungi un ingrediente',
-                  es: 'Selecciona o añade un ingrediente',
-                  de: 'Rohstoff auswählen oder hinzufügen',
-                })}
+
+              {/* Formulas With Highest Share of This Material */}
+              <div className="border-t border-[#EDEBE9] pt-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <FlaskConical className="h-4 w-4 text-[var(--theme-accent)]" />
+                    <h3 className="text-base font-semibold text-[#181917]">
+                      {tr(language, {
+                        ru: 'Формулы, где используется больше всего',
+                        en: 'Formulas With Highest Dosage',
+                        it: 'Formule con dosaggio più alto',
+                        es: 'Fórmulas con mayor proporción',
+                        de: 'Formeln mit höchster Dosierung',
+                      })}
+                    </h3>
+                    {(topStarterFormulaHits.length > 0 || topProjectFormulaHits.length > 0) && (
+                      <span className="font-mono text-xs tabular-nums text-[#605E5C]">
+                        ({topProjectFormulaHits.length + topStarterFormulaHits.length})
+                      </span>
+                    )}
+                  </div>
+                  {topStarterFormulaHits.length > 0 && (
+                    <span className="text-[11px] text-[#605E5C]">
+                      {tr(language, {
+                        ru: 'Отсортировано по % в концентрате',
+                        en: 'Sorted by % in concentrate',
+                        it: 'Ordinate per % nel concentrato',
+                        es: 'Ordenadas por % en concentrado',
+                        de: 'Sortiert nach % im Konzentrat',
+                      })}
+                    </span>
+                  )}
+                </div>
+
+                {topProjectFormulaHits.length > 0 && (
+                  <div className="space-y-1.5">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#605E5C]">
+                      {tr(language, {
+                        ru: 'Ваши проекты',
+                        en: 'Your Projects',
+                        it: 'I tuoi progetti',
+                        es: 'Tus proyectos',
+                        de: 'Eigene Projekte',
+                      })}
+                    </div>
+                    <div className="grid grid-cols-1 gap-1.5">
+                      {topProjectFormulaHits.map((hit) => (
+                        <button
+                          key={hit.project.id}
+                          type="button"
+                          onClick={() => onOpenProjectFormula?.(hit.project.id)}
+                          disabled={!onOpenProjectFormula}
+                          className="group flex items-center justify-between gap-3 rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] px-3 py-2 text-left transition-colors hover:border-[var(--theme-accent)] hover:bg-white disabled:cursor-default"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className="rounded border border-[#D2D0CE] bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#323130]">
+                                {hit.project.code}
+                              </span>
+                              <span className="truncate text-xs font-semibold text-[#181917] group-hover:text-[var(--theme-accent)]">
+                                {hit.project.title}
+                              </span>
+                            </div>
+                            <div className="mt-0.5 text-[11px] text-[#605E5C] truncate">
+                              {hit.matchedComponentName} · {hit.weightGrams} {gUnit}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span
+                              className={`rounded px-1.5 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums ${
+                                hit.rankInFormula === 1
+                                  ? 'bg-[#FEF3C7] text-[#92400E]'
+                                  : 'bg-[#EDEBE9] text-[#4B4E49]'
+                              }`}
+                            >
+                              №{hit.rankInFormula}/{hit.totalComponents}
+                            </span>
+                            <span className="font-mono text-xs font-bold tabular-nums text-[var(--theme-accent)]">
+                              {formatPercent(hit.sharePercent)}
+                            </span>
+                            {onOpenProjectFormula && (
+                              <ArrowUpRight className="h-3.5 w-3.5 text-[#797775] group-hover:text-[var(--theme-accent)]" />
+                            )}
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {topStarterFormulaHits.length === 0 && topProjectFormulaHits.length === 0 ? (
+                  <p className="rounded-lg border border-dashed border-[#E1DFDD] bg-[#FAF9F8] px-3.5 py-3 text-xs text-[#605E5C]">
+                    {tr(language, {
+                      ru: 'Этот материал пока не встречается в готовых формулах и скетчах каталога.',
+                      en: 'This material has not been matched in starter formulas or sketches yet.',
+                      it: 'Questo materiale non compare ancora nelle formule pronte.',
+                      es: 'Este material aún no aparece en las fórmulas listas.',
+                      de: 'Dieser Rohstoff kommt in den hinterlegten Formeln noch nicht vor.',
+                    })}
+                  </p>
+                ) : (
+                  topStarterFormulaHits.length > 0 && (
+                    <div className="space-y-2">
+                      <div className="grid grid-cols-1 gap-1.5">
+                        {topStarterFormulaHits.slice(0, formulasVisibleLimit).map((hit) => {
+                          const { formula } = hit;
+                          const isTopLead = hit.rankInFormula === 1;
+                          return (
+                            <button
+                              key={formula.id}
+                              type="button"
+                              onClick={() => onOpenStarterFormula?.(formula.id)}
+                              disabled={!onOpenStarterFormula}
+                              className="group flex items-center justify-between gap-3 rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] px-3 py-2 text-left transition-colors hover:border-[var(--theme-accent)] hover:bg-white disabled:cursor-default"
+                            >
+                              <div className="min-w-0 flex-1">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span className="truncate text-xs font-semibold text-[#181917] group-hover:text-[var(--theme-accent)]">
+                                    {formula.title[language]}
+                                  </span>
+                                </div>
+                                <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-[#605E5C]">
+                                  <span className="font-medium text-[#323130]">
+                                    {getFormulaSourceLabel(formula.source, language)}
+                                  </span>
+                                  <span aria-hidden="true">·</span>
+                                  <span>
+                                    {formula.kind === 'accord'
+                                      ? tr(language, {
+                                          ru: formula.source === 'ParfClub' ? 'Скетч' : 'Аккорд',
+                                          en: formula.source === 'ParfClub' ? 'Sketch' : 'Accord',
+                                          it: 'Accordo',
+                                          es: 'Acorde',
+                                          de: 'Akkord',
+                                        })
+                                      : tr(language, {
+                                          ru: 'Композиция',
+                                          en: 'Perfume',
+                                          it: 'Profumo',
+                                          es: 'Perfume',
+                                          de: 'Parfüm',
+                                        })}
+                                  </span>
+                                  {hit.matchedComponentName.toLowerCase() !==
+                                    selectedItem.name.toLowerCase() && (
+                                    <>
+                                      <span aria-hidden="true">·</span>
+                                      <span className="truncate max-w-[220px]">
+                                        {hit.matchedComponentName}
+                                      </span>
+                                    </>
+                                  )}
+                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-2 shrink-0">
+                                <span
+                                  className={`rounded px-1.5 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums ${
+                                    isTopLead
+                                      ? 'bg-[#FEF3C7] text-[#92400E]'
+                                      : 'bg-[#EDEBE9] text-[#4B4E49]'
+                                  }`}
+                                  title={tr(language, {
+                                    ru: `Позиция по доле в формуле (${hit.rankInFormula} из ${hit.totalComponents})`,
+                                    en: `Dosage rank in formula (${hit.rankInFormula} of ${hit.totalComponents})`,
+                                    it: `Posizione per dosaggio (${hit.rankInFormula}/${hit.totalComponents})`,
+                                    es: `Posición por dosis (${hit.rankInFormula}/${hit.totalComponents})`,
+                                    de: `Dosierungsrang (${hit.rankInFormula}/${hit.totalComponents})`,
+                                  })}
+                                >
+                                  №{hit.rankInFormula}/{hit.totalComponents}
+                                </span>
+                                <span className="min-w-[50px] text-right font-mono text-xs font-bold tabular-nums text-[var(--theme-accent)]">
+                                  {formatPercent(hit.sharePercent)}
+                                </span>
+                                {onOpenStarterFormula && (
+                                  <ArrowUpRight className="h-3.5 w-3.5 text-[#797775] group-hover:text-[var(--theme-accent)]" />
+                                )}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {topStarterFormulaHits.length > formulasVisibleLimit && (
+                        <div className="flex items-center gap-2 pt-0.5">
+                          <button
+                            type="button"
+                            onClick={() => setFormulasVisibleLimit((prev) => prev + 12)}
+                            className="rounded-lg border border-[#D2D0CE] bg-white px-3 py-1 text-xs font-medium text-[#181917] hover:bg-[#F3F2F1]"
+                          >
+                            {tr(language, {
+                              ru: `Показать ещё (${Math.min(12, topStarterFormulaHits.length - formulasVisibleLimit)})`,
+                              en: `Show ${Math.min(12, topStarterFormulaHits.length - formulasVisibleLimit)} more`,
+                              it: `Mostra altri ${Math.min(12, topStarterFormulaHits.length - formulasVisibleLimit)}`,
+                              es: `Mostrar ${Math.min(12, topStarterFormulaHits.length - formulasVisibleLimit)} más`,
+                              de: `${Math.min(12, topStarterFormulaHits.length - formulasVisibleLimit)} weitere zeigen`,
+                            })}
+                          </button>
+                          {formulasVisibleLimit < Math.min(30, topStarterFormulaHits.length) && (
+                            <span className="text-[11px] text-[#797775]">
+                              {tr(language, {
+                                ru: `Всего найдено: ${topStarterFormulaHits.length}`,
+                                en: `Total matches: ${topStarterFormulaHits.length}`,
+                                it: `Totale: ${topStarterFormulaHits.length}`,
+                                es: `Total: ${topStarterFormulaHits.length}`,
+                                de: `Gesamt: ${topStarterFormulaHits.length}`,
+                              })}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )
+                )}
               </div>
             </div>
-          )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

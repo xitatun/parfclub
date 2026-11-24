@@ -20,8 +20,13 @@ import type {
   Ingredient,
   PerfumeProject,
 } from '../types/perfume';
-import { formatCurrencyDecimal, formatPercent } from '../utils/calculations';
+import {
+  formatCurrencyDecimal,
+  formatPercent,
+  getIngredientCostPerGram,
+} from '../utils/calculations';
 import { generateId, todayIsoDate } from '../utils/storage';
+import { UnifiedSelect } from './UnifiedSelect';
 
 type CalcMode = 'target_total' | 'from_source';
 type TargetUnit = 'g' | 'ml';
@@ -186,7 +191,7 @@ export function IngredientDilutionCalculator({
     } else {
       setTargetConc(Number((c1 / 10).toFixed(3)));
     }
-    const unitPrice = ing.quantityGrams > 0 ? ing.priceTotal / ing.quantityGrams : 0;
+    const unitPrice = getIngredientCostPerGram(ing);
     setSourceCostPerGram(Number(unitPrice.toFixed(2)));
   };
 
@@ -562,7 +567,7 @@ export function IngredientDilutionCalculator({
                       de: 'Aus Rohstoffdatenbank wählen (optional)',
                     })}
                   </label>
-                  <select
+                  <UnifiedSelect
                     id="ing-dil-select"
                     value={selectedIngredientId}
                     onChange={(e) => handleSelectIngredient(e.target.value)}
@@ -584,7 +589,7 @@ export function IngredientDilutionCalculator({
                         {getOlfactoryFamilyShort(ing.family, language)})
                       </option>
                     ))}
-                  </select>
+                  </UnifiedSelect>
                 </div>
 
                 <div>
@@ -873,7 +878,7 @@ export function IngredientDilutionCalculator({
                       de: 'Lösungsmittel',
                     })}
                   </label>
-                  <select
+                  <UnifiedSelect
                     id="ing-dil-solvent"
                     value={solventKey}
                     onChange={(e) => handleSelectSolvent(e.target.value as SolventKey)}
@@ -884,7 +889,7 @@ export function IngredientDilutionCalculator({
                         {opt.labels[language]} ({opt.density} {gUnit}/{mlUnit})
                       </option>
                     ))}
-                  </select>
+                  </UnifiedSelect>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
@@ -1005,27 +1010,27 @@ export function IngredientDilutionCalculator({
           </div>
 
           {/* Right 5 Cols: Calculation Result Card */}
-          <div className="lg:col-span-5 rounded-xl border border-[#D2D0CE] bg-[#FAFBF9] p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#E4E4E0] pb-3">
-              <div>
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6D68]">
+          <div className="lg:col-span-5 rounded-xl border border-[#E4E4E0] bg-white p-5 space-y-4">
+            <div className="flex items-start justify-between gap-3 border-b border-[#EAEAE6] pb-3.5">
+              <div className="min-w-0">
+                <div className="text-xs font-medium text-[#575955] truncate">
                   {resolvedBaseName}
                 </div>
-                <div className="mt-0.5 font-mono text-sm font-bold text-[#181917]">
+                <div className="mt-1 font-mono text-sm font-semibold text-[#181917] tabular-nums">
                   {safeC1}% → {formattedC2}%{' '}
                   <span className="font-normal text-[#6B6D68]">
                     (1 : {result.solventParts.toFixed(result.solventParts >= 10 ? 0 : 1)})
                   </span>
                 </div>
               </div>
-              <span className="rounded-lg bg-[var(--theme-accent-soft)] px-2.5 py-1 font-mono text-xs font-bold text-[var(--theme-accent)]">
+              <span className="shrink-0 font-mono text-xs font-semibold text-[var(--theme-accent)] tabular-nums pt-0.5">
                 ×{result.dilutionFactor.toFixed(result.dilutionFactor >= 10 ? 0 : 1)}
               </span>
             </div>
 
-            {/* Two Primary Output Numbers */}
-            <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-lg border border-[#E4E4E0] bg-white p-3">
+            {/* Two Primary Output Numbers (flat hairline split, no nested boxes) */}
+            <div className="grid grid-cols-2 divide-x divide-[#EAEAE6] border-b border-[#EAEAE6] pb-4">
+              <div className="pr-3">
                 <div className="text-[11px] font-medium text-[#6B6D68]">
                   {safeC1 === 100
                     ? tr(language, {
@@ -1043,7 +1048,7 @@ export function IngredientDilutionCalculator({
                         de: `Substanz (${safeC1}%)`,
                       })}
                 </div>
-                <div className="mt-1 font-mono text-2xl font-bold text-[var(--theme-accent)] tabular-nums">
+                <div className="mt-1.5 font-mono text-2xl font-bold tracking-tight text-[var(--theme-accent)] tabular-nums">
                   {result.sourceMass.toFixed(2)} {gUnit}
                 </div>
                 <div className="mt-0.5 font-mono text-[11px] text-[#6B6D68] tabular-nums">
@@ -1051,11 +1056,11 @@ export function IngredientDilutionCalculator({
                 </div>
               </div>
 
-              <div className="rounded-lg border border-[#E4E4E0] bg-white p-3">
-                <div className="text-[11px] font-medium text-[#6B6D68]">
+              <div className="pl-4">
+                <div className="text-[11px] font-medium text-[#6B6D68] truncate">
                   {activeSolvent.labels[language]}
                 </div>
-                <div className="mt-1 font-mono text-2xl font-bold text-[#181917] tabular-nums">
+                <div className="mt-1.5 font-mono text-2xl font-bold tracking-tight text-[#181917] tabular-nums">
                   {result.solventMass.toFixed(2)} {gUnit}
                 </div>
                 <div className="mt-0.5 font-mono text-[11px] text-[#6B6D68] tabular-nums">
@@ -1064,25 +1069,25 @@ export function IngredientDilutionCalculator({
               </div>
             </div>
 
-            {/* SVG Ratio Bar (no inline CSS styles) */}
+            {/* Unified Horizontal Ratio Progress Bar (matches app-wide progress bars) */}
             <div className="space-y-1.5">
-              <svg
-                viewBox="0 0 100 8"
-                className="h-2.5 w-full rounded-full overflow-hidden block"
-                preserveAspectRatio="none"
+              <div
+                role="progressbar"
+                aria-valuenow={Math.round(result.sourceSharePct)}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                className="h-1.5 w-full overflow-hidden rounded-full bg-[#E4E4E0]"
               >
-                <rect x={0} y={0} width={100} height={8} rx={4} fill="#CBD5E1" />
-                {result.sourceSharePct > 0 && (
-                  <rect
-                    x={0}
-                    y={0}
-                    width={Math.min(100, result.sourceSharePct)}
-                    height={8}
-                    rx={4}
-                    fill="#185ABD"
-                  />
-                )}
-              </svg>
+                <div
+                  className="h-full rounded-full bg-[var(--theme-accent)] transition-all duration-300 ease-out"
+                  style={{
+                    width: `${Math.max(
+                      result.sourceSharePct > 0 ? 3 : 0,
+                      Math.min(100, result.sourceSharePct)
+                    )}%`,
+                  }}
+                />
+              </div>
               <div className="flex items-center justify-between text-[11px] text-[#575955] tabular-nums">
                 <span>
                   {tr(language, {
@@ -1092,7 +1097,9 @@ export function IngredientDilutionCalculator({
                     es: 'Sustancia:',
                     de: 'Substanz:',
                   })}{' '}
-                  {formatPercent(result.sourceSharePct, 1)}
+                  <span className="font-mono font-medium text-[#181917]">
+                    {formatPercent(result.sourceSharePct, 1)}
+                  </span>
                 </span>
                 <span>
                   {tr(language, {
@@ -1102,14 +1109,16 @@ export function IngredientDilutionCalculator({
                     es: 'Disolvente:',
                     de: 'Lösungsmittel:',
                   })}{' '}
-                  {formatPercent(result.solventSharePct, 1)}
+                  <span className="font-mono font-medium text-[#181917]">
+                    {formatPercent(result.solventSharePct, 1)}
+                  </span>
                 </span>
               </div>
             </div>
 
             {/* Breakdown Details */}
             <dl className="divide-y divide-[#EAEAE6] text-xs">
-              <div className="flex items-center justify-between py-2">
+              <div className="flex items-center justify-between gap-2 py-2">
                 <dt className="text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Итоговый вес раствора',
@@ -1119,14 +1128,14 @@ export function IngredientDilutionCalculator({
                     de: 'Gesamtgewicht Lösung',
                   })}
                 </dt>
-                <dd className="font-mono font-semibold text-[#181917] tabular-nums">
+                <dd className="font-mono font-semibold text-[#181917] tabular-nums whitespace-nowrap">
                   {result.totalMass.toFixed(2)} {gUnit}{' '}
                   <span className="font-normal text-[#6B6D68]">
                     (≈ {result.totalMl.toFixed(2)} {mlUnit})
                   </span>
                 </dd>
               </div>
-              <div className="flex items-center justify-between py-2">
+              <div className="flex items-center justify-between gap-2 py-2">
                 <dt className="text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Чистого (100%) вещества внутри',
@@ -1136,11 +1145,11 @@ export function IngredientDilutionCalculator({
                     de: 'Reiner Wirkstoffanteil (100%)',
                   })}
                 </dt>
-                <dd className="font-mono font-semibold text-[#181917] tabular-nums">
+                <dd className="font-mono font-semibold text-[#181917] tabular-nums whitespace-nowrap">
                   {result.pureActiveMass.toFixed(3)} {gUnit}
                 </dd>
               </div>
-              <div className="flex items-center justify-between py-2">
+              <div className="flex items-center justify-between gap-2 py-2">
                 <dt className="text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Себестоимость разведения',
@@ -1150,7 +1159,7 @@ export function IngredientDilutionCalculator({
                     de: 'Ansatzkosten / Gramm',
                   })}
                 </dt>
-                <dd className="font-mono font-semibold text-[#181917] tabular-nums">
+                <dd className="font-mono font-semibold text-[#181917] tabular-nums whitespace-nowrap">
                   {formatCurrencyDecimal(result.batchCost, language, currency)}{' '}
                   <span className="font-normal text-[#6B6D68]">
                     ({formatCurrencyDecimal(result.costPerGram, language, currency)}/{gUnit})
@@ -1160,19 +1169,19 @@ export function IngredientDilutionCalculator({
             </dl>
 
             {/* Actions: Save to Catalog / Add to Project Formula */}
-            <div className="space-y-2 border-t border-[#E4E4E0] pt-3">
+            <div className="space-y-2.5 border-t border-[#EAEAE6] pt-3.5">
               {onSaveDilutedIngredient && (
                 <button
                   type="button"
                   onClick={handleSaveToCatalog}
-                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#D2D0CE] bg-white px-3.5 py-2 text-xs font-medium text-[#181917] hover:bg-[#F3F2F1] transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-[#D2D0CE] bg-white px-3.5 py-2 text-xs font-medium text-[#181917] hover:bg-[#F3F2F1] transition-colors whitespace-nowrap"
                 >
                   {savedFlag === 'catalog' ? (
-                    <Check className="h-3.5 w-3.5 text-[#15803D]" />
+                    <Check className="h-3.5 w-3.5 shrink-0 text-[#15803D]" />
                   ) : (
-                    <FlaskConical className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
+                    <FlaskConical className="h-3.5 w-3.5 shrink-0 text-[var(--theme-accent)]" />
                   )}
-                  <span>
+                  <span className="truncate">
                     {tr(language, {
                       ru: `Сохранить «${formattedC2}%» в базу ингредиентов`,
                       en: `Save "${formattedC2}%" dilution to Ingredients`,
@@ -1185,9 +1194,9 @@ export function IngredientDilutionCalculator({
               )}
 
               {onAddToProjectFormula && projects.length > 0 && (
-                <div className="flex flex-col sm:flex-row gap-2">
+                <div className="space-y-2">
                   {!activeProject && (
-                    <select
+                    <UnifiedSelect
                       value={targetProjectId}
                       onChange={(e) => setTargetProjectId(e.target.value)}
                       aria-label={tr(language, {
@@ -1197,27 +1206,27 @@ export function IngredientDilutionCalculator({
                         es: 'Proyecto de destino',
                         de: 'Zielprojekt',
                       })}
-                      className="sm:w-44 rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-2 text-xs text-[#181917]"
+                      className="w-full rounded-lg border border-[#E4E4E0] bg-[#FAF9F8] px-3 py-2 text-xs text-[#181917]"
                     >
                       {projects.map((p) => (
                         <option key={p.id} value={p.id}>
                           {p.code} · {p.title}
                         </option>
                       ))}
-                    </select>
+                    </UnifiedSelect>
                   )}
                   <button
                     type="button"
                     onClick={handleAddDilutionToFormula}
                     disabled={!resolvedProject}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--theme-accent)] px-3.5 py-2 text-xs font-medium text-white hover:bg-[var(--theme-accent-hover)] disabled:opacity-45 transition-colors"
+                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--theme-accent)] px-3.5 py-2.5 text-xs font-medium text-white hover:bg-[var(--theme-accent-hover)] disabled:opacity-45 transition-colors whitespace-nowrap"
                   >
                     {savedFlag === 'formula' ? (
-                      <Check className="h-3.5 w-3.5" />
+                      <Check className="h-3.5 w-3.5 shrink-0" />
                     ) : (
-                      <Plus className="h-3.5 w-3.5" />
+                      <Plus className="h-3.5 w-3.5 shrink-0" />
                     )}
-                    <span>
+                    <span className="truncate">
                       {resolvedProject
                         ? tr(language, {
                             ru: `Добавить в формулу (${resolvedProject.code})`,

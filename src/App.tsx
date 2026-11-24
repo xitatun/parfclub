@@ -1,4 +1,4 @@
-import { History, Layers, Minus, Plus, Redo2, Undo2, X } from 'lucide-react';
+import { History, Layers, LayoutGrid, Minus, Plus, Redo2, Table2, Undo2, X } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BudgetEstimate } from './components/BudgetEstimate';
 import { ConfirmModal } from './components/ConfirmModal';
@@ -27,6 +27,11 @@ const PdfDocumentSheets = lazy(() =>
 const PdfProjectPagesModal = lazy(() =>
   import('./components/PdfProjectPagesModal').then((m) => ({ default: m.PdfProjectPagesModal }))
 );
+const FormulaJpgExportModal = lazy(() =>
+  import('./components/FormulaJpgExportModal').then((m) => ({
+    default: m.FormulaJpgExportModal,
+  }))
+);
 import {
   DEFAULT_APP_SETTINGS,
   DEFAULT_BOTTLE_VOLUMES_ML,
@@ -35,7 +40,7 @@ import {
   DEFAULT_VIEW_SETTINGS,
   EMPTY_PROFILE,
 } from './data/constants';
-import { tr, UI_TEXT } from './data/i18n';
+import { detectSystemLanguage, tr, UI_TEXT } from './data/i18n';
 import { resolveIfraStandard } from './data/ifraStandards';
 import {
   buildScaledFormulaComponents,
@@ -59,15 +64,30 @@ import type {
   ViewSettings,
 } from './types/perfume';
 import {
+  getIngredientCostPerGram,
   getIngredientStockGrams,
   getIntlLocale,
   getMacerationStatus,
   isIngredientRunningLow,
 } from './utils/calculations';
 import {
+  buildSupplierSearchUrl,
+  DEFAULT_SUPPLIER_STORES,
+  getDefaultSupplierStore,
+  mergeSavedSupplierStores,
+  parseDilutionFromName,
+} from './utils/shopLinks';
+import {
+  getSavedWorkingFolderHandle,
+  saveStudioToLocalFolder,
+  verifyFolderPermission,
+  type DirectoryHandleLike,
+} from './utils/localFolderSync';
+import {
   buildBackupPayload,
   buildProjectWordHtml,
   buildSingleProjectPayload,
+  deduplicateLibrary,
   generateId,
   loadInitialData,
   loadSeedStudioSnapshot,
@@ -537,13 +557,44 @@ const APP_TEXT: Record<AppLanguage, AppText> = {
 };
 
 function readInitialAppSettings(): AppSettings {
+  const detectedLang = detectSystemLanguage();
   try {
     const saved = localStorage.getItem('atelier_essences_app_settings_v1');
     if (saved) {
       const parsed = JSON.parse(saved) as Partial<AppSettings>;
+      let migratedStores = mergeSavedSupplierStores(parsed.supplierStores);
+      try {
+        if (!localStorage.getItem('atelier_essences_stores_mig_v2')) {
+          migratedStores = migratedStores.map((st) => {
+            if (st.id === 'sup-ozon-dom-aromatov') {
+              return {
+                ...st,
+                name: 'Дом Ароматов',
+                platform: 'custom' as const,
+                baseUrl: 'https://domaromatov.ru/',
+                searchTemplate: 'https://domaromatov.ru/search/?query={query}',
+                notes: 'Прямой сайт поставщика парфюмерного сырья (domaromatov.ru)',
+                enabled: true,
+              };
+            }
+            if (st.id === 'sup-ozon-smellwell') {
+              return {
+                ...st,
+                enabled: false,
+              };
+            }
+            return st;
+          });
+          localStorage.setItem('atelier_essences_stores_mig_v2', '1');
+        }
+      } catch {
+        // ignore storage errors
+      }
       return {
         ...DEFAULT_APP_SETTINGS,
         ...parsed,
+        language: parsed.language ?? detectedLang,
+        autoFillRfShopUrl: Boolean(parsed.autoFillRfShopUrl),
         criticalStockGrams:
           typeof parsed.criticalStockGrams === 'number' && parsed.criticalStockGrams > 0
             ? parsed.criticalStockGrams
@@ -567,61 +618,26 @@ function readInitialAppSettings(): AppSettings {
           ...DEFAULT_HOME_SECTIONS,
           ...(parsed.homeSections || {}),
         },
+        supplierStores: migratedStores,
       };
     }
   } catch {
     // ignore storage errors
   }
-  return DEFAULT_APP_SETTINGS;
-}
-
-function ensureIngredientsInLibrary(
-  ings: Ingredient[],
-  currentLibrary: LibraryIngredient[]
-): LibraryIngredient[] {
-  const existingNames = new Set(
-    currentLibrary.map((l) => (l.name || '').trim().toLowerCase())
-  );
-  const toAdd: LibraryIngredient[] = [];
-  for (const ing of ings) {
-    const normalized = (ing.name || '').trim().toLowerCase();
-    if (!normalized || existingNames.has(normalized)) continue;
-    existingNames.add(normalized);
-    const createdDate = ing.createdAt || todayIsoDate();
-    toAdd.push({
-      id: `lib-auto-${ing.id}`,
-      name: ing.name.trim(),
-      inciOrCas: ing.inciOrCas || '',
-      family: ing.family,
-      tier: ing.tier,
-      origin: ing.origin,
-      blotterLongevity: ing.longevityLabel || undefined,
-      scentDescription: ing.olfactoryNotes || '',
-      properties: ing.bottleLabel
-        ? `Подпись на бутылке: ${ing.bottleLabel}`
-        : ing.longevityLabel
-          ? `Стойкость: ${ing.longevityLabel}`
-          : '',
-      scentRating: 4,
-      futureIdeasRating: 4,
-      notes: [],
-      createdAt: createdDate,
-      updatedAt: createdDate,
-    });
-  }
-  return toAdd.length > 0 ? [...toAdd, ...currentLibrary] : currentLibrary;
+  return {
+    ...DEFAULT_APP_SETTINGS,
+    language: detectedLang,
+    supplierStores: DEFAULT_SUPPLIER_STORES.map((s) => ({ ...s })),
+  };
 }
 
 export default function App() {
   const initialAppSettings = useMemo(() => readInitialAppSettings(), []);
   const [appSettings, setAppSettings] = useState<AppSettings>(initialAppSettings);
-  const initialData = useMemo(() => {
-    const loaded = loadInitialData(initialAppSettings.language);
-    return {
-      ...loaded,
-      library: ensureIngredientsInLibrary(loaded.ingredients, loaded.library),
-    };
-  }, [initialAppSettings.language]);
+  const initialData = useMemo(
+    () => loadInitialData(initialAppSettings.language),
+    [initialAppSettings.language]
+  );
 
   const {
     state: studio,
@@ -791,6 +807,79 @@ export default function App() {
       flushDirtyStorage();
     };
   }, []);
+
+  // Local working folder sync state (File System Access API)
+  const [workingFolderHandle, setWorkingFolderHandle] = useState<DirectoryHandleLike | null>(null);
+  const [autoSaveFolderEnabled, setAutoSaveFolderEnabled] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('atelier_local_folder_autosave_v1');
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
+  const [lastFolderSyncAt, setLastFolderSyncAt] = useState<string | null>(null);
+  const folderAutoSaveReadyRef = useRef(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('atelier_local_folder_autosave_v1', String(autoSaveFolderEnabled));
+    } catch {
+      // ignore storage errors
+    }
+  }, [autoSaveFolderEnabled]);
+
+  useEffect(() => {
+    let active = true;
+    void getSavedWorkingFolderHandle().then(async (saved) => {
+      if (!active || !saved) return;
+      const granted = await verifyFolderPermission(saved, false);
+      if (active && granted) {
+        setWorkingFolderHandle(saved);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!workingFolderHandle || !autoSaveFolderEnabled) return;
+    if (!folderAutoSaveReadyRef.current) {
+      folderAutoSaveReadyRef.current = true;
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      const snap = latestStorageRef.current;
+      const payload = buildBackupPayload(
+        snap.projects,
+        snap.ingredients,
+        snap.estimates,
+        snap.purchases,
+        snap.sales,
+        snap.library
+      );
+      void saveStudioToLocalFolder(workingFolderHandle, payload, {
+        writeProjectFiles: false,
+      })
+        .then(() => {
+          setLastFolderSyncAt(new Date().toISOString());
+        })
+        .catch(() => {
+          // Silent fallback if browser revoked permission; user can reconnect in Storage panel
+        });
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [
+    workingFolderHandle,
+    autoSaveFolderEnabled,
+    projects,
+    ingredients,
+    estimates,
+    purchases,
+    sales,
+    library,
+  ]);
   useEffect(() => {
     document.documentElement.dataset.theme = appSettings.themeColor;
     document.documentElement.dataset.colorMode = appSettings.colorMode;
@@ -836,10 +925,29 @@ export default function App() {
 
   const [ingredientFilters, setIngredientFilters] =
     useState<IngredientFilters>(DEFAULT_INGREDIENT_FILTERS);
-  const [ingredientFilterPaneOpen, setIngredientFilterPaneOpen] = useState(true);
+  const [ingredientFilterPaneOpen, setIngredientFilterPaneOpen] = useState(false);
+  const [fileIngredientsCompactView, setFileIngredientsCompactView] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('atelier_file_ingredients_compact_view_v1') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const handleToggleFileIngredientsCompactView = () => {
+    setFileIngredientsCompactView((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('atelier_file_ingredients_compact_view_v1', next ? '1' : '0');
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
   const [projectHistoryPaneOpen, setProjectHistoryPaneOpen] = useState(true);
   const [projectHistoryPaneTab, setProjectHistoryPaneTab] = useState<'history' | 'variants'>('history');
   const [statusHistoryPopoverOpen, setStatusHistoryPopoverOpen] = useState(false);
+  const [formulaJpgModalOpen, setFormulaJpgModalOpen] = useState(false);
   const [priceFluctuationThreshold, setPriceFluctuationThreshold] = useState<number>(10);
   const [customIngredientTags, setCustomIngredientTags] = useState<string[]>(() => {
     try {
@@ -878,7 +986,7 @@ export default function App() {
   const handleToggleFocusMode = () => {
     if (isFocusMode) {
       setViewSettings(DEFAULT_VIEW_SETTINGS);
-      setIngredientFilterPaneOpen(true);
+      setIngredientFilterPaneOpen(false);
       setProjectHistoryPaneOpen(true);
       setToastMessage(t.standardViewRestored);
     } else {
@@ -898,7 +1006,7 @@ export default function App() {
 
   const handleResetViewSettings = () => {
     setViewSettings(DEFAULT_VIEW_SETTINGS);
-    setIngredientFilterPaneOpen(true);
+    setIngredientFilterPaneOpen(false);
     setProjectHistoryPaneOpen(true);
     setZoomPercent(100);
     setToastMessage(t.viewSettingsReset);
@@ -986,15 +1094,40 @@ export default function App() {
     [ingredients, wishlistCount]
   );
 
+  const activeSupplierStores = useMemo(
+    () => mergeSavedSupplierStores(appSettings.supplierStores),
+    [appSettings.supplierStores]
+  );
+
+  const enabledSupplierStores = useMemo(
+    () => activeSupplierStores.filter((s) => s.enabled !== false),
+    [activeSupplierStores]
+  );
+
+  const defaultSupplierStore = useMemo(
+    () => getDefaultSupplierStore(activeSupplierStores),
+    [activeSupplierStores]
+  );
+
+  const handleOpenSuppliersManager = useCallback(() => {
+    setFileBackstageTab('suppliers');
+    setFileBackstageOpen(true);
+  }, []);
+
   const uniqueIngredientSuppliers = useMemo(() => {
     const set = new Set<string>();
+    for (const store of enabledSupplierStores) {
+      if (store.name.trim()) {
+        set.add(store.name.trim());
+      }
+    }
     for (const ing of ingredients) {
       if (ing.supplier && ing.supplier.trim()) {
         set.add(ing.supplier.trim());
       }
     }
     return Array.from(set).sort((a, b) => a.localeCompare(b, appSettings.language));
-  }, [ingredients, appSettings.language]);
+  }, [enabledSupplierStores, ingredients, appSettings.language]);
 
   const { availableIngredientTags, ingredientTagCounts } = useMemo(() => {
     const labelByLower = new Map<string, string>();
@@ -1148,8 +1281,8 @@ export default function App() {
 
     if (ingredientFilters.sortBy === 'default') return list;
     return [...list].sort((a, b) => {
-      const unitA = a.quantityGrams > 0 ? a.priceTotal / a.quantityGrams : 0;
-      const unitB = b.quantityGrams > 0 ? b.priceTotal / b.quantityGrams : 0;
+      const unitA = getIngredientCostPerGram(a);
+      const unitB = getIngredientCostPerGram(b);
       switch (ingredientFilters.sortBy) {
         case 'name_asc':
           return a.name.localeCompare(b.name, appSettings.language);
@@ -1248,6 +1381,23 @@ export default function App() {
       ),
     }));
     setToastMessage(t.macerationRemoved);
+  };
+
+  const handleUpdateMaceration = (projectId: string, updatedBatch: MacerationBatch) => {
+    commitStudio((prev) => ({
+      ...prev,
+      projects: prev.projects.map((p) =>
+        p.id === projectId
+          ? {
+              ...p,
+              macerations: (p.macerations || []).map((m) =>
+                m.id === updatedBatch.id ? updatedBatch : m
+              ),
+              updatedAt: todayIsoDate(),
+            }
+          : p
+      ),
+    }));
   };
 
   const openProjectInTab = useCallback(
@@ -1896,13 +2046,12 @@ export default function App() {
     openProjectInTab(targetId, tab);
   };
 
-  const handleExportStudioBackup = () => {
-    const payload = buildBackupPayload(projects, ingredients, estimates, purchases, sales, library);
-    downloadBlob(
-      JSON.stringify(payload, null, 2),
-      `atelier-essences-backup-${todayIsoDate()}.json`,
-      'application/json'
-    );
+  const buildCurrentStudioPayload = useCallback(
+    () => buildBackupPayload(projects, ingredients, estimates, purchases, sales, library),
+    [projects, ingredients, estimates, purchases, sales, library]
+  );
+
+  const handleMarkWorkspaceSynced = useCallback(() => {
     const stamp = new Date().toLocaleString(getIntlLocale(appSettings.language), {
       day: '2-digit',
       month: '2-digit',
@@ -1911,7 +2060,105 @@ export default function App() {
       minute: '2-digit',
     });
     setAppSettings((prev) => ({ ...prev, lastBackupAt: stamp }));
+  }, [appSettings.language]);
+
+  const handleExportStudioBackup = () => {
+    const payload = buildCurrentStudioPayload();
+    downloadBlob(
+      JSON.stringify(payload, null, 2),
+      `atelier-essences-backup-${todayIsoDate()}.json`,
+      'application/json'
+    );
+    handleMarkWorkspaceSynced();
     setToastMessage(t.savedBackup);
+  };
+
+  const handleImportRawStudioData = (raw: unknown, sourceLabel: string): boolean => {
+    const parsed = parseImportedFile(raw);
+    if (!parsed) {
+      setToastMessage(t.unsupportedFileFormat);
+      return false;
+    }
+    if (parsed.kind === 'project') {
+      const importedProj = parsed.data.project;
+      commitStudio((prev) => {
+        const exists = prev.projects.some((p) => p.id === importedProj.id);
+        const nextProjects = exists
+          ? prev.projects.map((p) => (p.id === importedProj.id ? importedProj : p))
+          : [importedProj, ...prev.projects];
+        const nextEstimates = [
+          ...prev.estimates.filter((e) => e.projectId !== importedProj.id),
+          ...parsed.data.estimates,
+        ];
+        const existingPurIds = new Set(prev.purchases.map((p) => p.id));
+        const newPurchases = parsed.data.purchases.filter((p) => !existingPurIds.has(p.id));
+        const existingSaleIds = new Set(prev.sales.map((s) => s.id));
+        const newSales = (parsed.data.sales || []).filter((s) => !existingSaleIds.has(s.id));
+        return {
+          ...prev,
+          projects: nextProjects,
+          estimates: nextEstimates,
+          purchases: [...newPurchases, ...prev.purchases],
+          sales: [...newSales, ...prev.sales],
+        };
+      });
+      openProjectInTab(importedProj.id, 'formula');
+      setToastMessage(`${t.openedProject(importedProj.title)} (${sourceLabel})`);
+      return true;
+    }
+
+    resetHistory({
+      projects: parsed.data.projects,
+      ingredients: parsed.data.ingredients,
+      estimates: parsed.data.estimates,
+      purchases: parsed.data.purchases,
+      sales: parsed.data.sales || [],
+      library: deduplicateLibrary(parsed.data.library || studio.library),
+    });
+    setOpenProjectTabs([]);
+    setActiveSection('projects');
+    setSelectedProjectId(null);
+    handleMarkWorkspaceSynced();
+    setToastMessage(`${t.backupRestored} (${sourceLabel})`);
+    return true;
+  };
+
+  const handleBulkUpdateIngredients = (updatedItems: Ingredient[]) => {
+    if (updatedItems.length === 0) return;
+    const byId = new Map(updatedItems.map((i) => [i.id, i]));
+    commitStudio((prev) => ({
+      ...prev,
+      ingredients: prev.ingredients.map((item) => byId.get(item.id) || item),
+    }));
+  };
+
+  const handleDeductIngredientsStock = (
+    deductions: Array<{ ingredientId: string; gramsUsed: number }>
+  ) => {
+    if (deductions.length === 0) return;
+    const gramsById = new Map<string, number>();
+    for (const d of deductions) {
+      if (d.gramsUsed <= 0) continue;
+      gramsById.set(d.ingredientId, (gramsById.get(d.ingredientId) || 0) + d.gramsUsed);
+    }
+    if (gramsById.size === 0) return;
+
+    commitStudio((prev) => ({
+      ...prev,
+      ingredients: prev.ingredients.map((ing) => {
+        const usedGrams = gramsById.get(ing.id);
+        if (!usedGrams || ing.status !== 'in_stock' || ing.unit === 'шт') return ing;
+        const currentRemaining =
+          ing.remainingGrams !== undefined ? ing.remainingGrams : ing.quantityGrams;
+        if (ing.unit === 'кг') {
+          const usedKg = usedGrams / 1000;
+          const nextKg = Math.max(0, Number((currentRemaining - usedKg).toFixed(4)));
+          return { ...ing, remainingGrams: nextKg };
+        }
+        const nextVal = Math.max(0, Number((currentRemaining - usedGrams).toFixed(2)));
+        return { ...ing, remainingGrams: nextVal };
+      }),
+    }));
   };
 
   const handleOpenFile = (file: File) => {
@@ -1958,7 +2205,7 @@ export default function App() {
           estimates: parsed.data.estimates,
           purchases: parsed.data.purchases,
           sales: parsed.data.sales || [],
-          library: parsed.data.library || studio.library,
+          library: deduplicateLibrary(parsed.data.library || studio.library),
         });
         setOpenProjectTabs([]);
         setActiveSection('projects');
@@ -2227,6 +2474,10 @@ export default function App() {
     const resolvedLimit = resolvedIfra
       ? resolvedIfra.category4LimitPercent
       : item.ifraLimitPercent;
+    const autoUrl = appSettings.autoFillRfShopUrl
+      ? buildSupplierSearchUrl(defaultSupplierStore, item.name, item.inciOrCas)
+      : undefined;
+    const parsedDilution = parseDilutionFromName(item.name);
     const newIng: Ingredient = {
       id: generateId('ing'),
       name: item.name,
@@ -2235,13 +2486,16 @@ export default function App() {
       tier: item.tier,
       origin: item.origin,
       status: 'wishlist',
-      dilutionPercent: 100,
+      dilutionPercent: parsedDilution?.dilutionPercent ?? 100,
+      ...(parsedDilution?.solventNote ? { solventNote: parsedDilution.solventNote } : {}),
       unit: 'г',
       quantityGrams: 10,
       priceTotal: 0,
       ifraLimitPercent: resolvedLimit,
       longevityLabel: item.blotterLongevity || '—',
       sillage: 'moderate',
+      supplier: autoUrl ? defaultSupplierStore.name : undefined,
+      purchaseUrl: autoUrl,
       olfactoryNotes: item.scentDescription || item.properties || '',
       createdAt: todayIsoDate(),
     };
@@ -2317,6 +2571,7 @@ export default function App() {
             name: targetName,
             inciOrCas: payload.inciOrCas,
           });
+          const parsedTargetDilution = parseDilutionFromName(targetName);
           const wishlistIng: Ingredient = {
             id: newIngId,
             name: targetName,
@@ -2325,13 +2580,20 @@ export default function App() {
             tier: payload.tier,
             origin: payload.origin,
             status: 'wishlist',
-            dilutionPercent: payload.dilutionPercent ?? 100,
+            dilutionPercent: parsedTargetDilution?.dilutionPercent ?? payload.dilutionPercent ?? 100,
+            ...(parsedTargetDilution?.solventNote
+              ? { solventNote: parsedTargetDilution.solventNote }
+              : {}),
             unit: 'г',
             quantityGrams: Math.max(10, Math.ceil(payload.requiredGrams || 10)),
             priceTotal: 0,
             ifraLimitPercent: resolvedIfra?.category4LimitPercent,
             longevityLabel: '—',
             sillage: 'moderate',
+            supplier: appSettings.autoFillRfShopUrl ? defaultSupplierStore.name : undefined,
+            purchaseUrl: appSettings.autoFillRfShopUrl
+              ? buildSupplierSearchUrl(defaultSupplierStore, targetName, payload.inciOrCas)
+              : undefined,
             odorImpact: payload.odorImpact,
             substantivityHours: payload.substantivityHours,
             scentBreakdown: payload.scentBreakdown,
@@ -2351,6 +2613,12 @@ export default function App() {
                 e.ingredientName.trim().toLowerCase() === nameLower)
           );
           if (!existingEst) {
+            const resolvedUnitCost =
+              payload.costPerGram && payload.costPerGram > 0
+                ? payload.costPerGram
+                : existingIng
+                  ? getIngredientCostPerGram(existingIng)
+                  : 0;
             const newEst: ProjectEstimateItem = {
               id: generateId('est'),
               projectId,
@@ -2358,8 +2626,8 @@ export default function App() {
               ingredientName: targetName,
               category: payload.tier === 'solvent' ? 'solvent' : 'raw_materials',
               requiredQuantity: qtyToBuy,
-              unit: 'г',
-              estimatedUnitPrice: Number((payload.costPerGram || 0).toFixed(2)),
+              unit: existingIng?.unit === 'мл' ? 'мл' : 'г',
+              estimatedUnitPrice: Number(resolvedUnitCost.toFixed(2)),
               notes: payload.inciOrCas || undefined,
             };
             nextEstimates = [...prev.estimates, newEst];
@@ -2383,7 +2651,7 @@ export default function App() {
         })
       );
     },
-    [commitStudio, appSettings.language]
+    [commitStudio, appSettings.language, appSettings.autoFillRfShopUrl, defaultSupplierStore]
   );
 
   const handleOpenIngredientFromQuickSearch = useCallback(
@@ -2405,7 +2673,7 @@ export default function App() {
     (ing: Ingredient, projectId: string, weightGrams: number) => {
       const targetProject = projects.find((p) => p.id === projectId);
       if (!targetProject) return;
-      const unitCost = ing.quantityGrams > 0 ? ing.priceTotal / ing.quantityGrams : 0;
+      const unitCost = getIngredientCostPerGram(ing);
       const newComp = {
         id: generateId('fc'),
         ingredientId: ingredients.some((i) => i.id === ing.id) ? ing.id : undefined,
@@ -2541,6 +2809,7 @@ export default function App() {
         onChangeZoom={setZoomPercent}
         onSaveCurrentProjectFile={handleSaveCurrentProjectFile}
         onExportProjectPdf={handleExportProjectPdf}
+        onExportFormulaJpg={() => setFormulaJpgModalOpen(true)}
         onExportCurrentViewPdf={() => void handleExportCurrentViewPdf()}
         onPrintCurrentView={() => void handlePrintCurrentView()}
         isCapturingExport={isCapturingExport}
@@ -2556,6 +2825,8 @@ export default function App() {
         library={library}
         estimates={estimates}
         selectedVariantId={selectedVariantId}
+        onSelectVariantId={setSelectedVariantId}
+        onToast={setToastMessage}
         onAddToCart={handleAddToShoppingCart}
         onAddComponentToFormula={(comp: FormulaComponent) => {
           if (!selectedProject) return;
@@ -2622,6 +2893,7 @@ export default function App() {
 
         {/* Desk Canvas with Centered White Document Page */}
         <div className="flex-1 flex min-h-0 overflow-hidden relative">
+          <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
           <main
             data-capture-scroll="true"
             className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden overscroll-contain p-0 bg-white print:p-0"
@@ -2693,7 +2965,6 @@ export default function App() {
                     commitStudio((prev) => ({
                       ...prev,
                       ingredients: [ing, ...prev.ingredients],
-                      library: ensureIngredientsInLibrary([ing], prev.library),
                     }));
                   }}
                   onToast={setToastMessage}
@@ -2702,10 +2973,10 @@ export default function App() {
                     commitStudio((prev) => ({
                       ...prev,
                       ingredients: prev.ingredients.map((i) => (i.id === ing.id ? ing : i)),
-                      library: ensureIngredientsInLibrary([ing], prev.library),
                     }));
                     setToastMessage(t.ingredientUpdated);
                   }}
+                  onDeductIngredientsStock={handleDeductIngredientsStock}
                 />
               )}
 
@@ -2734,7 +3005,6 @@ export default function App() {
                       return {
                         ...prev,
                         ingredients: [ing, ...prev.ingredients],
-                        library: ensureIngredientsInLibrary([ing], prev.library),
                         estimates: nextEstimates,
                       };
                     });
@@ -2760,7 +3030,6 @@ export default function App() {
                       return {
                         ...prev,
                         ingredients: prev.ingredients.map((i) => (i.id === ing.id ? ing : i)),
-                        library: ensureIngredientsInLibrary([ing], prev.library),
                         estimates: nextEstimates,
                       };
                     });
@@ -2778,6 +3047,8 @@ export default function App() {
                       setToastMessage(t.ingredientUpdated);
                     }
                   }}
+                  onBulkUpdateIngredients={handleBulkUpdateIngredients}
+                  onToast={setToastMessage}
                   onDeleteIngredient={(id) => {
                     const ing = ingredients.find((i) => i.id === id);
                     setConfirmState({
@@ -2811,6 +3082,36 @@ export default function App() {
                   onChangeCriticalStockGrams={(grams) =>
                     setAppSettings((prev) => ({ ...prev, criticalStockGrams: grams }))
                   }
+                  autoFillRfShopUrl={Boolean(appSettings.autoFillRfShopUrl)}
+                  supplierStores={activeSupplierStores}
+                  onOpenSuppliersManager={handleOpenSuppliersManager}
+                  onToggleCompactView={() =>
+                    handleChangeViewSettings({ compactMode: !viewSettings.compactMode })
+                  }
+                  topFilterSlot={
+                    <IngredientsFilterPane
+                      open={ingredientFilterPaneOpen}
+                      onClose={() => setIngredientFilterPaneOpen(false)}
+                      onToggle={() => setIngredientFilterPaneOpen((v) => !v)}
+                      placement="top"
+                      variant="inline"
+                      filters={ingredientFilters}
+                      onChangeFilters={handleChangeIngredientFilters}
+                      onResetFilters={handleResetIngredientFilters}
+                      activeFiltersCount={activeIngredientFiltersCount}
+                      totalCount={ingredients.length}
+                      filteredCount={filteredIngredients.length}
+                      statusCounts={ingredientStatusCounts}
+                      uniqueSuppliers={uniqueIngredientSuppliers}
+                      availableTags={availableIngredientTags}
+                      tagCounts={ingredientTagCounts}
+                      onCreateTag={handleCreateIngredientTag}
+                      onDeleteTag={handleDeleteIngredientTag}
+                      criticalStockGrams={appSettings.criticalStockGrams}
+                      language={appSettings.language}
+                      onManageSuppliers={handleOpenSuppliersManager}
+                    />
+                  }
                 />
               )}
 
@@ -2823,6 +3124,7 @@ export default function App() {
                   viewSettings={viewSettings}
                   language={appSettings.language}
                   currency={appSettings.currency}
+                  supplierStores={activeSupplierStores}
                   onAddEstimateItem={(item) => {
                     commitStudio((prev) => ({
                       ...prev,
@@ -2916,7 +3218,6 @@ export default function App() {
                     commitStudio((prev) => ({
                       ...prev,
                       ingredients: [ing, ...prev.ingredients],
-                      library: ensureIngredientsInLibrary([ing], prev.library),
                     }));
                   }}
                   onToast={setToastMessage}
@@ -2924,26 +3225,7 @@ export default function App() {
               )}
           </div>
         </main>
-
-        {activeSection === 'ingredients' && (
-          <IngredientsFilterPane
-            open={ingredientFilterPaneOpen}
-            onClose={() => setIngredientFilterPaneOpen(false)}
-            filters={ingredientFilters}
-            onChangeFilters={handleChangeIngredientFilters}
-            onResetFilters={handleResetIngredientFilters}
-            activeFiltersCount={activeIngredientFiltersCount}
-            totalCount={ingredients.length}
-            filteredCount={filteredIngredients.length}
-            statusCounts={ingredientStatusCounts}
-            uniqueSuppliers={uniqueIngredientSuppliers}
-            availableTags={availableIngredientTags}
-            tagCounts={ingredientTagCounts}
-            onCreateTag={handleCreateIngredientTag}
-            criticalStockGrams={appSettings.criticalStockGrams}
-            language={appSettings.language}
-          />
-        )}
+          </div>
 
         {activeSection === 'projects' && selectedProject && projectHistoryPaneOpen && (
           <ProjectHistoryPane
@@ -3301,6 +3583,116 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            {(() => {
+              const isCompactViewSupported =
+                activeSection === 'ingredients' ||
+                (activeSection === 'projects' &&
+                  Boolean(selectedProject) &&
+                  (activeProjectTab === 'ingredients' ||
+                    activeProjectTab === 'maceration' ||
+                    activeProjectTab === 'cost' ||
+                    activeProjectTab === 'dilution'));
+              const compactActive = Boolean(viewSettings.compactMode);
+              const disabledHint = tr(appSettings.language, {
+                ru: 'Компактный вид доступен только для полей: Ингредиенты, Мацерация, Смета проекта и Разбавление',
+                en: 'Compact view is only available for: Ingredients, Maceration, Project Estimate, and Dilution',
+                it: 'La vista compatta è disponibile solo per: Ingredienti, Macerazione, Preventivo progetto e Diluizione',
+                es: 'La vista compacta solo está disponible para: Ingredientes, Maceración, Presupuesto del proyecto y Dilución',
+                de: 'Kompaktansicht ist nur verfügbar für: Inhaltsstoffe, Mazeration, Projektkalkulation und Verdünnung',
+              });
+              const activeHint = tr(appSettings.language, {
+                ru: 'Переключить между обычным и компактным (табличным) видом',
+                en: 'Switch between standard and compact (tabular) view',
+                it: 'Passa dalla vista normale alla vista compatta (tabella)',
+                es: 'Cambiar entre vista normal y vista compacta (tabla)',
+                de: 'Zwischen normaler und kompakter (Tabellen-)Ansicht wechseln',
+              });
+
+              return (
+                <div
+                  className={`flex items-center gap-0.5 pr-2 border-r border-[#D2D0CE] ${
+                    isCompactViewSupported ? '' : 'opacity-45'
+                  }`}
+                  title={isCompactViewSupported ? activeHint : disabledHint}
+                >
+                  <button
+                    type="button"
+                    disabled={!isCompactViewSupported}
+                    onClick={() =>
+                      setViewSettings((prev) => ({ ...prev, compactMode: false }))
+                    }
+                    aria-pressed={isCompactViewSupported && !compactActive}
+                    className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 transition-colors whitespace-nowrap ${
+                      !isCompactViewSupported
+                        ? 'cursor-not-allowed text-[#605E5C]'
+                        : !compactActive
+                          ? 'bg-[var(--theme-accent)] text-white font-medium'
+                          : 'hover:bg-[#E1DFDD] text-[#323130] cursor-pointer'
+                    }`}
+                    title={
+                      isCompactViewSupported
+                        ? tr(appSettings.language, {
+                            ru: 'Обычный вид',
+                            en: 'Standard view',
+                            it: 'Vista normale',
+                            es: 'Vista normal',
+                            de: 'Standardansicht',
+                          })
+                        : disabledHint
+                    }
+                  >
+                    <LayoutGrid className="h-3 w-3 shrink-0" />
+                    <span className="hidden lg:inline">
+                      {tr(appSettings.language, {
+                        ru: 'Обычный',
+                        en: 'Standard',
+                        it: 'Normale',
+                        es: 'Normal',
+                        de: 'Normal',
+                      })}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!isCompactViewSupported}
+                    onClick={() =>
+                      setViewSettings((prev) => ({ ...prev, compactMode: true }))
+                    }
+                    aria-pressed={isCompactViewSupported && compactActive}
+                    className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 transition-colors whitespace-nowrap ${
+                      !isCompactViewSupported
+                        ? 'cursor-not-allowed text-[#605E5C]'
+                        : compactActive
+                          ? 'bg-[var(--theme-accent)] text-white font-medium'
+                          : 'hover:bg-[#E1DFDD] text-[#323130] cursor-pointer'
+                    }`}
+                    title={
+                      isCompactViewSupported
+                        ? tr(appSettings.language, {
+                            ru: 'Компактный вид (таблица)',
+                            en: 'Compact view (table)',
+                            it: 'Vista compatta (tabella)',
+                            es: 'Vista compacta (tabla)',
+                            de: 'Kompaktansicht (Tabelle)',
+                          })
+                        : disabledHint
+                    }
+                  >
+                    <Table2 className="h-3 w-3 shrink-0" />
+                    <span>
+                      {tr(appSettings.language, {
+                        ru: 'Компактный вид',
+                        en: 'Compact view',
+                        it: 'Vista compatta',
+                        es: 'Vista compacta',
+                        de: 'Kompaktansicht',
+                      })}
+                    </span>
+                  </button>
+                </div>
+              );
+            })()}
+
             <div className="hidden md:flex items-center gap-1 pr-2 border-r border-[#D2D0CE]">
               <span className="px-1 text-[#605E5C]">
                 {tr(appSettings.language, {
@@ -3411,6 +3803,68 @@ export default function App() {
             onChangeBottleVolumesMl={(volumes) =>
               setAppSettings((prev) => ({ ...prev, bottleVolumesMl: volumes }))
             }
+            supplierStores={activeSupplierStores}
+            onChangeSupplierStores={(nextStores) =>
+              setAppSettings((prev) => ({ ...prev, supplierStores: nextStores }))
+            }
+            autoFillRfShopUrl={Boolean(appSettings.autoFillRfShopUrl)}
+            onChangeAutoFillRfShopUrl={(enabled) => {
+              setAppSettings((prev) => ({ ...prev, autoFillRfShopUrl: enabled }));
+              if (enabled) {
+                let updatedCount = 0;
+                commitStudio((prev) => ({
+                  ...prev,
+                  ingredients: prev.ingredients.map((ing) => {
+                    if (ing.purchaseUrl?.trim() || ing.status === 'ordered') return ing;
+                    updatedCount += 1;
+                    return {
+                      ...ing,
+                      purchaseUrl: buildSupplierSearchUrl(
+                        defaultSupplierStore,
+                        ing.name,
+                        ing.inciOrCas
+                      ),
+                      supplier: ing.supplier?.trim() || defaultSupplierStore.name,
+                    };
+                  }),
+                }));
+                const storeLabel = defaultSupplierStore.name;
+                setToastMessage(
+                  tr(appSettings.language, {
+                    ru:
+                      updatedCount > 0
+                        ? `Автоссылки (${storeLabel}) включены — добавлено для ${updatedCount} ингр.`
+                        : `Автоссылки (${storeLabel}) включены`,
+                    en:
+                      updatedCount > 0
+                        ? `Auto-links (${storeLabel}) enabled — filled for ${updatedCount} materials`
+                        : `Auto-links (${storeLabel}) enabled`,
+                    it:
+                      updatedCount > 0
+                        ? `Link automatici (${storeLabel}) attivi (${updatedCount} aggiornati)`
+                        : `Link automatici (${storeLabel}) attivi`,
+                    es:
+                      updatedCount > 0
+                        ? `Enlaces automáticos (${storeLabel}) activados (${updatedCount} completados)`
+                        : `Enlaces automáticos (${storeLabel}) activados`,
+                    de:
+                      updatedCount > 0
+                        ? `Automatische Links (${storeLabel}) aktiv (${updatedCount} ergänzt)`
+                        : `Automatische Links (${storeLabel}) aktiv`,
+                  })
+                );
+              } else {
+                setToastMessage(
+                  tr(appSettings.language, {
+                    ru: 'Автоподстановка ссылок магазина выключена',
+                    en: 'Store auto-links disabled',
+                    it: 'Link automatici negozio disattivati',
+                    es: 'Enlaces automáticos tienda desactivados',
+                    de: 'Automatische Shop-Links deaktiviert',
+                  })
+                );
+              }
+            }}
             lastBackupAt={appSettings.lastBackupAt}
             selectedProject={selectedProject}
             projects={projects}
@@ -3441,6 +3895,7 @@ export default function App() {
             onOpenBudget={() => setActiveSection('budget')}
             onAcknowledgeMaceration={handleAcknowledgeMaceration}
             onAddMaceration={handleAddMaceration}
+            onUpdateMaceration={handleUpdateMaceration}
             onDeleteMaceration={handleDeleteMaceration}
             onCreateProject={handleCreateProject}
             onDuplicateProject={() => {
@@ -3450,12 +3905,22 @@ export default function App() {
               if (selectedProject) requestDeleteProject(selectedProject.id);
             }}
             onOpenFile={handleOpenFile}
+            onImportFile={handleImportProjectFile}
             onSaveProjectJson={handleSaveCurrentProjectFile}
             onExportProjectPdf={handleExportProjectPdf}
+            onExportFormulaJpg={() => setFormulaJpgModalOpen(true)}
             onExportProjectWordDoc={handleExportProjectWordDoc}
             onExportIngredientsExcel={() => void handleExportIngredientsExcel()}
             onExportSalesExcel={() => void handleExportSalesExcel()}
             onCreateBackup={handleExportStudioBackup}
+            buildCurrentPayload={buildCurrentStudioPayload}
+            onImportRawStudioData={handleImportRawStudioData}
+            onMarkWorkspaceSynced={handleMarkWorkspaceSynced}
+            autoSaveFolderEnabled={autoSaveFolderEnabled}
+            onToggleAutoSaveFolder={setAutoSaveFolderEnabled}
+            workingFolderHandle={workingFolderHandle}
+            onChangeWorkingFolderHandle={setWorkingFolderHandle}
+            lastFolderSyncAt={lastFolderSyncAt}
             onRequestResetDemo={() =>
               setConfirmState({
                 type: 'reset_demo',
@@ -3472,7 +3937,6 @@ export default function App() {
               commitStudio((prev) => ({
                 ...prev,
                 ingredients: prev.ingredients.map((i) => (i.id === ing.id ? ing : i)),
-                library: ensureIngredientsInLibrary([ing], prev.library),
               }));
             }}
             onAddEstimateItem={(item) => {
@@ -3528,8 +3992,8 @@ export default function App() {
               setAppSettings((prev) => ({ ...prev, studioName }))
             }
             renderIngredientsCatalog={() => (
-              <div className="flex flex-col lg:flex-row gap-4 items-start">
-                <div className="flex-1 min-w-0 w-full rounded-xl border border-[#E1DFDD] bg-white p-5 sm:p-6">
+              <div className="flex flex-col min-w-0">
+                <div className="w-full min-w-0 rounded-xl border border-[#E1DFDD] bg-white p-5 sm:p-6">
                   <IngredientsCatalog
                       ingredients={ingredients}
                       filteredIngredients={filteredIngredients}
@@ -3554,7 +4018,6 @@ export default function App() {
                           return {
                             ...prev,
                             ingredients: [ing, ...prev.ingredients],
-                            library: ensureIngredientsInLibrary([ing], prev.library),
                             estimates: nextEstimates,
                           };
                         });
@@ -3580,7 +4043,6 @@ export default function App() {
                           return {
                             ...prev,
                             ingredients: prev.ingredients.map((i) => (i.id === ing.id ? ing : i)),
-                            library: ensureIngredientsInLibrary([ing], prev.library),
                             estimates: nextEstimates,
                           };
                         });
@@ -3598,6 +4060,8 @@ export default function App() {
                           setToastMessage(t.ingredientUpdated);
                         }
                       }}
+                      onBulkUpdateIngredients={handleBulkUpdateIngredients}
+                      onToast={setToastMessage}
                       onDeleteIngredient={(id) => {
                         const ing = ingredients.find((i) => i.id === id);
                         setConfirmState({
@@ -3631,25 +4095,37 @@ export default function App() {
                       onChangeCriticalStockGrams={(grams) =>
                         setAppSettings((prev) => ({ ...prev, criticalStockGrams: grams }))
                       }
+                      autoFillRfShopUrl={Boolean(appSettings.autoFillRfShopUrl)}
+                      supplierStores={activeSupplierStores}
+                      onOpenSuppliersManager={() => setFileBackstageTab('settings')}
+                      compactView={fileIngredientsCompactView}
+                      onToggleCompactView={handleToggleFileIngredientsCompactView}
+                      topFilterSlot={
+                        <IngredientsFilterPane
+                          open={ingredientFilterPaneOpen}
+                          onClose={() => setIngredientFilterPaneOpen(false)}
+                          onToggle={() => setIngredientFilterPaneOpen((v) => !v)}
+                          placement="top"
+                          variant="inline"
+                          filters={ingredientFilters}
+                          onChangeFilters={handleChangeIngredientFilters}
+                          onResetFilters={handleResetIngredientFilters}
+                          activeFiltersCount={activeIngredientFiltersCount}
+                          totalCount={ingredients.length}
+                          filteredCount={filteredIngredients.length}
+                          statusCounts={ingredientStatusCounts}
+                          uniqueSuppliers={uniqueIngredientSuppliers}
+                          availableTags={availableIngredientTags}
+                          tagCounts={ingredientTagCounts}
+                          onCreateTag={handleCreateIngredientTag}
+                          onDeleteTag={handleDeleteIngredientTag}
+                          criticalStockGrams={appSettings.criticalStockGrams}
+                          language={appSettings.language}
+                          onManageSuppliers={() => setFileBackstageTab('settings')}
+                        />
+                      }
                     />
                 </div>
-                <IngredientsFilterPane
-                  open={ingredientFilterPaneOpen}
-                  onClose={() => setIngredientFilterPaneOpen(false)}
-                  filters={ingredientFilters}
-                  onChangeFilters={handleChangeIngredientFilters}
-                  onResetFilters={handleResetIngredientFilters}
-                  activeFiltersCount={activeIngredientFiltersCount}
-                  totalCount={ingredients.length}
-                  filteredCount={filteredIngredients.length}
-                  statusCounts={ingredientStatusCounts}
-                  uniqueSuppliers={uniqueIngredientSuppliers}
-                  availableTags={availableIngredientTags}
-                  tagCounts={ingredientTagCounts}
-                  onCreateTag={handleCreateIngredientTag}
-                  criticalStockGrams={appSettings.criticalStockGrams}
-                  language={appSettings.language}
-                />
               </div>
             )}
           />
@@ -3696,6 +4172,20 @@ export default function App() {
           />
         </Suspense>
       )}
+      {formulaJpgModalOpen && selectedProject && (
+        <Suspense fallback={null}>
+          <FormulaJpgExportModal
+            open={formulaJpgModalOpen}
+            onClose={() => setFormulaJpgModalOpen(false)}
+            project={selectedProject}
+            ingredients={ingredients}
+            language={appSettings.language}
+            currency={appSettings.currency}
+            selectedVariantId={selectedVariantId}
+            onToast={setToastMessage}
+          />
+        </Suspense>
+      )}
       {quickSearchOpen && (
         <IngredientQuickSearchModal
           open={quickSearchOpen}
@@ -3706,15 +4196,24 @@ export default function App() {
           selectedProjectId={selectedProjectId}
           language={appSettings.language}
           currency={appSettings.currency}
+          supplierStores={activeSupplierStores}
           onSelectOpenInCatalog={handleOpenIngredientFromQuickSearch}
           onAddToProjectFormula={handleAddIngredientToFormulaFromQuickSearch}
           onAddMaterialToCatalog={(ing) => {
             commitStudio((prev) => ({
               ...prev,
               ingredients: [ing, ...prev.ingredients],
-              library: ensureIngredientsInLibrary([ing], prev.library),
             }));
             setToastMessage(t.selectedIngredient(ing.name));
+          }}
+          onUpdateStudioIngredient={(updatedIng) => {
+            commitStudio((prev) => ({
+              ...prev,
+              ingredients: prev.ingredients.map((item) =>
+                item.id === updatedIng.id ? updatedIng : item
+              ),
+            }));
+            setToastMessage(t.selectedIngredient(updatedIng.name));
           }}
         />
       )}

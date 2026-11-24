@@ -5,22 +5,36 @@ import {
   ChevronsUpDown,
   ClipboardCopy,
   ClipboardPaste,
+  Columns3,
   Edit3,
   ExternalLink,
   FileSpreadsheet,
   Filter,
-  ListPlus,
+  Loader2,
+  Lock,
   MapPin,
   Plus,
+  RefreshCw,
   RotateCcw,
   Search,
   ShoppingCart,
   Store,
+  Table2,
   Tag,
   Trash2,
+  WifiOff,
   X,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import {
+  DEFAULT_INGREDIENT_VISIBLE_COLUMNS,
+  IngredientsExcelSheet,
+} from './ExcelSpreadsheetViews';
+import type {
+  IngredientColumnKey,
+  IngredientVisibleColumns,
+} from './ExcelSpreadsheetViews';
 import {
   DEFAULT_VIEW_SETTINGS,
   FAMILY_HEX_MAP,
@@ -35,6 +49,7 @@ import {
   STARTER_INGREDIENT_TAGS,
 } from '../data/constants';
 import { tr } from '../data/i18n';
+import { inferMaterialOlfactoryFamily } from '../data/fraterworksProfiles';
 import { resolveIfraStandard } from '../data/ifraStandards';
 import type {
   AppCurrency,
@@ -51,6 +66,7 @@ import type {
   ProjectEstimateItem,
   PurchaseRecord,
   SillageLevel,
+  SupplierStore,
   ViewSettings,
 } from '../types/perfume';
 import {
@@ -58,7 +74,32 @@ import {
   formatCurrencyRub,
   isIngredientRunningLow,
 } from '../utils/calculations';
+import {
+  buildRfShopSearchUrl,
+  buildStoreOlfactoryNotes,
+  buildSupplierSearchUrl,
+  DEFAULT_SUPPLIER_STORES,
+  extractCasNumber,
+  fetchStoreProductDetails,
+  findMatchingInStockPack,
+  findMatchingLibraryIngredient,
+  getDefaultSupplierStore,
+  isParfclubUrl,
+  parseDilutionFromName,
+  pickBestRfShopMatch,
+  pickPreferredRfPack,
+  RF_SHOP_SUPPLIER_NAME,
+  searchAllSupplierStores,
+  toSafeHttpUrl,
+} from '../utils/shopLinks';
+import type {
+  MultiStoreSearchEntry,
+  RfShopProductMatch,
+  StoreProductDetails,
+} from '../utils/shopLinks';
 import { generateId, todayIsoDate } from '../utils/storage';
+import { BulkStorePriceRefreshModal } from './BulkStorePriceRefreshModal';
+import { UnifiedSelect } from './UnifiedSelect';
 
 interface IngredientsCatalogProps {
   ingredients: Ingredient[];
@@ -85,6 +126,8 @@ interface IngredientsCatalogProps {
   onToggleFilterPane: () => void;
   onAddIngredient: (ing: Ingredient) => void;
   onUpdateIngredient: (ing: Ingredient) => void;
+  onBulkUpdateIngredients?: (updatedItems: Ingredient[]) => void;
+  onToast?: (message: string) => void;
   onDeleteIngredient: (id: string) => void;
   onAddPurchaseRecord: (record: PurchaseRecord) => void;
   onAddEstimateItem: (item: ProjectEstimateItem) => void;
@@ -95,9 +138,13 @@ interface IngredientsCatalogProps {
   onDeleteTag?: (tag: string) => void;
   criticalStockGrams?: number;
   onChangeCriticalStockGrams?: (grams: number) => void;
+  autoFillRfShopUrl?: boolean;
+  supplierStores?: SupplierStore[];
+  onOpenSuppliersManager?: () => void;
+  compactView?: boolean;
+  onToggleCompactView?: () => void;
+  topFilterSlot?: ReactNode;
 }
-
-const STATUS_TAB_KEYS: ('all' | IngredientStatus)[] = ['all', 'in_stock', 'wishlist', 'ordered'];
 
 const EMPTY_FORM: Omit<Ingredient, 'id' | 'createdAt'> = {
   name: '',
@@ -1051,24 +1098,39 @@ export function IngredientsCatalog({
   onChangeFilters,
   onResetFilters,
   activeFiltersCount,
-  statusCounts,
   filterPaneOpen,
   onToggleFilterPane,
   onAddIngredient,
   onUpdateIngredient,
+  onBulkUpdateIngredients,
+  onToast,
   onDeleteIngredient,
   onAddPurchaseRecord,
   onAddEstimateItem,
   availableTags: propAvailableTags,
   tagCounts: propTagCounts,
   onCreateTag,
-  onDeleteTag,
+  onDeleteTag: _onDeleteTag,
+  autoFillRfShopUrl = false,
+  supplierStores = DEFAULT_SUPPLIER_STORES,
+  onOpenSuppliersManager,
+  compactView,
+  onToggleCompactView,
+  topFilterSlot,
 }: IngredientsCatalogProps) {
   const t = ING_CATALOG_TEXT[language];
   const currencySymbol = getCurrencySymbol(currency);
+  const enabledSupplierStores = useMemo(
+    () => supplierStores.filter((s) => s.enabled),
+    [supplierStores]
+  );
+  const defaultSupplierStore = useMemo(
+    () => getDefaultSupplierStore(supplierStores),
+    [supplierStores]
+  );
+  const [customRowSupplierIds, setCustomRowSupplierIds] = useState<Record<string, boolean>>({});
+  const [customModalSupplierMode, setCustomModalSupplierMode] = useState(false);
   // Tag management & inline picker state
-  const [newTagName, setNewTagName] = useState('');
-  const [manageTagsMode, setManageTagsMode] = useState(false);
   const [tagPickerIngId, setTagPickerIngId] = useState<string | null>(null);
   const [cardTagDraft, setCardTagDraft] = useState('');
   const [modalTagDraft, setModalTagDraft] = useState('');
@@ -1077,8 +1139,199 @@ export function IngredientsCatalog({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [clipboardHint, setClipboardHint] = useState<string | null>(null);
 
-  // Expanded state for compact view accordion
+  // Expanded state for accordion rows
   const [expandedIngIds, setExpandedIngIds] = useState<Set<string>>(new Set());
+  const isCompactTableView =
+    compactView !== undefined ? compactView : Boolean(viewSettings.compactMode);
+
+  // Column visibility ("Вид") state persisted in localStorage
+  const [visibleColumns, setVisibleColumns] = useState<IngredientVisibleColumns>(() => {
+    try {
+      const raw = localStorage.getItem('atelier_ingredients_visible_columns_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<IngredientVisibleColumns>;
+        return { ...DEFAULT_INGREDIENT_VISIBLE_COLUMNS, ...parsed };
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return DEFAULT_INGREDIENT_VISIBLE_COLUMNS;
+  });
+  const [columnsMenuOpen, setColumnsMenuOpen] = useState(false);
+  const columnsMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('atelier_ingredients_visible_columns_v1', JSON.stringify(visibleColumns));
+    } catch {
+      // ignore storage errors
+    }
+  }, [visibleColumns]);
+
+  useEffect(() => {
+    if (!columnsMenuOpen) return;
+    const handleOutside = (event: MouseEvent) => {
+      if (columnsMenuRef.current && !columnsMenuRef.current.contains(event.target as Node)) {
+        setColumnsMenuOpen(false);
+      }
+    };
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setColumnsMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [columnsMenuOpen]);
+
+  const toggleVisibleColumn = (key: IngredientColumnKey) => {
+    setVisibleColumns((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const showAllVisibleColumns = () => {
+    setVisibleColumns({
+      cas: true,
+      family: true,
+      tier: true,
+      dilution: true,
+      stock: true,
+      pack: true,
+      price: true,
+      supplier: true,
+      storage: true,
+      ifra: true,
+      status: true,
+      tags: true,
+    });
+  };
+
+  const resetVisibleColumns = () => {
+    setVisibleColumns(DEFAULT_INGREDIENT_VISIBLE_COLUMNS);
+  };
+
+  const columnOptions: { key: IngredientColumnKey; label: string }[] = useMemo(
+    () => [
+      { key: 'cas', label: 'CAS / INCI' },
+      {
+        key: 'family',
+        label: tr(language, {
+          ru: 'Семейство',
+          en: 'Family',
+          it: 'Famiglia',
+          es: 'Familia',
+          de: 'Familie',
+        }),
+      },
+      {
+        key: 'tier',
+        label: tr(language, {
+          ru: 'Нота (пирамида)',
+          en: 'Note tier',
+          it: 'Nota (piramide)',
+          es: 'Nota (pirámide)',
+          de: 'Note (Pyramide)',
+        }),
+      },
+      {
+        key: 'dilution',
+        label: tr(language, {
+          ru: 'Разведение и происхождение',
+          en: 'Dilution & origin',
+          it: 'Diluizione e origine',
+          es: 'Dilución y origen',
+          de: 'Verdünnung & Herkunft',
+        }),
+      },
+      {
+        key: 'stock',
+        label: tr(language, {
+          ru: 'Остаток',
+          en: 'Remaining stock',
+          it: 'Residuo',
+          es: 'Stock restante',
+          de: 'Restbestand',
+        }),
+      },
+      {
+        key: 'pack',
+        label: tr(language, {
+          ru: 'Фасовка',
+          en: 'Pack volume',
+          it: 'Confezione',
+          es: 'Envase',
+          de: 'Gebinde',
+        }),
+      },
+      {
+        key: 'price',
+        label: tr(language, {
+          ru: 'Цена',
+          en: 'Price',
+          it: 'Prezzo',
+          es: 'Precio',
+          de: 'Preis',
+        }),
+      },
+      {
+        key: 'supplier',
+        label: tr(language, {
+          ru: 'Магазин',
+          en: 'Store',
+          it: 'Negozio',
+          es: 'Tienda',
+          de: 'Shop',
+        }),
+      },
+      {
+        key: 'storage',
+        label: tr(language, {
+          ru: 'Хранение',
+          en: 'Storage',
+          it: 'Posizione',
+          es: 'Ubicación',
+          de: 'Lagerort',
+        }),
+      },
+      {
+        key: 'ifra',
+        label: tr(language, {
+          ru: 'Макс. % (IFRA)',
+          en: 'Max % (IFRA)',
+          it: 'Max % (IFRA)',
+          es: 'Máx. % (IFRA)',
+          de: 'Max. % (IFRA)',
+        }),
+      },
+      {
+        key: 'status',
+        label: tr(language, {
+          ru: 'Статус',
+          en: 'Status',
+          it: 'Stato',
+          es: 'Estado',
+          de: 'Status',
+        }),
+      },
+      {
+        key: 'tags',
+        label: tr(language, {
+          ru: 'Теги и подпись',
+          en: 'Tags & bottle label',
+          it: 'Tag ed etichetta',
+          es: 'Etiquetas y rótulo',
+          de: 'Tags & Etikett',
+        }),
+      },
+    ],
+    [language]
+  );
+
+  const visibleColumnsCount = useMemo(
+    () => Object.values(visibleColumns).filter(Boolean).length,
+    [visibleColumns]
+  );
 
   const toggleExpandIngredient = (id: string) => {
     setExpandedIngIds((prev) => {
@@ -1102,15 +1355,69 @@ export function IngredientsCatalog({
 
   // Modal Editor State
   const [modalOpen, setModalOpen] = useState(false);
+  const [priceRefreshOpen, setPriceRefreshOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<Omit<Ingredient, 'id' | 'createdAt'>>(EMPTY_FORM);
+
+  // Live multi-store lookup & pack-size state inside modal
+  const [rfSearchMatches, setRfSearchMatches] = useState<RfShopProductMatch[]>([]);
+  const [rfSearchLoading, setRfSearchLoading] = useState(false);
+  const [rfSearchError, setRfSearchError] = useState(false);
+  const [selectedRfProductId, setSelectedRfProductId] = useState<number | null>(null);
+  const [storeSearchEntries, setStoreSearchEntries] = useState<MultiStoreSearchEntry[]>([]);
+  const [storeSearchLoading, setStoreSearchLoading] = useState(false);
+  const [storeSearchNonce, setStoreSearchNonce] = useState(0);
+  const storeSearchForceRef = useRef(false);
+  const [selectedProductByStoreId, setSelectedProductByStoreId] = useState<Record<string, number>>({});
+  const [loadingProductUrl, setLoadingProductUrl] = useState<string | null>(null);
+  const [loadedStoreDetailsByUrl, setLoadedStoreDetailsByUrl] = useState<
+    Record<string, StoreProductDetails>
+  >({});
+  const autoEnrichedUrlsRef = useRef<Set<string>>(new Set());
+  const [manualUrlEdited, setManualUrlEdited] = useState(false);
+  const [manualLookupRequested, setManualLookupRequested] = useState(false);
+  const manualUrlEditedRef = useRef(false);
+  manualUrlEditedRef.current = manualUrlEdited;
+  const manualPriceEditedRef = useRef(false);
+  const manualDilutionEditedRef = useRef(false);
+
+  const selectedRfProduct = useMemo(
+    () => rfSearchMatches.find((m) => m.id === selectedRfProductId) || rfSearchMatches[0] || null,
+    [rfSearchMatches, selectedRfProductId]
+  );
+
+  const matchedLibraryForForm = useMemo(
+    () => findMatchingLibraryIngredient({ name: form.name, inciOrCas: form.inciOrCas }, library),
+    [library, form.name, form.inciOrCas]
+  );
+
+  const hasLibraryMatchForForm = useMemo(() => {
+    if (matchedLibraryForForm) return true;
+    const q = modalLibrarySearch.trim().toLowerCase();
+    if (!q) return false;
+    return library.some((item) => {
+      const itemName = item.name.toLowerCase();
+      return itemName === q || itemName.includes(q) || (q.length >= 4 && q.includes(itemName));
+    });
+  }, [matchedLibraryForForm, library, modalLibrarySearch]);
+
+  const latestHasLibraryMatchRef = useRef(hasLibraryMatchForForm);
+  latestHasLibraryMatchRef.current = hasLibraryMatchForForm;
+  const latestFormSupplierRef = useRef(form.supplier);
+  latestFormSupplierRef.current = form.supplier;
+  const latestFormPriceRef = useRef(form.priceTotal);
+  latestFormPriceRef.current = form.priceTotal;
 
   // Quick Add-to-Estimate popover state
   const [estimateTargetIng, setEstimateTargetIng] = useState<Ingredient | null>(null);
   const [estimateProjectId, setEstimateProjectId] = useState(projects[0]?.id || '');
   const [estimateQty, setEstimateQty] = useState('10');
 
-  const { mergedTags, computedTagCounts } = useMemo(() => {
+  // Move from Ordered to In-Stock with Storage Location prompt
+  const [stockLocationTarget, setStockLocationTarget] = useState<Ingredient | null>(null);
+  const [stockLocationDraft, setStockLocationDraft] = useState('');
+
+  const { mergedTags } = useMemo(() => {
     const labelByLower = new Map<string, string>();
     const counts: Record<string, number> = { ...(propTagCounts || {}) };
 
@@ -1149,38 +1456,8 @@ export function IngredientsCatalog({
     const sorted = Array.from(labelByLower.values()).sort((a, b) =>
       a.localeCompare(b, language)
     );
-    return { mergedTags: sorted, computedTagCounts: counts };
+    return { mergedTags: sorted };
   }, [propAvailableTags, propTagCounts, ingredients, language]);
-
-  const unusedStarterTags = useMemo(() => {
-    const existingLower = new Set(mergedTags.map((tg) => tg.toLowerCase()));
-    return STARTER_INGREDIENT_TAGS[language].filter(
-      (preset) => !existingLower.has(preset.toLowerCase())
-    );
-  }, [mergedTags, language]);
-
-  const selectedFilterTags = filters.tags || [];
-  const selectedFilterTagsLower = useMemo(
-    () => new Set(selectedFilterTags.map((tg) => tg.toLowerCase())),
-    [selectedFilterTags]
-  );
-
-  const handleToggleFilterTag = (tag: string) => {
-    const low = tag.toLowerCase();
-    const exists = selectedFilterTags.some((tg) => tg.toLowerCase() === low);
-    const next = exists
-      ? selectedFilterTags.filter((tg) => tg.toLowerCase() !== low)
-      : [...selectedFilterTags, tag];
-    onChangeFilters({ tags: next });
-  };
-
-  const handleCreateStripTag = (e: React.FormEvent) => {
-    e.preventDefault();
-    const clean = newTagName.trim().replace(/^#+/, '');
-    if (!clean) return;
-    onCreateTag?.(clean);
-    setNewTagName('');
-  };
 
   const handleToggleTagOnIngredient = (ing: Ingredient, tag: string) => {
     const current = ing.tags || [];
@@ -1232,6 +1509,21 @@ export function IngredientsCatalog({
     setEditingId(null);
     setModalTagDraft('');
     setModalLibrarySearch('');
+    setRfSearchMatches([]);
+    setRfSearchLoading(false);
+    setRfSearchError(false);
+    setSelectedRfProductId(null);
+    setStoreSearchEntries([]);
+    setStoreSearchLoading(false);
+    setSelectedProductByStoreId({});
+    setLoadingProductUrl(null);
+    autoEnrichedUrlsRef.current.clear();
+    storeSearchForceRef.current = false;
+    setManualUrlEdited(false);
+    setManualLookupRequested(false);
+    setCustomModalSupplierMode(false);
+    manualPriceEditedRef.current = false;
+    manualDilutionEditedRef.current = false;
     setForm({
       ...EMPTY_FORM,
       solventNote: t.defaultSolventNote,
@@ -1247,6 +1539,29 @@ export function IngredientsCatalog({
     setEditingId(ing.id);
     setModalTagDraft('');
     setModalLibrarySearch('');
+    setRfSearchMatches([]);
+    setRfSearchLoading(false);
+    setRfSearchError(false);
+    setSelectedRfProductId(null);
+    setStoreSearchEntries([]);
+    setStoreSearchLoading(false);
+    setSelectedProductByStoreId({});
+    setLoadingProductUrl(null);
+    autoEnrichedUrlsRef.current.clear();
+    storeSearchForceRef.current = false;
+    setCustomModalSupplierMode(false);
+    setManualUrlEdited(
+      Boolean(
+        (ing.purchaseUrl?.trim() && !isParfclubUrl(ing.purchaseUrl)) ||
+          (ing.status === 'ordered' && !ing.purchaseUrl?.trim())
+      )
+    );
+    setManualLookupRequested(false);
+    manualPriceEditedRef.current = ing.priceTotal > 0;
+    const parsedFromName = parseDilutionFromName(ing.name);
+    const expectedDilution = parsedFromName ? parsedFromName.dilutionPercent : 100;
+    manualDilutionEditedRef.current =
+      Math.abs((ing.dilutionPercent || 100) - expectedDilution) > 0.001;
     setForm({
       name: ing.name,
       inciOrCas: ing.inciOrCas || '',
@@ -1274,6 +1589,387 @@ export function IngredientsCatalog({
     setModalOpen(true);
   };
 
+  const applyStoreDetailsPatch = (
+    storeId: string | undefined,
+    product: RfShopProductMatch,
+    details: StoreProductDetails,
+    options: { replaceName?: boolean; forceSyncPrice?: boolean; onlyFillEmpty?: boolean } = {}
+  ) => {
+    const { replaceName = false, forceSyncPrice = false, onlyFillEmpty = false } = options;
+
+    setLoadedStoreDetailsByUrl((prev) => ({ ...prev, [product.url]: details }));
+
+    if (storeId && (details.packs.length > 0 || details.cas)) {
+      setStoreSearchEntries((prev) =>
+        prev.map((entry) =>
+          entry.storeId === storeId
+            ? {
+                ...entry,
+                results: entry.results.map((r) =>
+                  r.url === product.url || r.id === product.id
+                    ? {
+                        ...r,
+                        cas: r.cas || details.cas,
+                        tier: r.tier || details.tier,
+                        packs: details.packs.length > 0 ? details.packs : r.packs,
+                        minPrice: details.minPrice > 0 ? details.minPrice : r.minPrice,
+                        maxPrice: details.maxPrice > 0 ? details.maxPrice : r.maxPrice,
+                        inStock: details.inStock,
+                      }
+                    : r
+                ),
+              }
+            : entry
+        )
+      );
+    }
+
+    const storeNotes = buildStoreOlfactoryNotes(details);
+    const resolvedStd = resolveIfraStandard({
+      name: details.title || product.title,
+      inciOrCas: details.cas || product.cas,
+    });
+
+    setForm((prev) => {
+      const nextName =
+        replaceName || !prev.name.trim() ? details.title || product.title : prev.name;
+      const parsedDil = !manualDilutionEditedRef.current ? parseDilutionFromName(nextName) : null;
+      const canOverwriteTaxonomy = !onlyFillEmpty || !hasLibraryMatchForForm;
+      const inferredFamily = details.description
+        ? inferMaterialOlfactoryFamily(nextName, details.description, prev.family)
+        : prev.family;
+
+      const shouldSyncPrice =
+        forceSyncPrice || !manualPriceEditedRef.current || prev.priceTotal === 0;
+      const effectivePacks = details.packs.length > 0 ? details.packs : product.packs;
+      const preferredPack = shouldSyncPrice
+        ? pickPreferredRfPack(effectivePacks, prev.quantityGrams)
+        : null;
+      const packUnit: MeasurementUnit = details.packUnit || 'г';
+
+      const notesAreEmpty = !prev.olfactoryNotes?.trim();
+      const longevityIsEmptyOrDefault =
+        !prev.longevityLabel?.trim() || prev.longevityLabel === t.defaultLongevityLabel;
+
+      return {
+        ...prev,
+        name: nextName,
+        inciOrCas: !prev.inciOrCas?.trim() && (details.cas || product.cas)
+          ? details.cas || product.cas
+          : prev.inciOrCas,
+        tier:
+          details.tier && (replaceName || (canOverwriteTaxonomy && prev.tier === EMPTY_FORM.tier))
+            ? details.tier
+            : prev.tier,
+        origin:
+          details.origin &&
+          (replaceName || (canOverwriteTaxonomy && prev.origin === EMPTY_FORM.origin))
+            ? details.origin
+            : prev.origin,
+        family:
+          details.description &&
+          (replaceName || (canOverwriteTaxonomy && prev.family === EMPTY_FORM.family))
+            ? inferredFamily
+            : prev.family,
+        longevityLabel:
+          details.longevityLabel && (!onlyFillEmpty || longevityIsEmptyOrDefault)
+            ? details.longevityLabel
+            : prev.longevityLabel,
+        olfactoryNotes:
+          storeNotes && (notesAreEmpty || !onlyFillEmpty)
+            ? storeNotes
+            : prev.olfactoryNotes,
+        ifraLimitPercent:
+          prev.ifraLimitPercent === undefined
+            ? details.ifraLimitPercent ?? resolvedStd?.category4LimitPercent
+            : prev.ifraLimitPercent,
+        ...(!manualDilutionEditedRef.current
+          ? {
+              dilutionPercent: parsedDil ? parsedDil.dilutionPercent : prev.dilutionPercent,
+              ...(parsedDil?.solventNote ? { solventNote: parsedDil.solventNote } : {}),
+            }
+          : {}),
+        ...(preferredPack
+          ? {
+              quantityGrams: preferredPack.quantity,
+              unit: packUnit,
+              priceTotal: preferredPack.price,
+            }
+          : shouldSyncPrice && details.minPrice > 0
+            ? { priceTotal: details.minPrice }
+            : {}),
+      };
+    });
+  };
+
+  const applyStoreProductToForm = (
+    storeInfo: { storeId?: string; storeName: string; platform?: 'parfclub' | 'ozon' | 'custom' },
+    product: RfShopProductMatch,
+    options: {
+      replaceName?: boolean;
+      forceSyncPrice?: boolean;
+      fetchFullDetails?: boolean;
+      onlyFillEmpty?: boolean;
+    } = {}
+  ) => {
+    const {
+      replaceName = false,
+      forceSyncPrice = false,
+      fetchFullDetails = true,
+      onlyFillEmpty = false,
+    } = options;
+
+    if (storeInfo.platform === 'parfclub') {
+      setSelectedRfProductId(product.id);
+    }
+    if (storeInfo.storeId) {
+      setSelectedProductByStoreId((prev) => ({
+        ...prev,
+        [storeInfo.storeId!]: product.id,
+      }));
+    }
+    setCustomModalSupplierMode(false);
+    setManualUrlEdited(false);
+
+    const resolvedStd = resolveIfraStandard({
+      name: product.title,
+      inciOrCas: product.cas,
+    });
+
+    setForm((prev) => {
+      const shouldSyncPrice =
+        forceSyncPrice || !manualPriceEditedRef.current || prev.priceTotal === 0;
+      const preferredPack = shouldSyncPrice
+        ? pickPreferredRfPack(product.packs, prev.quantityGrams)
+        : null;
+      const nextName = replaceName || !prev.name.trim() ? product.title : prev.name;
+      const parsedDil = !manualDilutionEditedRef.current ? parseDilutionFromName(nextName) : null;
+
+      return {
+        ...prev,
+        name: nextName,
+        inciOrCas: !prev.inciOrCas?.trim() && product.cas ? product.cas : prev.inciOrCas,
+        tier: replaceName && product.tier ? product.tier : prev.tier,
+        ifraLimitPercent:
+          prev.ifraLimitPercent === undefined && resolvedStd
+            ? resolvedStd.category4LimitPercent
+            : prev.ifraLimitPercent,
+        purchaseUrl: product.url,
+        supplier: storeInfo.storeName,
+        ...(!manualDilutionEditedRef.current
+          ? {
+              dilutionPercent: parsedDil ? parsedDil.dilutionPercent : 100,
+              ...(parsedDil?.solventNote ? { solventNote: parsedDil.solventNote } : {}),
+            }
+          : {}),
+        ...(preferredPack
+          ? {
+              quantityGrams: preferredPack.quantity,
+              unit: 'г' as MeasurementUnit,
+              priceTotal: preferredPack.price,
+            }
+          : shouldSyncPrice && product.packs.length === 0 && product.minPrice > 0
+            ? { priceTotal: product.minPrice }
+            : {}),
+      };
+    });
+
+    if (forceSyncPrice) {
+      manualPriceEditedRef.current = false;
+    }
+
+    if (fetchFullDetails && product.url) {
+      const cached = loadedStoreDetailsByUrl[product.url];
+      if (cached) {
+        applyStoreDetailsPatch(storeInfo.storeId, product, cached, {
+          replaceName,
+          forceSyncPrice,
+          onlyFillEmpty,
+        });
+        return;
+      }
+
+      setLoadingProductUrl(product.url);
+      void fetchStoreProductDetails(product.url)
+        .then((details) => {
+          if (!details) return;
+          applyStoreDetailsPatch(storeInfo.storeId, product, details, {
+            replaceName,
+            forceSyncPrice,
+            onlyFillEmpty,
+          });
+        })
+        .finally(() => {
+          setLoadingProductUrl((cur) => (cur === product.url ? null : cur));
+        });
+    }
+  };
+
+  useEffect(() => {
+    if (!modalOpen) return;
+
+    const searchFromInput = modalLibrarySearch.trim();
+    const activeQuery = searchFromInput || form.name.trim();
+    const activeCas = searchFromInput ? '' : (form.inciOrCas || '').trim();
+    const casToken = extractCasNumber(activeCas);
+
+    if ((activeQuery.length < 2 && casToken.length < 5) || enabledSupplierStores.length === 0) {
+      setRfSearchMatches([]);
+      setSelectedRfProductId(null);
+      setRfSearchLoading(false);
+      setRfSearchError(false);
+      setStoreSearchEntries([]);
+      setStoreSearchLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    const force = storeSearchForceRef.current;
+    storeSearchForceRef.current = false;
+    setStoreSearchEntries([]);
+    setStoreSearchLoading(true);
+    setRfSearchLoading(true);
+    setRfSearchError(false);
+
+    const timer = window.setTimeout(() => {
+      void searchAllSupplierStores(
+        activeQuery,
+        activeCas,
+        enabledSupplierStores,
+        controller.signal,
+        force
+      )
+        .then((entries) => {
+          if (controller.signal.aborted) return;
+          setStoreSearchEntries(entries);
+
+          const initialSelected: Record<string, number> = {};
+          const bestByStoreId = new Map<string, RfShopProductMatch>();
+          for (const entry of entries) {
+            if (entry.results.length > 0) {
+              const bestMatch = pickBestRfShopMatch(entry.results, activeQuery, activeCas);
+              if (bestMatch) {
+                initialSelected[entry.storeId] = bestMatch.id;
+                bestByStoreId.set(entry.storeId, bestMatch);
+              }
+            }
+          }
+          setSelectedProductByStoreId(initialSelected);
+
+          const parfEntry = entries.find((e) => e.platform === 'parfclub');
+          const parfResults = parfEntry?.results || [];
+          setRfSearchMatches(parfResults);
+          setRfSearchError(parfEntry?.status === 'offline');
+
+          const best = pickBestRfShopMatch(parfResults, activeQuery, activeCas);
+          if (best && parfEntry) {
+            setSelectedRfProductId(best.id);
+            if (autoFillRfShopUrl || manualLookupRequested) {
+              setForm((prev) => {
+                const canAutoFillUrl =
+                  !manualUrlEditedRef.current &&
+                  !(editingId && prev.status === 'ordered' && !prev.purchaseUrl?.trim()) &&
+                  (!prev.supplier?.trim() ||
+                    prev.supplier.trim().toLowerCase() === parfEntry.storeName.toLowerCase());
+                const nextUrl = canAutoFillUrl ? best.url : prev.purchaseUrl;
+                const nextSupplier =
+                  canAutoFillUrl && !prev.supplier?.trim()
+                    ? parfEntry.storeName
+                    : prev.supplier;
+                const shouldAutoSyncPrice =
+                  canAutoFillUrl &&
+                  !searchFromInput &&
+                  (!manualPriceEditedRef.current || prev.priceTotal === 0);
+                const preferredPack = shouldAutoSyncPrice
+                  ? pickPreferredRfPack(best.packs, prev.quantityGrams)
+                  : null;
+
+                return {
+                  ...prev,
+                  purchaseUrl: nextUrl,
+                  supplier: nextSupplier,
+                  ...(preferredPack
+                    ? {
+                        quantityGrams: preferredPack.quantity,
+                        unit: 'г' as MeasurementUnit,
+                        priceTotal: preferredPack.price,
+                      }
+                    : {}),
+                };
+              });
+            }
+          } else {
+            setSelectedRfProductId(null);
+          }
+
+          // When ingredient is NOT in the library but IS found in a database store,
+          // automatically fetch rich product details from the selected/found store if notes are empty.
+          if (!editingId && !searchFromInput && !latestHasLibraryMatchRef.current) {
+            const currentSupplierLower = (latestFormSupplierRef.current || '').trim().toLowerCase();
+            const preferredStoreEntry =
+              entries.find(
+                (e) =>
+                  e.status === 'found' &&
+                  e.results.length > 0 &&
+                  currentSupplierLower === e.storeName.toLowerCase()
+              ) || entries.find((e) => e.status === 'found' && e.results.length > 0);
+            const bestForPreferred = preferredStoreEntry
+              ? bestByStoreId.get(preferredStoreEntry.storeId)
+              : undefined;
+
+            if (
+              preferredStoreEntry &&
+              bestForPreferred &&
+              bestForPreferred.url &&
+              !autoEnrichedUrlsRef.current.has(bestForPreferred.url)
+            ) {
+              autoEnrichedUrlsRef.current.add(bestForPreferred.url);
+              void fetchStoreProductDetails(bestForPreferred.url, controller.signal)
+                .then((details) => {
+                  if (!details || controller.signal.aborted) return;
+                  applyStoreDetailsPatch(
+                    preferredStoreEntry.storeId,
+                    bestForPreferred,
+                    details,
+                    {
+                      replaceName: false,
+                      forceSyncPrice: !manualPriceEditedRef.current && latestFormPriceRef.current === 0,
+                      onlyFillEmpty: true,
+                    }
+                  );
+                })
+                .catch(() => {
+                  // ignore abort/network error
+                });
+            }
+          }
+        })
+        .catch(() => {
+          // Ignore AbortError
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) {
+            setStoreSearchLoading(false);
+            setRfSearchLoading(false);
+          }
+        });
+    }, 350);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [
+    modalOpen,
+    autoFillRfShopUrl,
+    manualLookupRequested,
+    modalLibrarySearch,
+    form.name,
+    form.inciOrCas,
+    enabledSupplierStores,
+    storeSearchNonce,
+  ]);
+
   const handleSaveModal = (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim()) return;
@@ -1291,6 +1987,23 @@ export function IngredientsCatalog({
       }
     }
 
+    const skipOrderedAutoUrl = form.status === 'ordered' && !form.purchaseUrl?.trim();
+    const autoUrl =
+      autoFillRfShopUrl && !form.purchaseUrl?.trim() && !skipOrderedAutoUrl && !manualUrlEdited
+        ? buildSupplierSearchUrl(defaultSupplierStore, form.name, form.inciOrCas)
+        : form.purchaseUrl?.trim() || '';
+    const autoSupplier =
+      autoFillRfShopUrl &&
+      !form.purchaseUrl?.trim() &&
+      !skipOrderedAutoUrl &&
+      !manualUrlEdited &&
+      !form.supplier?.trim()
+        ? defaultSupplierStore.name
+        : form.supplier || '';
+
+    const lockedFamily = matchedLibraryForForm ? matchedLibraryForForm.family : form.family;
+    const lockedTier = matchedLibraryForForm ? matchedLibraryForForm.tier : form.tier;
+
     if (editingId) {
       const existing = ingredients.find((i) => i.id === editingId);
       const oldUnitPrice =
@@ -1307,7 +2020,11 @@ export function IngredientsCatalog({
       onUpdateIngredient({
         ...(existing || { id: editingId, createdAt: todayIsoDate() }),
         ...form,
+        family: lockedFamily,
+        tier: lockedTier,
         name: form.name.trim(),
+        purchaseUrl: autoUrl,
+        supplier: autoSupplier,
         tags: normalizedTags,
         ...(priceChangedSignificantly
           ? {
@@ -1320,7 +2037,11 @@ export function IngredientsCatalog({
       onAddIngredient({
         id: generateId('ing'),
         ...form,
+        family: lockedFamily,
+        tier: lockedTier,
         name: form.name.trim(),
+        purchaseUrl: autoUrl,
+        supplier: autoSupplier,
         tags: normalizedTags,
         createdAt: todayIsoDate(),
       });
@@ -1328,13 +2049,17 @@ export function IngredientsCatalog({
     setModalOpen(false);
   };
 
-  const handleMarkAsPurchased = (ing: Ingredient) => {
+  const handleMarkAsPurchased = (ing: Ingredient, customStorageLocation?: string) => {
     const today = todayIsoDate();
     onUpdateIngredient({
       ...ing,
       status: 'in_stock',
       purchaseDate: today,
       remainingGrams: ing.remainingGrams ?? ing.quantityGrams,
+      storageLocation:
+        customStorageLocation !== undefined
+          ? customStorageLocation.trim() || undefined
+          : ing.storageLocation,
     });
     if (ing.priceTotal > 0 && ing.quantityGrams > 0) {
       onAddPurchaseRecord({
@@ -1355,6 +2080,11 @@ export function IngredientsCatalog({
   const handleQuickStatusChange = (ing: Ingredient, newStatus: IngredientStatus) => {
     if (ing.status === newStatus) return;
     if (newStatus === 'in_stock') {
+      if (ing.status === 'ordered') {
+        setStockLocationTarget(ing);
+        setStockLocationDraft(ing.storageLocation || '');
+        return;
+      }
       handleMarkAsPurchased(ing);
       return;
     }
@@ -1419,7 +2149,9 @@ export function IngredientsCatalog({
     try {
       const text = await navigator.clipboard.readText();
       if (text && text.trim()) {
-        setForm((prev) => ({ ...prev, purchaseUrl: text.trim() }));
+        const trimmed = text.trim();
+        setManualUrlEdited(!isParfclubUrl(trimmed));
+        setForm((prev) => ({ ...prev, purchaseUrl: trimmed }));
         setClipboardHint(null);
       }
     } catch {
@@ -1440,6 +2172,21 @@ export function IngredientsCatalog({
     [ingredients]
   );
 
+  const contextualAddStatus: IngredientStatus =
+    filters.status === 'ordered'
+      ? 'ordered'
+      : filters.status === 'wishlist'
+        ? 'wishlist'
+        : 'in_stock';
+
+  const addIngredientLabel = tr(language, {
+    ru: 'Добавить ингредиент',
+    en: 'Add ingredient',
+    it: 'Aggiungi ingrediente',
+    es: 'Añadir ingrediente',
+    de: 'Rohstoff hinzufügen',
+  });
+
   return (
     <div className="@container space-y-6">
       {/* Header — action buttons automatically collapse to icon-only below @800px container width */}
@@ -1451,6 +2198,38 @@ export function IngredientsCatalog({
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {enabledSupplierStores.length > 0 && ingredients.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setPriceRefreshOpen(true)}
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E4E4E0] bg-white px-2.5 @[800px]:px-3.5 py-2 text-sm font-medium text-[#181917] transition-colors hover:bg-[#F3F2F1] whitespace-nowrap"
+              title={tr(language, {
+                ru: 'Проверить актуальные цены и наличие в магазинах базы',
+                en: 'Check latest prices and stock across enabled supplier stores',
+                it: 'Verifica prezzi e disponibilità nei negozi abilitati',
+                es: 'Comprobar precios y stock actuales en tiendas activas',
+                de: 'Aktuelle Preise und Verfügbarkeit in Shops prüfen',
+              })}
+              aria-label={tr(language, {
+                ru: 'Обновить цены в магазинах',
+                en: 'Refresh store prices',
+                it: 'Aggiorna prezzi negozi',
+                es: 'Actualizar precios',
+                de: 'Preise aktualisieren',
+              })}
+            >
+              <RefreshCw className="h-4 w-4 text-[var(--theme-accent)] shrink-0" />
+              <span className="hidden @[800px]:inline">
+                {tr(language, {
+                  ru: 'Обновить цены',
+                  en: 'Refresh Prices',
+                  it: 'Aggiorna prezzi',
+                  es: 'Actualizar precios',
+                  de: 'Preise prüfen',
+                })}
+              </span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {
@@ -1467,46 +2246,20 @@ export function IngredientsCatalog({
           </button>
           <button
             type="button"
-            onClick={() => openCreateModal('wishlist')}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E4E4E0] bg-white px-2.5 @[800px]:px-3.5 py-2 text-sm font-medium text-[#181917] transition-colors hover:bg-[#F3F2F1] whitespace-nowrap"
-            title={t.addToWishlistBtn}
-            aria-label={t.addToWishlistBtn}
-          >
-            <ListPlus className="h-4 w-4 text-[var(--theme-accent)] shrink-0" />
-            <span className="hidden @[800px]:inline">{t.addToWishlistBtn}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => openCreateModal('in_stock')}
+            onClick={() => openCreateModal(contextualAddStatus)}
             className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--theme-accent)] px-2.5 @[800px]:px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--theme-accent-hover)] whitespace-nowrap"
-            title={t.addToStockBtn}
-            aria-label={t.addToStockBtn}
+            title={addIngredientLabel}
+            aria-label={addIngredientLabel}
           >
             <Plus className="h-4 w-4 shrink-0" />
-            <span className="hidden @[800px]:inline">{t.addToStockBtn}</span>
+            <span className="hidden @[800px]:inline">{addIngredientLabel}</span>
           </button>
         </div>
       </div>
 
-      {/* Compact Top Bar: Status Tabs, Search, and Side-Pane Filter Toggle */}
+      {/* Compact Top Bar: Running Low, Search, and Side-Pane Filter Toggle (status filters live in side pane) */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between border-b border-[#E4E4E0] pb-4">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex flex-wrap items-center gap-1 rounded-lg bg-[#EEEEEC] p-1">
-            {STATUS_TAB_KEYS.map((key) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => onChangeFilters({ status: key })}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                  filters.status === key && !filters.lowStockOnly
-                    ? 'bg-white text-[#181917] shadow-xs'
-                    : 'text-[#575955] hover:text-[#181917]'
-                }`}
-              >
-                {key === 'all' ? t.allTab : getIngredientStatusLabel(key, language)} ({statusCounts[key]})
-              </button>
-            ))}
-          </div>
 
           <button
             type="button"
@@ -1542,14 +2295,154 @@ export function IngredientsCatalog({
                 ? 'border-[var(--theme-accent)]/40 bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
                 : 'border-[#E4E4E0] bg-white text-[#3F413D] hover:bg-[#F3F2F1]'
             }`}
-            title={t.filtersTitle}
+            title={tr(language, {
+              ru: 'Показать или скрыть панель фильтров',
+              en: 'Show or hide filters panel',
+              it: 'Mostra o nascondi pannello filtri',
+              es: 'Mostrar u ocultar el panel de filtros',
+              de: 'Filterleiste ein- oder ausblenden',
+            })}
           >
             <Filter className="h-3.5 w-3.5" />
             <span>
               {t.filtersBtn}
               {activeFiltersCount > 0 ? ` (${activeFiltersCount})` : ''}
             </span>
+            {filterPaneOpen ? (
+              <ChevronUp className="h-3.5 w-3.5 opacity-75" />
+            ) : (
+              <ChevronDown className="h-3.5 w-3.5 opacity-75" />
+            )}
           </button>
+
+          {onToggleCompactView && (
+            <button
+              type="button"
+              onClick={onToggleCompactView}
+              aria-pressed={isCompactTableView}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                isCompactTableView
+                  ? 'border-[var(--theme-accent)]/40 bg-[var(--theme-accent-soft)] text-[var(--theme-accent)] font-semibold'
+                  : 'border-[#E4E4E0] bg-white text-[#3F413D] hover:bg-[#F3F2F1]'
+              }`}
+              title={tr(language, {
+                ru: 'Переключить компактный табличный вид (независимо от рабочего листа)',
+                en: 'Toggle compact table view',
+                it: 'Attiva/disattiva vista tabella compatta',
+                es: 'Alternar vista de tabla compacta',
+                de: 'Kompakte Tabellenansicht umschalten',
+              })}
+            >
+              <Table2 className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
+              <span>
+                {tr(language, {
+                  ru: 'Компактный вид',
+                  en: 'Compact View',
+                  it: 'Vista compatta',
+                  es: 'Vista compacta',
+                  de: 'Kompaktansicht',
+                })}
+              </span>
+            </button>
+          )}
+
+          {/* View ("Вид") Column Visibility Selector */}
+          <div ref={columnsMenuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setColumnsMenuOpen((v) => !v)}
+              aria-expanded={columnsMenuOpen}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                columnsMenuOpen
+                  ? 'border-[var(--theme-accent)]/40 bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                  : 'border-[#E4E4E0] bg-white text-[#3F413D] hover:bg-[#F3F2F1]'
+              }`}
+              title={tr(language, {
+                ru: 'Настроить отображаемые колонки в списке',
+                en: 'Customize visible columns in list',
+                it: 'Personalizza colonne visibili',
+                es: 'Personalizar columnas visibles',
+                de: 'Sichtbare Spalten anpassen',
+              })}
+            >
+              <Columns3 className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
+              <span>
+                {tr(language, {
+                  ru: 'Вид',
+                  en: 'View',
+                  it: 'Vista',
+                  es: 'Vista',
+                  de: 'Ansicht',
+                })}
+              </span>
+              <span className="font-mono text-[11px] opacity-70 tabular-nums">
+                {visibleColumnsCount}/{columnOptions.length}
+              </span>
+              <ChevronDown className="h-3 w-3 opacity-70" />
+            </button>
+
+            {columnsMenuOpen && (
+              <div className="absolute left-0 top-full mt-1.5 z-40 w-64 rounded-xl border border-[#D2D0CE] bg-white shadow-lg overflow-hidden">
+                <div className="flex items-center justify-between gap-2 border-b border-[#EDEBE9] bg-[#FAF9F8] px-3 py-2">
+                  <span className="text-xs font-semibold text-[#181917]">
+                    {tr(language, {
+                      ru: 'Колонки в списке',
+                      en: 'List columns',
+                      it: 'Colonne elenco',
+                      es: 'Columnas de la lista',
+                      de: 'Spalten in der Liste',
+                    })}
+                  </span>
+                  <div className="flex items-center gap-2 text-[11px]">
+                    <button
+                      type="button"
+                      onClick={showAllVisibleColumns}
+                      className="font-medium text-[var(--theme-accent)] hover:underline"
+                    >
+                      {tr(language, { ru: 'Все', en: 'All', it: 'Tutte', es: 'Todas', de: 'Alle' })}
+                    </button>
+                    <span className="text-[#C8C6C4]" aria-hidden="true">
+                      ·
+                    </span>
+                    <button
+                      type="button"
+                      onClick={resetVisibleColumns}
+                      className="font-medium text-[#605E5C] hover:text-[#181917] hover:underline"
+                    >
+                      {tr(language, {
+                        ru: 'Сброс',
+                        en: 'Reset',
+                        it: 'Reset',
+                        es: 'Reset',
+                        de: 'Reset',
+                      })}
+                    </button>
+                  </div>
+                </div>
+                <div className="max-h-72 overflow-y-auto p-1.5 space-y-0.5">
+                  {columnOptions.map((col) => {
+                    const checked = visibleColumns[col.key];
+                    return (
+                      <label
+                        key={col.key}
+                        className="flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-xs text-[#252423] hover:bg-[#F3F2F1] cursor-pointer select-none"
+                      >
+                        <span className="inline-flex items-center gap-2 min-w-0">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleVisibleColumn(col.key)}
+                            className="rounded border-[#D2D0CE] accent-[var(--theme-accent)]"
+                          />
+                          <span className="truncate">{col.label}</span>
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
 
           {(activeFiltersCount > 0 || filters.sortBy !== 'default') && (
             <button
@@ -1587,139 +2480,8 @@ export function IngredientsCatalog({
 
       {clipboardHint && <p className="text-xs text-[#B45309]">{clipboardHint}</p>}
 
-      {/* Custom Categories & Tags Filter + Creation Strip */}
-      <div className="rounded-xl border border-[#E4E4E0] bg-[#FAF9F8] px-4 py-3 space-y-2.5">
-        <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#181917]">
-              <Tag className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
-              <span>{t.tagsBarTitle}</span>
-            </span>
-
-            {selectedFilterTags.length >= 2 && (
-              <div className="inline-flex items-center rounded-md bg-[#EEEEEC] p-0.5 text-[11px]">
-                <button
-                  type="button"
-                  onClick={() => onChangeFilters({ tagMatchMode: 'any' })}
-                  className={`rounded px-2 py-0.5 font-medium transition-colors whitespace-nowrap ${
-                    (filters.tagMatchMode || 'any') === 'any'
-                      ? 'bg-white text-[#181917] shadow-xs'
-                      : 'text-[#605E5C] hover:text-[#181917]'
-                  }`}
-                >
-                  {t.tagMatchAny}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onChangeFilters({ tagMatchMode: 'all' })}
-                  className={`rounded px-2 py-0.5 font-medium transition-colors whitespace-nowrap ${
-                    filters.tagMatchMode === 'all'
-                      ? 'bg-white text-[#181917] shadow-xs'
-                      : 'text-[#605E5C] hover:text-[#181917]'
-                  }`}
-                >
-                  {t.tagMatchAll}
-                </button>
-              </div>
-            )}
-
-            {mergedTags.length > 0 && onDeleteTag && (
-              <button
-                type="button"
-                onClick={() => setManageTagsMode((v) => !v)}
-                className={`text-[11px] font-medium hover:underline ${
-                  manageTagsMode ? 'text-[#B91C1C]' : 'text-[#605E5C]'
-                }`}
-              >
-                {manageTagsMode ? t.doneManageTagsBtn : t.manageTagsBtn}
-              </button>
-            )}
-          </div>
-
-          <form onSubmit={handleCreateStripTag} className="flex items-center gap-1.5">
-            <input
-              type="text"
-              value={newTagName}
-              onChange={(e) => setNewTagName(e.target.value)}
-              placeholder={t.newTagPlaceholder}
-              className="w-full sm:w-56 rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-1.5 text-xs text-[#181917] placeholder:text-[#8B8D87] focus:border-[var(--theme-accent)] focus:outline-none"
-            />
-            <button
-              type="submit"
-              disabled={!newTagName.trim()}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#E4E4E0] bg-white px-3 py-1.5 text-xs font-medium text-[#181917] hover:bg-[#F3F2F1] disabled:opacity-40 whitespace-nowrap shrink-0"
-            >
-              <Plus className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
-              <span>{t.createTagBtn}</span>
-            </button>
-          </form>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => onChangeFilters({ tags: [] })}
-            className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-              selectedFilterTags.length === 0
-                ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
-                : 'border-[#E4E4E0] bg-white text-[#575955] hover:text-[#181917]'
-            }`}
-          >
-            {t.tagsAllBtn}
-          </button>
-
-          {mergedTags.map((tag) => {
-            const isSelected = selectedFilterTagsLower.has(tag.toLowerCase());
-            const count = computedTagCounts[tag.toLowerCase()] || 0;
-            return (
-              <div key={tag} className="inline-flex items-center">
-                <button
-                  type="button"
-                  onClick={() => handleToggleFilterTag(tag)}
-                  className={`inline-flex items-center gap-1.5 border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                    manageTagsMode && onDeleteTag ? 'rounded-l-lg border-r-0' : 'rounded-lg'
-                  } ${
-                    isSelected
-                      ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
-                      : 'border-[#E4E4E0] bg-white text-[#3F413D] hover:bg-[#F3F2F1]'
-                  }`}
-                >
-                  <span>#{tag}</span>
-                  <span className="font-mono text-[11px] opacity-75 tabular-nums">{count}</span>
-                </button>
-                {manageTagsMode && onDeleteTag && (
-                  <button
-                    type="button"
-                    onClick={() => onDeleteTag(tag)}
-                    aria-label={t.deleteTagAria(tag)}
-                    title={t.deleteTagAria(tag)}
-                    className="inline-flex items-center justify-center rounded-r-lg border border-[#E4E4E0] bg-white px-1.5 py-1 text-[#787A74] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                )}
-              </div>
-            );
-          })}
-
-          {unusedStarterTags.length > 0 && onCreateTag && (
-            <div className="flex flex-wrap items-center gap-1.5 pl-1">
-              <span className="text-[11px] text-[#797775]">{t.starterSuggestionsLabel}</span>
-              {unusedStarterTags.map((preset) => (
-                <button
-                  key={preset}
-                  type="button"
-                  onClick={() => onCreateTag(preset)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-dashed border-[#D2D0CE] bg-transparent px-2 py-0.5 text-[11px] text-[#605E5C] hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)] whitespace-nowrap"
-                >
-                  <Plus className="h-3 w-3" />
-                  <span>{preset}</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
+      {/* Top Filter Panel (replaces old Categories & Tags strip, opens downward) */}
+      {topFilterSlot}
 
       {/* Ingredients List */}
       {filteredIngredients.length === 0 ? (
@@ -1764,37 +2526,77 @@ export function IngredientsCatalog({
               )}
             </div>
 
-            <div className="flex items-center gap-2">
-              {expandedIngIds.size > 0 ? (
-                <button
-                  type="button"
-                  onClick={handleCollapseAll}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-1 text-xs font-medium text-[#4B4D48] hover:bg-[#F3F2F1] transition-colors"
-                >
-                  <ChevronUp className="h-3.5 w-3.5" />
-                  <span>{t.collapseAllBtn}</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleExpandAll}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-1 text-xs font-medium text-[#4B4D48] hover:bg-[#F3F2F1] transition-colors"
-                >
-                  <ChevronsUpDown className="h-3.5 w-3.5" />
-                  <span>{t.expandAllBtn}</span>
-                </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {!isCompactTableView && (
+                expandedIngIds.size > 0 ? (
+                  <button
+                    type="button"
+                    onClick={handleCollapseAll}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-1 text-xs font-medium text-[#4B4D48] hover:bg-[#F3F2F1] transition-colors"
+                  >
+                    <ChevronUp className="h-3.5 w-3.5" />
+                    <span>{t.collapseAllBtn}</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleExpandAll}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-1 text-xs font-medium text-[#4B4D48] hover:bg-[#F3F2F1] transition-colors"
+                  >
+                    <ChevronsUpDown className="h-3.5 w-3.5" />
+                    <span>{t.expandAllBtn}</span>
+                  </button>
+                )
               )}
             </div>
           </div>
 
+          {isCompactTableView ? (
+            <IngredientsExcelSheet
+              ingredients={filteredIngredients}
+              library={library}
+              visibleColumns={visibleColumns}
+              language={language}
+              currency={currency}
+              onUpdateIngredient={onUpdateIngredient}
+              onEditIngredientModal={openEditModal}
+              onDeleteIngredient={onDeleteIngredient}
+              onToast={onToast}
+            />
+          ) : (
+          <div className="overflow-x-auto pb-1">
+          <div className="space-y-2 min-w-0">
           {/* Desktop Column Header */}
-          <div className="hidden lg:flex items-center justify-between gap-3 px-4 py-2 rounded-lg bg-[#FAF9F8] border border-[#EAEAE6] text-[11px] font-semibold text-[#6B6D68]">
-            <div className="flex-1 min-w-0">{t.colIngredient}</div>
-            <div className="flex items-center justify-end gap-4 shrink-0">
-              <div className="w-[130px] text-right">{t.colStockVolume}</div>
-              <div className="w-[120px] text-right">{t.colUnitPrice}</div>
-              <div className="w-[110px] text-left pl-1">{t.colStatus}</div>
-              <div className="w-[160px] text-right pr-1">{t.colActions}</div>
+          <div className="hidden @[760px]:flex items-center justify-between gap-3 px-4 py-2 rounded-lg bg-[#FAF9F8] border border-[#EAEAE6] text-[11px] font-semibold text-[#6B6D68]">
+            <div className="flex-1 min-w-[200px]">{t.colIngredient}</div>
+            <div className="flex items-center justify-end gap-3 shrink-0">
+              {visibleColumns.ifra && (
+                <div className="w-[70px] text-right whitespace-nowrap">{t.colMaxPct}</div>
+              )}
+              {visibleColumns.supplier && (
+                <div className="w-[116px] text-left whitespace-nowrap">
+                  {tr(language, {
+                    ru: 'Магазин',
+                    en: 'Store',
+                    it: 'Negozio',
+                    es: 'Tienda',
+                    de: 'Shop',
+                  })}
+                </div>
+              )}
+              {visibleColumns.storage && (
+                <div className="w-[112px] text-left whitespace-nowrap">{t.colStorage}</div>
+              )}
+              {(visibleColumns.stock || visibleColumns.pack) && (
+                <div className="w-[130px] text-right whitespace-nowrap">{t.colStockVolume}</div>
+              )}
+              {visibleColumns.price && (
+                <div className="w-[112px] text-right whitespace-nowrap">{t.colUnitPrice}</div>
+              )}
+              {visibleColumns.status && (
+                <div className="w-[112px] text-left pl-1 whitespace-nowrap">{t.colStatus}</div>
+              )}
+              <div className="w-[152px] text-right pr-1 whitespace-nowrap">{t.colActions}</div>
             </div>
           </div>
 
@@ -1803,6 +2605,12 @@ export function IngredientsCatalog({
             const unitLabel = formatUnit(ing.unit, language);
             const isExpanded = expandedIngIds.has(ing.id);
             const runningLow = isIngredientRunningLow(ing);
+            const matchedLib = findMatchingLibraryIngredient(ing, library);
+            const displayFamily = matchedLib ? matchedLib.family : ing.family;
+            const displayTier = matchedLib ? matchedLib.tier : ing.tier;
+            const ifraStd = visibleColumns.ifra ? resolveIfraStandard(ing) : undefined;
+            const ifraDisplayLimit =
+              ifraStd !== undefined ? ifraStd.category4LimitPercent : ing.ifraLimitPercent;
 
             return (
               <article
@@ -1810,29 +2618,36 @@ export function IngredientsCatalog({
                 className="rounded-xl border border-[#E4E4E0] hover:border-[#C8C8C2] bg-white overflow-hidden transition-all shadow-xs"
               >
                 {/* Primary Compact Row */}
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 px-4 py-2.5">
-                  {/* 1. Name & Primary Badges */}
-                  <div className="flex items-start lg:items-center gap-2.5 min-w-0 flex-1">
+                <div className="flex flex-col @[760px]:flex-row @[760px]:items-center justify-between gap-2.5 @[760px]:gap-3 px-4 py-2.5">
+                  {/* 1. Name & Primary Metadata */}
+                  <div className="flex items-center gap-2.5 min-w-[200px] flex-1">
                     <span
-                      className="mt-1 lg:mt-0 h-3 w-3 shrink-0 rounded-full border border-black/10 shadow-xs"
-                      style={{ backgroundColor: FAMILY_HEX_MAP[ing.family] || '#6B6D68' }}
-                      title={`${getOlfactoryFamilyLabel(ing.family, language)} · ${getNoteTierLabel(ing.tier, language)}`}
+                      className="h-3 w-3 shrink-0 rounded-full border border-black/10 shadow-xs"
+                      style={{ backgroundColor: FAMILY_HEX_MAP[displayFamily] || '#6B6D68' }}
+                      title={`${getOlfactoryFamilyLabel(displayFamily, language)} · ${getNoteTierLabel(displayTier, language)}`}
                     />
 
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                        <span className="font-semibold text-sm text-[#181917] leading-snug">
+                      <div className="flex items-center @[760px]:flex-wrap gap-x-2 gap-y-0.5 min-w-0">
+                        <span
+                          className="font-semibold text-sm text-[#181917] leading-snug truncate"
+                          title={ing.name}
+                        >
                           {ing.name}
                         </span>
-                        <span className="inline-flex items-center rounded-md bg-[#F3F2F1] px-1.5 py-0.5 text-[10px] font-medium text-[#4B4D48] whitespace-nowrap">
-                          {ing.dilutionPercent}%{ing.solventNote ? ` ${ing.solventNote}` : ''}
-                        </span>
-                        <span className="inline-flex items-center rounded-md bg-[#FAF9F8] border border-[#EAEAE6] px-1.5 py-0.5 text-[10px] text-[#6B6D68] whitespace-nowrap">
-                          {getIngredientOriginLabel(ing.origin, language)}
-                        </span>
-                        {ing.bottleLabel && (
+                        {visibleColumns.dilution && (
+                          <>
+                            <span className="inline-flex shrink-0 items-center rounded-md bg-[#F3F2F1] px-1.5 py-0.5 text-[10px] font-medium text-[#4B4D48] whitespace-nowrap">
+                              {ing.dilutionPercent}%{ing.solventNote ? ` ${ing.solventNote}` : ''}
+                            </span>
+                            <span className="inline-flex shrink-0 items-center rounded-md bg-[#FAF9F8] border border-[#EAEAE6] px-1.5 py-0.5 text-[10px] text-[#6B6D68] whitespace-nowrap">
+                              {getIngredientOriginLabel(ing.origin, language)}
+                            </span>
+                          </>
+                        )}
+                        {visibleColumns.tags && ing.bottleLabel && (
                           <span
-                            className="inline-flex items-center gap-1 rounded-md bg-amber-50/80 border border-amber-200/70 px-1.5 py-0.5 text-[10px] text-amber-800 font-medium truncate max-w-[200px]"
+                            className="inline-flex shrink-0 items-center gap-1 rounded-md bg-amber-50/80 border border-amber-200/70 px-1.5 py-0.5 text-[10px] text-amber-800 font-medium truncate max-w-[160px] @[760px]:max-w-[200px]"
                             title={`${t.bottleLabelInputLabel} ${ing.bottleLabel}`}
                           >
                             <span>🏷️</span>
@@ -1841,90 +2656,222 @@ export function IngredientsCatalog({
                         )}
                       </div>
 
-                      {/* Subline: CAS / INCI + Category / Tier + Tags preview */}
-                      <div className="flex flex-wrap items-center gap-x-2 text-[11px] text-[#787A74] mt-0.5">
-                        {ing.inciOrCas && (
-                          <span className="font-mono">CAS: {ing.inciOrCas}</span>
-                        )}
-                        <span className="text-[#6B6D68]">
-                          {getOlfactoryFamilyLabel(ing.family, language)} · {getNoteTierLabel(ing.tier, language)}
-                        </span>
-                        {(ing.tags || []).slice(0, 3).map((tg) => (
-                          <span key={tg} className="text-[#8B8D87] font-medium">
-                            #{tg}
-                          </span>
-                        ))}
-                        {(ing.tags || []).length > 3 && (
-                          <span className="text-[#8B8D87]">
-                            +{(ing.tags || []).length - 3}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Right side: 2. Stock, 3. Price, 4. Status, 5. Actions */}
-                  <div className="flex flex-wrap items-center justify-between lg:justify-end gap-3 sm:gap-4 shrink-0 border-t lg:border-t-0 pt-2 lg:pt-0 border-[#F3F2F1]">
-                    {/* 2. Stock & Volume */}
-                    <div className="text-left lg:text-right min-w-[125px]">
-                      <div className="text-xs font-mono font-semibold tabular-nums text-[#181917]">
-                        {ing.quantityGrams} {unitLabel}
-                        {ing.remainingGrams !== undefined && (
-                          <span className="text-[#575955] font-normal ml-1">
-                            ({t.leftShort} {ing.remainingGrams} {unitLabel})
-                          </span>
-                        )}
-                      </div>
-                      {runningLow ? (
-                        <div className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#B45309]">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#D97706] animate-pulse" />
-                          <span>{t.runningLowBadge}</span>
-                        </div>
-                      ) : (
-                        <div className="text-[10px] text-[#787A74] truncate max-w-[140px]">
-                          {ing.storageLocation ? `📍 ${ing.storageLocation}` : '—'}
+                      {/* Subline: CAS / INCI + Family / Tier + Tags preview */}
+                      {(visibleColumns.cas ||
+                        visibleColumns.family ||
+                        visibleColumns.tier ||
+                        (visibleColumns.tags && (ing.tags || []).length > 0)) && (
+                        <div className="flex items-center @[760px]:flex-wrap gap-x-2 text-[11px] text-[#787A74] mt-0.5 min-w-0">
+                          {visibleColumns.cas && ing.inciOrCas && (
+                            <span className="font-mono whitespace-nowrap shrink-0">
+                              {/^cas\b/i.test(ing.inciOrCas.trim())
+                                ? ing.inciOrCas.trim()
+                                : `CAS: ${ing.inciOrCas.trim()}`}
+                            </span>
+                          )}
+                          {(visibleColumns.family || visibleColumns.tier) && (
+                            <span className="inline-flex items-center gap-1 text-[#6B6D68] whitespace-nowrap truncate">
+                              <span>
+                                {[
+                                  visibleColumns.family
+                                    ? getOlfactoryFamilyLabel(displayFamily, language)
+                                    : null,
+                                  visibleColumns.tier
+                                    ? getNoteTierLabel(displayTier, language)
+                                    : null,
+                                ]
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                              </span>
+                            </span>
+                          )}
+                          {visibleColumns.tags &&
+                            (ing.tags || []).slice(0, 3).map((tg) => (
+                              <span
+                                key={tg}
+                                className="hidden @[760px]:inline text-[#8B8D87] font-medium whitespace-nowrap"
+                              >
+                                #{tg}
+                              </span>
+                            ))}
+                          {visibleColumns.tags && (ing.tags || []).length > 3 && (
+                            <span className="hidden @[760px]:inline text-[#8B8D87]">
+                              +{(ing.tags || []).length - 3}
+                            </span>
+                          )}
                         </div>
                       )}
                     </div>
+                  </div>
 
-                    {/* 3. Price */}
-                    <div className="text-left lg:text-right min-w-[110px]">
-                      <div className="text-xs font-mono font-semibold tabular-nums text-[#181917]">
-                        {formatCurrencyDecimal(unitPrice, language, currency)}/{unitLabel}
+                  {/* Right side optional columns + Actions */}
+                  <div className="flex flex-wrap items-center justify-between @[760px]:justify-end gap-3 shrink-0 border-t @[760px]:border-t-0 pt-2 @[760px]:pt-0 border-[#F3F2F1]">
+                    {/* Optional: IFRA */}
+                    {visibleColumns.ifra && (
+                      <div className="w-[70px] text-left @[760px]:text-right font-mono text-xs tabular-nums whitespace-nowrap">
+                        {ifraStd?.status === 'prohibited' ||
+                        ifraStd?.status === 'eu_banned' ||
+                        ifraDisplayLimit === 0 ? (
+                          <span className="font-semibold text-[#B91C1C]">0%</span>
+                        ) : ifraStd?.status === 'exempt_fcf' ? (
+                          <span className="font-medium text-[#15803D]">FCF</span>
+                        ) : ifraDisplayLimit !== undefined ? (
+                          <span className="text-[#181917]">{ifraDisplayLimit}%</span>
+                        ) : ifraStd?.status === 'unrestricted' ? (
+                          <span className="text-[#15803D] text-[11px]">
+                            {tr(language, {
+                              ru: 'Своб.',
+                              en: 'Free',
+                              it: 'Lib.',
+                              es: 'Lib.',
+                              de: 'Frei',
+                            })}
+                          </span>
+                        ) : (
+                          <span className="text-[#8B8D87]">—</span>
+                        )}
                       </div>
-                      <div className="text-[10px] text-[#6B6D68] tabular-nums">
-                        {t.packShort} {formatCurrencyRub(ing.priceTotal, language, currency)}
-                      </div>
-                    </div>
+                    )}
 
-                    {/* 4. Status Quick Selector */}
-                    <div className="relative min-w-[110px]">
-                      <select
-                        value={ing.status}
-                        onChange={(e) => handleQuickStatusChange(ing, e.target.value as IngredientStatus)}
-                        className={`w-full appearance-none cursor-pointer rounded-lg border pl-2.5 pr-6 py-1 text-xs font-medium transition-colors focus:outline-none ${
-                          ing.status === 'in_stock'
-                            ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100/70'
-                            : ing.status === 'ordered'
-                              ? 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100/70'
-                              : 'border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100/70'
-                        }`}
-                        title={getIngredientStatusLabel(ing.status, language)}
+                    {/* Optional: Supplier */}
+                    {visibleColumns.supplier && (
+                      <div
+                        className="w-[116px] text-left text-xs text-[#575955] truncate"
+                        title={ing.supplier || t.storeNotSet}
                       >
-                        <option value="in_stock">{getIngredientStatusLabel('in_stock', language)}</option>
-                        <option value="ordered">{getIngredientStatusLabel('ordered', language)}</option>
-                        <option value="wishlist">{getIngredientStatusLabel('wishlist', language)}</option>
-                      </select>
-                      <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 h-3 w-3 opacity-60" />
-                    </div>
+                        {ing.supplier || <span className="text-[#8B8D87]">—</span>}
+                      </div>
+                    )}
+
+                    {/* Optional: Storage */}
+                    {visibleColumns.storage && (
+                      <div
+                        className="w-[112px] text-left text-xs text-[#575955] truncate"
+                        title={ing.storageLocation || '—'}
+                      >
+                        {ing.storageLocation || <span className="text-[#8B8D87]">—</span>}
+                      </div>
+                    )}
+
+                    {/* Optional: Stock & Volume */}
+                    {(visibleColumns.stock || visibleColumns.pack) && (
+                      <div className="text-left @[760px]:text-right w-[130px]">
+                        <div className="text-xs font-mono font-semibold tabular-nums text-[#181917] whitespace-nowrap">
+                          {visibleColumns.pack && (
+                            <span>
+                              {ing.quantityGrams} {unitLabel}
+                            </span>
+                          )}
+                          {visibleColumns.stock && ing.remainingGrams !== undefined && (
+                            <span
+                              className={
+                                visibleColumns.pack
+                                  ? 'text-[#575955] font-normal ml-1'
+                                  : 'text-[#181917]'
+                              }
+                            >
+                              {visibleColumns.pack
+                                ? `(${t.leftShort} ${ing.remainingGrams})`
+                                : `${ing.remainingGrams} ${unitLabel}`}
+                            </span>
+                          )}
+                          {!visibleColumns.pack &&
+                            visibleColumns.stock &&
+                            ing.remainingGrams === undefined && (
+                              <span>
+                                {ing.quantityGrams} {unitLabel}
+                              </span>
+                            )}
+                        </div>
+                        {visibleColumns.stock && runningLow ? (
+                          <div className="text-[10px] font-semibold text-[#B45309] whitespace-nowrap">
+                            {t.runningLowBadge}
+                          </div>
+                        ) : !visibleColumns.storage && ing.storageLocation ? (
+                          <div className="text-[10px] text-[#787A74] truncate max-w-[130px]">
+                            {ing.storageLocation}
+                          </div>
+                        ) : null}
+                      </div>
+                    )}
+
+                    {/* Optional: Price */}
+                    {visibleColumns.price && (
+                      <div className="text-left @[760px]:text-right w-[112px]">
+                        <div className="text-xs font-mono font-semibold tabular-nums text-[#181917] whitespace-nowrap">
+                          {formatCurrencyDecimal(unitPrice, language, currency)}/{unitLabel}
+                        </div>
+                        <div className="text-[10px] text-[#6B6D68] tabular-nums whitespace-nowrap">
+                          {t.packShort} {formatCurrencyRub(ing.priceTotal, language, currency)}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Optional: Status Quick Selector */}
+                    {visibleColumns.status && (
+                      <div className="relative w-[112px]">
+                        <UnifiedSelect
+                          value={ing.status}
+                          onChange={(e) =>
+                            handleQuickStatusChange(ing, e.target.value as IngredientStatus)
+                          }
+                          className={`w-full rounded-lg border px-2 py-1 text-xs font-medium transition-colors focus:outline-none ${
+                            ing.status === 'in_stock'
+                              ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100/70 dark:border-emerald-700/50 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/50'
+                              : ing.status === 'ordered'
+                                ? 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100/70 dark:border-amber-700/50 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-900/50'
+                                : 'border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100/70 dark:border-sky-700/50 dark:bg-sky-950/40 dark:text-sky-300 dark:hover:bg-sky-900/50'
+                          }`}
+                          title={getIngredientStatusLabel(ing.status, language)}
+                        >
+                          <option value="in_stock">
+                            {getIngredientStatusLabel('in_stock', language)}
+                          </option>
+                          <option value="ordered">
+                            {getIngredientStatusLabel('ordered', language)}
+                          </option>
+                          <option value="wishlist">
+                            {getIngredientStatusLabel('wishlist', language)}
+                          </option>
+                        </UnifiedSelect>
+                      </div>
+                    )}
 
                     {/* 5. Actions & Details Toggle Button */}
-                    <div className="flex items-center gap-1">
-                      {ing.status !== 'in_stock' && (
+                    <div className="flex items-center justify-end gap-1 w-[152px]">
+                      {ing.status === 'ordered' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setStockLocationTarget(ing);
+                            setStockLocationDraft(ing.storageLocation || '');
+                          }}
+                          className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2 py-1 text-[11px] font-medium text-emerald-700 hover:bg-emerald-100 transition-colors whitespace-nowrap"
+                          title={tr(language, {
+                            ru: 'Добавить на склад и указать место хранения',
+                            en: 'Add to stock and set storage location',
+                            it: 'Aggiungi a magazzino e indica posizione',
+                            es: 'Añadir a stock e indicar ubicación',
+                            de: 'Ins Lager aufnehmen und Lagerort angeben',
+                          })}
+                        >
+                          <MapPin className="h-3 w-3 shrink-0" />
+                          <span>
+                            {tr(language, {
+                              ru: 'Добавить на склад',
+                              en: 'Add to stock',
+                              it: 'In magazzino',
+                              es: 'Al stock',
+                              de: 'Ins Lager',
+                            })}
+                          </span>
+                        </button>
+                      )}
+                      {ing.status === 'wishlist' && (
                         <button
                           type="button"
                           onClick={() => handleMarkAsPurchased(ing)}
-                          className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2 py-1 text-[11px] font-medium text-emerald-700 hover:bg-emerald-100 transition-colors"
+                          className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2 py-1 text-[11px] font-medium text-emerald-700 hover:bg-emerald-100 transition-colors whitespace-nowrap"
                           title={t.boughtTitle}
                         >
                           <Check className="h-3 w-3" />
@@ -1968,18 +2915,18 @@ export function IngredientsCatalog({
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
 
-                      {/* Дополнительно / Скрыть button */}
+                      {/* Дополнительно / Скрыть icon-only button */}
                       <button
                         type="button"
                         onClick={() => toggleExpandIngredient(ing.id)}
-                        className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium transition-colors ${
+                        className={`inline-flex items-center justify-center rounded-md border p-1.5 transition-colors ${
                           isExpanded
                             ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
                             : 'border-[#E4E4E0] bg-[#FAF9F8] text-[#4B4D48] hover:bg-[#EAEAE6]'
                         }`}
                         title={isExpanded ? t.hideDetailsBtn : t.detailsBtn}
+                        aria-label={isExpanded ? t.hideDetailsBtn : t.detailsBtn}
                       >
-                        <span>{isExpanded ? t.hideDetailsBtn : t.detailsBtn}</span>
                         {isExpanded ? (
                           <ChevronUp className="h-3.5 w-3.5" />
                         ) : (
@@ -1992,48 +2939,38 @@ export function IngredientsCatalog({
 
                 {/* Expanded Accordion: «Дополнительно» */}
                 {isExpanded && (
-                  <div className="border-t border-[#EAEAE6] bg-[#FAF9F8] px-4 py-3.5 text-xs space-y-3">
-                    {/* Row 1: Scent Profile & Bottle Label editable input */}
-                    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="flex-1 min-w-0 pr-2">
-                        <span className="font-semibold text-[#575955]">{t.scentProfileLabel}</span>
-                        <span className="text-[#181917] leading-relaxed ml-1">
-                          {ing.olfactoryNotes || <span className="text-[#8B8D87] italic">{t.noDescriptionYet}</span>}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0 bg-white border border-[#E4E4E0] rounded-lg px-2.5 py-1 shadow-2xs">
-                        <span className="text-[#605E5C] font-medium whitespace-nowrap text-[11px]">
-                          🏷️ {t.bottleLabelInputLabel}
-                        </span>
-                        <input
-                          type="text"
-                          value={ing.bottleLabel || ''}
-                          onChange={(e) => onUpdateIngredient({ ...ing, bottleLabel: e.target.value })}
-                          placeholder={t.bottleLabelPlaceholder}
-                          className="w-48 sm:w-56 text-xs text-[#181917] placeholder:text-[#8B8D87] focus:outline-none"
-                        />
-                      </div>
+                  <div className="border-t border-[#EAEAE6] bg-[#FAF9F8] px-4 py-3 text-xs space-y-2.5">
+                    {/* Row 1: Full-width Scent Profile */}
+                    <div className="leading-relaxed text-[#181917]">
+                      <span className="font-semibold text-[#575955]">{t.scentProfileLabel}</span>
+                      <span>
+                        {ing.olfactoryNotes || <span className="text-[#8B8D87] italic">{t.noDescriptionYet}</span>}
+                      </span>
                     </div>
 
-                    {/* Row 2: Secondary Specs Grid */}
-                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2 border-t border-[#EAEAE6]">
-                      <div className="rounded-lg bg-white border border-[#EAEAE6] p-2">
-                        <div className="text-[10px] text-[#787A74] uppercase tracking-wider">{t.colFamilyTier}</div>
-                        <div className="font-medium text-[#181917] mt-0.5 truncate">
+                    {/* Row 2: All Secondary Specs neatly in a horizontal inline row */}
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 py-2 border-y border-[#EAEAE6] text-[11px]">
+                      <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                        <span className="text-[#787A74]">{t.colFamilyTier}:</span>
+                        <span className="font-medium text-[#181917]">
                           {getOlfactoryFamilyLabel(ing.family, language)} · {getNoteTierLabel(ing.tier, language)}
-                        </div>
-                      </div>
+                        </span>
+                      </span>
 
-                      <div className="rounded-lg bg-white border border-[#EAEAE6] p-2">
-                        <div className="text-[10px] text-[#787A74] uppercase tracking-wider">{t.colLongevitySillage}</div>
-                        <div className="font-medium text-[#181917] mt-0.5 truncate">
+                      <span className="text-[#D2D0CE]" aria-hidden="true">·</span>
+
+                      <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                        <span className="text-[#787A74]">{t.colLongevitySillage}:</span>
+                        <span className="font-medium text-[#181917]">
                           {ing.longevityLabel || '—'} · {getSillageLabel(ing.sillage, language).split(' ')[0]}
-                        </div>
-                      </div>
+                        </span>
+                      </span>
 
-                      <div className="rounded-lg bg-white border border-[#EAEAE6] p-2">
-                        <div className="text-[10px] text-[#787A74] uppercase tracking-wider">{t.colMaxPct} (IFRA 51)</div>
-                        <div className="font-medium font-mono text-[#181917] mt-0.5">
+                      <span className="text-[#D2D0CE]" aria-hidden="true">·</span>
+
+                      <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                        <span className="text-[#787A74]">IFRA 51:</span>
+                        <span className="font-medium font-mono text-[#181917]">
                           {(() => {
                             const ifraStd = resolveIfraStandard(ing);
                             const displayLimit =
@@ -2059,56 +2996,194 @@ export function IngredientsCatalog({
                             }
                             return '—';
                           })()}
-                        </div>
-                      </div>
+                        </span>
+                      </span>
 
-                      <div className="rounded-lg bg-white border border-[#EAEAE6] p-2">
-                        <div className="text-[10px] text-[#787A74] uppercase tracking-wider">{t.colStorage}</div>
-                        <div className="font-medium text-[#181917] mt-0.5 truncate flex items-center gap-1">
-                          <MapPin className="h-3 w-3 text-[#787A74] shrink-0" />
-                          <span>{ing.storageLocation || '—'}</span>
-                        </div>
-                      </div>
+                      <span className="text-[#D2D0CE]" aria-hidden="true">·</span>
 
-                      <div className="rounded-lg bg-white border border-[#EAEAE6] p-2">
-                        <div className="text-[10px] text-[#787A74] uppercase tracking-wider">{t.colStorePurchased}</div>
-                        <div className="font-medium text-[#181917] mt-0.5 truncate">
-                          {ing.supplier || t.storeNotSet}
-                        </div>
-                      </div>
+                      <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                        <MapPin className="h-3 w-3 text-[#787A74] shrink-0" />
+                        <span className="text-[#787A74]">{t.colStorage}:</span>
+                        <span className="font-medium text-[#181917]">{ing.storageLocation || '—'}</span>
+                      </span>
 
-                      <div className="rounded-lg bg-white border border-[#EAEAE6] p-2">
-                        <div className="text-[10px] text-[#787A74] uppercase tracking-wider">{t.lastPurchaseDateLabel}</div>
-                        <div className="font-medium font-mono text-[#181917] mt-0.5">
+                      <span className="text-[#D2D0CE]" aria-hidden="true">·</span>
+
+                      <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                        <span className="text-[#787A74]">{t.lastPurchaseDateLabel}:</span>
+                        <span className="font-medium font-mono text-[#181917]">
                           {ing.purchaseDate || t.notPurchased}
-                        </div>
-                      </div>
+                        </span>
+                      </span>
                     </div>
 
-                    {/* Row 3: Store & Purchase URL */}
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between pt-2 border-t border-[#EAEAE6]">
-                      <div className="flex items-center gap-2 text-xs text-[#323130] shrink-0">
-                        <Store className="h-3.5 w-3.5 text-[#605E5C]" />
-                        <span className="text-[#605E5C] font-medium">{t.storeColon}</span>
+                    {/* Row 3: Bottle Label, Store & Purchase URL cleanly in a row */}
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                      <div className="inline-flex items-center gap-1.5 shrink-0">
+                        <span className="text-[#605E5C] font-medium whitespace-nowrap text-[11px]">
+                          🏷️ {t.bottleLabelInputLabel}
+                        </span>
                         <input
                           type="text"
-                          value={ing.supplier || ''}
-                          onChange={(e) => onUpdateIngredient({ ...ing, supplier: e.target.value })}
-                          placeholder={t.storeNamePlaceholder}
-                          aria-label={t.storeForAria(ing.name)}
-                          className="w-40 sm:w-48 rounded border border-[#E4E4E0] bg-white px-2.5 py-1 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
+                          value={ing.bottleLabel || ''}
+                          onChange={(e) => onUpdateIngredient({ ...ing, bottleLabel: e.target.value })}
+                          placeholder={t.bottleLabelPlaceholder}
+                          className="w-36 @[760px]:w-44 rounded border border-[#E4E4E0] bg-white px-2 py-1 text-xs text-[#181917] placeholder:text-[#8B8D87] focus:border-[var(--theme-accent)] focus:outline-none"
                         />
                       </div>
 
-                      <div className="flex flex-1 items-center gap-1.5 min-w-0">
-                        <span className="text-xs text-[#605E5C] shrink-0 font-medium">{t.urlColon}</span>
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#323130]">
+                        <Store className="h-3.5 w-3.5 text-[#605E5C] shrink-0" />
+                        <span className="text-[#605E5C] font-medium whitespace-nowrap">{t.storeColon}</span>
+                        {(() => {
+                          const currentSup = (ing.supplier || '').trim();
+                          const inManagedList = enabledSupplierStores.some(
+                            (s) => s.name.toLowerCase() === currentSup.toLowerCase()
+                          );
+                          const isCustomMode =
+                            Boolean(customRowSupplierIds[ing.id]) ||
+                            (Boolean(currentSup) && !inManagedList);
+                          if (isCustomMode) {
+                            return (
+                              <div className="inline-flex items-center gap-1">
+                                <input
+                                  type="text"
+                                  value={ing.supplier || ''}
+                                  onChange={(e) =>
+                                    onUpdateIngredient({ ...ing, supplier: e.target.value })
+                                  }
+                                  placeholder={t.storeNamePlaceholder}
+                                  aria-label={t.storeForAria(ing.name)}
+                                  className="w-28 @[760px]:w-36 rounded border border-[#E4E4E0] bg-white px-2 py-1 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
+                                />
+                                {enabledSupplierStores.length > 0 && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setCustomRowSupplierIds((prev) => ({
+                                        ...prev,
+                                        [ing.id]: false,
+                                      }))
+                                    }
+                                    className="rounded border border-[#E4E4E0] bg-white px-1.5 py-1 text-[10px] text-[#605E5C] hover:text-[#181917]"
+                                    title={tr(language, {
+                                      ru: 'Выбрать из списка магазинов',
+                                      en: 'Choose from stores list',
+                                      it: 'Scegli dai negozi',
+                                      es: 'Elegir de tiendas',
+                                      de: 'Aus Shops wählen',
+                                    })}
+                                  >
+                                    ×
+                                  </button>
+                                )}
+                              </div>
+                            );
+                          }
+                          const matchedStore = enabledSupplierStores.find(
+                            (s) => s.name.toLowerCase() === currentSup.toLowerCase()
+                          );
+                          return (
+                            <UnifiedSelect
+                              value={matchedStore ? matchedStore.name : ''}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                if (val === '__custom__') {
+                                  setCustomRowSupplierIds((prev) => ({ ...prev, [ing.id]: true }));
+                                  return;
+                                }
+                                if (val === '__manage__') {
+                                  onOpenSuppliersManager?.();
+                                  return;
+                                }
+                                const chosen = enabledSupplierStores.find((s) => s.name === val);
+                                onUpdateIngredient({
+                                  ...ing,
+                                  supplier: val,
+                                  ...(chosen && !ing.purchaseUrl?.trim()
+                                    ? {
+                                        purchaseUrl: buildSupplierSearchUrl(
+                                          chosen,
+                                          ing.name,
+                                          ing.inciOrCas
+                                        ),
+                                      }
+                                    : {}),
+                                });
+                              }}
+                              aria-label={t.storeForAria(ing.name)}
+                              className="w-36 @[760px]:w-44 rounded border border-[#E4E4E0] bg-white px-2 py-1 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
+                            >
+                              <option value="">
+                                {tr(language, {
+                                  ru: '— Магазин —',
+                                  en: '— Store —',
+                                  it: '— Negozio —',
+                                  es: '— Tienda —',
+                                  de: '— Shop —',
+                                })}
+                              </option>
+                              {enabledSupplierStores.map((st) => (
+                                <option key={st.id} value={st.name}>
+                                  {st.name}
+                                </option>
+                              ))}
+                              <option value="__custom__">
+                                {tr(language, {
+                                  ru: 'Другой (вручную)…',
+                                  en: 'Other (custom)…',
+                                  it: 'Altro (manuale)…',
+                                  es: 'Otro (manual)…',
+                                  de: 'Anderer (manuell)…',
+                                })}
+                              </option>
+                              {onOpenSuppliersManager && (
+                                <option value="__manage__">
+                                  {tr(language, {
+                                    ru: 'Управление магазинами…',
+                                    en: 'Manage stores…',
+                                    it: 'Gestisci negozi…',
+                                    es: 'Gestionar tiendas…',
+                                    de: 'Shops verwalten…',
+                                  })}
+                                </option>
+                              )}
+                            </UnifiedSelect>
+                          );
+                        })()}
+                        {enabledSupplierStores.map((st) => (
+                          <button
+                            key={st.id}
+                            type="button"
+                            onClick={() => {
+                              setCustomRowSupplierIds((prev) => ({ ...prev, [ing.id]: false }));
+                              onUpdateIngredient({
+                                ...ing,
+                                supplier: st.name,
+                                purchaseUrl: buildSupplierSearchUrl(st, ing.name, ing.inciOrCas),
+                              });
+                            }}
+                            className={`inline-flex items-center gap-1 rounded border px-2 py-1 text-[11px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                              (ing.supplier || '').trim().toLowerCase() === st.name.toLowerCase()
+                                ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                                : 'border-[#E4E4E0] bg-white text-[#323130] hover:border-[var(--theme-accent)]/60 hover:text-[var(--theme-accent)]'
+                            }`}
+                            title={st.baseUrl}
+                          >
+                            <span>{st.name}</span>
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="flex flex-1 flex-wrap items-center gap-1.5 min-w-[220px]">
+                        <span className="text-xs text-[#605E5C] shrink-0 font-medium whitespace-nowrap">{t.urlColon}</span>
                         <input
                           type="url"
                           value={ing.purchaseUrl || ''}
                           onChange={(e) => onUpdateIngredient({ ...ing, purchaseUrl: e.target.value })}
                           placeholder={t.urlPlaceholder}
                           aria-label={t.urlForAria(ing.name)}
-                          className="min-w-0 flex-1 rounded border border-[#E4E4E0] bg-white px-2.5 py-1 font-mono text-xs text-[var(--theme-accent)] placeholder:text-[#8B8D87] focus:border-[var(--theme-accent)] focus:outline-none"
+                          className="min-w-[120px] flex-1 rounded border border-[#E4E4E0] bg-white px-2.5 py-1 font-mono text-xs text-[var(--theme-accent)] placeholder:text-[#8B8D87] focus:border-[var(--theme-accent)] focus:outline-none"
                         />
                         <button
                           type="button"
@@ -2129,9 +3204,9 @@ export function IngredientsCatalog({
                           <ClipboardCopy className="h-3 w-3 text-[#605E5C]" />
                           <span>{copiedId === ing.id ? t.copiedBtn : t.copyBtn}</span>
                         </button>
-                        {ing.purchaseUrl?.trim() && (
+                        {toSafeHttpUrl(ing.purchaseUrl) && (
                           <a
-                            href={ing.purchaseUrl}
+                            href={toSafeHttpUrl(ing.purchaseUrl)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 rounded border border-[#E4E4E0] bg-white px-2 py-1 text-[11px] font-medium text-[var(--theme-accent)] hover:bg-[#F3F2F1] whitespace-nowrap shrink-0"
@@ -2223,6 +3298,9 @@ export function IngredientsCatalog({
               </article>
             );
           })}
+          </div>
+          </div>
+          )}
         </div>
       )}
 
@@ -2257,7 +3335,7 @@ export function IngredientsCatalog({
               <label className="block text-xs font-medium text-[#575955] mb-1">
                 {t.estModalProjectLabel}
               </label>
-              <select
+              <UnifiedSelect
                 value={estimateProjectId}
                 onChange={(e) => setEstimateProjectId(e.target.value)}
                 className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 text-sm"
@@ -2267,7 +3345,7 @@ export function IngredientsCatalog({
                     {p.code} — {p.title}
                   </option>
                 ))}
-              </select>
+              </UnifiedSelect>
             </div>
             <div>
               <label className="block text-xs font-medium text-[#575955] mb-1">
@@ -2275,8 +3353,8 @@ export function IngredientsCatalog({
               </label>
               <input
                 type="number"
-                min={0.1}
-                step="0.1"
+                min={0.01}
+                step="any"
                 value={estimateQty}
                 onChange={(e) => setEstimateQty(e.target.value)}
                 className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 font-mono text-sm tabular-nums"
@@ -2301,6 +3379,89 @@ export function IngredientsCatalog({
         </div>
       )}
 
+      {/* Move Ordered Ingredient to In-Stock with Storage Location Prompt */}
+      {stockLocationTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#181917]/40 p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setStockLocationTarget(null)}
+        >
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleMarkAsPurchased(stockLocationTarget, stockLocationDraft);
+              setStockLocationTarget(null);
+            }}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-xl border border-[#E4E4E0] bg-white p-5 shadow-xl space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-semibold text-[#181917]">
+                {tr(language, {
+                  ru: 'Добавить на склад',
+                  en: 'Add to Stock',
+                  it: 'Aggiungi a magazzino',
+                  es: 'Añadir a stock',
+                  de: 'Ins Lager aufnehmen',
+                })}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setStockLocationTarget(null)}
+                className="rounded p-1 text-[#575955] hover:bg-[#F1F1EE]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <p className="text-xs text-[#575955]">
+              <strong className="text-[#181917]">{stockLocationTarget.name}</strong> —{' '}
+              {tr(language, {
+                ru: 'укажите место хранения, где будет размещён флакон на складе.',
+                en: 'specify the storage location where this bottle will be kept.',
+                it: 'indica la posizione di stoccaggio del flacone.',
+                es: 'indica la ubicación de almacenamiento donde se guardará.',
+                de: 'Lagerort angeben, an dem die Flasche aufbewahrt wird.',
+              })}
+            </p>
+            <div>
+              <label className="block text-xs font-medium text-[#575955] mb-1">
+                {t.storageLocationLabel}
+              </label>
+              <input
+                type="text"
+                autoFocus
+                value={stockLocationDraft}
+                onChange={(e) => setStockLocationDraft(e.target.value)}
+                placeholder={t.storagePlaceholder}
+                className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 text-sm text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setStockLocationTarget(null)}
+                className="rounded-lg border border-[#E4E4E0] px-4 py-2 text-xs font-medium text-[#181917]"
+              >
+                {t.cancelBtn}
+              </button>
+              <button
+                type="submit"
+                className="rounded-lg bg-[var(--theme-accent)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--theme-accent-hover)]"
+              >
+                {tr(language, {
+                  ru: 'Добавить на склад',
+                  en: 'Add to stock',
+                  it: 'Aggiungi a magazzino',
+                  es: 'Añadir a stock',
+                  de: 'Ins Lager',
+                })}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
       {/* Create / Edit Ingredient Modal */}
       {modalOpen && (
         <div
@@ -2312,7 +3473,7 @@ export function IngredientsCatalog({
           <form
             onSubmit={handleSaveModal}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl rounded-xl border border-[#E4E4E0] bg-white p-6 shadow-xl space-y-5 my-8"
+            className="w-full max-w-4xl lg:max-w-5xl max-h-[92vh] overflow-y-auto rounded-xl border border-[#E4E4E0] bg-white p-6 shadow-xl space-y-5 my-4"
           >
             <div className="flex items-center justify-between border-b border-[#EAEAE6] pb-3">
               <h2 className="text-2xl font-bold text-[#181917]">
@@ -2328,94 +3489,284 @@ export function IngredientsCatalog({
               </button>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {library.length > 0 && (
-                <div className="sm:col-span-2 rounded-lg border border-[#E4E4E0] bg-[#FAF9F8] p-3 space-y-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="sm:col-span-2 lg:col-span-3 rounded-lg border border-[#E4E4E0] bg-[#FAF9F8] p-3 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <label className="block text-xs font-semibold text-[#181917]">
                     {tr(language, {
-                      ru: 'Поиск в библиотеке ингредиентов (автозаполнение)',
-                      en: 'Search Ingredient Library (auto-fill)',
-                      it: 'Cerca nella libreria ingredienti (autocompilazione)',
-                      es: 'Buscar en la biblioteca de ingredientes (autorrelleno)',
-                      de: 'In der Rohstoffbibliothek suchen (automatisch ausfüllen)',
+                      ru: 'Поиск в библиотеке и магазинах базы (автозаполнение и фасовка)',
+                      en: 'Search Library & Database Stores (auto-fill & pack sizes)',
+                      it: 'Cerca nella libreria e nei negozi del database',
+                      es: 'Buscar en biblioteca y tiendas registradas',
+                      de: 'In Bibliothek & hinterlegten Shops suchen',
                     })}
                   </label>
-                  <div className="relative">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#787A74]" />
-                    <input
-                      type="text"
-                      value={modalLibrarySearch}
-                      onChange={(e) => setModalLibrarySearch(e.target.value)}
-                      placeholder={tr(language, {
-                        ru: 'Введите название или CAS из библиотеки для быстрого заполнения...',
-                        en: 'Type name or CAS from library to auto-fill...',
-                        it: 'Digita nome o CAS dalla libreria...',
-                        es: 'Escribe nombre o CAS de la biblioteca...',
-                        de: 'Name oder CAS aus Bibliothek eingeben...',
-                      })}
-                      className="w-full rounded-lg border border-[#E4E4E0] bg-white py-1.5 pl-8 pr-3 text-xs text-[#181917] placeholder:text-[#8B8D87] focus:border-[var(--theme-accent)] focus:outline-none"
-                    />
-                  </div>
-                  {modalLibrarySearch.trim().length > 0 && (
-                    <div className="max-h-40 overflow-y-auto divide-y divide-[#EAEAE6] rounded-lg border border-[#E4E4E0] bg-white">
-                      {library
-                        .filter((item) => {
-                          const q = modalLibrarySearch.trim().toLowerCase();
-                          return (
-                            item.name.toLowerCase().includes(q) ||
-                            (item.inciOrCas || '').toLowerCase().includes(q) ||
-                            item.scentDescription.toLowerCase().includes(q)
-                          );
-                        })
-                        .slice(0, 15)
-                        .map((item) => (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => {
-                              const resolvedStd = resolveIfraStandard({
-                                name: item.name,
-                                inciOrCas: item.inciOrCas,
-                              });
-                              const resolvedIfraLimit = resolvedStd
-                                ? resolvedStd.category4LimitPercent
-                                : item.ifraLimitPercent;
-                              setForm((prev) => ({
+                  {(storeSearchLoading || loadingProductUrl) && (
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--theme-accent)]">
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                      <span>
+                        {loadingProductUrl
+                          ? tr(language, {
+                              ru: 'Загрузка данных из магазина...',
+                              en: 'Loading store details...',
+                              it: 'Caricamento dal negozio...',
+                              es: 'Cargando datos de la tienda...',
+                              de: 'Shop-Daten werden geladen...',
+                            })
+                          : tr(language, {
+                              ru: 'Поиск по магазинам...',
+                              en: 'Searching stores...',
+                              it: 'Ricerca nei negozi...',
+                              es: 'Buscando en tiendas...',
+                              de: 'Suche in Shops...',
+                            })}
+                      </span>
+                    </span>
+                  )}
+                </div>
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#787A74]" />
+                  <input
+                    type="text"
+                    value={modalLibrarySearch}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setModalLibrarySearch(val);
+                      if (autoFillRfShopUrl && !manualUrlEdited) {
+                        const q = val.trim() || form.name.trim();
+                        setForm((prev) => {
+                          const targetStore =
+                            enabledSupplierStores.find(
+                              (s) => s.name.toLowerCase() === (prev.supplier || '').trim().toLowerCase()
+                            ) || defaultSupplierStore;
+                          return {
+                            ...prev,
+                            purchaseUrl:
+                              q || prev.inciOrCas?.trim()
+                                ? buildSupplierSearchUrl(targetStore, q, prev.inciOrCas)
+                                : '',
+                            supplier:
+                              (q || prev.inciOrCas?.trim()) && !prev.supplier?.trim()
+                                ? targetStore.name
+                                : prev.supplier,
+                          };
+                        });
+                      }
+                    }}
+                    placeholder={tr(language, {
+                      ru: 'Введите название или CAS (например Iso E Super, Бергамот, 6790-58-5)...',
+                      en: 'Type name or CAS to auto-fill link & pack sizes...',
+                      it: 'Digita nome o CAS dalla libreria...',
+                      es: 'Escribe nombre o CAS de la biblioteca...',
+                      de: 'Name oder CAS eingeben...',
+                    })}
+                    className="w-full rounded-lg border border-[#E4E4E0] bg-white py-1.5 pl-8 pr-3 text-xs text-[#181917] placeholder:text-[#8B8D87] focus:border-[var(--theme-accent)] focus:outline-none"
+                  />
+                </div>
+                {modalLibrarySearch.trim().length > 0 && (() => {
+                  const qLib = modalLibrarySearch.trim().toLowerCase();
+                  const matchedLibraryItems = library
+                    .filter((item) => {
+                      return (
+                        item.name.toLowerCase().includes(qLib) ||
+                        (item.inciOrCas || '').toLowerCase().includes(qLib) ||
+                        item.scentDescription.toLowerCase().includes(qLib)
+                      );
+                    })
+                    .slice(0, 10);
+                  const foundStoreEntries = storeSearchEntries.filter(
+                    (entry) => entry.status === 'found' && entry.results.length > 0
+                  );
+
+                  return (
+                    <div className="max-h-64 overflow-y-auto divide-y divide-[#EAEAE6] rounded-lg border border-[#E4E4E0] bg-white">
+                      {matchedLibraryItems.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => {
+                            const resolvedStd = resolveIfraStandard({
+                              name: item.name,
+                              inciOrCas: item.inciOrCas,
+                            });
+                            const resolvedIfraLimit = resolvedStd
+                              ? resolvedStd.category4LimitPercent
+                              : item.ifraLimitPercent;
+                            manualPriceEditedRef.current = false;
+                            manualDilutionEditedRef.current = false;
+                            const parsedItemDil = parseDilutionFromName(item.name);
+                            setForm((prev) => {
+                              const targetStore =
+                                enabledSupplierStores.find(
+                                  (s) => s.name.toLowerCase() === (prev.supplier || '').trim().toLowerCase()
+                                ) || defaultSupplierStore;
+                              return {
                                 ...prev,
                                 name: item.name,
                                 inciOrCas: item.inciOrCas || prev.inciOrCas,
                                 family: item.family,
                                 tier: item.tier,
                                 origin: item.origin,
+                                dilutionPercent: parsedItemDil ? parsedItemDil.dilutionPercent : 100,
+                                ...(parsedItemDil?.solventNote
+                                  ? { solventNote: parsedItemDil.solventNote }
+                                  : {}),
                                 ifraLimitPercent: resolvedIfraLimit,
                                 longevityLabel: item.blotterLongevity || prev.longevityLabel,
                                 olfactoryNotes:
                                   item.scentDescription || item.properties || prev.olfactoryNotes,
-                              }));
-                              setModalLibrarySearch('');
-                            }}
-                            className="flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-xs hover:bg-[#F3F2F1]"
-                          >
-                            <span className="font-medium text-[#181917] truncate">
-                              {item.name}
-                              {item.inciOrCas ? (
-                                <span className="ml-1.5 font-mono text-[11px] text-[#6B6D68]">
-                                  ({item.inciOrCas})
-                                </span>
-                              ) : null}
-                            </span>
-                            <span className="shrink-0 text-[11px] text-[var(--theme-accent)]">
-                              {getOlfactoryFamilyLabel(item.family, language)} ·{' '}
-                              {getNoteTierLabel(item.tier, language)}
-                            </span>
-                          </button>
-                        ))}
-                    </div>
-                  )}
-                </div>
-              )}
+                                purchaseUrl:
+                                  autoFillRfShopUrl && !manualUrlEdited
+                                    ? buildSupplierSearchUrl(targetStore, item.name, item.inciOrCas)
+                                    : prev.purchaseUrl,
+                                supplier:
+                                  autoFillRfShopUrl && !prev.supplier?.trim()
+                                    ? targetStore.name
+                                    : prev.supplier,
+                              };
+                            });
+                            setModalLibrarySearch('');
+                          }}
+                          className="flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-xs hover:bg-[#F3F2F1]"
+                        >
+                          <span className="font-medium text-[#181917] truncate">
+                            {item.name}
+                            {item.inciOrCas ? (
+                              <span className="ml-1.5 font-mono text-[11px] text-[#6B6D68]">
+                                ({item.inciOrCas})
+                              </span>
+                            ) : null}
+                          </span>
+                          <span className="shrink-0 text-[11px] text-[var(--theme-accent)]">
+                            {getOlfactoryFamilyLabel(item.family, language)} ·{' '}
+                            {getNoteTierLabel(item.tier, language)}
+                          </span>
+                        </button>
+                      ))}
 
-              <div className="sm:col-span-2 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                      {matchedLibraryItems.length === 0 && foundStoreEntries.length > 0 && (
+                        <div className="bg-[#FFFBEB] px-3 py-1.5 text-[11px] text-[#92400E]">
+                          {tr(language, {
+                            ru: 'В библиотеке не найдено — найдено в магазинах базы (данные и описание подгрузятся автоматически)',
+                            en: 'Not in library — found in store database (details will load automatically)',
+                            it: 'Non in libreria — trovato nei negozi del database',
+                            es: 'No está en la biblioteca — encontrado en tiendas registradas',
+                            de: 'Nicht in der Bibliothek — in hinterlegten Shops gefunden',
+                          })}
+                        </div>
+                      )}
+
+                      {foundStoreEntries.map((entry) => (
+                        <div key={`search-group-${entry.storeId}`}>
+                          <div className="bg-[#FAF9F8] px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#6B6D68] flex items-center gap-1.5">
+                            <Store className="h-3 w-3 text-[var(--theme-accent)]" />
+                            <span>
+                              {entry.storeName} ({entry.results.length})
+                            </span>
+                          </div>
+                          {entry.results.slice(0, 6).map((prod) => {
+                            const details = loadedStoreDetailsByUrl[prod.url];
+                            const effectivePacks =
+                              details && details.packs.length > 0 ? details.packs : prod.packs;
+                            const inStockPacks = effectivePacks.filter((p) => p.inStock);
+                            const unitLabel = details?.packUnit || (entry.platform === 'parfclub' ? 'г' : 'мл');
+                            return (
+                              <button
+                                key={`${entry.storeId}-${prod.id}-${prod.url}`}
+                                type="button"
+                                onClick={() => {
+                                  applyStoreProductToForm(
+                                    {
+                                      storeId: entry.storeId,
+                                      storeName: entry.storeName,
+                                      platform: entry.platform,
+                                    },
+                                    prod,
+                                    {
+                                      replaceName: true,
+                                      forceSyncPrice: true,
+                                      fetchFullDetails: true,
+                                      onlyFillEmpty: false,
+                                    }
+                                  );
+                                  setModalLibrarySearch('');
+                                }}
+                                className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs hover:bg-[#F3F2F1]"
+                              >
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center gap-1.5 min-w-0">
+                                    <span
+                                      className={`h-2 w-2 shrink-0 rounded-full ${
+                                        prod.inStock ? 'bg-emerald-500' : 'bg-[#C8C8C2]'
+                                      }`}
+                                    />
+                                    <span className="font-medium text-[#181917] truncate">
+                                      {prod.title}
+                                    </span>
+                                    {prod.cas && (
+                                      <span className="shrink-0 font-mono text-[10px] text-[#6B6D68]">
+                                        CAS {prod.cas}
+                                      </span>
+                                    )}
+                                  </div>
+                                  {inStockPacks.length > 0 ? (
+                                    <div className="mt-0.5 text-[11px] text-emerald-700 truncate tabular-nums">
+                                      {inStockPacks
+                                        .slice(0, 4)
+                                        .map((p) => `${p.sizeLabel} ${unitLabel} · ${p.price} ${currencySymbol}`)
+                                        .join(' · ')}
+                                      {inStockPacks.length > 4 ? ` +${inStockPacks.length - 4}` : ''}
+                                    </div>
+                                  ) : prod.minPrice > 0 ? (
+                                    <div className="mt-0.5 text-[11px] text-emerald-700 tabular-nums">
+                                      {prod.minPrice} {currencySymbol}
+                                    </div>
+                                  ) : !prod.inStock ? (
+                                    <div className="mt-0.5 text-[11px] text-[#8B8D87]">
+                                      {tr(language, {
+                                        ru: 'Нет в наличии',
+                                        en: 'Out of stock',
+                                        it: 'Esaurito',
+                                        es: 'Agotado',
+                                        de: 'Nicht vorrätig',
+                                      })}
+                                    </div>
+                                  ) : null}
+                                </div>
+                                <span className="shrink-0 rounded border border-[#E4E4E0] bg-white px-2 py-0.5 text-[10px] font-medium text-[var(--theme-accent)]">
+                                  {tr(language, {
+                                    ru: 'Загрузить и выбрать',
+                                    en: 'Load & select',
+                                    it: 'Carica e scegli',
+                                    es: 'Cargar y elegir',
+                                    de: 'Laden & wählen',
+                                  })}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ))}
+
+                      {matchedLibraryItems.length === 0 &&
+                        foundStoreEntries.length === 0 &&
+                        !storeSearchLoading && (
+                          <div className="px-3 py-2.5 text-xs text-[#787A74]">
+                            {tr(language, {
+                              ru: 'Ничего не найдено ни в библиотеке, ни в подключённых магазинах.',
+                              en: 'No matches found in library or connected stores.',
+                              it: 'Nessun risultato nella libreria o nei negozi collegati.',
+                              es: 'Sin resultados en biblioteca ni en tiendas conectadas.',
+                              de: 'Keine Treffer in Bibliothek oder verbundenen Shops.',
+                            })}
+                          </div>
+                        )}
+                    </div>
+                  );
+                })()}
+              </div>
+
+              <div className="sm:col-span-2 lg:col-span-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-medium text-[#575955] mb-1">
                     {t.ingNameLabel}
@@ -2424,7 +3775,43 @@ export function IngredientsCatalog({
                     type="text"
                     required
                     value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    onChange={(e) => {
+                      const nextName = e.target.value;
+                      const parsedDil = !manualDilutionEditedRef.current
+                        ? parseDilutionFromName(nextName)
+                        : null;
+                      setForm((prev) => {
+                        const targetStore =
+                          enabledSupplierStores.find(
+                            (s) => s.name.toLowerCase() === (prev.supplier || '').trim().toLowerCase()
+                          ) || defaultSupplierStore;
+                        return {
+                          ...prev,
+                          name: nextName,
+                          ...(!manualDilutionEditedRef.current
+                            ? {
+                                dilutionPercent: parsedDil ? parsedDil.dilutionPercent : 100,
+                                ...(parsedDil?.solventNote
+                                  ? { solventNote: parsedDil.solventNote }
+                                  : {}),
+                              }
+                            : {}),
+                          purchaseUrl:
+                            autoFillRfShopUrl && !manualUrlEdited
+                              ? nextName.trim() || prev.inciOrCas?.trim()
+                                ? buildSupplierSearchUrl(targetStore, nextName, prev.inciOrCas)
+                                : ''
+                              : prev.purchaseUrl,
+                          supplier:
+                            autoFillRfShopUrl &&
+                            !manualUrlEdited &&
+                            (nextName.trim() || prev.inciOrCas?.trim()) &&
+                            !prev.supplier?.trim()
+                              ? targetStore.name
+                              : prev.supplier,
+                        };
+                      });
+                    }}
                     placeholder={t.ingNamePlaceholder}
                     className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 text-sm text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
                   />
@@ -2436,7 +3823,25 @@ export function IngredientsCatalog({
                   <input
                     type="text"
                     value={form.inciOrCas || ''}
-                    onChange={(e) => setForm({ ...form, inciOrCas: e.target.value })}
+                    onChange={(e) => {
+                      const nextCas = e.target.value;
+                      setForm((prev) => {
+                        const targetStore =
+                          enabledSupplierStores.find(
+                            (s) => s.name.toLowerCase() === (prev.supplier || '').trim().toLowerCase()
+                          ) || defaultSupplierStore;
+                        return {
+                          ...prev,
+                          inciOrCas: nextCas,
+                          purchaseUrl:
+                            autoFillRfShopUrl && !manualUrlEdited
+                              ? prev.name.trim() || nextCas.trim()
+                                ? buildSupplierSearchUrl(targetStore, prev.name, nextCas)
+                                : ''
+                              : prev.purchaseUrl,
+                        };
+                      });
+                    }}
                     placeholder="CAS 8016-96-4"
                     className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 font-mono text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
                   />
@@ -2447,7 +3852,7 @@ export function IngredientsCatalog({
                 <label className="block text-xs font-medium text-[#575955] mb-1">
                   {t.statusLabel}
                 </label>
-                <select
+                <UnifiedSelect
                   value={form.status}
                   onChange={(e) => setForm({ ...form, status: e.target.value as IngredientStatus })}
                   className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 text-sm"
@@ -2457,48 +3862,116 @@ export function IngredientsCatalog({
                       {getIngredientStatusLabel(s, language)}
                     </option>
                   ))}
-                </select>
+                </UnifiedSelect>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#575955] mb-1">
-                  {t.familyLabel}
-                </label>
-                <select
-                  value={form.family}
-                  onChange={(e) => setForm({ ...form, family: e.target.value as OlfactoryFamilyKey })}
-                  className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 text-sm"
-                >
-                  {OLFACTORY_FAMILIES.map((f) => (
-                    <option key={f.key} value={f.key}>
-                      {getOlfactoryFamilyLabel(f.key, language)}
-                    </option>
-                  ))}
-                </select>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <label className="block text-xs font-medium text-[#575955]">
+                    {t.familyLabel}
+                  </label>
+                  {matchedLibraryForForm && (
+                    <span className="inline-flex items-center gap-1 text-[10.5px] text-[#787A74]">
+                      <Lock className="h-3 w-3 shrink-0" />
+                      <span>
+                        {tr(language, {
+                          ru: 'Из библиотеки',
+                          en: 'From library',
+                          it: 'Dalla libreria',
+                          es: 'De la biblioteca',
+                          de: 'Aus Bibliothek',
+                        })}
+                      </span>
+                    </span>
+                  )}
+                </div>
+                {matchedLibraryForForm ? (
+                  <div
+                    className="flex items-center justify-between gap-2 w-full rounded-lg border border-[#E4E4E0] bg-[#F3F2F1] px-3 py-2 text-sm text-[#575955] cursor-not-allowed select-none"
+                    title={tr(language, {
+                      ru: 'Семейство задано в библиотеке ингредиентов и недоступно для изменения',
+                      en: 'Olfactory family is locked to the Library entry',
+                      it: 'La famiglia olfattiva è bloccata dalla libreria',
+                      es: 'La familia olfativa está bloqueada por la biblioteca',
+                      de: 'Duftfamilie ist durch die Bibliothek gesperrt',
+                    })}
+                  >
+                    <span className="truncate">
+                      {getOlfactoryFamilyLabel(matchedLibraryForForm.family, language)}
+                    </span>
+                    <Lock className="h-3.5 w-3.5 shrink-0 text-[#8A8886]" />
+                  </div>
+                ) : (
+                  <UnifiedSelect
+                    value={form.family}
+                    onChange={(e) => setForm({ ...form, family: e.target.value as OlfactoryFamilyKey })}
+                    className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 text-sm"
+                  >
+                    {OLFACTORY_FAMILIES.map((f) => (
+                      <option key={f.key} value={f.key}>
+                        {getOlfactoryFamilyLabel(f.key, language)}
+                      </option>
+                    ))}
+                  </UnifiedSelect>
+                )}
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#575955] mb-1">
-                  {t.tierLabel}
-                </label>
-                <select
-                  value={form.tier}
-                  onChange={(e) => setForm({ ...form, tier: e.target.value as NoteTier })}
-                  className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 text-sm"
-                >
-                  {(['top', 'heart', 'base', 'solvent'] as NoteTier[]).map((tier) => (
-                    <option key={tier} value={tier}>
-                      {getNoteTierLabel(tier, language)}
-                    </option>
-                  ))}
-                </select>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <label className="block text-xs font-medium text-[#575955]">
+                    {t.tierLabel}
+                  </label>
+                  {matchedLibraryForForm && (
+                    <span className="inline-flex items-center gap-1 text-[10.5px] text-[#787A74]">
+                      <Lock className="h-3 w-3 shrink-0" />
+                      <span>
+                        {tr(language, {
+                          ru: 'Из библиотеки',
+                          en: 'From library',
+                          it: 'Dalla libreria',
+                          es: 'De la biblioteca',
+                          de: 'Aus Bibliothek',
+                        })}
+                      </span>
+                    </span>
+                  )}
+                </div>
+                {matchedLibraryForForm ? (
+                  <div
+                    className="flex items-center justify-between gap-2 w-full rounded-lg border border-[#E4E4E0] bg-[#F3F2F1] px-3 py-2 text-sm text-[#575955] cursor-not-allowed select-none"
+                    title={tr(language, {
+                      ru: 'Нота задана в библиотеке ингредиентов и недоступна для изменения',
+                      en: 'Pyramid tier is locked to the Library entry',
+                      it: 'La nota è bloccata dalla libreria',
+                      es: 'La nota está bloqueada por la biblioteca',
+                      de: 'Note ist durch die Bibliothek gesperrt',
+                    })}
+                  >
+                    <span className="truncate">
+                      {getNoteTierLabel(matchedLibraryForForm.tier, language)}
+                    </span>
+                    <Lock className="h-3.5 w-3.5 shrink-0 text-[#8A8886]" />
+                  </div>
+                ) : (
+                  <UnifiedSelect
+                    value={form.tier}
+                    onChange={(e) => setForm({ ...form, tier: e.target.value as NoteTier })}
+                    className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 text-sm"
+                  >
+                    {(['top', 'heart', 'base', 'solvent'] as NoteTier[]).map((tier) => (
+                      <option key={tier} value={tier}>
+                        {getNoteTierLabel(tier, language)}
+                      </option>
+                    ))}
+                  </UnifiedSelect>
+                )}
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-[#575955] mb-1">
                   {t.originLabel}
                 </label>
-                <select
+                <UnifiedSelect
                   value={form.origin}
                   onChange={(e) => setForm({ ...form, origin: e.target.value as IngredientOrigin })}
                   className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 text-sm"
@@ -2508,7 +3981,7 @@ export function IngredientsCatalog({
                       {getIngredientOriginLabel(o, language)}
                     </option>
                   ))}
-                </select>
+                </UnifiedSelect>
               </div>
 
               <div>
@@ -2528,7 +4001,7 @@ export function IngredientsCatalog({
                 <label className="block text-xs font-medium text-[#575955] mb-1">
                   {t.sillageLabel}
                 </label>
-                <select
+                <UnifiedSelect
                   value={form.sillage}
                   onChange={(e) => setForm({ ...form, sillage: e.target.value as SillageLevel })}
                   className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 text-sm"
@@ -2538,7 +4011,7 @@ export function IngredientsCatalog({
                       {getSillageLabel(lvl, language)}
                     </option>
                   ))}
-                </select>
+                </UnifiedSelect>
               </div>
 
               <div className="grid grid-cols-3 gap-2">
@@ -2548,12 +4021,21 @@ export function IngredientsCatalog({
                   </label>
                   <input
                     type="number"
-                    min={0.1}
-                    step="0.1"
+                    min={0.01}
+                    step="any"
                     value={form.quantityGrams}
-                    onChange={(e) =>
-                      setForm({ ...form, quantityGrams: Math.max(0.1, Number(e.target.value) || 0) })
-                    }
+                    onChange={(e) => {
+                      const nextQty = Math.max(0.01, Number(e.target.value) || 0);
+                      const matchedPack =
+                        selectedRfProduct && form.unit === 'г'
+                          ? findMatchingInStockPack(selectedRfProduct.packs, nextQty)
+                          : null;
+                      setForm((prev) => ({
+                        ...prev,
+                        quantityGrams: nextQty,
+                        ...(matchedPack ? { priceTotal: matchedPack.price } : {}),
+                      }));
+                    }}
                     className="w-full rounded-lg border border-[#E4E4E0] px-2.5 py-2 font-mono text-xs tabular-nums"
                   />
                 </div>
@@ -2561,7 +4043,7 @@ export function IngredientsCatalog({
                   <label className="block text-xs font-medium text-[#575955] mb-1">
                     {t.unitLabel}
                   </label>
-                  <select
+                  <UnifiedSelect
                     value={form.unit}
                     onChange={(e) => setForm({ ...form, unit: e.target.value as MeasurementUnit })}
                     className="w-full rounded-lg border border-[#E4E4E0] px-2 py-2 text-xs"
@@ -2571,7 +4053,7 @@ export function IngredientsCatalog({
                         {formatUnit(u, language)}
                       </option>
                     ))}
-                  </select>
+                  </UnifiedSelect>
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-[#575955] mb-1">
@@ -2580,11 +4062,12 @@ export function IngredientsCatalog({
                   <input
                     type="number"
                     min={0}
-                    step="1"
+                    step="any"
                     value={form.priceTotal}
-                    onChange={(e) =>
-                      setForm({ ...form, priceTotal: Math.max(0, Number(e.target.value) || 0) })
-                    }
+                    onChange={(e) => {
+                      manualPriceEditedRef.current = true;
+                      setForm({ ...form, priceTotal: Math.max(0, Number(e.target.value) || 0) });
+                    }}
                     className="w-full rounded-lg border border-[#E4E4E0] px-2.5 py-2 font-mono text-xs tabular-nums"
                   />
                 </div>
@@ -2599,14 +4082,15 @@ export function IngredientsCatalog({
                     type="number"
                     min={0.01}
                     max={100}
-                    step="0.1"
+                    step="any"
                     value={form.dilutionPercent}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      manualDilutionEditedRef.current = true;
                       setForm({
                         ...form,
                         dilutionPercent: Math.min(100, Math.max(0.01, Number(e.target.value) || 100)),
-                      })
-                    }
+                      });
+                    }}
                     className="w-full rounded-lg border border-[#E4E4E0] px-2.5 py-2 font-mono text-xs tabular-nums"
                   />
                 </div>
@@ -2617,7 +4101,7 @@ export function IngredientsCatalog({
                   <input
                     type="number"
                     min={0}
-                    step="0.1"
+                    step="any"
                     value={form.remainingGrams ?? ''}
                     onChange={(e) =>
                       setForm({
@@ -2638,7 +4122,7 @@ export function IngredientsCatalog({
                     type="number"
                     min={0}
                     max={100}
-                    step="0.001"
+                    step="any"
                     value={form.ifraLimitPercent ?? ''}
                     onChange={(e) =>
                       setForm({
@@ -2652,17 +4136,194 @@ export function IngredientsCatalog({
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-[#575955] mb-1">
-                  {t.supplierFieldLabel}
-                </label>
-                <input
-                  type="text"
-                  value={form.supplier || ''}
-                  onChange={(e) => setForm({ ...form, supplier: e.target.value })}
-                  placeholder={t.supplierPlaceholder}
-                  className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 text-sm"
-                />
+              <div className="sm:col-span-2 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="block text-xs font-medium text-[#575955]">
+                    {t.supplierFieldLabel}
+                  </label>
+                  {onOpenSuppliersManager && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setModalOpen(false);
+                        onOpenSuppliersManager();
+                      }}
+                      className="text-[11px] font-medium text-[var(--theme-accent)] hover:underline"
+                    >
+                      {tr(language, {
+                        ru: 'Управление магазинами',
+                        en: 'Manage stores',
+                        it: 'Gestisci negozi',
+                        es: 'Gestionar tiendas',
+                        de: 'Shops verwalten',
+                      })}
+                    </button>
+                  )}
+                </div>
+
+                {(() => {
+                  const currentModalSup = (form.supplier || '').trim();
+                  const matchedModalStore = enabledSupplierStores.find(
+                    (s) => s.name.toLowerCase() === currentModalSup.toLowerCase()
+                  );
+                  const showManualInput =
+                    customModalSupplierMode ||
+                    (Boolean(currentModalSup) && !matchedModalStore);
+
+                  return (
+                    <>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {showManualInput ? (
+                          <div className="flex flex-1 min-w-[200px] items-center gap-1.5">
+                            <input
+                              type="text"
+                              value={form.supplier || ''}
+                              onChange={(e) => setForm({ ...form, supplier: e.target.value })}
+                              placeholder={t.supplierPlaceholder}
+                              className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 text-sm"
+                            />
+                            {enabledSupplierStores.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => setCustomModalSupplierMode(false)}
+                                className="rounded-lg border border-[#E4E4E0] px-2.5 py-2 text-xs text-[#605E5C] hover:bg-[#F3F2F1] whitespace-nowrap"
+                              >
+                                {tr(language, {
+                                  ru: 'Список',
+                                  en: 'List',
+                                  it: 'Elenco',
+                                  es: 'Lista',
+                                  de: 'Liste',
+                                })}
+                              </button>
+                            )}
+                          </div>
+                        ) : (
+                          <UnifiedSelect
+                            value={matchedModalStore ? matchedModalStore.name : ''}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              if (val === '__custom__') {
+                                setCustomModalSupplierMode(true);
+                                return;
+                              }
+                              const chosen = enabledSupplierStores.find((s) => s.name === val);
+                              if (chosen?.platform === 'parfclub' && form.name.trim().length >= 2) {
+                                setManualLookupRequested(true);
+                              }
+                              setForm((prev) => ({
+                                ...prev,
+                                supplier: val,
+                                ...(chosen &&
+                                (!prev.purchaseUrl?.trim() || !manualUrlEdited) &&
+                                (prev.name.trim() || prev.inciOrCas?.trim())
+                                  ? {
+                                      purchaseUrl: buildSupplierSearchUrl(
+                                        chosen,
+                                        prev.name,
+                                        prev.inciOrCas
+                                      ),
+                                    }
+                                  : {}),
+                              }));
+                            }}
+                            className="flex-1 min-w-[200px] rounded-lg border border-[#E4E4E0] px-3 py-2 text-sm"
+                          >
+                            <option value="">
+                              {tr(language, {
+                                ru: '— Выберите магазин —',
+                                en: '— Choose store —',
+                                it: '— Scegli negozio —',
+                                es: '— Elegir tienda —',
+                                de: '— Shop wählen —',
+                              })}
+                            </option>
+                            {enabledSupplierStores.map((st) => (
+                              <option key={st.id} value={st.name}>
+                                {st.name}
+                              </option>
+                            ))}
+                            <option value="__custom__">
+                              {tr(language, {
+                                ru: 'Другой (ввести вручную)…',
+                                en: 'Other (manual)…',
+                                it: 'Altro (manuale)…',
+                                es: 'Otro (manual)…',
+                                de: 'Anderer (manuell)…',
+                              })}
+                            </option>
+                          </UnifiedSelect>
+                        )}
+
+                        {(form.name.trim().length >= 2 || extractCasNumber(form.inciOrCas).length >= 5) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              storeSearchForceRef.current = true;
+                              setManualLookupRequested(true);
+                              setStoreSearchNonce((n) => n + 1);
+                            }}
+                            disabled={storeSearchLoading}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E0] bg-white px-3 py-2 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1] disabled:opacity-50 whitespace-nowrap"
+                          >
+                            {storeSearchLoading ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--theme-accent)]" />
+                            ) : (
+                              <Search className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
+                            )}
+                            <span>
+                              {tr(language, {
+                                ru: 'Найти в магазинах',
+                                en: 'Search stores',
+                                it: 'Cerca nei negozi',
+                                es: 'Buscar en tiendas',
+                                de: 'In Shops suchen',
+                              })}
+                            </span>
+                          </button>
+                        )}
+                      </div>
+
+                      {enabledSupplierStores.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {enabledSupplierStores.map((st) => {
+                            const isSelected = currentModalSup.toLowerCase() === st.name.toLowerCase();
+                            return (
+                              <button
+                                key={st.id}
+                                type="button"
+                                onClick={() => {
+                                  setCustomModalSupplierMode(false);
+                                  setManualUrlEdited(false);
+                                  if (st.platform === 'parfclub' && form.name.trim().length >= 2) {
+                                    setManualLookupRequested(true);
+                                  }
+                                  setForm((prev) => ({
+                                    ...prev,
+                                    supplier: st.name,
+                                    purchaseUrl: buildSupplierSearchUrl(
+                                      st,
+                                      prev.name,
+                                      prev.inciOrCas
+                                    ),
+                                  }));
+                                }}
+                                title={st.baseUrl}
+                                className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap ${
+                                  isSelected
+                                    ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                                    : 'border-[#E4E4E0] bg-[#FAFBF9] text-[#3F413D] hover:bg-white hover:border-[var(--theme-accent)]/60'
+                                }`}
+                              >
+                                <span>{st.name}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
               </div>
 
               <div>
@@ -2677,15 +4338,455 @@ export function IngredientsCatalog({
                 />
               </div>
 
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-[#575955] mb-1">
+              {enabledSupplierStores.length > 0 &&
+                (form.name.trim().length >= 2 ||
+                  extractCasNumber(form.inciOrCas).length >= 5 ||
+                  storeSearchLoading ||
+                  storeSearchEntries.length > 0) && (
+                  <div className="sm:col-span-2 lg:col-span-3 rounded-lg border border-[#E4E4E0] bg-[#FAF9F8] px-3.5 py-3 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Store className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
+                        <span className="text-xs font-semibold text-[#181917]">
+                          {tr(language, {
+                            ru: `Поиск по магазинам базы (${enabledSupplierStores.length})`,
+                            en: `Database stores search (${enabledSupplierStores.length})`,
+                            it: `Ricerca negozi in database (${enabledSupplierStores.length})`,
+                            es: `Búsqueda en tiendas registradas (${enabledSupplierStores.length})`,
+                            de: `Suche in hinterlegten Shops (${enabledSupplierStores.length})`,
+                          })}
+                        </span>
+                        {storeSearchLoading && (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--theme-accent)] shrink-0" />
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          storeSearchForceRef.current = true;
+                          setManualLookupRequested(true);
+                          setStoreSearchNonce((n) => n + 1);
+                        }}
+                        disabled={storeSearchLoading}
+                        className="inline-flex items-center gap-1 rounded-md border border-[#E4E4E0] bg-white px-2.5 py-1 text-[11px] font-medium text-[#323130] hover:bg-[#F3F2F1] disabled:opacity-50 whitespace-nowrap"
+                      >
+                        <RefreshCw
+                          className={`h-3 w-3 ${storeSearchLoading ? 'animate-spin' : ''}`}
+                        />
+                        <span>
+                          {tr(language, {
+                            ru: 'Обновить',
+                            en: 'Refresh',
+                            it: 'Aggiorna',
+                            es: 'Actualizar',
+                            de: 'Aktualisieren',
+                          })}
+                        </span>
+                      </button>
+                    </div>
+
+                    <div className="space-y-2">
+                      {enabledSupplierStores.map((st) => {
+                        const liveQuery = modalLibrarySearch.trim() || form.name;
+                        const liveCas = modalLibrarySearch.trim() ? '' : form.inciOrCas;
+                        const directSearchUrl = buildSupplierSearchUrl(st, liveQuery, liveCas);
+                        const entry = storeSearchEntries.find((e) => e.storeId === st.id);
+                        const isChosenStore =
+                          (form.supplier || '').trim().toLowerCase() === st.name.toLowerCase();
+                        const results = entry?.results || [];
+                        const selectedId = selectedProductByStoreId[st.id];
+                        const activeProd =
+                          results.find((r) => r.id === selectedId) || results[0] || null;
+                        const activeDetails = activeProd
+                          ? loadedStoreDetailsByUrl[activeProd.url]
+                          : undefined;
+                        const displayPacks =
+                          activeDetails && activeDetails.packs.length > 0
+                            ? activeDetails.packs
+                            : activeProd?.packs || [];
+                        const packUnit: MeasurementUnit =
+                          activeDetails?.packUnit || (st.platform === 'parfclub' ? 'г' : 'мл');
+                        const isLoadingThisProduct =
+                          Boolean(activeProd?.url && loadingProductUrl === activeProd.url);
+
+                        return (
+                          <div
+                            key={st.id}
+                            className={`rounded-lg border bg-white px-3 py-2.5 space-y-2 transition-colors ${
+                              isChosenStore
+                                ? 'border-[var(--theme-accent)]'
+                                : 'border-[#E4E4E0]'
+                            }`}
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                                <span className="text-xs font-semibold text-[#181917]">
+                                  {st.name}
+                                </span>
+                                <span className="text-[11px] text-[#787A74]">
+                                  ·{' '}
+                                  {(() => {
+                                    if (st.platform === 'ozon') return 'Ozon';
+                                    if (st.platform === 'parfclub') return 'parfclub.shop';
+                                    try {
+                                      return new URL(st.baseUrl).hostname.replace(/^www\./, '');
+                                    } catch {
+                                      return 'Web';
+                                    }
+                                  })()}
+                                </span>
+
+                                {storeSearchLoading && !entry ? (
+                                  <span className="inline-flex items-center gap-1 text-[11px] text-[#6B6D68]">
+                                    <Loader2 className="h-3 w-3 animate-spin text-[var(--theme-accent)]" />
+                                    <span>
+                                      {tr(language, {
+                                        ru: 'Проверка...',
+                                        en: 'Checking...',
+                                        it: 'Verifica...',
+                                        es: 'Comprobando...',
+                                        de: 'Prüfe...',
+                                      })}
+                                    </span>
+                                  </span>
+                                ) : entry?.status === 'offline' ? (
+                                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#B91C1C]">
+                                    <WifiOff className="h-3 w-3 shrink-0" />
+                                    <span>
+                                      {tr(language, {
+                                        ru: 'Нет соединения с магазином',
+                                        en: 'No connection to store',
+                                        it: 'Nessuna connessione al negozio',
+                                        es: 'Sin conexión con la tienda',
+                                        de: 'Keine Verbindung zum Shop',
+                                      })}
+                                    </span>
+                                  </span>
+                                ) : entry?.status === 'not_found' ? (
+                                  <span className="text-[11px] text-[#787A74]">
+                                    {tr(language, {
+                                      ru: 'Товар не найден',
+                                      en: 'Not found',
+                                      it: 'Non trovato',
+                                      es: 'No encontrado',
+                                      de: 'Nicht gefunden',
+                                    })}
+                                  </span>
+                                ) : entry?.status === 'found' && activeProd ? (
+                                  results.length > 1 ? (
+                                    <UnifiedSelect
+                                      value={activeProd.id}
+                                      onChange={(e) => {
+                                        const nextId = Number(e.target.value);
+                                        setSelectedProductByStoreId((prev) => ({
+                                          ...prev,
+                                          [st.id]: nextId,
+                                        }));
+                                        const picked = results.find((m) => m.id === nextId);
+                                        if (picked) {
+                                          applyStoreProductToForm(
+                                            {
+                                              storeId: st.id,
+                                              storeName: st.name,
+                                              platform: st.platform,
+                                            },
+                                            picked,
+                                            {
+                                              replaceName: false,
+                                              forceSyncPrice: true,
+                                              fetchFullDetails: true,
+                                              onlyFillEmpty: !hasLibraryMatchForForm ? false : true,
+                                            }
+                                          );
+                                        }
+                                      }}
+                                      className="max-w-xs rounded-md border border-[#E4E4E0] bg-[#FAF9F8] px-2 py-1 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
+                                    >
+                                      {results.map((m) => (
+                                        <option key={m.id} value={m.id}>
+                                          {m.title}
+                                          {m.packs.filter((p) => p.inStock).length > 0
+                                            ? ` (${m.minPrice} ${currencySymbol}+)`
+                                            : m.minPrice > 0
+                                              ? ` (${m.minPrice} ${currencySymbol})`
+                                              : ''}
+                                        </option>
+                                      ))}
+                                    </UnifiedSelect>
+                                  ) : (
+                                    <span className="text-xs text-[#575955] truncate max-w-xs">
+                                      {activeProd.title}
+                                    </span>
+                                  )
+                                ) : null}
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                {entry?.status === 'found' && activeProd && (
+                                  <button
+                                    type="button"
+                                    disabled={isLoadingThisProduct}
+                                    onClick={() => {
+                                      applyStoreProductToForm(
+                                        {
+                                          storeId: st.id,
+                                          storeName: st.name,
+                                          platform: st.platform,
+                                        },
+                                        activeProd,
+                                        {
+                                          replaceName: !form.name.trim(),
+                                          forceSyncPrice: !manualPriceEditedRef.current,
+                                          fetchFullDetails: true,
+                                          onlyFillEmpty: false,
+                                        }
+                                      );
+                                    }}
+                                    className="inline-flex items-center gap-1 rounded border border-[#E4E4E0] bg-[#FAF9F8] px-2 py-0.5 text-[11px] font-medium text-[#323130] hover:border-[var(--theme-accent)]/60 hover:text-[var(--theme-accent)] whitespace-nowrap disabled:opacity-50"
+                                  >
+                                    {isLoadingThisProduct ? (
+                                      <Loader2 className="h-3 w-3 animate-spin text-[var(--theme-accent)]" />
+                                    ) : activeDetails ? (
+                                      <Check className="h-3 w-3 text-[#107C41]" />
+                                    ) : null}
+                                    <span>
+                                      {isLoadingThisProduct
+                                        ? tr(language, {
+                                            ru: 'Загрузка…',
+                                            en: 'Loading…',
+                                            it: 'Caricamento…',
+                                            es: 'Cargando…',
+                                            de: 'Lädt…',
+                                          })
+                                        : tr(language, {
+                                            ru: 'Подгрузить инфо',
+                                            en: 'Load info',
+                                            it: 'Carica info',
+                                            es: 'Cargar info',
+                                            de: 'Infos laden',
+                                          })}
+                                    </span>
+                                  </button>
+                                )}
+
+                                {entry?.status === 'found' && activeProd && toSafeHttpUrl(activeProd.url) ? (
+                                  <a
+                                    href={toSafeHttpUrl(activeProd.url)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--theme-accent)] hover:underline whitespace-nowrap"
+                                  >
+                                    <span>
+                                      {tr(language, {
+                                        ru: 'Открыть товар',
+                                        en: 'Open product',
+                                        it: 'Apri prodotto',
+                                        es: 'Abrir producto',
+                                        de: 'Produkt öffnen',
+                                      })}
+                                    </span>
+                                    <ExternalLink className="h-3 w-3" />
+                                  </a>
+                                ) : toSafeHttpUrl(directSearchUrl) ? (
+                                  <a
+                                    href={toSafeHttpUrl(directSearchUrl)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#575955] hover:text-[var(--theme-accent)] hover:underline whitespace-nowrap"
+                                  >
+                                    <span>
+                                      {tr(language, {
+                                        ru: 'Открыть поиск',
+                                        en: 'Open search',
+                                        it: 'Apri ricerca',
+                                        es: 'Abrir búsqueda',
+                                        de: 'Suche öffnen',
+                                      })}
+                                    </span>
+                                    <ExternalLink className="h-3 w-3" />
+                                  </a>
+                                ) : null}
+
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (entry?.status === 'found' && activeProd) {
+                                      applyStoreProductToForm(
+                                        {
+                                          storeId: st.id,
+                                          storeName: st.name,
+                                          platform: st.platform,
+                                        },
+                                        activeProd,
+                                        {
+                                          replaceName: !form.name.trim(),
+                                          forceSyncPrice: true,
+                                          fetchFullDetails: true,
+                                          onlyFillEmpty: true,
+                                        }
+                                      );
+                                      return;
+                                    }
+                                    setCustomModalSupplierMode(false);
+                                    setManualUrlEdited(false);
+                                    setForm((prev) => ({
+                                      ...prev,
+                                      supplier: st.name,
+                                      purchaseUrl: directSearchUrl,
+                                    }));
+                                  }}
+                                  className={`rounded border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                                    isChosenStore
+                                      ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                                      : 'border-[#E4E4E0] bg-[#FAF9F8] text-[#323130] hover:border-[var(--theme-accent)]/60'
+                                  }`}
+                                >
+                                  {isChosenStore
+                                    ? tr(language, {
+                                        ru: 'Выбран',
+                                        en: 'Selected',
+                                        it: 'Selezionato',
+                                        es: 'Seleccionado',
+                                        de: 'Gewählt',
+                                      })
+                                    : entry?.status === 'found' &&
+                                        activeProd &&
+                                        activeProd.minPrice > 0 &&
+                                        displayPacks.length === 0
+                                      ? tr(language, {
+                                          ru: `Выбрать (${activeProd.minPrice} ${currencySymbol})`,
+                                          en: `Select (${activeProd.minPrice} ${currencySymbol})`,
+                                          it: `Seleziona (${activeProd.minPrice} ${currencySymbol})`,
+                                          es: `Elegir (${activeProd.minPrice} ${currencySymbol})`,
+                                          de: `Wählen (${activeProd.minPrice} ${currencySymbol})`,
+                                        })
+                                      : tr(language, {
+                                          ru: 'Выбрать магазин',
+                                          en: 'Select store',
+                                          it: 'Scegli negozio',
+                                          es: 'Elegir tienda',
+                                          de: 'Shop wählen',
+                                        })}
+                                </button>
+                              </div>
+                            </div>
+
+                            {activeDetails?.description && (
+                              <div className="rounded bg-[#FAF9F8] px-2.5 py-1.5 text-[11px] text-[#575955] leading-relaxed">
+                                {activeDetails.description}
+                              </div>
+                            )}
+
+                            {entry?.status === 'found' &&
+                              activeProd &&
+                              displayPacks.length > 0 && (
+                                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                                  {displayPacks
+                                    .filter((p) => p.inStock)
+                                    .map((pack) => {
+                                      const isSelectedPack =
+                                        isChosenStore &&
+                                        form.unit === packUnit &&
+                                        Math.abs(form.quantityGrams - pack.quantity) < 0.001 &&
+                                        form.priceTotal === pack.price;
+                                      return (
+                                        <button
+                                          key={pack.id || pack.sizeLabel}
+                                          type="button"
+                                          onClick={() => {
+                                            manualPriceEditedRef.current = false;
+                                            setCustomModalSupplierMode(false);
+                                            setManualUrlEdited(false);
+                                            setForm((prev) => ({
+                                              ...prev,
+                                              quantityGrams: pack.quantity,
+                                              unit: packUnit,
+                                              priceTotal: pack.price,
+                                              purchaseUrl: activeProd.url,
+                                              supplier: st.name,
+                                            }));
+                                            if (!activeDetails) {
+                                              applyStoreProductToForm(
+                                                {
+                                                  storeId: st.id,
+                                                  storeName: st.name,
+                                                  platform: st.platform,
+                                                },
+                                                activeProd,
+                                                {
+                                                  replaceName: !form.name.trim(),
+                                                  forceSyncPrice: false,
+                                                  fetchFullDetails: true,
+                                                  onlyFillEmpty: true,
+                                                }
+                                              );
+                                            }
+                                          }}
+                                          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-xs transition-colors whitespace-nowrap tabular-nums ${
+                                            isSelectedPack
+                                              ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)] font-semibold'
+                                              : 'border-[#E4E4E0] bg-white text-[#181917] hover:border-[var(--theme-accent)]/60 hover:bg-[#F3F2F1]'
+                                          }`}
+                                        >
+                                          <span>
+                                            {pack.sizeLabel} {formatUnit(packUnit, language)}
+                                          </span>
+                                          <span className="opacity-60">·</span>
+                                          <span>
+                                            {pack.price.toLocaleString('ru-RU')} {currencySymbol}
+                                          </span>
+                                        </button>
+                                      );
+                                    })}
+                                  {displayPacks.some((p) => !p.inStock) && (
+                                    <span className="text-[11px] text-[#8B8D87] pl-1">
+                                      {tr(language, {
+                                        ru: `Нет в наличии: ${displayPacks
+                                          .filter((p) => !p.inStock)
+                                          .map((p) => `${p.sizeLabel} ${formatUnit(packUnit, language)}`)
+                                          .join(', ')}`,
+                                        en: `Out of stock: ${displayPacks
+                                          .filter((p) => !p.inStock)
+                                          .map((p) => `${p.sizeLabel} ${formatUnit(packUnit, language)}`)
+                                          .join(', ')}`,
+                                        it: `Esaurito: ${displayPacks
+                                          .filter((p) => !p.inStock)
+                                          .map((p) => `${p.sizeLabel} ${formatUnit(packUnit, language)}`)
+                                          .join(', ')}`,
+                                        es: `Agotado: ${displayPacks
+                                          .filter((p) => !p.inStock)
+                                          .map((p) => `${p.sizeLabel} ${formatUnit(packUnit, language)}`)
+                                          .join(', ')}`,
+                                        de: `Nicht vorrätig: ${displayPacks
+                                          .filter((p) => !p.inStock)
+                                          .map((p) => `${p.sizeLabel} ${formatUnit(packUnit, language)}`)
+                                          .join(', ')}`,
+                                      })}
+                                    </span>
+                                  )}
+                                </div>
+                              )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+              <div className="sm:col-span-2 lg:col-span-3 space-y-2">
+                <label className="block text-xs font-medium text-[#575955]">
                   {t.purchaseUrlLabel}
                 </label>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <input
                     type="url"
                     value={form.purchaseUrl || ''}
-                    onChange={(e) => setForm({ ...form, purchaseUrl: e.target.value })}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setManualUrlEdited(Boolean(val.trim() && !isParfclubUrl(val)));
+                      setForm({ ...form, purchaseUrl: val });
+                    }}
                     placeholder="https://..."
                     className="min-w-0 flex-1 rounded-lg border border-[#E4E4E0] px-3 py-2 font-mono text-xs text-[var(--theme-accent)]"
                   />
@@ -2706,6 +4807,17 @@ export function IngredientsCatalog({
                     <ClipboardCopy className="h-3.5 w-3.5 text-[#605E5C]" />
                     <span>{copiedId === 'modal-url' ? t.copiedBtn : t.copyBtn}</span>
                   </button>
+                  {toSafeHttpUrl(form.purchaseUrl) && (
+                    <a
+                      href={toSafeHttpUrl(form.purchaseUrl)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#E4E4E0] px-2.5 py-2 text-xs font-medium text-[var(--theme-accent)] hover:bg-[#F3F2F1] whitespace-nowrap"
+                      title={t.openUrlTitle}
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  )}
                 </div>
               </div>
 
@@ -2747,7 +4859,7 @@ export function IngredientsCatalog({
                 />
               </div>
 
-              <div className="sm:col-span-2 space-y-2">
+              <div className="sm:col-span-2 lg:col-span-3 space-y-2">
                 <label className="block text-xs font-medium text-[#575955]">
                   {t.modalTagsLabel}
                 </label>
@@ -2805,7 +4917,7 @@ export function IngredientsCatalog({
                 </div>
               </div>
 
-              <div className="sm:col-span-2">
+              <div className="sm:col-span-2 lg:col-span-3">
                 <label className="block text-xs font-medium text-[#575955] mb-1">
                   {t.scentNotesLabel}
                 </label>
@@ -2837,6 +4949,34 @@ export function IngredientsCatalog({
           </form>
         </div>
       )}
+
+      <BulkStorePriceRefreshModal
+        open={priceRefreshOpen}
+        onClose={() => setPriceRefreshOpen(false)}
+        ingredients={ingredients}
+        filteredIngredients={filteredIngredients}
+        supplierStores={supplierStores}
+        language={language}
+        currency={currency}
+        onApplyUpdates={(updatedItems) => {
+          if (onBulkUpdateIngredients) {
+            onBulkUpdateIngredients(updatedItems);
+          } else {
+            for (const item of updatedItems) {
+              onUpdateIngredient(item);
+            }
+          }
+          onToast?.(
+            tr(language, {
+              ru: `Обновлены цены у ${updatedItems.length} ингредиентов`,
+              en: `Updated prices for ${updatedItems.length} ingredients`,
+              it: `Prezzi aggiornati per ${updatedItems.length} ingredienti`,
+              es: `Precios actualizados para ${updatedItems.length} ingredientes`,
+              de: `Preise für ${updatedItems.length} Rohstoffe aktualisiert`,
+            })
+          );
+        }}
+      />
     </div>
   );
 }

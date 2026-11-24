@@ -10,8 +10,14 @@ import type {
   NoteTier,
   PerfumeProject,
 } from '../types/perfume';
-import { formatCurrencyDecimal, formatCurrencyRub, formatPercent } from '../utils/calculations';
+import {
+  formatCurrencyDecimal,
+  formatCurrencyRub,
+  formatPercent,
+  getIngredientCostPerGram,
+} from '../utils/calculations';
 import { generateId, todayIsoDate } from '../utils/storage';
+import { UnifiedSelect } from './UnifiedSelect';
 
 interface CalcRow {
   id: string;
@@ -37,17 +43,38 @@ interface BottleCostCalculatorProps {
 
 const BOTTLE_PRESETS_ML = [10, 15, 30, 50, 100];
 
-function buildRowsFromProject(project: PerfumeProject | undefined): CalcRow[] {
+function buildRowsFromProject(
+  project: PerfumeProject | undefined,
+  ingredients: Ingredient[]
+): CalcRow[] {
   if (!project) return [];
-  return project.components.map((c) => ({
-    id: c.id,
-    ingredientId: c.ingredientId,
-    name: c.name,
-    tier: c.tier,
-    volumeOrGrams: Number(c.weightGrams) || 0,
-    unitPrice: Number(c.costPerGram) || 0,
-    dilutionPercent: Number(c.dilutionPercent) || 100,
-  }));
+  const byId = new Map<string, Ingredient>();
+  const byName = new Map<string, Ingredient>();
+  for (const ing of ingredients) {
+    byId.set(ing.id, ing);
+    byName.set(ing.name.trim().toLowerCase(), ing);
+  }
+  return project.components.map((c) => {
+    let unitPrice = Number(c.costPerGram) || 0;
+    if (unitPrice <= 0) {
+      const linked =
+        (c.ingredientId ? byId.get(c.ingredientId) : undefined) ||
+        byName.get(c.name.trim().toLowerCase());
+      const resolvedCost = linked ? getIngredientCostPerGram(linked) : 0;
+      if (resolvedCost > 0) {
+        unitPrice = Number(resolvedCost.toFixed(2));
+      }
+    }
+    return {
+      id: c.id,
+      ingredientId: c.ingredientId,
+      name: c.name,
+      tier: c.tier,
+      volumeOrGrams: Number(c.weightGrams) || 0,
+      unitPrice,
+      dilutionPercent: Number(c.dilutionPercent) || 100,
+    };
+  });
 }
 
 export function BottleCostCalculator({
@@ -82,7 +109,9 @@ export function BottleCostCalculator({
   const [extraPackagingCost, setExtraPackagingCost] = useState<number>(0);
   const [batchQuantity, setBatchQuantity] = useState<number>(1);
   const [retailPrice, setRetailPrice] = useState<number>(4200);
-  const [rows, setRows] = useState<CalcRow[]>(() => buildRowsFromProject(activeProject));
+  const [rows, setRows] = useState<CalcRow[]>(() =>
+    buildRowsFromProject(activeProject, ingredients)
+  );
   const [hasUnsavedSimChanges, setHasUnsavedSimChanges] = useState(false);
   const [justApplied, setJustApplied] = useState(false);
 
@@ -101,7 +130,7 @@ export function BottleCostCalculator({
       setHasUnsavedSimChanges(false);
       return;
     }
-    setRows(buildRowsFromProject(proj));
+    setRows(buildRowsFromProject(proj, ingredients));
     setBottleMl(proj.targetBottleMl || 30);
     setBottleVesselCost(Math.max(0, Number(proj.packagingCostPerUnit) || 0));
     setExtraPackagingCost(0);
@@ -145,7 +174,7 @@ export function BottleCostCalculator({
     if (!ing) return;
     setNewName(ing.name);
     setNewTier(ing.tier);
-    const unitPrice = ing.quantityGrams > 0 ? ing.priceTotal / ing.quantityGrams : 0;
+    const unitPrice = getIngredientCostPerGram(ing);
     setNewUnitPrice(unitPrice.toFixed(2));
   };
 
@@ -333,7 +362,7 @@ export function BottleCostCalculator({
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           {!lockedProjectId && (
-            <select
+            <UnifiedSelect
               value={selectedProjectId}
               onChange={(e) => handleSelectProject(e.target.value)}
               aria-label={tr(language, {
@@ -359,7 +388,7 @@ export function BottleCostCalculator({
                   {p.code} — {p.title}
                 </option>
               ))}
-            </select>
+            </UnifiedSelect>
           )}
 
           {activeProject && hasUnsavedSimChanges && (
@@ -842,7 +871,7 @@ export function BottleCostCalculator({
                       />
                     </td>
                     <td className="py-2 px-2">
-                      <select
+                      <UnifiedSelect
                         value={row.tier}
                         onChange={(e) =>
                           handleRowChange(row.id, { tier: e.target.value as NoteTier })
@@ -854,7 +883,7 @@ export function BottleCostCalculator({
                             {getNoteTierShort(t, language)}
                           </option>
                         ))}
-                      </select>
+                      </UnifiedSelect>
                     </td>
                     <td className="py-2 px-2 text-right">
                       <input
@@ -968,7 +997,7 @@ export function BottleCostCalculator({
                 de: 'Aus dem Katalog (optional)',
               })}
             </label>
-            <select
+            <UnifiedSelect
               value={newIngId}
               onChange={(e) => handleSelectCatalogIngredient(e.target.value)}
               className="w-full rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-1.5 text-xs text-[#3F413D]"
@@ -982,12 +1011,17 @@ export function BottleCostCalculator({
                   de: 'Rohstoff wählen, um Preis zu übernehmen...',
                 })}
               </option>
-              {ingredients.map((i) => (
-                <option key={i.id} value={i.id}>
-                  {i.name}
-                </option>
-              ))}
-            </select>
+              {ingredients.map((i) => {
+                const uPrice =
+                  i.quantityGrams > 0 && i.priceTotal > 0 ? i.priceTotal / i.quantityGrams : 0;
+                return (
+                  <option key={i.id} value={i.id}>
+                    {i.name}
+                    {uPrice > 0 ? ` — ${formatCurrencyDecimal(uPrice, language, currency)}/${i.unit}` : ''}
+                  </option>
+                );
+              })}
+            </UnifiedSelect>
           </div>
 
           <div>
