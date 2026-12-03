@@ -561,6 +561,157 @@ export const FRATERWORKS_REFERENCE_MATERIALS: FraterworksMaterialPassport[] = [
     scentDescription: 'Фундамент классических шипров и фужеров: глубокий лесной аромат влажного дубового мха, коры, земли и морского бриза.',
     volatilityLabel: 'Fixative (Ultra-Base)',
   },
+  {
+    id: 'fw-1-octen-3-one',
+    name: '1-Octen-3-One No. 628 (Bedoukian)',
+    inciOrCas: '4312-99-6',
+    synonyms: [
+      'Oct-1-en-3-one',
+      'Amyl Vinyl Ketone',
+      '1-OCTEN-3-ONE No. 628 1% DPG',
+      '1-Octen-3-one 1%',
+      'Кетон крови',
+      'Грибной кетон',
+      '1-Октен-3-он',
+    ],
+    family: 'woody',
+    tier: 'heart',
+    origin: 'synthetic',
+    odorImpact: 550,
+    substantivityHours: 24,
+    averageUsePercent: '0.01% – 0.3%',
+    scentBreakdown: [
+      { facet: 'Fungal Mushroom & Earth', family: 'woody', percent: 55 },
+      { facet: 'Metallic Blood & Cold Iron', family: 'woody', percent: 30 },
+      { facet: 'Damp Forest Moss', family: 'green', percent: 15 },
+    ],
+    scentDescription:
+      'Интенсивный природный одорант диких грибов и окисленного металла. В микродозах воспроизводит реалистичный аккорд крови, сырой лесной почвы и мицелия.',
+    volatilityLabel: 'Medium (Heart)',
+  },
+  {
+    id: 'fw-1-octen-3-ol',
+    name: '1-Octen-3-Ol (Mushroom Alcohol / Bedoukian)',
+    inciOrCas: '3391-86-4',
+    synonyms: [
+      'Mushroom Alcohol',
+      'Matsutake Alcohol',
+      '1-OCTEN-3-OL (MUSHROOM ALCOHOL) 10% PG',
+      'Грибной спирт',
+      '1-Октен-3-ол',
+    ],
+    family: 'woody',
+    tier: 'heart',
+    origin: 'synthetic',
+    odorImpact: 320,
+    substantivityHours: 16,
+    averageUsePercent: '0.01% – 0.1%',
+    scentBreakdown: [
+      { facet: 'Fungal Mushroom & Forest Soil', family: 'woody', percent: 60 },
+      { facet: 'Damp Moss & Wet Grass', family: 'green', percent: 25 },
+      { facet: 'Metallic Mineral Nuance', family: 'woody', percent: 15 },
+    ],
+    scentDescription:
+      'Характерный интенсивный землисто-грибной аромат свежих лесных боровиков с сырыми травянисто-мшистыми и деликатными минеральными оттенками.',
+    volatilityLabel: 'Medium (Heart)',
+  },
+  {
+    id: 'fw-geosmin',
+    name: 'Geosmin 1% (IFF)',
+    inciOrCas: '19700-79-1',
+    synonyms: [
+      'Geosmine',
+      'Геосмин',
+      'Geosmin 1% (TEC) IFF',
+      'Geosmin - PT-1224KQ',
+    ],
+    family: 'woody',
+    tier: 'heart',
+    origin: 'synthetic',
+    odorImpact: 600,
+    substantivityHours: 72,
+    averageUsePercent: '0.001% – 0.05%',
+    scentBreakdown: [
+      { facet: 'Wet Petrichor & Garden Earth', family: 'woody', percent: 70 },
+      { facet: 'Mineral Rain & Ozone', family: 'aquatic', percent: 20 },
+      { facet: 'Woody Beetroot Undertone', family: 'woody', percent: 10 },
+    ],
+    scentDescription:
+      'Абсолютный ольфакторный эталон петрикора — запаха первой дождевой влаги на раскалённой сухой почве с землисто-свекольным и озоновым характером.',
+    volatilityLabel: 'Medium (Heart)',
+  },
+  {
+    id: 'fw-adoxal',
+    name: 'Adoxal (Givaudan)',
+    inciOrCas: '141-13-9',
+    synonyms: [
+      'Farenal alternative',
+      'Адоксаль',
+      'Adoxal (Givaudan) / Адоксаль',
+    ],
+    family: 'aquatic',
+    tier: 'heart',
+    origin: 'synthetic',
+    odorImpact: 450,
+    substantivityHours: 48,
+    averageUsePercent: '0.05% – 0.5%',
+    scentBreakdown: [
+      { facet: 'Crisp Marine & Saline Ozone', family: 'aquatic', percent: 55 },
+      { facet: 'Clean Linen & Aldehydic Metal', family: 'aquatic', percent: 30 },
+      { facet: 'Dewy Muguet Nuance', family: 'floral', percent: 15 },
+    ],
+    scentDescription:
+      'Мощнейший альдегидно-озоновый материал с эффектом солёного морского бриза, мокрого чистого белья и металлической свежести.',
+    volatilityLabel: 'Medium (Heart)',
+  },
+  {
+    id: 'fw-amber-xtreme',
+    name: 'Amber Xtreme (IFF)',
+    inciOrCas: '476332-62-9',
+    synonyms: [
+      'Amber Xtreme ™ 100/ Амбер Экстрим (IFF) 100%',
+      'Amber Xtreme ™ 10/ Амбер Экстрим (IFF) 10% in DPG',
+      'Амбер Экстрим',
+      'Amber Xtreme - IFF',
+    ],
+    family: 'amber',
+    tier: 'base',
+    origin: 'synthetic',
+    odorImpact: 480,
+    substantivityHours: 400,
+    averageUsePercent: '0.05% – 2%',
+    scentBreakdown: [
+      { facet: 'Radiant Dry Wood-Amber', family: 'amber', percent: 65 },
+      { facet: 'Sharp Cedar & Incense', family: 'woody', percent: 25 },
+      { facet: 'Warm Velvet Musk', family: 'musk', percent: 10 },
+    ],
+    scentDescription:
+      'Ультра-диффузный сухой древесно-амбровый усилитель. Создает лучистое тепло, кедрово-ладанный шлейф и непревзойденный объем композиции.',
+    volatilityLabel: 'Fixative (Ultra-Base)',
+  },
+  {
+    id: 'fw-cascalone',
+    name: 'Cascalone (Firmenich)',
+    inciOrCas: '920150-89-6',
+    synonyms: [
+      'CASCALONE® 920000 (Firmenich) / Каскалон',
+      'Каскалон',
+    ],
+    family: 'aquatic',
+    tier: 'heart',
+    origin: 'synthetic',
+    odorImpact: 350,
+    substantivityHours: 48,
+    averageUsePercent: '0.1% – 2%',
+    scentBreakdown: [
+      { facet: 'Fresh Waterfall & Ozonic Melon', family: 'aquatic', percent: 65 },
+      { facet: 'Crisp Marine & Saline Ozone', family: 'aquatic', percent: 25 },
+      { facet: 'Dewy Green Tea', family: 'green', percent: 10 },
+    ],
+    scentDescription:
+      'Чистый, кристальный акватический аромат бурного водопада, родниковой воды и сочной озоновой дыни без тяжелой тинной ноты.',
+    volatilityLabel: 'Medium (Heart)',
+  },
 ];
 
 const SECONDARY_FAMILY_KEYWORDS: Array<{
@@ -652,7 +803,7 @@ const MATERIAL_NAME_FAMILY_RULES: Array<{ family: OlfactoryFamilyKey; regex: Reg
   {
     family: 'woody',
     regex:
-      /cedar|кедр|cedrol|цедрол|кедрол|cedrone|цедрон|cedroxyde|цедроксид|cedryl|цедрил|vertofix|вертофикс|clearwood|клирвуд|patchoul|пачул|healingwood|sandal|сандал|сантал|javanol|яванол|ebanol|эбанол|bacdanol|бакданол|polysantol|полисантол|santalol|санталол|sanjinol|санджинол|dartanol|дартанол|brahmanol|брахманол|firsantol|фирсантол|hindinol|хиндинол|sandalore|сандалор|sandela|сандела|vetiver|ветивер|vetiveryl|ветиверил|khusimol|iso\s*e\s*super|изо\s*е\s*супер|orbitone|орбитон|timberol|тимберол|norlimbanol|норлимбанол|akigalawood|акигалавуд|georgywood|георгивуд|cashmere\s*wood|oud\b|уд\b|удов|agarwood|агаров|guaiac|гваяк|гуаяк|guaiyl|гвайил|hinoki|хиноки|cypress|кипарис|pine\b|сосн|fir\b|пихт|spruce|ель\b|елов|juniper|можжевельник|pinene|пинен|thujene|туйен|camphene|камфен|bornyl|борнил|isobornyl|изоборнил|camphor|камфор|oakmoss|дубовый\s*мох|резиноид\s*дубового\s*мха|moss\b|мох\b|evernyl|эвернил|veramoss|верамосс|treemoss|древесный\s*мох|geosmin|геосмин|terrasol|террасол|humus|гумус|mushroom|грибн|1-octen-3-ol|octen-3-ol|caryophyllene|кариофиллен|amyris|амирис|cabreuva|кабреува|rosewood|розовое\s*дерево|bois\s*de\s*rose|palo\s*santo|пало\s*санто|papyrus|папирус|cypriol|циприол|nagarmotha|нагармота|koavone|коавон|kohinool|кохинол|wood\b|вуд\b/i,
+      /cedar|кедр|cedrol|цедрол|кедрол|cedrone|цедрон|cedroxyde|цедроксид|cedryl|цедрил|vertofix|вертофикс|clearwood|клирвуд|patchoul|пачул|healingwood|sandal|сандал|сантал|javanol|яванол|ebanol|эбанол|bacdanol|бакданол|polysantol|полисантол|santalol|санталол|sanjinol|санджинол|dartanol|дартанол|brahmanol|брахманол|firsantol|фирсантол|hindinol|хиндинол|sandalore|сандалор|sandela|сандела|vetiver|ветивер|vetiveryl|ветиверил|khusimol|iso\s*e\s*super|изо\s*е\s*супер|orbitone|орбитон|timberol|тимберол|norlimbanol|норлимбанол|akigalawood|акигалавуд|georgywood|георгивуд|cashmere\s*wood|oud\b|уд\b|удов|agarwood|агаров|guaiac|гваяк|гуаяк|guaiyl|гвайил|hinoki|хиноки|cypress|кипарис|pine\b|сосн|fir\b|пихт|spruce|ель\b|елов|juniper|можжевельник|pinene|пинен|thujene|туйен|camphene|камфен|bornyl|борнил|isobornyl|изоборнил|camphor|камфор|oakmoss|дубовый\s*мох|резиноид\s*дубового\s*мха|moss\b|мох\b|evernyl|эвернил|veramoss|верамосс|treemoss|древесный\s*мох|geosmin|геосмин|terrasol|террасол|humus|гумус|mushroom|грибн|1-octen-3-one|octen-3-one|amyl\s*vinyl\s*ketone|кетон\s*крови|грибной\s*кетон|1-octen-3-ol|octen-3-ol|mushroom\s*alcohol|грибной\s*спирт|caryophyllene|кариофиллен|amyris|амирис|cabreuva|кабреува|rosewood|розовое\s*дерево|bois\s*de\s*rose|palo\s*santo|пало\s*санто|papyrus|папирус|cypriol|циприол|nagarmotha|нагармота|koavone|коавон|kohinool|кохинол|wood\b|вуд\b/i,
   },
   {
     family: 'floral',
@@ -696,12 +847,12 @@ export function inferMaterialOlfactoryFamily(
     if (/мускус|амбретт/i.test(target)) return 'musk';
     if (/серой\s+амбры|китовой\s+амбры|древесно\s*-\s*амбров|амброво\s*-\s*древесн|амбровый|лабданум|бензоин|ладан|смолист/i.test(target)) return 'amber';
     if (/цитрус|грейпфрут|бергамот|лимон|апельсин|мандарин|лайм|цедр/i.test(target)) return 'citrus';
-    if (/кожан|замш|дегт|дёгт|табачн|животн|кастореум|цивет|окисленного\s+металла/i.test(target)) return 'leathery';
+    if (/кожан|замш|дегт|дёгт|табачн|животн|кастореум|цивет\b/i.test(target)) return 'leathery';
     if (/морск\w*\s+бриз|океан|озоново|акватич|водн|арбуз|огурц/i.test(target)) return 'aquatic';
     if (/карамел|ванил|шоколад|кофе\b|кокосов|клубник|персик|абрикос|ягодн|сливочн|миндал|медов|гурман|ананас|яблочн|яблок|груш|слив/i.test(target)) return 'gourmand';
     if (/прян|специ|перец|перч|кориц|гвоздик|кардамон|имбир|мускатн|аниса|анисов/i.test(target)) return 'spicy';
     if (/зелен|травян|травы|листьев|листвы|стеблей|хвойн|соснов|мятн|гальбанум|овощн/i.test(target)) return 'green';
-    if (/древесн|кедр|сандал|пачул|ветивер|удов|мшист|землист|грибн|камфор/i.test(target)) return 'woody';
+    if (/древесн|кедр|сандал|пачул|ветивер|удов|мшист|землист|грибн|мицели|почв|гумус|окисленн\w*\s+металл|металлическ\w*\s+обертон|камфор/i.test(target)) return 'woody';
     if (/цветочн|розы|розов|жасмин|ландыш|фиалк|ирис|мимоз|тубероз|геран|лаванд|нероли|лили|сирен|гелиотроп|боярышник|ромашки/i.test(target)) return 'floral';
   }
 
@@ -956,7 +1107,33 @@ export function getMaterialScentPassport(item: {
       }
     }
 
-    const primaryLabel = DEFAULT_PRIMARY_FACET_LABEL[trueFamily] || 'Primary Accord';
+    let primaryLabel = DEFAULT_PRIMARY_FACET_LABEL[trueFamily] || 'Primary Accord';
+
+    // Domain-aware facet refinement based on material name and core olfactory description:
+    if (/грибн|мицели|боровик|matsutake|mushroom/i.test(combinedPrimaryText)) {
+      primaryLabel = 'Fungal Mushroom & Earth';
+    } else if (/петрикор|сыр\w*\s+земл|гумус|geosmin|почв/i.test(combinedPrimaryText)) {
+      primaryLabel = 'Wet Petrichor & Garden Earth';
+    } else if (trueFamily === 'woody' && /хвойн|сосн|пихт|ель\b|можжевел|juniper|pine/i.test(combinedPrimaryText)) {
+      primaryLabel = 'Juniper / Phellandrene Wood';
+    } else if (trueFamily === 'amber' && /сух\w*\s+древес|древесно\s*-\s*амбр|лучист|супер\s*амбр|amber\s*xtreme|ambrocenide/i.test(combinedPrimaryText)) {
+      primaryLabel = 'Radiant Dry Wood-Amber';
+    } else if (trueFamily === 'aquatic' && /морск|бриз|океан|солен|saline/i.test(combinedPrimaryText)) {
+      primaryLabel = 'Crisp Marine & Saline Ozone';
+    } else if (trueFamily === 'gourmand' && /кокос|лактон|сливочн|молочн/i.test(combinedPrimaryText)) {
+      primaryLabel = 'Lactonic Milky Skin';
+    }
+
+    // Specific secondary facets:
+    if (/металл|кров|окислен|iron|blood/i.test(combinedPrimaryText) && primaryLabel !== 'Metallic Blood & Cold Iron') {
+      if (!detectedSecondary.some(d => d.facet.includes('Metallic') || d.facet.includes('Metal'))) {
+        detectedSecondary.unshift({ family: 'woody', facet: 'Metallic Blood & Cold Iron' });
+      }
+    }
+    if (detectedSecondary.length > 2) {
+      detectedSecondary.length = 2;
+    }
+
     if (detectedSecondary.length === 2) {
       scentBreakdown = [
         { facet: primaryLabel, family: trueFamily, percent: 65 },
@@ -1108,6 +1285,21 @@ const FACET_TRANSLATIONS: Record<string, Record<AppLanguage, string>> = {
   "Fresh Marine Breeze": { ru: "Свежий морской бриз", en: "Fresh Marine Breeze", it: "Brezza marina fresca", es: "Brisa marina fresca", de: "Frische Meeresbrise" },
   "Smoky Suede Leather": { ru: "Дымная замшевая кожа", en: "Smoky Suede Leather", it: "Pelle scamosciata affumicata", es: "Cuero de ante ahumado", de: "Rauchiges Veloursleder" },
   "Primary Accord": { ru: "Основной аккорд", en: "Primary Accord", it: "Accordo primario", es: "Acorde primario", de: "Hauptakkord" },
+  "Fungal Mushroom & Earth": { ru: "Грибной мицелий и сырая земля", en: "Fungal Mushroom & Earth", it: "Micelio fungino e terra umida", es: "Micelio de setas y tierra húmeda", de: "Pilzmyzel & feuchte Erde" },
+  "Metallic Blood & Cold Iron": { ru: "Окисленный металл и аккорд крови", en: "Metallic Blood & Cold Iron", it: "Metallo ossidato e accordo di sangue", es: "Metal oxidado y acorde de sangre", de: "Oxidiertes Metall & Blut-Akkord" },
+  "Damp Forest Moss": { ru: "Влажный лесной мох", en: "Damp Forest Moss", it: "Muschio umido di bosco", es: "Musgo húmedo del bosque", de: "Feuchtes Waldmoos" },
+  "Wet Petrichor & Garden Earth": { ru: "Влажный петрикор и садовая земля", en: "Wet Petrichor & Garden Earth", it: "Petricore umido e terra da giardino", es: "Petricor húmedo y tierra de jardín", de: "Feuchter Petrichor & Gartenerde" },
+  "Mineral Rain & Ozone": { ru: "Минеральный дождь и озон", en: "Mineral Rain & Ozone", it: "Pioggia minerale e ozono", es: "Lluvia mineral y ozono", de: "Mineralischer Regen & Ozon" },
+  "Woody Beetroot Undertone": { ru: "Древесно-свекольный обертон", en: "Woody Beetroot Undertone", it: "Sottofondo legnoso di barbabietola", es: "Subtono amaderado de remolacha", de: "Holziger Rote-Bete-Unterton" },
+  "Fungal Mushroom & Forest Soil": { ru: "Грибной мицелий и лесная почва", en: "Fungal Mushroom & Forest Soil", it: "Micelio e suolo di bosco", es: "Micelio y suelo forestal", de: "Pilzmyzel & Waldboden" },
+  "Damp Moss & Wet Grass": { ru: "Сырой мох и влажная трава", en: "Damp Moss & Wet Grass", it: "Muschio umido ed erba bagnata", es: "Musgo húmedo y hierba mojada", de: "Feuchtes Moos & nasses Gras" },
+  "Metallic Mineral Nuance": { ru: "Металлический минеральный нюанс", en: "Metallic Mineral Nuance", it: "Nuance metallica minerale", es: "Matiz mineral metálico", de: "Metallisch-mineralische Nuance" },
+  "Crisp Marine & Saline Ozone": { ru: "Морской бриз и солёный озон", en: "Crisp Marine & Saline Ozone", it: "Brezza marina e ozono salino", es: "Brisa marina y ozono salino", de: "Frische Meeresbrise & Salz-Ozon" },
+  "Clean Linen & Aldehydic Metal": { ru: "Чистый лён и альдегидный металл", en: "Clean Linen & Aldehydic Metal", it: "Lino pulito e metallo aldeidico", es: "Lino limpio y metal aldehídico", de: "Reines Leinen & aldehydisches Metall" },
+  "Dewy Muguet Nuance": { ru: "Росистый ландыш", en: "Dewy Muguet Nuance", it: "Mughetto rugiadoso", es: "Muguet húmedo", de: "Taufrisches Maiglöckchen" },
+  "Sharp Cedar & Incense": { ru: "Острый кедр и ладан", en: "Sharp Cedar & Incense", it: "Cedro pungente e incenso", es: "Cedro punzante e incienso", de: "Scharfe Zeder & Weihrauch" },
+  "Warm Velvet Musk": { ru: "Тёплый бархатный мускус", en: "Warm Velvet Musk", it: "Muschio caldo vellutato", es: "Almizcle cálido aterciopelado", de: "Warmer Samtmoschus" },
+  "Fresh Waterfall & Ozonic Melon": { ru: "Свежий водопад и озоновая дыня", en: "Fresh Waterfall & Ozonic Melon", it: "Cascata fresca e melone ozonico", es: "Cascada fresca y melón ozónico", de: "Frischer Wasserfall & Ozon-Melone" },
   "Animalic Leather Nuance": { ru: "Анималистично-кожаный нюанс", en: "Animalic Leather Nuance", it: "Sfumatura animale cuoiata", es: "Matiz animal de cuero", de: "Animalische Ledernuance" },
   "Animalic Musk Skin": { ru: "Анималистичный мускус кожи", en: "Animalic Musk Skin", it: "Muschio animale pelle", es: "Almizcle animal de piel", de: "Animalischer Hautmoschus" },
   "Balsamic Amber": { ru: "Бальзамическая амбра", en: "Balsamic Amber", it: "Ambra balsamica", es: "Ámbar balsámico", de: "Balsamischer Bernstein" },

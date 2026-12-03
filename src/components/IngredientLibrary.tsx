@@ -33,6 +33,7 @@ import {
   getLocalizedVolatilityLabel,
   getMaterialScentPassport,
 } from '../data/fraterworksProfiles';
+import { NoteTierBadge } from './NoteTierBadge';
 import { tr } from '../data/i18n';
 import { resolveIfraStandard } from '../data/ifraStandards';
 import {
@@ -1434,8 +1435,8 @@ export function IngredientLibrary({
                           <div className="text-sm font-semibold text-[#181917] group-hover:text-[var(--theme-accent)] transition-colors truncate">
                             {item.name}
                           </div>
-                          <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#605E5C]">
-                            <span>{getNoteTierShort(item.tier, language)}</span>
+                          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#605E5C]">
+                            <NoteTierBadge tier={item.tier} language={language} size="xs" />
                             <span aria-hidden="true">·</span>
                             <span>{getOlfactoryFamilyLabel(item.family, language)}</span>
                             {(item.inciOrCas || passport.inciOrCas) && (
@@ -1581,9 +1582,9 @@ export function IngredientLibrary({
                 <div className="truncate text-sm font-semibold text-[#181917]">
                   {selectedItem.name}
                 </div>
-                <div className="truncate text-[11px] text-[#605E5C]">
-                  {getNoteTierShort(selectedItem.tier, language)} ·{' '}
-                  {getOlfactoryFamilyLabel(selectedItem.family, language)}
+                <div className="truncate text-[11px] text-[#605E5C] flex items-center gap-1.5 mt-0.5">
+                  <NoteTierBadge tier={selectedItem.tier} language={language} size="xs" />
+                  <span>{getOlfactoryFamilyLabel(selectedItem.family, language)}</span>
                 </div>
               </div>
             </div>
@@ -1663,9 +1664,7 @@ export function IngredientLibrary({
               {/* Item Header */}
               <div className="border-b border-[#EDEBE9] pb-4">
                 <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#605E5C]">
-                  <span className="font-medium text-[var(--theme-accent)]">
-                    {getNoteTierShort(selectedItem.tier, language)}
-                  </span>
+                  <NoteTierBadge tier={selectedItem.tier} language={language} size="sm" />
                   <span aria-hidden="true">·</span>
                   <span>{getOlfactoryFamilyLabel(selectedItem.family, language)}</span>
                   <span aria-hidden="true">·</span>
