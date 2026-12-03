@@ -1165,8 +1165,31 @@ export function IngredientLibrary({
               es: 'Buscar por nombre, CAS, facetas Scent Breakdown, aroma o notas...',
               de: 'Suche nach Name, CAS, Scent-Breakdown-Facetten, Duft oder Notizen...',
             })}
-            className="w-full rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] pl-8 pr-3 py-1.5 text-xs text-[#181917] placeholder:text-[#797775] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
+            className="w-full rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] pl-8 pr-8 py-1.5 text-xs text-[#181917] placeholder:text-[#797775] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
           />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#797775] hover:bg-[#EDEBE9] hover:text-[#181917] transition-colors"
+              aria-label={tr(language, {
+                ru: 'Очистить поиск',
+                en: 'Clear search',
+                it: 'Cancella ricerca',
+                es: 'Limpiar búsqueda',
+                de: 'Suche leeren',
+              })}
+              title={tr(language, {
+                ru: 'Очистить поиск',
+                en: 'Clear search',
+                it: 'Cancella ricerca',
+                es: 'Limpiar búsqueda',
+                de: 'Suche leeren',
+              })}
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
 
         <UnifiedSelect

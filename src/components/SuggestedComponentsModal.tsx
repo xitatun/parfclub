@@ -512,21 +512,29 @@ export function SuggestedComponentsModal({
                           <span className="rounded border border-[#E4E4E0] bg-[#FAF9F8] px-1.5 py-0.2 text-[10px] font-medium text-[#575955]">
                             {item.origin === 'base'
                               ? 'Base'
-                              : item.origin === 'natural'
+                              : item.origin === 'fragrance_oil'
                                 ? tr(language, {
-                                    ru: 'Эфир / Натур.',
-                                    en: 'EO / Natural',
-                                    it: 'OE / Naturale',
-                                    es: 'AE / Natural',
-                                    de: 'ÄÖ / Natur',
+                                    ru: 'Готовая отдушка',
+                                    en: 'Fragrance Oil',
+                                    it: 'Fragranza Pronta',
+                                    es: 'Fragancia Lista',
+                                    de: 'Fertiges Duftöl',
                                   })
-                                : tr(language, {
-                                    ru: 'Молекула',
-                                    en: 'Molecule',
-                                    it: 'Molecola',
-                                    es: 'Molécula',
-                                    de: 'Molekül',
-                                  })}
+                                : item.origin === 'natural'
+                                  ? tr(language, {
+                                      ru: 'Эфир / Натур.',
+                                      en: 'EO / Natural',
+                                      it: 'OE / Naturale',
+                                      es: 'AE / Natural',
+                                      de: 'ÄÖ / Natur',
+                                    })
+                                  : tr(language, {
+                                      ru: 'Молекула',
+                                      en: 'Molecule',
+                                      it: 'Molecola',
+                                      es: 'Molécula',
+                                      de: 'Molekül',
+                                    })}
                           </span>
                           {item.inciOrCas && (
                             <span className="font-mono text-[10.5px] text-[#787A74]">

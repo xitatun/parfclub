@@ -24,7 +24,7 @@ export type StarterFormulaSource =
   | 'Basenotes / Reddit';
 
 export type StarterFormulaDifficulty = 'beginner' | 'intermediate';
-export type StarterFormulaKind = 'accord' | 'perfume';
+export type StarterFormulaKind = 'accord' | 'perfume' | 'sketch';
 
 export interface StarterFormulaComponentSpec {
   name: string;
@@ -57,17 +57,8 @@ export interface StarterFormulaSpec {
 
 export function getFormulaSourceLabel(
   source: StarterFormulaSource,
-  language: AppLanguage
+  _language: AppLanguage
 ): string {
-  if (source === 'ParfClub') {
-    return tr(language, {
-      ru: 'Скетчи',
-      en: 'Sketches',
-      it: 'Bozze',
-      es: 'Bocetos',
-      de: 'Skizzen',
-    });
-  }
   return source;
 }
 
@@ -79,13 +70,13 @@ export const STARTER_SOURCE_LINKS: {
 }[] = [
   {
     source: 'ParfClub',
-    label: 'Скетчи (Формуляр)',
+    label: 'ParfClub (Скетчи)',
     labels: {
-      ru: 'Скетчи (516 формул-набросков)',
-      en: 'Sketches (516 accord sketches)',
-      it: 'Bozze (516 formule)',
-      es: 'Bocetos (516 fórmulas)',
-      de: 'Skizzen (516 Formeln)',
+      ru: 'ParfClub (516 скетчей)',
+      en: 'ParfClub (516 accord sketches)',
+      it: 'ParfClub (516 bozze)',
+      es: 'ParfClub (516 bocetos)',
+      de: 'ParfClub (516 Skizzen)',
     },
     url: 'https://parfclub.shop/formuly/?tab=sketches',
   },

@@ -1,4 +1,14 @@
-import type { FormulaComponent, NoteTier, ProjectRevision } from '../types/perfume';
+import { tr } from '../data/i18n';
+import type {
+  AppLanguage,
+  FormulaComponent,
+  JournalEntry,
+  NoteTier,
+  PerfumeProject,
+  ProjectRevision,
+} from '../types/perfume';
+import { calculateFormulaSummary, formatGrams, formatPercent } from './calculations';
+import { todayIsoDate } from './storage';
 
 export type RevisionDiffKind = 'added' | 'removed' | 'modified' | 'unchanged';
 
@@ -165,4 +175,189 @@ export function compareFormulaComponents(
     totalDeltaGrams: Number((totalToGrams - totalFromGrams).toFixed(3)),
     hasChanges: addedCount > 0 || removedCount > 0 || modifiedCount > 0,
   };
+}
+
+export function getRevisionHistoryJournalEntryId(projectId: string): string {
+  return `jr_revisions_${projectId}`;
+}
+
+export function buildRevisionHistoryJournalContent(
+  revisions: ProjectRevision[],
+  language: AppLanguage
+): string {
+  if (!revisions || revisions.length === 0) return '';
+
+  const gUnit = tr(language, { ru: 'г', en: 'g', it: 'g', es: 'g', de: 'g' });
+  const mlUnit = tr(language, { ru: 'мл', en: 'ml', it: 'ml', es: 'ml', de: 'ml' });
+  const compUnit = tr(language, { ru: 'комп.', en: 'comp.', it: 'comp.', es: 'comp.', de: 'Komp.' });
+  const baselineLabel = tr(language, {
+    ru: 'База',
+    en: 'Baseline',
+    it: 'Base',
+    es: 'Base',
+    de: 'Basis',
+  });
+  const formulaLabel = tr(language, {
+    ru: 'Состав',
+    en: 'Formula',
+    it: 'Formula',
+    es: 'Fórmula',
+    de: 'Formel',
+  });
+  const noteLabel = tr(language, {
+    ru: 'Комментарий',
+    en: 'Notes',
+    it: 'Note',
+    es: 'Notas',
+    de: 'Notiz',
+  });
+  const changesVsLabel = (ver: string) =>
+    tr(language, {
+      ru: `Изменения относительно ${ver}`,
+      en: `Changes vs ${ver}`,
+      it: `Modifiche rispetto a ${ver}`,
+      es: `Cambios respecto a ${ver}`,
+      de: `Änderungen vs. ${ver}`,
+    });
+  const noDiffLabel = tr(language, {
+    ru: 'Без изменений состава',
+    en: 'No composition changes',
+    it: 'Nessuna modifica alla composizione',
+    es: 'Sin cambios en la composición',
+    de: 'Keine Änderungen der Zusammensetzung',
+  });
+  const dilShort = tr(language, {
+    ru: 'разв.',
+    en: 'dil.',
+    it: 'dil.',
+    es: 'dil.',
+    de: 'Verd.',
+  });
+
+  const blocks = revisions.map((rev, idx) => {
+    const lines: string[] = [];
+    const timePart = rev.createdAtTime ? ` ${rev.createdAtTime}` : '';
+    const baseTag = rev.isBaseline ? ` [${baselineLabel}]` : '';
+    const titlePart = rev.title.trim() ? ` — ${rev.title.trim()}` : '';
+    lines.push(`${rev.versionCode} · ${rev.date}${timePart}${titlePart}${baseTag}`);
+
+    const sum = calculateFormulaSummary(rev.components);
+    const weightStr = formatGrams(sum.totalWeightGrams, 2, language);
+    const pctStr = formatPercent(sum.pureConcentrationPercent, 1);
+    lines.push(
+      `${formulaLabel}: ${weightStr} · ${pctStr} · ${rev.components.length} ${compUnit} · ${rev.targetConcentration} · ${rev.targetBottleMl} ${mlUnit}`
+    );
+
+    if (rev.notes.trim()) {
+      lines.push(`${noteLabel}: ${rev.notes.trim()}`);
+    }
+
+    const prevRev = idx + 1 < revisions.length ? revisions[idx + 1] : null;
+    if (prevRev) {
+      const diff = compareFormulaComponents(prevRev.components, rev.components);
+      lines.push(`${changesVsLabel(prevRev.versionCode)}:`);
+      if (!diff.hasChanges) {
+        lines.push(`  • ${noDiffLabel}`);
+      } else {
+        for (const item of diff.items) {
+          if (item.kind === 'added') {
+            lines.push(`  + ${item.name}: ${item.toWeight.toFixed(2)} ${gUnit}`);
+          } else if (item.kind === 'removed') {
+            lines.push(`  − ${item.name}: −${item.fromWeight.toFixed(2)} ${gUnit}`);
+          } else if (item.kind === 'modified') {
+            const sign = item.weightDelta > 0 ? '+' : '';
+            const dilNote =
+              Math.abs(item.dilutionDelta) >= 0.01
+                ? `, ${dilShort} ${item.fromDilution}% → ${item.toDilution}%`
+                : '';
+            lines.push(
+              `  ~ ${item.name}: ${item.fromWeight.toFixed(2)} → ${item.toWeight.toFixed(2)} ${gUnit} (${sign}${item.weightDelta.toFixed(2)} ${gUnit}${dilNote})`
+            );
+          }
+        }
+      }
+    }
+
+    return lines.join('\n');
+  });
+
+  return blocks.join('\n\n────────────────────────\n\n');
+}
+
+export function buildRevisionHistoryJournalEntry(
+  project: PerfumeProject,
+  revisions: ProjectRevision[],
+  language: AppLanguage,
+  existing?: JournalEntry
+): JournalEntry | null {
+  if (!revisions || revisions.length === 0) return null;
+
+  const entryId = getRevisionHistoryJournalEntryId(project.id);
+  const latest = revisions[0];
+  const latestSum = calculateFormulaSummary(latest.components);
+  const weightStr = formatGrams(latestSum.totalWeightGrams, 2, language);
+  const pctStr = formatPercent(latestSum.pureConcentrationPercent, 1);
+  const verCountLabel = tr(language, {
+    ru: `${revisions.length} верс.`,
+    en: `${revisions.length} ver.`,
+    it: `${revisions.length} ver.`,
+    es: `${revisions.length} ver.`,
+    de: `${revisions.length} Vers.`,
+  });
+  const snapshotSummary = `${latest.versionCode} · ${weightStr} · ${pctStr} · ${verCountLabel}`;
+  const content = buildRevisionHistoryJournalContent(revisions, language);
+  const today = todayIsoDate();
+
+  if (existing) {
+    return {
+      ...existing,
+      date: latest.date || existing.date || today,
+      formulaSnapshotSummary: snapshotSummary,
+      content,
+      updatedAt: today,
+    };
+  }
+
+  return {
+    id: entryId,
+    date: latest.date || today,
+    trialLabel: tr(language, {
+      ru: 'История правок формулы',
+      en: 'Formula Revision History',
+      it: 'Cronologia modifiche formula',
+      es: 'Historial de cambios de fórmula',
+      de: 'Änderungsverlauf der Formel',
+    }),
+    verdict: 'promising',
+    sectionId: 'adjustments',
+    pinned: true,
+    formulaSnapshotSummary: snapshotSummary,
+    content,
+    updatedAt: today,
+  };
+}
+
+export function syncRevisionsToJournal(
+  project: PerfumeProject,
+  nextRevisions: ProjectRevision[],
+  language: AppLanguage
+): JournalEntry[] {
+  const entryId = getRevisionHistoryJournalEntryId(project.id);
+  const existing = project.journal.find((e) => e.id === entryId);
+
+  if (!nextRevisions || nextRevisions.length === 0) {
+    if (existing) {
+      return project.journal.filter((e) => e.id !== entryId);
+    }
+    return project.journal;
+  }
+
+  const nextEntry = buildRevisionHistoryJournalEntry(project, nextRevisions, language, existing);
+  if (!nextEntry) return project.journal;
+
+  if (existing) {
+    return project.journal.map((e) => (e.id === entryId ? nextEntry : e));
+  }
+
+  return [nextEntry, ...project.journal];
 }

@@ -12,6 +12,7 @@ import type {
 import { calculateFormulaSummary, formatPercent } from '../utils/calculations';
 import { generateId, todayIsoDate } from '../utils/storage';
 import { UnifiedSelect } from './UnifiedSelect';
+import { RibbonToolbarPortal } from './RibbonToolbarPortal';
 
 type DilutionCalcMode = 'from_concentrate' | 'to_bottle';
 type SolventPresetKey = 'ethanol96' | 'perfume_base' | 'carrier_oil' | 'dpg' | 'custom';
@@ -134,6 +135,7 @@ interface SolventDilutionCalculatorProps {
   lockedProjectId?: string;
   onUpdateProject?: (updated: PerfumeProject) => void;
   onAppliedToast?: (message: string) => void;
+  renderToolbarInRibbon?: boolean;
 }
 
 export function SolventDilutionCalculator({
@@ -143,6 +145,7 @@ export function SolventDilutionCalculator({
   lockedProjectId,
   onUpdateProject,
   onAppliedToast,
+  renderToolbarInRibbon = false,
 }: SolventDilutionCalculatorProps) {
   const gUnit = language === 'ru' ? 'г' : 'g';
   const mlUnit = language === 'ru' ? 'мл' : 'ml';
@@ -440,11 +443,168 @@ export function SolventDilutionCalculator({
 
   return (
     <section className="rounded-xl border border-[#E4E4E0] bg-white p-5 sm:p-6 space-y-6">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between border-b border-[#EAEAE6] pb-4">
+      {renderToolbarInRibbon && (
+        <RibbonToolbarPortal>
+          {/* Mode Switcher */}
+          <div className="inline-flex items-center rounded border border-[#E1DFDD] bg-[#F7F7F5] p-0.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setMode('from_concentrate');
+                setJustApplied(false);
+              }}
+              className={`rounded px-2 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                mode === 'from_concentrate'
+                  ? 'bg-white text-[var(--theme-accent)] font-semibold shadow-2xs'
+                  : 'text-[#575955] hover:text-[#181917]'
+              }`}
+            >
+              {tr(language, {
+                ru: 'От концентрата (г)',
+                en: 'From concentrate (g)',
+                it: 'Da concentrato (g)',
+                es: 'Desde concentrado (g)',
+                de: 'Aus Konzentrat (g)',
+              })}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('to_bottle');
+                setJustApplied(false);
+              }}
+              className={`rounded px-2 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                mode === 'to_bottle'
+                  ? 'bg-white text-[var(--theme-accent)] font-semibold shadow-2xs'
+                  : 'text-[#575955] hover:text-[#181917]'
+              }`}
+            >
+              {tr(language, {
+                ru: 'Под флакон (мл)',
+                en: 'To bottle (ml)',
+                it: 'Per flacone (ml)',
+                es: 'Para frasco (ml)',
+                de: 'Auf Flakon (ml)',
+              })}
+            </button>
+          </div>
+
+          <span className="h-5 w-px bg-[#E1DFDD] mx-0.5 shrink-0" aria-hidden="true" />
+
+          {/* Solvent Selector */}
+          <UnifiedSelect
+            value={solventKey}
+            onChange={(e) => handleSelectSolvent(e.target.value as SolventPresetKey)}
+            aria-label={tr(language, {
+              ru: 'Основа / растворитель',
+              en: 'Solvent / carrier',
+              it: 'Solvente / base',
+              es: 'Disolvente / base',
+              de: 'Lösungsmittel',
+            })}
+            className="rounded border border-[#D2D0CE] bg-white px-2 py-1 text-xs font-medium text-[#323130] focus:border-[var(--theme-accent)] focus:outline-none max-w-[165px]"
+          >
+            {SOLVENT_PRESETS.map((preset) => (
+              <option key={preset.key} value={preset.key}>
+                {preset.labels[language]}
+              </option>
+            ))}
+          </UnifiedSelect>
+
+          {/* Concentration Preset Selector */}
+          <UnifiedSelect
+            value={concentrationChoice}
+            onChange={(e) => handleSelectConcentration(e.target.value as ConcentrationChoice)}
+            aria-label={tr(language, {
+              ru: 'Целевая концентрация',
+              en: 'Target concentration',
+              it: 'Concentrazione target',
+              es: 'Concentración objetivo',
+              de: 'Zielkonzentration',
+            })}
+            className="rounded border border-[#D2D0CE] bg-white px-2 py-1 text-xs font-medium text-[#323130] focus:border-[var(--theme-accent)] focus:outline-none max-w-[165px]"
+          >
+            {CONCENTRATION_PRESETS.map((p) => (
+              <option key={p.key} value={p.key}>
+                {p.labels[language]} ({CONCENTRATION_TARGET_PERCENT[p.key].defaultPct}%)
+              </option>
+            ))}
+            <option value="custom">
+              {tr(language, {
+                ru: `Своя (${targetPercent}%)`,
+                en: `Custom (${targetPercent}%)`,
+                it: `Personale (${targetPercent}%)`,
+                es: `Propia (${targetPercent}%)`,
+                de: `Eigene (${targetPercent}%)`,
+              })}
+            </option>
+          </UnifiedSelect>
+
+          <span className="h-5 w-px bg-[#E1DFDD] mx-0.5 shrink-0" aria-hidden="true" />
+
+          {/* Reset */}
+          <button
+            type="button"
+            onClick={handleReset}
+            className="inline-flex items-center gap-1 rounded border border-[#D2D0CE] bg-white px-2.5 py-1 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1] hover:border-[var(--theme-accent)] transition-colors whitespace-nowrap shrink-0"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span>
+              {tr(language, {
+                ru: 'Сбросить',
+                en: 'Reset',
+                it: 'Ripristina',
+                es: 'Restablecer',
+                de: 'Zurücksetzen',
+              })}
+            </span>
+          </button>
+
+          {/* Apply to Formula */}
+          {activeProject && onUpdateProject && (
+            <button
+              type="button"
+              onClick={handleApplySolventToProject}
+              className="inline-flex items-center gap-1 rounded bg-[var(--theme-accent)] px-2.5 py-1 text-xs font-medium text-white hover:bg-[var(--theme-accent-hover)] transition-colors whitespace-nowrap shrink-0"
+            >
+              {justApplied ? (
+                <Check className="h-3.5 w-3.5" />
+              ) : (
+                <Droplets className="h-3.5 w-3.5" />
+              )}
+              <span>
+                {justApplied
+                  ? tr(language, {
+                      ru: 'Применено',
+                      en: 'Applied',
+                      it: 'Applicato',
+                      es: 'Aplicado',
+                      de: 'Übernommen',
+                    })
+                  : tr(language, {
+                      ru: 'Записать в формулу',
+                      en: 'Apply to Formula',
+                      it: 'Applica alla formula',
+                      es: 'Aplicar a fórmula',
+                      de: 'In Formel übernehmen',
+                    })}
+              </span>
+            </button>
+          )}
+        </RibbonToolbarPortal>
+      )}
+
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between border-b border-[#EAEAE6] pb-3.5">
         <div className="flex items-start gap-2.5">
           <Droplets className="h-5 w-5 text-[var(--theme-accent)] mt-0.5 shrink-0" />
           <div>
-            <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#181917]">
+            <h2
+              className={
+                renderToolbarInRibbon
+                  ? 'text-lg font-bold tracking-tight text-[#181917]'
+                  : 'font-serif text-xl sm:text-2xl font-semibold text-[#181917]'
+              }
+            >
               {tr(language, {
                 ru: 'Калькулятор разведения и расчёта растворителя',
                 en: 'Solvent & Concentration Dilution Calculator',
@@ -465,168 +625,172 @@ export function SolventDilutionCalculator({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          {!lockedProjectId && projects.length > 0 && (
-            <UnifiedSelect
-              value={selectedProjectId}
-              onChange={(e) => handleSelectProject(e.target.value)}
-              aria-label={tr(language, {
-                ru: 'Загрузить композицию из проекта',
-                en: 'Load composition from project',
-                it: 'Carica composizione dal progetto',
-                es: 'Cargar composición del proyecto',
-                de: 'Komposition aus Projekt laden',
-              })}
-              className="rounded-lg border border-[#E4E4E0] bg-white px-3 py-1.5 text-xs font-medium text-[#181917] max-w-[240px]"
-            >
-              <option value="">
-                {tr(language, {
-                  ru: 'Свободный расчёт (вручную)',
-                  en: 'Manual composition input',
-                  it: 'Inserimento manuale',
-                  es: 'Cálculo manual',
-                  de: 'Manuelle Eingabe',
+        {!renderToolbarInRibbon && (
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {!lockedProjectId && projects.length > 0 && (
+              <UnifiedSelect
+                value={selectedProjectId}
+                onChange={(e) => handleSelectProject(e.target.value)}
+                aria-label={tr(language, {
+                  ru: 'Загрузить композицию из проекта',
+                  en: 'Load composition from project',
+                  it: 'Carica composizione dal progetto',
+                  es: 'Cargar composición del proyecto',
+                  de: 'Komposition aus Projekt laden',
                 })}
-              </option>
-              {projects.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.code} · {p.title}
+                className="rounded-lg border border-[#E4E4E0] bg-white px-3 py-1.5 text-xs font-medium text-[#181917] max-w-[240px]"
+              >
+                <option value="">
+                  {tr(language, {
+                    ru: 'Свободный расчёт (вручную)',
+                    en: 'Manual composition input',
+                    it: 'Inserimento manuale',
+                    es: 'Cálculo manual',
+                    de: 'Manuelle Eingabe',
+                  })}
                 </option>
-              ))}
-            </UnifiedSelect>
-          )}
-          <button
-            type="button"
-            onClick={handleReset}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E0] bg-white px-3 py-1.5 text-xs font-medium text-[#3F413D] hover:bg-[#F7F7F5]"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>
-              {tr(language, {
-                ru: 'Сбросить',
-                en: 'Reset',
-                it: 'Ripristina',
-                es: 'Restablecer',
-                de: 'Zurücksetzen',
-              })}
-            </span>
-          </button>
-          {activeProject && onUpdateProject && (
+                {projects.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.code} · {p.title}
+                  </option>
+                ))}
+              </UnifiedSelect>
+            )}
             <button
               type="button"
-              onClick={handleApplySolventToProject}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--theme-accent)] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[var(--theme-accent-hover)] whitespace-nowrap"
+              onClick={handleReset}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E0] bg-white px-3 py-1.5 text-xs font-medium text-[#3F413D] hover:bg-[#F7F7F5]"
             >
-              {justApplied ? (
-                <Check className="h-3.5 w-3.5" />
-              ) : (
-                <Droplets className="h-3.5 w-3.5" />
-              )}
+              <RotateCcw className="h-3.5 w-3.5" />
               <span>
-                {justApplied
-                  ? tr(language, {
-                      ru: 'Применено в формулу',
-                      en: 'Applied to Formula',
-                      it: 'Applicato alla formula',
-                      es: 'Aplicado a la fórmula',
-                      de: 'In Formel übernommen',
-                    })
-                  : tr(language, {
-                      ru: 'Записать растворитель в формулу',
-                      en: 'Apply Solvent to Formula',
-                      it: 'Applica solvente alla formula',
-                      es: 'Aplicar disolvente a la fórmula',
-                      de: 'Lösungsmittel in Formel übernehmen',
-                    })}
+                {tr(language, {
+                  ru: 'Сбросить',
+                  en: 'Reset',
+                  it: 'Ripristina',
+                  es: 'Restablecer',
+                  de: 'Zurücksetzen',
+                })}
               </span>
             </button>
-          )}
-        </div>
+            {activeProject && onUpdateProject && (
+              <button
+                type="button"
+                onClick={handleApplySolventToProject}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--theme-accent)] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[var(--theme-accent-hover)] whitespace-nowrap"
+              >
+                {justApplied ? (
+                  <Check className="h-3.5 w-3.5" />
+                ) : (
+                  <Droplets className="h-3.5 w-3.5" />
+                )}
+                <span>
+                  {justApplied
+                    ? tr(language, {
+                        ru: 'Применено в формулу',
+                        en: 'Applied to Formula',
+                        it: 'Applicato alla formula',
+                        es: 'Aplicado a la fórmula',
+                        de: 'In Formel übernommen',
+                      })
+                    : tr(language, {
+                        ru: 'Записать растворитель в формулу',
+                        en: 'Apply Solvent to Formula',
+                        it: 'Applica solvente alla formula',
+                        es: 'Aplicar disolvente a la fórmula',
+                        de: 'Lösungsmittel in Formel übernehmen',
+                      })}
+                </span>
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="space-y-1.5">
-          <div className="text-xs font-medium text-[#575955]">
-            {tr(language, {
-              ru: 'Режим расчёта',
-              en: 'Calculation mode',
-              it: 'Modalità di calcolo',
-              es: 'Modo de cálculo',
-              de: 'Berechnungsmodus',
-            })}
-          </div>
-          <div className="flex flex-wrap items-center gap-1 rounded-lg bg-[#EEEEEC] p-1">
-            <button
-              type="button"
-              onClick={() => {
-                setMode('from_concentrate');
-                setJustApplied(false);
-              }}
-              className={`flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                mode === 'from_concentrate'
-                  ? 'bg-white text-[#181917] shadow-xs'
-                  : 'text-[#575955] hover:text-[#181917]'
-              }`}
-            >
+      {!renderToolbarInRibbon && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div className="space-y-1.5">
+            <div className="text-xs font-medium text-[#575955]">
               {tr(language, {
-                ru: 'От массы готовой композиции',
-                en: 'From concentrate mass (g)',
-                it: 'Da massa del concentrato (g)',
-                es: 'Desde masa de concentrado (g)',
-                de: 'Aus Konzentratmasse (g)',
+                ru: 'Режим расчёта',
+                en: 'Calculation mode',
+                it: 'Modalità di calcolo',
+                es: 'Modo de cálculo',
+                de: 'Berechnungsmodus',
               })}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode('to_bottle');
-                setJustApplied(false);
-              }}
-              className={`flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                mode === 'to_bottle'
-                  ? 'bg-white text-[#181917] shadow-xs'
-                  : 'text-[#575955] hover:text-[#181917]'
-              }`}
-            >
-              {tr(language, {
-                ru: 'Под целевой объём флакона (мл)',
-                en: 'To target bottle volume (ml)',
-                it: 'Per volume flacone target (ml)',
-                es: 'Para volumen de frasco objetivo (ml)',
-                de: 'Auf Ziel-Flakonvolumen (ml)',
-              })}
-            </button>
-          </div>
-        </div>
-
-        <div className="space-y-1.5">
-          <div className="text-xs font-medium text-[#575955]">
-            {tr(language, {
-              ru: 'Тип растворителя (основа)',
-              en: 'Solvent / carrier type',
-              it: 'Tipo di solvente / base',
-              es: 'Tipo de disolvente / base',
-              de: 'Lösungsmittel / Träger',
-            })}
-          </div>
-          <div className="flex flex-wrap items-center gap-1 rounded-lg bg-[#EEEEEC] p-1">
-            {SOLVENT_PRESETS.map((preset) => (
+            </div>
+            <div className="flex flex-wrap items-center gap-1 rounded-lg bg-[#EEEEEC] p-1">
               <button
-                key={preset.key}
                 type="button"
-                onClick={() => handleSelectSolvent(preset.key)}
-                className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                  solventKey === preset.key
+                onClick={() => {
+                  setMode('from_concentrate');
+                  setJustApplied(false);
+                }}
+                className={`flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                  mode === 'from_concentrate'
                     ? 'bg-white text-[#181917] shadow-xs'
                     : 'text-[#575955] hover:text-[#181917]'
                 }`}
               >
-                {preset.labels[language]}
+                {tr(language, {
+                  ru: 'От массы готовой композиции',
+                  en: 'From concentrate mass (g)',
+                  it: 'Da massa del concentrato (g)',
+                  es: 'Desde masa de concentrado (g)',
+                  de: 'Aus Konzentratmasse (g)',
+                })}
               </button>
-            ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('to_bottle');
+                  setJustApplied(false);
+                }}
+                className={`flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                  mode === 'to_bottle'
+                    ? 'bg-white text-[#181917] shadow-xs'
+                    : 'text-[#575955] hover:text-[#181917]'
+                }`}
+              >
+                {tr(language, {
+                  ru: 'Под целевой объём флакона (мл)',
+                  en: 'To target bottle volume (ml)',
+                  it: 'Per volume flacone target (ml)',
+                  es: 'Para volumen de frasco objetivo (ml)',
+                  de: 'Auf Ziel-Flakonvolumen (ml)',
+                })}
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="text-xs font-medium text-[#575955]">
+              {tr(language, {
+                ru: 'Тип растворителя (основа)',
+                en: 'Solvent / carrier type',
+                it: 'Tipo di solvente / base',
+                es: 'Tipo de disolvente / base',
+                de: 'Lösungsmittel / Träger',
+              })}
+            </div>
+            <div className="flex flex-wrap items-center gap-1 rounded-lg bg-[#EEEEEC] p-1">
+              {SOLVENT_PRESETS.map((preset) => (
+                <button
+                  key={preset.key}
+                  type="button"
+                  onClick={() => handleSelectSolvent(preset.key)}
+                  className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                    solventKey === preset.key
+                      ? 'bg-white text-[#181917] shadow-xs'
+                      : 'text-[#575955] hover:text-[#181917]'
+                  }`}
+                >
+                  {preset.labels[language]}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
         <div className="lg:col-span-7 space-y-5">

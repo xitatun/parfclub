@@ -2,6 +2,8 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
+  ChevronsDownUp,
+  ChevronsUpDown,
   Clock,
   Copy,
   GitCompareArrows,
@@ -12,6 +14,7 @@ import {
   Plus,
   RotateCcw,
   Search,
+  Tag,
   Trash2,
   X,
 } from 'lucide-react';
@@ -36,6 +39,8 @@ import {
   compareFormulaComponents,
   formatCurrentTimeHHMM,
   getNextRevisionVersionCode,
+  getRevisionHistoryJournalEntryId,
+  syncRevisionsToJournal,
 } from '../utils/revisions';
 import { generateId, todayIsoDate } from '../utils/storage';
 
@@ -49,6 +54,7 @@ interface ProjectHistoryPaneProps {
   currency?: AppCurrency;
   activePaneTab?: 'history' | 'variants';
   onChangePaneTab?: (tab: 'history' | 'variants') => void;
+  onOpenInJournal?: (entryId: string) => void;
 }
 
 interface HistoryPaneText {
@@ -365,6 +371,7 @@ export function ProjectHistoryPane({
   currency = 'RUB',
   activePaneTab,
   onChangePaneTab,
+  onOpenInJournal,
 }: ProjectHistoryPaneProps) {
   const t = HISTORY_TEXT[language];
   const gUnit = language === 'ru' ? 'г' : 'g';
@@ -389,6 +396,11 @@ export function ProjectHistoryPane({
   const [titleDraft, setTitleDraft] = useState('');
   const [restoreConfirmId, setRestoreConfirmId] = useState<string | null>(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+  const [historyGroupBy, setHistoryGroupBy] = useState<'date' | 'tag' | 'none'>('date');
+  const [collapsedHistoryGroups, setCollapsedHistoryGroups] = useState<Record<string, boolean>>({});
+  const [collapsedRevisionIds, setCollapsedRevisionIds] = useState<Record<string, boolean>>({});
+  const [addingRevisionTagId, setAddingRevisionTagId] = useState<string | null>(null);
+  const [revisionTagDraft, setRevisionTagDraft] = useState('');
 
   // Variants tab state
   const [newVariantName, setNewVariantName] = useState('');
@@ -435,9 +447,106 @@ export function ProjectHistoryPane({
         rev.versionCode.toLowerCase().includes(q) ||
         rev.title.toLowerCase().includes(q) ||
         rev.notes.toLowerCase().includes(q) ||
+        rev.date.toLowerCase().includes(q) ||
+        (rev.tags || []).some((tg) => tg.toLowerCase().includes(q)) ||
         rev.components.some((c) => c.name.toLowerCase().includes(q))
     );
   }, [revisions, searchQuery]);
+
+  const groupedRevisions = useMemo(() => {
+    if (historyGroupBy === 'none') return [];
+    const groups: { key: string; label: string; revisions: ProjectRevision[] }[] = [];
+    const idxByKey = new Map<string, number>();
+
+    if (historyGroupBy === 'date') {
+      for (const rev of filteredRevisions) {
+        const key = rev.date || 'no-date';
+        const existingIdx = idxByKey.get(key);
+        if (existingIdx !== undefined) {
+          groups[existingIdx].revisions.push(rev);
+        } else {
+          idxByKey.set(key, groups.length);
+          groups.push({
+            key,
+            label:
+              rev.date ||
+              tr(language, {
+                ru: 'Без даты',
+                en: 'No date',
+                it: 'Senza data',
+                es: 'Sin fecha',
+                de: 'Ohne Datum',
+              }),
+            revisions: [rev],
+          });
+        }
+      }
+      return groups;
+    }
+
+    const untagged: ProjectRevision[] = [];
+    for (const rev of filteredRevisions) {
+      const tags = (rev.tags || []).map((tg) => tg.trim()).filter(Boolean);
+      if (tags.length === 0) {
+        untagged.push(rev);
+        continue;
+      }
+      for (const tg of tags) {
+        const key = `tag:${tg.toLowerCase()}`;
+        const existingIdx = idxByKey.get(key);
+        if (existingIdx !== undefined) {
+          groups[existingIdx].revisions.push(rev);
+        } else {
+          idxByKey.set(key, groups.length);
+          groups.push({ key, label: `#${tg}`, revisions: [rev] });
+        }
+      }
+    }
+    if (untagged.length > 0) {
+      groups.push({
+        key: 'tag:__untagged__',
+        label: tr(language, {
+          ru: 'Без тега',
+          en: 'Untagged',
+          it: 'Senza tag',
+          es: 'Sin etiqueta',
+          de: 'Ohne Tag',
+        }),
+        revisions: untagged,
+      });
+    }
+    return groups;
+  }, [filteredRevisions, historyGroupBy, language]);
+
+  const areAllHistoryGroupsCollapsed = useMemo(() => {
+    if (groupedRevisions.length === 0) return false;
+    return groupedRevisions.every((g) => Boolean(collapsedHistoryGroups[g.key]));
+  }, [groupedRevisions, collapsedHistoryGroups]);
+
+  const areAllRevisionCardsCollapsed = useMemo(() => {
+    if (filteredRevisions.length === 0) return false;
+    return filteredRevisions.every((r) => Boolean(collapsedRevisionIds[r.id]));
+  }, [filteredRevisions, collapsedRevisionIds]);
+
+  const handleToggleAllHistoryGroups = () => {
+    if (historyGroupBy === 'none') {
+      if (areAllRevisionCardsCollapsed) {
+        setCollapsedRevisionIds({});
+      } else {
+        const next: Record<string, boolean> = {};
+        for (const r of filteredRevisions) next[r.id] = true;
+        setCollapsedRevisionIds(next);
+      }
+      return;
+    }
+    if (areAllHistoryGroupsCollapsed) {
+      setCollapsedHistoryGroups({});
+    } else {
+      const next: Record<string, boolean> = {};
+      for (const g of groupedRevisions) next[g.key] = true;
+      setCollapsedHistoryGroups(next);
+    }
+  };
 
   const handleCreateVariant = (e: React.FormEvent) => {
     e.preventDefault();
@@ -655,9 +764,11 @@ export function ProjectHistoryPane({
     e.preventDefault();
     const isBaseline = revisions.length === 0;
     const rev = createRevisionObject(nextVersionCode, newTitle, newNotes, isBaseline);
+    const nextRevisions = [rev, ...revisions];
     onUpdateProject({
       ...project,
-      revisions: [rev, ...revisions],
+      revisions: nextRevisions,
+      journal: syncRevisionsToJournal(project, nextRevisions, language),
     });
     setNewTitle('');
     setNewNotes('');
@@ -667,9 +778,11 @@ export function ProjectHistoryPane({
 
   const handleQuickCreateBaseline = () => {
     const rev = createRevisionObject('v1.0', t.baselineDefaultTitle, '', true);
+    const nextRevisions = [rev, ...revisions];
     onUpdateProject({
       ...project,
-      revisions: [rev, ...revisions],
+      revisions: nextRevisions,
+      journal: syncRevisionsToJournal(project, nextRevisions, language),
     });
     onToast?.(t.savedToast('v1.0'));
   };
@@ -683,6 +796,7 @@ export function ProjectHistoryPane({
     onUpdateProject({
       ...project,
       revisions: updatedRevs,
+      journal: syncRevisionsToJournal(project, updatedRevs, language),
     });
     setEditingNoteId(null);
     onToast?.(t.noteSavedToast(target.versionCode));
@@ -700,6 +814,7 @@ export function ProjectHistoryPane({
     onUpdateProject({
       ...project,
       revisions: updatedRevs,
+      journal: syncRevisionsToJournal(project, updatedRevs, language),
     });
     setEditingTitleId(null);
   };
@@ -723,6 +838,7 @@ export function ProjectHistoryPane({
       targetBottleMl: rev.targetBottleMl,
       components: structuredClone(rev.components),
       revisions: nextRevisions,
+      journal: syncRevisionsToJournal(project, nextRevisions, language),
     });
     setRestoreConfirmId(null);
     onToast?.(t.restoredToast(rev.versionCode));
@@ -737,13 +853,39 @@ export function ProjectHistoryPane({
   };
 
   const handleDeleteRevision = (revisionId: string) => {
+    const nextRevisions = revisions.filter((r) => r.id !== revisionId);
     onUpdateProject({
       ...project,
-      revisions: revisions.filter((r) => r.id !== revisionId),
+      revisions: nextRevisions,
+      journal: syncRevisionsToJournal(project, nextRevisions, language),
     });
     if (comparingRevisionId === revisionId) setComparingRevisionId(null);
     if (editingNoteId === revisionId) setEditingNoteId(null);
     setDeleteConfirmId(null);
+  };
+
+  const handleUpdateRevisionTags = (revisionId: string, nextTags: string[]) => {
+    const updatedRevs = revisions.map((r) =>
+      r.id === revisionId ? { ...r, tags: nextTags } : r
+    );
+    onUpdateProject({
+      ...project,
+      revisions: updatedRevs,
+      journal: syncRevisionsToJournal(project, updatedRevs, language),
+    });
+  };
+
+  const handleOpenHistoryInJournal = () => {
+    if (!onOpenInJournal || revisions.length === 0) return;
+    const entryId = getRevisionHistoryJournalEntryId(project.id);
+    const nextJournal = syncRevisionsToJournal(project, revisions, language);
+    if (nextJournal !== project.journal) {
+      onUpdateProject({
+        ...project,
+        journal: nextJournal,
+      });
+    }
+    onOpenInJournal(entryId);
   };
 
   const renderDiffItems = (
@@ -1488,6 +1630,36 @@ export function ProjectHistoryPane({
                 {renderDiffItems(liveDiff.items)}
               </div>
             )}
+
+            {onOpenInJournal && (
+              <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#EDEBE9] text-[11px]">
+                <span className="text-[#605E5C] truncate">
+                  {tr(language, {
+                    ru: 'Синхронизируется с «Записями»',
+                    en: 'Synced to Notes',
+                    it: 'Sincronizzato in Note',
+                    es: 'Sincronizado en Notas',
+                    de: 'Mit Notizen synchronisiert',
+                  })}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleOpenHistoryInJournal}
+                  className="inline-flex items-center gap-1 font-medium text-[var(--theme-accent)] hover:underline shrink-0"
+                >
+                  <NotebookPen className="h-3 w-3 shrink-0" />
+                  <span>
+                    {tr(language, {
+                      ru: 'Открыть в «Записях»',
+                      en: 'Open in Notes',
+                      it: 'Apri nelle Note',
+                      es: 'Abrir en Notas',
+                      de: 'In Notizen öffnen',
+                    })}
+                  </span>
+                </button>
+              </div>
+            )}
           </>
         ) : (
           <div className="text-[11px] text-[#605E5C] leading-relaxed">{t.noBaselineYet}</div>
@@ -1530,17 +1702,106 @@ export function ProjectHistoryPane({
           </button>
         </form>
 
-        {/* Search Revisions */}
+        {/* Search & Grouping Controls */}
         {revisions.length > 0 && (
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#605E5C]" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t.searchPlaceholder}
-              className="w-full rounded border border-[#D2D0CE] bg-[#FAF9F8] py-1.5 pl-8 pr-2.5 text-xs text-[#252423] placeholder:text-[#797775] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
-            />
+          <div className="space-y-2">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#605E5C]" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={t.searchPlaceholder}
+                className="w-full rounded border border-[#D2D0CE] bg-[#FAF9F8] py-1.5 pl-8 pr-2.5 text-xs text-[#252423] placeholder:text-[#797775] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <div className="inline-flex items-center rounded border border-[#E1DFDD] bg-[#FAF9F8] p-0.5 text-[11px] font-medium">
+                {(
+                  [
+                    {
+                      id: 'date',
+                      label: tr(language, {
+                        ru: 'По датам',
+                        en: 'By date',
+                        it: 'Per data',
+                        es: 'Por fecha',
+                        de: 'Nach Datum',
+                      }),
+                    },
+                    {
+                      id: 'tag',
+                      label: tr(language, {
+                        ru: 'По тегам',
+                        en: 'By tag',
+                        it: 'Per tag',
+                        es: 'Por etiqueta',
+                        de: 'Nach Tag',
+                      }),
+                    },
+                    {
+                      id: 'none',
+                      label: tr(language, {
+                        ru: 'Список',
+                        en: 'List',
+                        it: 'Lista',
+                        es: 'Lista',
+                        de: 'Liste',
+                      }),
+                    },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setHistoryGroupBy(opt.id)}
+                    className={`rounded px-2 py-0.5 transition-colors whitespace-nowrap ${
+                      historyGroupBy === opt.id
+                        ? 'bg-white text-[var(--theme-accent)] font-semibold shadow-2xs'
+                        : 'text-[#605E5C] hover:text-[#181917]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              {filteredRevisions.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleToggleAllHistoryGroups}
+                  className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-[#605E5C] hover:bg-[#F3F2F1] hover:text-[#181917] transition-colors whitespace-nowrap"
+                >
+                  {(historyGroupBy === 'none'
+                    ? areAllRevisionCardsCollapsed
+                    : areAllHistoryGroupsCollapsed) ? (
+                    <ChevronsUpDown className="h-3.5 w-3.5" />
+                  ) : (
+                    <ChevronsDownUp className="h-3.5 w-3.5" />
+                  )}
+                  <span>
+                    {(historyGroupBy === 'none'
+                      ? areAllRevisionCardsCollapsed
+                      : areAllHistoryGroupsCollapsed)
+                      ? tr(language, {
+                          ru: 'Развернуть',
+                          en: 'Expand all',
+                          it: 'Espandi tutto',
+                          es: 'Expandir',
+                          de: 'Alle auf',
+                        })
+                      : tr(language, {
+                          ru: 'Свернуть',
+                          en: 'Collapse all',
+                          it: 'Comprimi tutto',
+                          es: 'Contraer',
+                          de: 'Alle zu',
+                        })}
+                  </span>
+                </button>
+              )}
+            </div>
           </div>
         )}
 
@@ -1560,53 +1821,87 @@ export function ProjectHistoryPane({
           </div>
         ) : filteredRevisions.length === 0 ? (
           <div className="py-6 text-center text-xs text-[#605E5C]">{t.noSearchMatches}</div>
-        ) : (
-          <div className="space-y-3">
-            {filteredRevisions.map((rev) => {
-              const originalIndex = revisions.findIndex((r) => r.id === rev.id);
-              const prevRev =
-                originalIndex >= 0 && originalIndex < revisions.length - 1
-                  ? revisions[originalIndex + 1]
-                  : null;
-              const diffVsPrev = prevRev
-                ? compareFormulaComponents(prevRev.components, rev.components)
+        ) : (() => {
+          const renderRevisionCard = (rev: ProjectRevision, keySuffix = '') => {
+            const originalIndex = revisions.findIndex((r) => r.id === rev.id);
+            const prevRev =
+              originalIndex >= 0 && originalIndex < revisions.length - 1
+                ? revisions[originalIndex + 1]
                 : null;
-              const diffVsCurrent =
-                comparingRevisionId === rev.id
-                  ? compareFormulaComponents(rev.components, project.components)
-                  : null;
+            const diffVsPrev = prevRev
+              ? compareFormulaComponents(prevRev.components, rev.components)
+              : null;
+            const diffVsCurrent =
+              comparingRevisionId === rev.id
+                ? compareFormulaComponents(rev.components, project.components)
+                : null;
 
-              const isExpanded = Boolean(expandedCompositionIds[rev.id]);
-              const isComparing = comparingRevisionId === rev.id;
-              const isEditingNote = editingNoteId === rev.id;
-              const isEditingTitle = editingTitleId === rev.id;
-              const isConfirmingRestore = restoreConfirmId === rev.id;
-              const isConfirmingDelete = deleteConfirmId === rev.id;
+            const isCardCollapsed = Boolean(collapsedRevisionIds[rev.id]);
+            const isExpanded = Boolean(expandedCompositionIds[rev.id]);
+            const isComparing = comparingRevisionId === rev.id;
+            const isEditingNote = editingNoteId === rev.id;
+            const isEditingTitle = editingTitleId === rev.id;
+            const isConfirmingRestore = restoreConfirmId === rev.id;
+            const isConfirmingDelete = deleteConfirmId === rev.id;
+            const isAddingTag = addingRevisionTagId === rev.id;
 
-              return (
-                <article
-                  key={rev.id}
-                  className="rounded-lg border border-[#E1DFDD] bg-white p-3 space-y-2.5"
-                >
-                  {/* Top Row: Version Code + Date/Time + Delete */}
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#605E5C] tabular-nums">
-                        <span className="rounded bg-[var(--theme-accent-soft)] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--theme-accent)]">
-                          {rev.versionCode}
-                        </span>
-                        {rev.isBaseline && (
-                          <span className="font-medium text-[#605E5C]">· {t.baselineTag}</span>
+            return (
+              <article
+                key={`${rev.id}${keySuffix}`}
+                className="rounded-lg border border-[#E1DFDD] bg-white p-3 space-y-2.5"
+              >
+                {/* Top Row: Collapse chevron + Version Code + Date/Time + Delete */}
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0 space-y-0.5 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#605E5C] tabular-nums">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCollapsedRevisionIds((prev) => ({
+                            ...prev,
+                            [rev.id]: !prev[rev.id],
+                          }))
+                        }
+                        className="rounded p-0.5 text-[#605E5C] hover:bg-[#F3F2F1] hover:text-[#181917]"
+                        title={
+                          isCardCollapsed
+                            ? tr(language, {
+                                ru: 'Развернуть запись',
+                                en: 'Expand revision',
+                                it: 'Espandi',
+                                es: 'Expandir',
+                                de: 'Aufklappen',
+                              })
+                            : tr(language, {
+                                ru: 'Свернуть запись',
+                                en: 'Collapse revision',
+                                it: 'Comprimi',
+                                es: 'Contraer',
+                                de: 'Einklappen',
+                              })
+                        }
+                      >
+                        {isCardCollapsed ? (
+                          <ChevronRight className="h-3.5 w-3.5" />
+                        ) : (
+                          <ChevronDown className="h-3.5 w-3.5" />
                         )}
-                        <span aria-hidden="true">·</span>
-                        <span className="inline-flex items-center gap-1 font-mono">
-                          <Clock className="h-3 w-3 shrink-0" />
-                          <span>
-                            {rev.date}
-                            {rev.createdAtTime ? ` ${rev.createdAtTime}` : ''}
-                          </span>
+                      </button>
+                      <span className="rounded bg-[var(--theme-accent-soft)] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--theme-accent)]">
+                        {rev.versionCode}
+                      </span>
+                      {rev.isBaseline && (
+                        <span className="font-medium text-[#605E5C]">· {t.baselineTag}</span>
+                      )}
+                      <span aria-hidden="true">·</span>
+                      <span className="inline-flex items-center gap-1 font-mono">
+                        <Clock className="h-3 w-3 shrink-0" />
+                        <span>
+                          {rev.date}
+                          {rev.createdAtTime ? ` ${rev.createdAtTime}` : ''}
                         </span>
-                      </div>
+                      </span>
+                    </div>
 
                       {isEditingTitle ? (
                         <div className="flex items-center gap-1 pt-1">
@@ -1684,6 +1979,85 @@ export function ProjectHistoryPane({
                     )}
                   </div>
 
+                  {/* Revision Tags */}
+                  <div className="flex flex-wrap items-center gap-1">
+                    <Tag className="h-3 w-3 text-[#797775] shrink-0" />
+                    {(rev.tags || []).map((tg) => (
+                      <span
+                        key={tg}
+                        className="inline-flex items-center gap-1 rounded border border-[#E1DFDD] bg-[#FAF9F8] px-1.5 py-0.2 text-[10px] font-medium text-[#323130]"
+                      >
+                        <span>#{tg}</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleUpdateRevisionTags(
+                              rev.id,
+                              (rev.tags || []).filter((item) => item !== tg)
+                            )
+                          }
+                          className="text-[#797775] hover:text-[#B91C1C]"
+                        >
+                          <X className="h-2.5 w-2.5" />
+                        </button>
+                      </span>
+                    ))}
+                    {isAddingTag ? (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const clean = revisionTagDraft.trim().replace(/^#+/, '');
+                          if (clean && !(rev.tags || []).includes(clean)) {
+                            handleUpdateRevisionTags(rev.id, [...(rev.tags || []), clean]);
+                          }
+                          setRevisionTagDraft('');
+                          setAddingRevisionTagId(null);
+                        }}
+                        className="inline-flex items-center gap-1"
+                      >
+                        <input
+                          type="text"
+                          autoFocus
+                          value={revisionTagDraft}
+                          onChange={(e) => setRevisionTagDraft(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Escape') {
+                              setAddingRevisionTagId(null);
+                              setRevisionTagDraft('');
+                            }
+                          }}
+                          placeholder={tr(language, {
+                            ru: 'Тег...',
+                            en: 'Tag...',
+                            it: 'Tag...',
+                            es: 'Etiqueta...',
+                            de: 'Tag...',
+                          })}
+                          className="w-20 rounded border border-[var(--theme-accent)] bg-white px-1.5 py-0.2 text-[10px] focus:outline-none"
+                        />
+                        <button
+                          type="submit"
+                          className="rounded bg-[var(--theme-accent)] p-0.5 text-white"
+                        >
+                          <Check className="h-2.5 w-2.5" />
+                        </button>
+                      </form>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAddingRevisionTagId(rev.id);
+                          setRevisionTagDraft('');
+                        }}
+                        className="rounded border border-dashed border-[#D2D0CE] px-1.5 py-0.2 text-[10px] text-[#605E5C] hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)]"
+                      >
+                        + {tr(language, { ru: 'тег', en: 'tag', it: 'tag', es: 'tag', de: 'Tag' })}
+                      </button>
+                    )}
+                  </div>
+
+                  {!isCardCollapsed && (
+                  <>
                   {/* Metrics line */}
                   <div className="text-[11px] font-mono text-[#605E5C] tabular-nums">
                     {rev.targetConcentration} · {t.componentsShort(rev.components.length)} ·{' '}
@@ -1901,11 +2275,66 @@ export function ProjectHistoryPane({
                       })()}
                     </div>
                   )}
+                  </>
+                  )}
                 </article>
               );
-            })}
-          </div>
-        )}
+            };
+
+            if (historyGroupBy === 'none') {
+              return (
+                <div className="space-y-3">
+                  {filteredRevisions.map((rev) => renderRevisionCard(rev))}
+                </div>
+              );
+            }
+
+            return (
+              <div className="space-y-3">
+                {groupedRevisions.map((group) => {
+                  const isGroupCollapsed = Boolean(collapsedHistoryGroups[group.key]);
+                  return (
+                    <div
+                      key={group.key}
+                      className="rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] overflow-hidden"
+                    >
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCollapsedHistoryGroups((prev) => ({
+                            ...prev,
+                            [group.key]: !prev[group.key],
+                          }))
+                        }
+                        aria-expanded={!isGroupCollapsed}
+                        className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-xs font-semibold text-[#181917] hover:bg-[#F3F2F1] transition-colors"
+                      >
+                        <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
+                          {isGroupCollapsed ? (
+                            <ChevronRight className="h-3.5 w-3.5 text-[#605E5C] shrink-0" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5 text-[#605E5C] shrink-0" />
+                          )}
+                          <span className="truncate">{group.label}</span>
+                        </span>
+                        <span className="rounded bg-[#EDEBE9] px-1.5 py-0.5 font-mono text-[10px] text-[#605E5C] tabular-nums shrink-0">
+                          {group.revisions.length}
+                        </span>
+                      </button>
+
+                      {!isGroupCollapsed && (
+                        <div className="p-2 space-y-2.5 border-t border-[#EDEBE9]">
+                          {group.revisions.map((rev) =>
+                            renderRevisionCard(rev, `-${group.key}`)
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })()}
       </div>
       </>
       )}

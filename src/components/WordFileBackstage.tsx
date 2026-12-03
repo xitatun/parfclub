@@ -1,5 +1,6 @@
 import {
   ArrowLeft,
+  ArrowLeftRight,
   ArrowRight,
   BarChart3,
   Beaker,
@@ -19,6 +20,7 @@ import {
   Copy,
   DatabaseBackup,
   ExternalLink,
+  Feather,
   FileCode2,
   FileDown,
   FilePlus2,
@@ -93,11 +95,13 @@ import {
   getIngredientStockGrams,
   getIngredientTotalGrams,
   getMacerationStatus,
+  isIngredientOutOfStock,
 } from '../utils/calculations';
 import { generateId, todayIsoDate, type StudioBackupPayload } from '../utils/storage';
 import { downloadMacerationIcs, downloadStudioMacerationsIcs } from '../utils/icsCalendar';
 import type { DirectoryHandleLike } from '../utils/localFolderSync';
 import { STARTER_FORMULAS, type StarterFormulaSpec } from '../data/starterFormulasData';
+import { AllNotesWorkspace } from './AllNotesWorkspace';
 import { BudgetEstimate } from './BudgetEstimate';
 import { IngredientDilutionCalculator } from './IngredientDilutionCalculator';
 import { IngredientLibrary } from './IngredientLibrary';
@@ -113,6 +117,7 @@ import { WorkspaceStoragePanel } from './WorkspaceStoragePanel';
 export type BackstageTab =
   | 'home'
   | 'ingredients'
+  | 'notes'
   | 'library'
   | 'formulas'
   | 'ingredient_map'
@@ -149,6 +154,9 @@ interface WordFileBackstageProps {
   onChangeBottleVolumesMl?: (volumes: number[]) => void;
   autoFillRfShopUrl?: boolean;
   onChangeAutoFillRfShopUrl?: (enabled: boolean) => void;
+  enableOtherTools?: boolean;
+  onChangeEnableOtherTools?: (enabled: boolean) => void;
+  onOpenStartupLauncher?: () => void;
   supplierStores?: SupplierStore[];
   onChangeSupplierStores?: (stores: SupplierStore[]) => void;
   lastBackupAt?: string;
@@ -174,6 +182,7 @@ interface WordFileBackstageProps {
   onDeleteSale: (id: string) => void;
   onOpenProjectsOverview: () => void;
   onOpenProject: (projectId: string, tab?: ProjectTab) => void;
+  onOpenProjectJournalEntry?: (projectId: string, entryId: string) => void;
   onOpenIngredients: () => void;
   onOpenBudget: () => void;
   onAcknowledgeMaceration: (projectId: string, batchId: string) => void;
@@ -199,13 +208,17 @@ interface WordFileBackstageProps {
   onOpenCriticalStock: (ing?: Ingredient) => void;
   onOpenQuickSearch: () => void;
   onTabChange?: (tab: BackstageTab) => void;
+  onAddIngredient?: (ing: Ingredient) => void;
   onUpdateIngredient?: (ing: Ingredient) => void;
+  onBulkUpdateIngredients?: (updatedItems: Ingredient[]) => void;
+  onDeleteIngredient?: (id: string) => void;
   onAddEstimateItem?: (item: ProjectEstimateItem) => void;
   onDeleteEstimateItem?: (id: string) => void;
   onAddPurchaseRecord?: (record: PurchaseRecord) => void;
   onDeletePurchaseRecord?: (id: string) => void;
   onUpdateProject?: (project: PerfumeProject) => void;
   onToast?: (msg: string) => void;
+  onOpenIngredientsWithOutOfStock?: () => void;
   studioName?: string;
   onChangeStudioName?: (name: string) => void;
   renderIngredientsCatalog?: () => React.ReactNode;
@@ -232,6 +245,7 @@ interface WordFileBackstageProps {
   workingFolderHandle?: DirectoryHandleLike | null;
   onChangeWorkingFolderHandle?: (handle: DirectoryHandleLike | null) => void;
   lastFolderSyncAt?: string | null;
+  onOpenScenars?: () => void;
 }
 
 const BACKSTAGE_TEXT: Record<
@@ -1073,6 +1087,7 @@ export function WordFileBackstage({
   onDeleteSale,
   onOpenProjectsOverview,
   onOpenProject,
+  onOpenProjectJournalEntry,
   onOpenIngredients,
   onOpenBudget,
   onAcknowledgeMaceration,
@@ -1113,6 +1128,9 @@ export function WordFileBackstage({
   onChangeBottleVolumesMl,
   autoFillRfShopUrl = false,
   onChangeAutoFillRfShopUrl,
+  enableOtherTools = false,
+  onChangeEnableOtherTools,
+  onOpenStartupLauncher,
   supplierStores = DEFAULT_SUPPLIER_STORES,
   onChangeSupplierStores,
   renderIngredientsCatalog,
@@ -1127,6 +1145,11 @@ export function WordFileBackstage({
   workingFolderHandle = null,
   onChangeWorkingFolderHandle,
   lastFolderSyncAt = null,
+  onOpenScenars,
+  onAddIngredient,
+  onBulkUpdateIngredients,
+  onDeleteIngredient,
+  onOpenIngredientsWithOutOfStock,
 }: WordFileBackstageProps) {
   const [activeTab, setActiveTab] = useState<BackstageTab>(initialTab);
   const [selectedFormulaFromLiterature, setSelectedFormulaFromLiterature] = useState<string | null>(
@@ -1192,6 +1215,7 @@ export function WordFileBackstage({
     home: 'studio',
     ingredients: 'studio',
     macerations: 'studio',
+    notes: 'studio',
     library: 'knowledge',
     formulas: 'knowledge',
     ingredient_map: 'knowledge',
@@ -1368,6 +1392,7 @@ export function WordFileBackstage({
     const inStockItems = ingredients.filter((i) => i.status === 'in_stock');
     const inStockCount = inStockItems.length;
     const wishlistCount = ingredients.filter((i) => i.status === 'wishlist').length;
+    const outOfStockCount = ingredients.filter((i) => isIngredientOutOfStock(i)).length;
     const formulatingProjects = projects.filter(
       (p) => p.status === 'formulating' || p.status === 'idea'
     ).length;
@@ -1391,6 +1416,7 @@ export function WordFileBackstage({
     return {
       inStockCount,
       wishlistCount,
+      outOfStockCount,
       formulatingProjects,
       maceratingProjects,
       completedProjects,
@@ -1434,13 +1460,7 @@ export function WordFileBackstage({
   };
 
   const handleOpenMyNotes = () => {
-    const targetProjectId = recentNotes[0]?.project.id || selectedProject?.id || projects[0]?.id;
-    if (targetProjectId) {
-      onOpenProject(targetProjectId, 'journal');
-    } else {
-      onOpenProjectsOverview();
-    }
-    onClose();
+    handleSelectTab('notes');
   };
 
   const handleCreateQuickTimer = (e: React.FormEvent) => {
@@ -1678,7 +1698,7 @@ export function WordFileBackstage({
                     es: 'Taller',
                     de: 'Atelier',
                   }),
-                  3,
+                  4,
                   true,
                   totalNotificationsCount
                 )}
@@ -1741,6 +1761,30 @@ export function WordFileBackstage({
                         }`}
                       >
                         {allMacerations.length}
+                      </span>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleSelectTab('notes')}
+                    className={navBtnClass('notes')}
+                  >
+                    <span className="flex items-center gap-2 min-w-0">
+                      <NotebookPen className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                      <span className="truncate">
+                        {tr(language, {
+                          ru: 'Все записи',
+                          en: 'All Notes',
+                          it: 'Tutte le note',
+                          es: 'Todas las notas',
+                          de: 'Alle Notizen',
+                        })}
+                      </span>
+                    </span>
+                    {recentNotes.length > 0 && (
+                      <span className="font-mono text-[11px] tabular-nums text-white/70 shrink-0">
+                        {recentNotes.length}
                       </span>
                     )}
                   </button>
@@ -1953,17 +1997,53 @@ export function WordFileBackstage({
                     </span>
                   </button>
                 </div>
+
+                {onOpenScenars && (
+                  <button
+                    type="button"
+                    onClick={onOpenScenars}
+                    className="md:hidden shrink-0 inline-flex items-center gap-1.5 rounded-md border border-white/25 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 text-xs font-medium text-white transition-colors"
+                  >
+                    <Feather className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                    <span>Сценариум</span>
+                    <ArrowLeftRight className="h-3 w-3 shrink-0 opacity-80" />
+                  </button>
+                )}
               </>
             );
           })()}
         </nav>
 
-        {/* Pinned Compact Studio Footer */}
-        <div className="hidden md:flex shrink-0 items-center justify-between gap-2 px-4 py-2.5 border-t border-white/15 text-[11px] text-white/75">
-          <span className="font-medium text-white/95 truncate">{studioName?.trim() || t.brand}</span>
-          <span className="font-mono tabular-nums shrink-0">
-            {counts.projects} · {counts.ingredients} · {counts.purchases}
-          </span>
+        {/* Pinned Workspace Switcher & Studio Footer */}
+        <div className="hidden md:flex shrink-0 flex-col border-t border-white/15">
+          {onOpenScenars && (
+            <div className="px-2.5 pt-2 pb-1.5">
+              <button
+                type="button"
+                onClick={onOpenScenars}
+                title={tr(language, {
+                  ru: 'Переключиться в проект «Сценариум»',
+                  en: 'Switch to Scenarium screenplay studio',
+                  it: 'Passa a Scenarium',
+                  es: 'Cambiar a Scenarium',
+                  de: 'Zu Scenarium wechseln',
+                })}
+                className="w-full flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-medium bg-white/12 hover:bg-white/22 text-white transition-colors"
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <Feather className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                  <span className="truncate">Сценариум</span>
+                </span>
+                <ArrowLeftRight className="h-3.5 w-3.5 shrink-0 opacity-80" />
+              </button>
+            </div>
+          )}
+          <div className="flex items-center justify-between gap-2 px-4 py-2 border-t border-white/10 text-[11px] text-white/75">
+            <span className="font-medium text-white/95 truncate">{studioName?.trim() || t.brand}</span>
+            <span className="font-mono tabular-nums shrink-0">
+              {counts.projects} · {counts.ingredients} · {counts.purchases}
+            </span>
+          </div>
         </div>
       </aside>
 
@@ -2950,7 +3030,11 @@ export function WordFileBackstage({
                                     key={entry.id}
                                     type="button"
                                     onClick={() => {
-                                      onOpenProject(proj.id, 'journal');
+                                      if (onOpenProjectJournalEntry) {
+                                        onOpenProjectJournalEntry(proj.id, entry.id);
+                                      } else {
+                                        onOpenProject(proj.id, 'journal');
+                                      }
                                       onClose();
                                     }}
                                     className="w-full px-3.5 py-2.5 text-left group hover:bg-[#FAF9F8] transition-colors space-y-0.5"
@@ -2996,6 +3080,29 @@ export function WordFileBackstage({
 
           {/* TAB 0.15: STUDIO INGREDIENTS CATALOG */}
           {activeTab === 'ingredients' && renderIngredientsCatalog?.()}
+
+          {/* TAB 0.16: ALL STUDIO NOTES */}
+          {activeTab === 'notes' && (
+            <AllNotesWorkspace
+              projects={projects}
+              selectedProjectId={selectedProject?.id ?? null}
+              language={language}
+              onOpenProjectJournal={(projectId, entryId) => {
+                if (entryId && onOpenProjectJournalEntry) {
+                  onOpenProjectJournalEntry(projectId, entryId);
+                } else {
+                  onOpenProject(projectId, 'journal');
+                }
+                onClose();
+              }}
+              onUpdateProject={onUpdateProject}
+              onCreateProject={() => {
+                onCreateProject();
+                onClose();
+              }}
+              onToast={onToast}
+            />
+          )}
 
           {/* TAB 0.18: DILUTION CALCULATOR */}
           {activeTab === 'dilution' && (
@@ -4764,6 +4871,125 @@ export function WordFileBackstage({
                     </button>
                   )}
                 </div>
+              </section>
+
+              {/* Other Tools (Startup Chooser & Scenarium) */}
+              <section className="rounded-xl border border-[#E1DFDD] bg-white p-6 space-y-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-start gap-3">
+                    <Feather className="h-5 w-5 text-[var(--theme-accent)] shrink-0 mt-0.5" />
+                    <div>
+                      <h2 className="text-base font-semibold text-[#181917]">
+                        {tr(language, {
+                          ru: 'Активировать другие инструменты',
+                          en: 'Activate Other Tools',
+                          it: 'Attiva altri strumenti',
+                          es: 'Activar otras herramientas',
+                          de: 'Weitere Werkzeuge aktivieren',
+                        })}
+                      </h2>
+                      <p className="mt-0.5 text-xs text-[#605E5C]">
+                        {tr(language, {
+                          ru: 'Включает окно выбора проекта при запуске программы («Парфюм» или «Сценарий») и кнопку перехода в редактор «Сценариум».',
+                          en: 'Enables the startup workspace selector (Perfumery or Screenplay) and quick access to the Scenarium editor.',
+                          it: 'Abilita la finestra iniziale di scelta del progetto (Profumeria o Sceneggiatura) e l’accesso a Scenarium.',
+                          es: 'Activa el selector de proyecto al inicio (Perfumería o Guion) y el acceso al editor Scenarium.',
+                          de: 'Aktiviert das Startfenster zur Projektauswahl (Parfümerie oder Drehbuch) sowie den Wechsel zu Scenarium.',
+                        })}
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={enableOtherTools}
+                    onClick={() => onChangeEnableOtherTools?.(!enableOtherTools)}
+                    className={`inline-flex items-center gap-2.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors shrink-0 ${
+                      enableOtherTools
+                        ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                        : 'border-[#E1DFDD] bg-[#FAF9F8] text-[#605E5C] hover:bg-white'
+                    }`}
+                  >
+                    <span>
+                      {enableOtherTools
+                        ? tr(language, {
+                            ru: 'Включено',
+                            en: 'Enabled',
+                            it: 'Attivo',
+                            es: 'Activado',
+                            de: 'Aktiviert',
+                          })
+                        : tr(language, {
+                            ru: 'Выключено',
+                            en: 'Disabled',
+                            it: 'Disattivo',
+                            es: 'Desactivado',
+                            de: 'Deaktiviert',
+                          })}
+                    </span>
+                    <span
+                      className={`inline-flex h-5 w-9 items-center rounded-full p-0.5 transition-colors shrink-0 ${
+                        enableOtherTools
+                          ? 'bg-[var(--theme-accent)] justify-end'
+                          : 'bg-[#D2D0CE] justify-start'
+                      }`}
+                    >
+                      <span className="h-4 w-4 rounded-full bg-white shadow-xs" />
+                    </span>
+                  </button>
+                </div>
+
+                {enableOtherTools && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#EAEAE6] bg-[#FAF9F8] px-3.5 py-2.5 text-xs">
+                    <span className="text-[#605E5C]">
+                      {tr(language, {
+                        ru: 'Приветственное окно выбора проекта будет появляться при каждом запуске.',
+                        en: 'The welcome workspace selector will appear on every startup.',
+                        it: 'La finestra di scelta del progetto apparirà ad ogni avvio.',
+                        es: 'La ventana de elección de proyecto aparecerá en cada inicio.',
+                        de: 'Das Auswahlfenster erscheint nun bei jedem Programmstart.',
+                      })}
+                    </span>
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      {onOpenStartupLauncher && (
+                        <button
+                          type="button"
+                          onClick={onOpenStartupLauncher}
+                          className="inline-flex items-center gap-1.5 rounded-md border border-[#E1DFDD] bg-white px-2.5 py-1.5 text-xs font-medium text-[#323130] hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)] transition-colors whitespace-nowrap shrink-0"
+                        >
+                          <span>
+                            {tr(language, {
+                              ru: 'Открыть стартовое меню',
+                              en: 'Open startup menu',
+                              it: 'Apri menu iniziale',
+                              es: 'Abrir menú inicial',
+                              de: 'Startmenü öffnen',
+                            })}
+                          </span>
+                        </button>
+                      )}
+                      {onOpenScenars && (
+                        <button
+                          type="button"
+                          onClick={onOpenScenars}
+                          className="inline-flex items-center gap-1.5 rounded-md bg-[var(--theme-accent)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--theme-accent-hover)] transition-colors whitespace-nowrap shrink-0"
+                        >
+                          <Feather className="h-3.5 w-3.5 shrink-0" />
+                          <span>
+                            {tr(language, {
+                              ru: 'Перейти в Сценариум',
+                              en: 'Open Scenarium',
+                              it: 'Apri Scenarium',
+                              es: 'Abrir Scenarium',
+                              de: 'Scenarium öffnen',
+                            })}
+                          </span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
               </section>
 
               {/* Base Perfume Concentrate Weight Setting */}

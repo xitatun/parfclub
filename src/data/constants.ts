@@ -511,6 +511,7 @@ export const INGREDIENT_ORIGIN_LABELS: Record<IngredientOrigin, string> = {
   synthetic: 'Душистое вещество',
   base: 'Парфюмерная база',
   solvent: 'Растворитель',
+  fragrance_oil: 'Готовые отдушки',
 };
 
 export const INGREDIENT_ORIGIN_LABELS_EN: Record<IngredientOrigin, string> = {
@@ -518,6 +519,7 @@ export const INGREDIENT_ORIGIN_LABELS_EN: Record<IngredientOrigin, string> = {
   synthetic: 'Aroma Chemical',
   base: 'Perfumery Base',
   solvent: 'Solvent',
+  fragrance_oil: 'Fragrance Oils',
 };
 
 const INGREDIENT_ORIGIN_LABELS_BY_LANG: Record<AppLanguage, Record<IngredientOrigin, string>> = {
@@ -528,18 +530,21 @@ const INGREDIENT_ORIGIN_LABELS_BY_LANG: Record<AppLanguage, Record<IngredientOri
     synthetic: 'Molecola Aromatica',
     base: 'Base di Profumeria',
     solvent: 'Solvente',
+    fragrance_oil: 'Fragranze Pronte',
   },
   es: {
     natural: 'Natural (AE / Absoluto)',
     synthetic: 'Molécula Aromática',
     base: 'Base de Perfumería',
     solvent: 'Disolvente',
+    fragrance_oil: 'Fragancias Listas',
   },
   de: {
     natural: 'Natürlich (ÄÖ / Absolue)',
     synthetic: 'Aromachemikalie',
     base: 'Parfümeriebasis',
     solvent: 'Lösungsmittel',
+    fragrance_oil: 'Fertige Duftöle',
   },
 };
 
@@ -777,6 +782,7 @@ export const DEFAULT_VIEW_SETTINGS: ViewSettings = {
   showIngredientPurchaseBar: true,
   widePageLayout: true,
   compactMode: false,
+  showFormulaPrices: false,
 };
 
 export const DEFAULT_INGREDIENT_FILTERS: IngredientFilters = {
@@ -789,6 +795,7 @@ export const DEFAULT_INGREDIENT_FILTERS: IngredientFilters = {
   url: 'all',
   ifraOnly: false,
   lowStockOnly: false,
+  outOfStockOnly: false,
   priceFluctuationOnly: false,
   tags: [],
   tagMatchMode: 'any',
@@ -915,4 +922,72 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   defaultConcentrateGrams: 10,
   bottleVolumesMl: DEFAULT_BOTTLE_VOLUMES_ML,
   autoFillRfShopUrl: false,
+  enableOtherTools: false,
 };
+
+export interface ProjectTagPresetMeta {
+  key: 'gift' | 'for_sale' | 'experiment';
+  labels: Record<AppLanguage, string>;
+  activeClass: string;
+  badgeClass: string;
+  dotColor: string;
+}
+
+export const PROJECT_TAG_PRESETS: ProjectTagPresetMeta[] = [
+  {
+    key: 'gift',
+    labels: {
+      ru: 'Подарок',
+      en: 'Gift',
+      it: 'Regalo',
+      es: 'Regalo',
+      de: 'Geschenk',
+    },
+    activeClass: 'border-[#DB2777]/40 bg-[#FDF2F8] text-[#9D174D]',
+    badgeClass: 'border-[#FBCFE8] bg-[#FDF2F8] text-[#9D174D]',
+    dotColor: '#DB2777',
+  },
+  {
+    key: 'for_sale',
+    labels: {
+      ru: 'Для продажи',
+      en: 'For Sale',
+      it: 'In vendita',
+      es: 'En venta',
+      de: 'Zum Verkauf',
+    },
+    activeClass: 'border-[#107C41]/40 bg-[#ECFDF5] text-[#15803D]',
+    badgeClass: 'border-[#A7F3D0] bg-[#ECFDF5] text-[#15803D]',
+    dotColor: '#107C41',
+  },
+  {
+    key: 'experiment',
+    labels: {
+      ru: 'Эксперимент',
+      en: 'Experiment',
+      it: 'Esperimento',
+      es: 'Experimento',
+      de: 'Experiment',
+    },
+    activeClass: 'border-[#D97706]/40 bg-[#FFFBEB] text-[#B45309]',
+    badgeClass: 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]',
+    dotColor: '#D97706',
+  },
+];
+
+export function getProjectTagPresetMeta(tag: string): ProjectTagPresetMeta | undefined {
+  return PROJECT_TAG_PRESETS.find((preset) => preset.key === tag);
+}
+
+export function getProjectTagLabel(tag: string, language: AppLanguage = 'ru'): string {
+  const preset = getProjectTagPresetMeta(tag);
+  return preset ? preset.labels[language] : tag;
+}
+
+export function getProjectTagBadgeClass(tag: string): string {
+  const preset = getProjectTagPresetMeta(tag);
+  return preset
+    ? preset.badgeClass
+    : 'border-[#E1DFDD] bg-[#FAF9F8] text-[#323130]';
+}
+

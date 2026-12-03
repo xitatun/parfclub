@@ -27,15 +27,37 @@ import type {
   SaleRecord,
 } from '../types/perfume';
 import { calculateFormulaSummary, formatCurrencyDecimal, formatCurrencyRub, formatGrams, formatPercent } from './calculations';
+import {
+  classifyStorageError,
+  clearStorageError,
+  idbGetMany,
+  idbSet,
+  idbSetMany,
+  isIndexedDbAvailable,
+  reportStorageError,
+} from './idbStorage';
 
-const STORAGE_KEYS = {
+export const STUDIO_STORAGE_KEYS = {
   projects: 'atelier_essences_projects_v2',
   ingredients: 'atelier_essences_ingredients_v2',
   estimates: 'atelier_essences_estimates_v2',
   purchases: 'atelier_essences_purchases_v2',
   sales: 'atelier_essences_sales_v1',
   library: 'atelier_essences_library_v1',
-};
+} as const;
+
+export const STUDIO_STORAGE_KEY_LIST: string[] = Object.values(STUDIO_STORAGE_KEYS);
+
+const STORAGE_KEYS = STUDIO_STORAGE_KEYS;
+
+export interface StudioDataSnapshot {
+  projects: PerfumeProject[];
+  ingredients: Ingredient[];
+  estimates: ProjectEstimateItem[];
+  purchases: PurchaseRecord[];
+  sales: SaleRecord[];
+  library: LibraryIngredient[];
+}
 
 export interface StudioBackupPayload {
   type?: 'atelier_studio';
@@ -304,24 +326,19 @@ export function deduplicateLibrary(items: LibraryIngredient[]): LibraryIngredien
   return keptList;
 }
 
-export function loadInitialData(language: AppLanguage = 'ru'): {
-  projects: PerfumeProject[];
-  ingredients: Ingredient[];
-  estimates: ProjectEstimateItem[];
-  purchases: PurchaseRecord[];
-  sales: SaleRecord[];
-  library: LibraryIngredient[];
-} {
+function normalizeStudioSnapshot(
+  raw: {
+    projects: PerfumeProject[];
+    ingredients: Ingredient[];
+    estimates: ProjectEstimateItem[];
+    purchases: PurchaseRecord[];
+    sales: SaleRecord[];
+    library: LibraryIngredient[];
+  },
+  language: AppLanguage = 'ru'
+): StudioDataSnapshot {
   const seed = loadSeedStudioSnapshot(language);
-  const projects = safeParse<PerfumeProject[]>(localStorage.getItem(STORAGE_KEYS.projects), seed.projects);
-  const ingredients = safeParse<Ingredient[]>(localStorage.getItem(STORAGE_KEYS.ingredients), seed.ingredients);
-  const estimates = safeParse<ProjectEstimateItem[]>(
-    localStorage.getItem(STORAGE_KEYS.estimates),
-    seed.estimates
-  );
-  const purchases = safeParse<PurchaseRecord[]>(localStorage.getItem(STORAGE_KEYS.purchases), seed.purchases);
-  const sales = safeParse<SaleRecord[]>(localStorage.getItem(STORAGE_KEYS.sales), seed.sales);
-  const library = safeParse<LibraryIngredient[]>(localStorage.getItem(STORAGE_KEYS.library), seed.library);
+  const { projects, ingredients, estimates, purchases, sales, library } = raw;
 
   const autoFacetLabels = new Set<string>(Object.values(DEFAULT_PRIMARY_FACET_LABEL));
   const normalizeSavedComponent = (c: FormulaComponent): FormulaComponent => {
@@ -353,6 +370,11 @@ export function loadInitialData(language: AppLanguage = 'ru'): {
     const seedMatch = seed.projects.find((sp) => sp.id === p.id);
     return {
       ...p,
+      tags: Array.isArray(p.tags)
+        ? p.tags.filter((t): t is string => typeof t === 'string' && t.trim().length > 0)
+        : seedMatch?.tags
+          ? [...seedMatch.tags]
+          : [],
       components: Array.isArray(p.components) ? p.components.map(normalizeSavedComponent) : [],
       variants: Array.isArray(p.variants)
         ? p.variants.map((v) => ({
@@ -372,6 +394,12 @@ export function loadInitialData(language: AppLanguage = 'ru'): {
           : seedMatch?.revisions
             ? structuredClone(seedMatch.revisions)
             : [],
+      compoundingSessions:
+        p.compoundingSessions &&
+        typeof p.compoundingSessions === 'object' &&
+        !Array.isArray(p.compoundingSessions)
+          ? p.compoundingSessions
+          : undefined,
     };
   });
 
@@ -535,6 +563,145 @@ export function loadInitialData(language: AppLanguage = 'ru'): {
     sales: Array.isArray(sales) ? sales : seed.sales,
     library: mergedLibrary,
   };
+}
+
+export function loadInitialData(language: AppLanguage = 'ru'): StudioDataSnapshot {
+  const seed = loadSeedStudioSnapshot(language);
+  let rawProjects: string | null = null;
+  let rawIngredients: string | null = null;
+  let rawEstimates: string | null = null;
+  let rawPurchases: string | null = null;
+  let rawSales: string | null = null;
+  let rawLibrary: string | null = null;
+
+  try {
+    rawProjects = localStorage.getItem(STORAGE_KEYS.projects);
+    rawIngredients = localStorage.getItem(STORAGE_KEYS.ingredients);
+    rawEstimates = localStorage.getItem(STORAGE_KEYS.estimates);
+    rawPurchases = localStorage.getItem(STORAGE_KEYS.purchases);
+    rawSales = localStorage.getItem(STORAGE_KEYS.sales);
+    rawLibrary = localStorage.getItem(STORAGE_KEYS.library);
+  } catch {
+    // ignore storage read errors
+  }
+
+  return normalizeStudioSnapshot(
+    {
+      projects: safeParse<PerfumeProject[]>(rawProjects, seed.projects),
+      ingredients: safeParse<Ingredient[]>(rawIngredients, seed.ingredients),
+      estimates: safeParse<ProjectEstimateItem[]>(rawEstimates, seed.estimates),
+      purchases: safeParse<PurchaseRecord[]>(rawPurchases, seed.purchases),
+      sales: safeParse<SaleRecord[]>(rawSales, seed.sales),
+      library: safeParse<LibraryIngredient[]>(rawLibrary, seed.library),
+    },
+    language
+  );
+}
+
+function clearLegacyStudioKeysFromLocalStorage(): void {
+  try {
+    for (const key of STUDIO_STORAGE_KEY_LIST) {
+      localStorage.removeItem(key);
+    }
+  } catch {
+    // ignore localStorage cleanup errors
+  }
+}
+
+export async function hydrateStudioDataFromIndexedDB(
+  language: AppLanguage,
+  fallbackSnapshot: StudioDataSnapshot
+): Promise<{
+  snapshot: StudioDataSnapshot;
+  hydratedFromIdb: boolean;
+  backend: 'indexeddb' | 'localstorage';
+}> {
+  if (!isIndexedDbAvailable()) {
+    return { snapshot: fallbackSnapshot, hydratedFromIdb: false, backend: 'localstorage' };
+  }
+
+  try {
+    const records = await idbGetMany(STUDIO_STORAGE_KEY_LIST);
+    const hasAnyIdbData = Object.keys(records).length > 0;
+
+    if (hasAnyIdbData) {
+      const mergedRaw: StudioDataSnapshot = {
+        projects: Array.isArray(records[STORAGE_KEYS.projects])
+          ? (records[STORAGE_KEYS.projects] as PerfumeProject[])
+          : fallbackSnapshot.projects,
+        ingredients: Array.isArray(records[STORAGE_KEYS.ingredients])
+          ? (records[STORAGE_KEYS.ingredients] as Ingredient[])
+          : fallbackSnapshot.ingredients,
+        estimates: Array.isArray(records[STORAGE_KEYS.estimates])
+          ? (records[STORAGE_KEYS.estimates] as ProjectEstimateItem[])
+          : fallbackSnapshot.estimates,
+        purchases: Array.isArray(records[STORAGE_KEYS.purchases])
+          ? (records[STORAGE_KEYS.purchases] as PurchaseRecord[])
+          : fallbackSnapshot.purchases,
+        sales: Array.isArray(records[STORAGE_KEYS.sales])
+          ? (records[STORAGE_KEYS.sales] as SaleRecord[])
+          : fallbackSnapshot.sales,
+        library: Array.isArray(records[STORAGE_KEYS.library])
+          ? (records[STORAGE_KEYS.library] as LibraryIngredient[])
+          : fallbackSnapshot.library,
+      };
+
+      const normalized = normalizeStudioSnapshot(mergedRaw, language);
+
+      // Persist any missing keys into IndexedDB so all 6 collections live in IDB
+      const missingEntries: Record<string, unknown> = {};
+      if (records[STORAGE_KEYS.projects] === undefined) {
+        missingEntries[STORAGE_KEYS.projects] = normalized.projects;
+      }
+      if (records[STORAGE_KEYS.ingredients] === undefined) {
+        missingEntries[STORAGE_KEYS.ingredients] = normalized.ingredients;
+      }
+      if (records[STORAGE_KEYS.estimates] === undefined) {
+        missingEntries[STORAGE_KEYS.estimates] = normalized.estimates;
+      }
+      if (records[STORAGE_KEYS.purchases] === undefined) {
+        missingEntries[STORAGE_KEYS.purchases] = normalized.purchases;
+      }
+      if (records[STORAGE_KEYS.sales] === undefined) {
+        missingEntries[STORAGE_KEYS.sales] = normalized.sales;
+      }
+      if (records[STORAGE_KEYS.library] === undefined) {
+        missingEntries[STORAGE_KEYS.library] = normalized.library;
+      }
+
+      if (Object.keys(missingEntries).length > 0) {
+        await idbSetMany(missingEntries);
+      }
+      clearLegacyStudioKeysFromLocalStorage();
+      clearStorageError();
+      return { snapshot: normalized, hydratedFromIdb: true, backend: 'indexeddb' };
+    }
+
+    // First-time migration from localStorage / seed snapshot into IndexedDB
+    await idbSetMany({
+      [STORAGE_KEYS.projects]: fallbackSnapshot.projects,
+      [STORAGE_KEYS.ingredients]: fallbackSnapshot.ingredients,
+      [STORAGE_KEYS.estimates]: fallbackSnapshot.estimates,
+      [STORAGE_KEYS.purchases]: fallbackSnapshot.purchases,
+      [STORAGE_KEYS.sales]: fallbackSnapshot.sales,
+      [STORAGE_KEYS.library]: fallbackSnapshot.library,
+    });
+    clearLegacyStudioKeysFromLocalStorage();
+    clearStorageError();
+    return { snapshot: fallbackSnapshot, hydratedFromIdb: false, backend: 'indexeddb' };
+  } catch (err) {
+    const info = classifyStorageError(err);
+    if (info.kind === 'quota') {
+      reportStorageError({
+        key: 'studio_migration',
+        kind: info.kind,
+        message: info.message,
+        backend: 'indexeddb',
+        timestamp: Date.now(),
+      });
+    }
+    return { snapshot: fallbackSnapshot, hydratedFromIdb: false, backend: 'localstorage' };
+  }
 }
 
 export function loadSeedStudioSnapshot(language: AppLanguage = 'ru'): {
@@ -782,52 +949,120 @@ export function localizeSeedSnapshot(
   return { projects, ingredients, estimates, purchases, sales, library };
 }
 
-export function saveProjects(projects: PerfumeProject[]): void {
+function writeToLocalStorageFallback(key: string, data: unknown): boolean {
   try {
-    localStorage.setItem(STORAGE_KEYS.projects, JSON.stringify(projects));
-  } catch {
-    // Ignore storage quota errors
+    localStorage.setItem(key, JSON.stringify(data));
+    clearStorageError();
+    return true;
+  } catch (err) {
+    const info = classifyStorageError(err);
+    reportStorageError({
+      key,
+      kind: info.kind,
+      message: info.message,
+      backend: 'localstorage',
+      timestamp: Date.now(),
+    });
+    return false;
   }
+}
+
+function persistCollection(key: string, data: unknown): void {
+  if (!isIndexedDbAvailable()) {
+    writeToLocalStorageFallback(key, data);
+    return;
+  }
+
+  void idbSet(key, data)
+    .then(() => {
+      clearStorageError();
+    })
+    .catch((err) => {
+      const info = classifyStorageError(err);
+      if (info.kind === 'blocked') {
+        // Fallback to localStorage only when IndexedDB is unavailable/blocked (e.g. restricted private mode)
+        writeToLocalStorageFallback(key, data);
+        return;
+      }
+      reportStorageError({
+        key,
+        kind: info.kind,
+        message: info.message,
+        backend: 'indexeddb',
+        timestamp: Date.now(),
+      });
+    });
+}
+
+export async function saveAllStudioData(snapshot: StudioDataSnapshot): Promise<boolean> {
+  const entries: Record<string, unknown> = {
+    [STORAGE_KEYS.projects]: snapshot.projects,
+    [STORAGE_KEYS.ingredients]: snapshot.ingredients,
+    [STORAGE_KEYS.estimates]: snapshot.estimates,
+    [STORAGE_KEYS.purchases]: snapshot.purchases,
+    [STORAGE_KEYS.sales]: snapshot.sales,
+    [STORAGE_KEYS.library]: snapshot.library,
+  };
+
+  if (!isIndexedDbAvailable()) {
+    let allOk = true;
+    for (const [k, v] of Object.entries(entries)) {
+      if (!writeToLocalStorageFallback(k, v)) {
+        allOk = false;
+      }
+    }
+    return allOk;
+  }
+
+  try {
+    await idbSetMany(entries);
+    clearLegacyStudioKeysFromLocalStorage();
+    clearStorageError();
+    return true;
+  } catch (err) {
+    const info = classifyStorageError(err);
+    if (info.kind === 'blocked') {
+      let allOk = true;
+      for (const [k, v] of Object.entries(entries)) {
+        if (!writeToLocalStorageFallback(k, v)) {
+          allOk = false;
+        }
+      }
+      return allOk;
+    }
+    reportStorageError({
+      key: 'studio_all',
+      kind: info.kind,
+      message: info.message,
+      backend: 'indexeddb',
+      timestamp: Date.now(),
+    });
+    return false;
+  }
+}
+
+export function saveProjects(projects: PerfumeProject[]): void {
+  persistCollection(STORAGE_KEYS.projects, projects);
 }
 
 export function saveIngredients(ingredients: Ingredient[]): void {
-  try {
-    localStorage.setItem(STORAGE_KEYS.ingredients, JSON.stringify(ingredients));
-  } catch {
-    // Ignore storage quota errors
-  }
+  persistCollection(STORAGE_KEYS.ingredients, ingredients);
 }
 
 export function saveEstimates(estimates: ProjectEstimateItem[]): void {
-  try {
-    localStorage.setItem(STORAGE_KEYS.estimates, JSON.stringify(estimates));
-  } catch {
-    // Ignore storage quota errors
-  }
+  persistCollection(STORAGE_KEYS.estimates, estimates);
 }
 
 export function savePurchases(purchases: PurchaseRecord[]): void {
-  try {
-    localStorage.setItem(STORAGE_KEYS.purchases, JSON.stringify(purchases));
-  } catch {
-    // Ignore storage quota errors
-  }
+  persistCollection(STORAGE_KEYS.purchases, purchases);
 }
 
 export function saveSales(sales: SaleRecord[]): void {
-  try {
-    localStorage.setItem(STORAGE_KEYS.sales, JSON.stringify(sales));
-  } catch {
-    // Ignore storage quota errors
-  }
+  persistCollection(STORAGE_KEYS.sales, sales);
 }
 
 export function saveLibrary(library: LibraryIngredient[]): void {
-  try {
-    localStorage.setItem(STORAGE_KEYS.library, JSON.stringify(library));
-  } catch {
-    // Ignore storage quota errors
-  }
+  persistCollection(STORAGE_KEYS.library, library);
 }
 
 export function buildBackupPayload(

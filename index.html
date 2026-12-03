@@ -4,6 +4,30 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#185ABD" />
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('atelier_essences_app_settings_v1');
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          var theme = parsed && parsed.themeColor ? parsed.themeColor : 'cobalt';
+          var mode = parsed && parsed.colorMode === 'dark' ? 'dark' : 'light';
+          var hexMap = {
+            cobalt: '#185ABD',
+            emerald: '#107C41',
+            plum: '#6B21A8',
+            slate: mode === 'dark' ? '#3F3F46' : '#323130',
+            terracotta: '#B45309'
+          };
+          var hex = hexMap[theme] || '#185ABD';
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.dataset.colorMode = mode;
+          if (mode === 'dark') document.documentElement.classList.add('dark');
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', hex);
+        } catch (e) {}
+      })();
+    </script>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />

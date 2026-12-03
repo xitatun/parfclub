@@ -28,6 +28,8 @@ interface IngredientsFilterPaneProps {
   onToggle?: () => void;
   variant?: 'docked' | 'sticky' | 'inline';
   placement?: 'top' | 'bottom';
+  hideClosedHandle?: boolean;
+  embedded?: boolean;
   filters: IngredientFilters;
   onChangeFilters: (patch: Partial<IngredientFilters>) => void;
   onResetFilters: () => void;
@@ -50,7 +52,7 @@ interface IngredientsFilterPaneProps {
   onManageSuppliers?: () => void;
 }
 
-const STATUS_KEYS: ('all' | IngredientStatus)[] = ['all', 'in_stock', 'wishlist', 'ordered'];
+const STATUS_KEYS: ('all' | IngredientStatus)[] = ['all', 'in_stock', 'ordered'];
 
 export function IngredientsFilterPane({
   open,
@@ -58,6 +60,8 @@ export function IngredientsFilterPane({
   onToggle,
   variant = 'inline',
   placement = 'top',
+  hideClosedHandle = false,
+  embedded = false,
   filters,
   onChangeFilters,
   onResetFilters,
@@ -110,17 +114,24 @@ export function IngredientsFilterPane({
 
   const isTopPlacement = placement === 'top';
 
+  if (isTopPlacement && hideClosedHandle && !open) {
+    return null;
+  }
+
   const wrapperClass = isTopPlacement
     ? 'print:hidden w-full'
     : variant === 'sticky'
       ? 'print:hidden sticky bottom-0 z-30 mt-4'
       : 'print:hidden shrink-0 z-30 border-t border-[#D2D0CE] bg-white shadow-[0_-4px_16px_rgba(0,0,0,0.06)]';
 
-  const innerSurfaceClass = isTopPlacement
-    ? 'rounded-xl border border-[#E4E4E0] bg-white overflow-hidden'
-    : variant === 'sticky'
-      ? 'rounded-t-xl border border-[#D2D0CE] bg-white shadow-[0_-6px_24px_rgba(0,0,0,0.08)] overflow-hidden'
-      : 'bg-white overflow-hidden';
+  const innerSurfaceClass =
+    isTopPlacement && embedded
+      ? 'border-b border-[#D2D0CE] bg-[#FAF9F8]'
+      : isTopPlacement
+        ? 'rounded-xl border border-[#E4E4E0] bg-white overflow-hidden'
+        : variant === 'sticky'
+          ? 'rounded-t-xl border border-[#D2D0CE] bg-white shadow-[0_-6px_24px_rgba(0,0,0,0.08)] overflow-hidden'
+          : 'bg-white overflow-hidden';
 
   const ChevronIcon = isTopPlacement
     ? open
@@ -149,12 +160,13 @@ export function IngredientsFilterPane({
   return (
     <div className={wrapperClass}>
       <div className={innerSurfaceClass}>
-        {/* Top / Bottom Filter Handle Bar */}
-        <div
-          className={`flex flex-wrap items-center justify-between gap-2 px-4 py-2 ${
-            open ? 'border-b border-[#EDEBE9] bg-[#FAF9F8]' : 'bg-[#FAF9F8] hover:bg-[#F3F2F1]'
-          } transition-colors`}
-        >
+        {/* Top / Bottom Filter Handle Bar (hidden when embedded & controlled by Excel Ribbon) */}
+        {!(isTopPlacement && embedded) && (
+          <div
+            className={`flex flex-wrap items-center justify-between gap-2 px-4 py-2 ${
+              open ? 'border-b border-[#EDEBE9] bg-[#FAF9F8]' : 'bg-[#FAF9F8] hover:bg-[#F3F2F1]'
+            } transition-colors`}
+          >
           <button
             type="button"
             onClick={handleToggle}
@@ -243,12 +255,23 @@ export function IngredientsFilterPane({
             </button>
           </div>
         </div>
+        )}
 
         {/* Expanded Filter Body (opens downward when placed on top) */}
         {open && (
-          <div className={`${isTopPlacement ? '' : 'max-h-[48vh] overflow-y-auto'} px-4 py-3.5 space-y-3.5 bg-white text-[#323130]`}>
+          <div
+            className={`${isTopPlacement ? '' : 'max-h-[48vh] overflow-y-auto'} ${
+              isTopPlacement && embedded
+                ? 'px-3 py-2.5 space-y-2.5 bg-[#FAF9F8]'
+                : 'px-4 py-3.5 space-y-3.5 bg-white'
+            } text-[#323130]`}
+          >
             {/* Row 1: Status Segmented Strip + Quick Search + Quick Checkboxes */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#EDEBE9]">
+            <div
+              className={`flex flex-wrap items-center justify-between gap-2.5 ${
+                isTopPlacement && embedded ? 'pb-2' : 'pb-3'
+              } border-b border-[#EDEBE9]`}
+            >
               <div className="flex flex-wrap items-center gap-1.5">
                 {STATUS_KEYS.map((key) => (
                   <button
@@ -305,6 +328,7 @@ export function IngredientsFilterPane({
                     onChange={(e) =>
                       onChangeFilters({
                         lowStockOnly: e.target.checked,
+                        outOfStockOnly: e.target.checked ? false : filters.outOfStockOnly,
                         status: e.target.checked ? 'in_stock' : filters.status,
                       })
                     }
@@ -317,6 +341,30 @@ export function IngredientsFilterPane({
                       it: 'In esaurimento',
                       es: 'Agotándose',
                       de: 'Wird knapp',
+                    })}
+                  </span>
+                </label>
+
+                <label className="inline-flex items-center gap-1.5 text-xs text-[#B91C1C] font-medium cursor-pointer select-none whitespace-nowrap">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(filters.outOfStockOnly)}
+                    onChange={(e) =>
+                      onChangeFilters({
+                        outOfStockOnly: e.target.checked,
+                        lowStockOnly: e.target.checked ? false : filters.lowStockOnly,
+                        status: e.target.checked ? 'in_stock' : filters.status,
+                      })
+                    }
+                    className="rounded border-[#D2D0CE] accent-[#B91C1C]"
+                  />
+                  <span>
+                    {tr(language, {
+                      ru: 'Закончилось (0)',
+                      en: 'Out of stock (0)',
+                      it: 'Esaurito (0)',
+                      es: 'Agotado (0)',
+                      de: 'Leer (0)',
                     })}
                   </span>
                 </label>
@@ -334,8 +382,31 @@ export function IngredientsFilterPane({
                       es: 'Nombre, CAS, estante...',
                       de: 'Name, CAS, Regal...',
                     })}
-                    className="w-full rounded border border-[#D2D0CE] bg-[#FAF9F8] py-1.5 pl-8 pr-2.5 text-xs text-[#252423] placeholder:text-[#797775] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
+                    className="w-full rounded border border-[#D2D0CE] bg-[#FAF9F8] py-1.5 pl-8 pr-7 text-xs text-[#252423] placeholder:text-[#797775] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
                   />
+                  {filters.searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => onChangeFilters({ searchQuery: '' })}
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#797775] hover:bg-[#EDEBE9] hover:text-[#252423] transition-colors"
+                      aria-label={tr(language, {
+                        ru: 'Очистить поиск',
+                        en: 'Clear search',
+                        it: 'Cancella ricerca',
+                        es: 'Limpiar búsqueda',
+                        de: 'Suche leeren',
+                      })}
+                      title={tr(language, {
+                        ru: 'Очистить поиск',
+                        en: 'Clear search',
+                        it: 'Cancella ricerca',
+                        es: 'Limpiar búsqueda',
+                        de: 'Suche leeren',
+                      })}
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -434,7 +505,7 @@ export function IngredientsFilterPane({
                       de: 'Jede Herkunft',
                     })}
                   </option>
-                  {(['natural', 'synthetic', 'base', 'solvent'] as IngredientOrigin[]).map((o) => (
+                  {(['natural', 'synthetic', 'base', 'solvent', 'fragrance_oil'] as IngredientOrigin[]).map((o) => (
                     <option key={o} value={o}>
                       {getIngredientOriginLabel(o, language)}
                     </option>

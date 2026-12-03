@@ -10,9 +10,11 @@ import {
   ExternalLink,
   FileSpreadsheet,
   Filter,
+  Heart,
   Loader2,
   Lock,
   MapPin,
+  PackageX,
   Plus,
   RefreshCw,
   RotateCcw,
@@ -31,6 +33,7 @@ import {
   DEFAULT_INGREDIENT_VISIBLE_COLUMNS,
   IngredientsExcelSheet,
 } from './ExcelSpreadsheetViews';
+import { NumericDraftInput } from './NumericDraftInput';
 import type {
   IngredientColumnKey,
   IngredientVisibleColumns,
@@ -72,6 +75,8 @@ import type {
 import {
   formatCurrencyDecimal,
   formatCurrencyRub,
+  getIngredientProjectUsageSummary,
+  isIngredientOutOfStock,
   isIngredientRunningLow,
 } from '../utils/calculations';
 import {
@@ -99,7 +104,10 @@ import type {
 } from '../utils/shopLinks';
 import { generateId, todayIsoDate } from '../utils/storage';
 import { BulkStorePriceRefreshModal } from './BulkStorePriceRefreshModal';
+import { ProjectUsagePicker } from './ProjectUsagePicker';
+import { ReorderIngredientModal } from './ReorderIngredientModal';
 import { UnifiedSelect } from './UnifiedSelect';
+import { WishlistTabView } from './WishlistTabView';
 
 interface IngredientsCatalogProps {
   ingredients: Ingredient[];
@@ -125,7 +133,10 @@ interface IngredientsCatalogProps {
   filterPaneOpen: boolean;
   onToggleFilterPane: () => void;
   onAddIngredient: (ing: Ingredient) => void;
-  onUpdateIngredient: (ing: Ingredient) => void;
+  onUpdateIngredient: (
+    ing: Ingredient,
+    options?: { silent?: boolean; coalesceKey?: string }
+  ) => void;
   onBulkUpdateIngredients?: (updatedItems: Ingredient[]) => void;
   onToast?: (message: string) => void;
   onDeleteIngredient: (id: string) => void;
@@ -141,6 +152,8 @@ interface IngredientsCatalogProps {
   autoFillRfShopUrl?: boolean;
   supplierStores?: SupplierStore[];
   onOpenSuppliersManager?: () => void;
+  onOpenWishlistTab?: () => void;
+  onOpenBudget?: () => void;
   compactView?: boolean;
   onToggleCompactView?: () => void;
   topFilterSlot?: ReactNode;
@@ -167,6 +180,10 @@ const EMPTY_FORM: Omit<Ingredient, 'id' | 'createdAt'> = {
   purchaseDate: '',
   storageLocation: '',
   bottleLabel: '',
+  plannedProjectIds: [],
+  plannedProjectNote: '',
+  usedInProjectIds: [],
+  usedInProjectNote: '',
   olfactoryNotes: '',
   tags: [],
 };
@@ -1098,6 +1115,7 @@ export function IngredientsCatalog({
   onChangeFilters,
   onResetFilters,
   activeFiltersCount,
+  statusCounts,
   filterPaneOpen,
   onToggleFilterPane,
   onAddIngredient,
@@ -1114,6 +1132,8 @@ export function IngredientsCatalog({
   autoFillRfShopUrl = false,
   supplierStores = DEFAULT_SUPPLIER_STORES,
   onOpenSuppliersManager,
+  onOpenWishlistTab,
+  onOpenBudget,
   compactView,
   onToggleCompactView,
   topFilterSlot,
@@ -1138,6 +1158,11 @@ export function IngredientsCatalog({
   // Clipboard feedback per ingredient ID or modal
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [clipboardHint, setClipboardHint] = useState<string | null>(null);
+
+  // Sub-tab inside Ingredients workspace: Catalog vs Out of stock vs Wishlist & Restock
+  const [catalogSubTab, setCatalogSubTab] = useState<'catalog' | 'out_of_stock' | 'wishlist'>(
+    'catalog'
+  );
 
   // Expanded state for accordion rows
   const [expandedIngIds, setExpandedIngIds] = useState<Set<string>>(new Set());
@@ -1376,8 +1401,11 @@ export function IngredientsCatalog({
   const autoEnrichedUrlsRef = useRef<Set<string>>(new Set());
   const [manualUrlEdited, setManualUrlEdited] = useState(false);
   const [manualLookupRequested, setManualLookupRequested] = useState(false);
+  const [noSupplierSelected, setNoSupplierSelected] = useState(false);
   const manualUrlEditedRef = useRef(false);
   manualUrlEditedRef.current = manualUrlEdited;
+  const noSupplierSelectedRef = useRef(false);
+  noSupplierSelectedRef.current = noSupplierSelected;
   const manualPriceEditedRef = useRef(false);
   const manualDilutionEditedRef = useRef(false);
 
@@ -1416,6 +1444,13 @@ export function IngredientsCatalog({
   // Move from Ordered to In-Stock with Storage Location prompt
   const [stockLocationTarget, setStockLocationTarget] = useState<Ingredient | null>(null);
   const [stockLocationDraft, setStockLocationDraft] = useState('');
+
+  // Reorder / Out-of-stock modal state
+  const [reorderState, setReorderState] = useState<{
+    ingredient: Ingredient;
+    markedOutOfStock: boolean;
+    previousRemainingGrams?: number;
+  } | null>(null);
 
   const { mergedTags } = useMemo(() => {
     const labelByLower = new Map<string, string>();
@@ -1522,6 +1557,7 @@ export function IngredientsCatalog({
     setManualUrlEdited(false);
     setManualLookupRequested(false);
     setCustomModalSupplierMode(false);
+    setNoSupplierSelected(false);
     manualPriceEditedRef.current = false;
     manualDilutionEditedRef.current = false;
     setForm({
@@ -1530,6 +1566,10 @@ export function IngredientsCatalog({
       longevityLabel: t.defaultLongevityLabel,
       status: defaultStatus,
       purchaseDate: defaultStatus === 'in_stock' ? todayIsoDate() : '',
+      plannedProjectIds: [],
+      plannedProjectNote: '',
+      usedInProjectIds: [],
+      usedInProjectNote: '',
       tags: [],
     });
     setModalOpen(true);
@@ -1550,10 +1590,12 @@ export function IngredientsCatalog({
     autoEnrichedUrlsRef.current.clear();
     storeSearchForceRef.current = false;
     setCustomModalSupplierMode(false);
+    setNoSupplierSelected(!ing.supplier?.trim());
     setManualUrlEdited(
       Boolean(
         (ing.purchaseUrl?.trim() && !isParfclubUrl(ing.purchaseUrl)) ||
-          (ing.status === 'ordered' && !ing.purchaseUrl?.trim())
+          (ing.status === 'ordered' && !ing.purchaseUrl?.trim()) ||
+          !ing.supplier?.trim()
       )
     );
     setManualLookupRequested(false);
@@ -1583,6 +1625,10 @@ export function IngredientsCatalog({
       purchaseDate: ing.purchaseDate || '',
       storageLocation: ing.storageLocation || '',
       bottleLabel: ing.bottleLabel || '',
+      plannedProjectIds: ing.plannedProjectIds ? [...ing.plannedProjectIds] : [],
+      plannedProjectNote: ing.plannedProjectNote || '',
+      usedInProjectIds: ing.usedInProjectIds ? [...ing.usedInProjectIds] : [],
+      usedInProjectNote: ing.usedInProjectNote || '',
       olfactoryNotes: ing.olfactoryNotes,
       tags: ing.tags ? [...ing.tags] : [],
     });
@@ -1729,6 +1775,7 @@ export function IngredientsCatalog({
       }));
     }
     setCustomModalSupplierMode(false);
+    setNoSupplierSelected(false);
     setManualUrlEdited(false);
 
     const resolvedStd = resolveIfraStandard({
@@ -1867,6 +1914,7 @@ export function IngredientsCatalog({
             if (autoFillRfShopUrl || manualLookupRequested) {
               setForm((prev) => {
                 const canAutoFillUrl =
+                  !noSupplierSelectedRef.current &&
                   !manualUrlEditedRef.current &&
                   !(editingId && prev.status === 'ordered' && !prev.purchaseUrl?.trim()) &&
                   (!prev.supplier?.trim() ||
@@ -1989,17 +2037,23 @@ export function IngredientsCatalog({
 
     const skipOrderedAutoUrl = form.status === 'ordered' && !form.purchaseUrl?.trim();
     const autoUrl =
-      autoFillRfShopUrl && !form.purchaseUrl?.trim() && !skipOrderedAutoUrl && !manualUrlEdited
-        ? buildSupplierSearchUrl(defaultSupplierStore, form.name, form.inciOrCas)
-        : form.purchaseUrl?.trim() || '';
-    const autoSupplier =
+      !noSupplierSelected &&
       autoFillRfShopUrl &&
       !form.purchaseUrl?.trim() &&
       !skipOrderedAutoUrl &&
-      !manualUrlEdited &&
-      !form.supplier?.trim()
-        ? defaultSupplierStore.name
-        : form.supplier || '';
+      !manualUrlEdited
+        ? buildSupplierSearchUrl(defaultSupplierStore, form.name, form.inciOrCas)
+        : form.purchaseUrl?.trim() || '';
+    const autoSupplier =
+      noSupplierSelected
+        ? ''
+        : autoFillRfShopUrl &&
+            !form.purchaseUrl?.trim() &&
+            !skipOrderedAutoUrl &&
+            !manualUrlEdited &&
+            !form.supplier?.trim()
+          ? defaultSupplierStore.name
+          : form.supplier || '';
 
     const lockedFamily = matchedLibraryForForm ? matchedLibraryForForm.family : form.family;
     const lockedTier = matchedLibraryForForm ? matchedLibraryForForm.tier : form.tier;
@@ -2051,11 +2105,16 @@ export function IngredientsCatalog({
 
   const handleMarkAsPurchased = (ing: Ingredient, customStorageLocation?: string) => {
     const today = todayIsoDate();
+    const prevRem = ing.remainingGrams ?? 0;
+    const nextRemaining =
+      ing.status === 'in_stock' && prevRem > 0
+        ? Number((prevRem + ing.quantityGrams).toFixed(2))
+        : ing.quantityGrams;
     onUpdateIngredient({
       ...ing,
       status: 'in_stock',
       purchaseDate: today,
-      remainingGrams: ing.remainingGrams ?? ing.quantityGrams,
+      remainingGrams: nextRemaining,
       storageLocation:
         customStorageLocation !== undefined
           ? customStorageLocation.trim() || undefined
@@ -2075,6 +2134,21 @@ export function IngredientsCatalog({
         notes: t.movedFromWishlistNote,
       });
     }
+  };
+
+  const handleMarkOutOfStock = (ing: Ingredient) => {
+    const prevRemaining = ing.remainingGrams;
+    const updated: Ingredient = {
+      ...ing,
+      status: 'in_stock',
+      remainingGrams: 0,
+    };
+    onUpdateIngredient(updated, { silent: true });
+    setReorderState({
+      ingredient: updated,
+      markedOutOfStock: true,
+      previousRemainingGrams: prevRemaining,
+    });
   };
 
   const handleQuickStatusChange = (ing: Ingredient, newStatus: IngredientStatus) => {
@@ -2172,12 +2246,39 @@ export function IngredientsCatalog({
     [ingredients]
   );
 
+  const outOfStockCount = useMemo(
+    () => ingredients.filter((i) => isIngredientOutOfStock(i)).length,
+    [ingredients]
+  );
+
+  const catalogBaseCount = useMemo(
+    () => ingredients.filter((i) => i.status !== 'wishlist').length,
+    [ingredients]
+  );
+
+  const outOfStockIngredients = useMemo(() => {
+    const q = filters.searchQuery.trim().toLowerCase();
+    return ingredients.filter((ing) => {
+      if (!isIngredientOutOfStock(ing)) return false;
+      if (!q) return true;
+      const projectSummary = getIngredientProjectUsageSummary(ing, projects, estimates, 'used');
+      return (
+        ing.name.toLowerCase().includes(q) ||
+        (ing.inciOrCas || '').toLowerCase().includes(q) ||
+        (ing.supplier || '').toLowerCase().includes(q) ||
+        (ing.purchaseUrl || '').toLowerCase().includes(q) ||
+        (ing.storageLocation || '').toLowerCase().includes(q) ||
+        ing.olfactoryNotes.toLowerCase().includes(q) ||
+        projectSummary.displayText.toLowerCase().includes(q)
+      );
+    });
+  }, [ingredients, filters.searchQuery, projects, estimates]);
+
+  const displayedCatalogIngredients =
+    catalogSubTab === 'out_of_stock' ? outOfStockIngredients : filteredIngredients;
+
   const contextualAddStatus: IngredientStatus =
-    filters.status === 'ordered'
-      ? 'ordered'
-      : filters.status === 'wishlist'
-        ? 'wishlist'
-        : 'in_stock';
+    filters.status === 'ordered' ? 'ordered' : 'in_stock';
 
   const addIngredientLabel = tr(language, {
     ru: 'Добавить ингредиент',
@@ -2188,393 +2289,621 @@ export function IngredientsCatalog({
   });
 
   return (
-    <div className="@container space-y-6">
-      {/* Header — action buttons automatically collapse to icon-only below @800px container width */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <h1 className="text-3xl font-bold tracking-tight text-[#181917]">{t.title}</h1>
-          {viewSettings.showPageDescriptions && (
-            <p className="mt-1 text-sm text-[#575955]">{t.subtitle}</p>
-          )}
-        </div>
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          {enabledSupplierStores.length > 0 && ingredients.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setPriceRefreshOpen(true)}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E4E4E0] bg-white px-2.5 @[800px]:px-3.5 py-2 text-sm font-medium text-[#181917] transition-colors hover:bg-[#F3F2F1] whitespace-nowrap"
-              title={tr(language, {
-                ru: 'Проверить актуальные цены и наличие в магазинах базы',
-                en: 'Check latest prices and stock across enabled supplier stores',
-                it: 'Verifica prezzi e disponibilità nei negozi abilitati',
-                es: 'Comprobar precios y stock actuales en tiendas activas',
-                de: 'Aktuelle Preise und Verfügbarkeit in Shops prüfen',
-              })}
-              aria-label={tr(language, {
-                ru: 'Обновить цены в магазинах',
-                en: 'Refresh store prices',
-                it: 'Aggiorna prezzi negozi',
-                es: 'Actualizar precios',
-                de: 'Preise aktualisieren',
-              })}
-            >
-              <RefreshCw className="h-4 w-4 text-[var(--theme-accent)] shrink-0" />
-              <span className="hidden @[800px]:inline">
-                {tr(language, {
-                  ru: 'Обновить цены',
-                  en: 'Refresh Prices',
-                  it: 'Aggiorna prezzi',
-                  es: 'Actualizar precios',
-                  de: 'Preise prüfen',
-                })}
-              </span>
-            </button>
-          )}
+    <div className="@container w-full min-w-0 space-y-2.5">
+      {/* Unified Excel Workbook Top Chrome (Sheet Tabs + Title Bar + Command Ribbon + Optional Filter Drawer + Embedded Sheet) */}
+      <div className="rounded-lg border border-[#D2D0CE] bg-white">
+        {/* Row 0: Excel Workbook Sheet Tabs (Catalog | Out of stock | Wishlist) */}
+        <div className="flex flex-wrap items-end gap-1 rounded-t-lg border-b border-[#D2D0CE] bg-[#F3F2F1] px-2.5 pt-1.5">
           <button
             type="button"
-            onClick={() => {
-              void import('../utils/excelExport').then(({ exportIngredientsToExcel }) => {
-                exportIngredientsToExcel(filteredIngredients, language, currency);
-              });
-            }}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E4E4E0] bg-white px-2.5 @[800px]:px-3.5 py-2 text-sm font-medium text-[#181917] transition-colors hover:bg-[#F3F2F1] whitespace-nowrap"
-            title={t.exportExcelTitle}
-            aria-label={t.exportExcelAria}
-          >
-            <FileSpreadsheet className="h-4 w-4 text-[#15803D] shrink-0" />
-            <span className="hidden @[800px]:inline">{t.exportExcelBtn}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => openCreateModal(contextualAddStatus)}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--theme-accent)] px-2.5 @[800px]:px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--theme-accent-hover)] whitespace-nowrap"
-            title={addIngredientLabel}
-            aria-label={addIngredientLabel}
-          >
-            <Plus className="h-4 w-4 shrink-0" />
-            <span className="hidden @[800px]:inline">{addIngredientLabel}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Compact Top Bar: Running Low, Search, and Side-Pane Filter Toggle (status filters live in side pane) */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between border-b border-[#E4E4E0] pb-4">
-        <div className="flex flex-wrap items-center gap-2">
-
-          <button
-            type="button"
-            onClick={() =>
-              onChangeFilters({
-                lowStockOnly: !filters.lowStockOnly,
-                status: !filters.lowStockOnly ? 'in_stock' : filters.status,
-              })
-            }
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-              filters.lowStockOnly
-                ? 'border-[#B45309] bg-[#FFFBEB] text-[#B45309] font-semibold'
-                : 'border-[#E4E4E0] bg-white text-[#3F413D] hover:bg-[#F3F2F1]'
+            onClick={() => setCatalogSubTab('catalog')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs transition-colors whitespace-nowrap rounded-t-md ${
+              catalogSubTab === 'catalog'
+                ? 'border border-b-[#FAF9F8] border-[#D2D0CE] bg-[#FAF9F8] text-[#181917] font-semibold -mb-px'
+                : 'text-[#605E5C] font-medium hover:text-[#181917] hover:bg-white/60'
             }`}
           >
+            <FileSpreadsheet className="h-3.5 w-3.5 text-[#107C41] shrink-0" />
             <span>
               {tr(language, {
-                ru: 'Заканчивается',
-                en: 'Running low',
-                it: 'In esaurimento',
-                es: 'Agotándose',
-                de: 'Wird knapp',
-              })}{' '}
-              ({runningLowCount})
+                ru: 'База ингредиентов',
+                en: 'Ingredients Catalog',
+                it: 'Catalogo Ingredienti',
+                es: 'Catálogo de Ingredientes',
+                de: 'Rohstoffkatalog',
+              })}
+            </span>
+            <span className="font-mono text-[11px] opacity-70 tabular-nums">
+              {catalogBaseCount}
             </span>
           </button>
 
           <button
             type="button"
-            onClick={onToggleFilterPane}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-              filterPaneOpen || activeFiltersCount > 0
-                ? 'border-[var(--theme-accent)]/40 bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
-                : 'border-[#E4E4E0] bg-white text-[#3F413D] hover:bg-[#F3F2F1]'
+            onClick={() => setCatalogSubTab('out_of_stock')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs transition-colors whitespace-nowrap rounded-t-md ${
+              catalogSubTab === 'out_of_stock'
+                ? 'border border-b-[#FAF9F8] border-[#D2D0CE] bg-[#FAF9F8] text-[#B91C1C] font-semibold -mb-px'
+                : 'text-[#605E5C] font-medium hover:text-[#181917] hover:bg-white/60'
             }`}
-            title={tr(language, {
-              ru: 'Показать или скрыть панель фильтров',
-              en: 'Show or hide filters panel',
-              it: 'Mostra o nascondi pannello filtri',
-              es: 'Mostrar u ocultar el panel de filtros',
-              de: 'Filterleiste ein- oder ausblenden',
-            })}
           >
-            <Filter className="h-3.5 w-3.5" />
+            <PackageX className="h-3.5 w-3.5 text-[#B91C1C] shrink-0" />
             <span>
-              {t.filtersBtn}
-              {activeFiltersCount > 0 ? ` (${activeFiltersCount})` : ''}
+              {tr(language, {
+                ru: 'Закончилось',
+                en: 'Out of stock',
+                it: 'Esaurito',
+                es: 'Agotado',
+                de: 'Aufgebraucht',
+              })}
             </span>
-            {filterPaneOpen ? (
-              <ChevronUp className="h-3.5 w-3.5 opacity-75" />
-            ) : (
-              <ChevronDown className="h-3.5 w-3.5 opacity-75" />
-            )}
+            <span
+              className={`font-mono text-[11px] tabular-nums ${
+                outOfStockCount > 0 ? 'font-semibold text-[#B91C1C]' : 'opacity-70'
+              }`}
+            >
+              {outOfStockCount}
+            </span>
           </button>
 
-          {onToggleCompactView && (
-            <button
-              type="button"
-              onClick={onToggleCompactView}
-              aria-pressed={isCompactTableView}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                isCompactTableView
-                  ? 'border-[var(--theme-accent)]/40 bg-[var(--theme-accent-soft)] text-[var(--theme-accent)] font-semibold'
-                  : 'border-[#E4E4E0] bg-white text-[#3F413D] hover:bg-[#F3F2F1]'
-              }`}
-              title={tr(language, {
-                ru: 'Переключить компактный табличный вид (независимо от рабочего листа)',
-                en: 'Toggle compact table view',
-                it: 'Attiva/disattiva vista tabella compatta',
-                es: 'Alternar vista de tabla compacta',
-                de: 'Kompakte Tabellenansicht umschalten',
+          <button
+            type="button"
+            onClick={() => setCatalogSubTab('wishlist')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs transition-colors whitespace-nowrap rounded-t-md ${
+              catalogSubTab === 'wishlist'
+                ? 'border border-b-[#FAF9F8] border-[#D2D0CE] bg-[#FAF9F8] text-[#181917] font-semibold -mb-px'
+                : 'text-[#605E5C] font-medium hover:text-[#181917] hover:bg-white/60'
+            }`}
+          >
+            <Heart className="h-3.5 w-3.5 text-[#B91C1C] shrink-0" />
+            <span>
+              {tr(language, {
+                ru: 'Вишлист и дозаказ',
+                en: 'Wishlist & Reorder',
+                it: 'Lista Desideri',
+                es: 'Lista de Deseos',
+                de: 'Wunschliste',
               })}
-            >
-              <Table2 className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
-              <span>
-                {tr(language, {
-                  ru: 'Компактный вид',
-                  en: 'Compact View',
-                  it: 'Vista compatta',
-                  es: 'Vista compacta',
-                  de: 'Kompaktansicht',
-                })}
-              </span>
-            </button>
-          )}
+            </span>
+            <span className="font-mono text-[11px] opacity-75 tabular-nums">
+              {statusCounts.wishlist}
+            </span>
+          </button>
+        </div>
 
-          {/* View ("Вид") Column Visibility Selector */}
-          <div ref={columnsMenuRef} className="relative">
-            <button
-              type="button"
-              onClick={() => setColumnsMenuOpen((v) => !v)}
-              aria-expanded={columnsMenuOpen}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                columnsMenuOpen
-                  ? 'border-[var(--theme-accent)]/40 bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
-                  : 'border-[#E4E4E0] bg-white text-[#3F413D] hover:bg-[#F3F2F1]'
-              }`}
-              title={tr(language, {
-                ru: 'Настроить отображаемые колонки в списке',
-                en: 'Customize visible columns in list',
-                it: 'Personalizza colonne visibili',
-                es: 'Personalizar columnas visibles',
-                de: 'Sichtbare Spalten anpassen',
-              })}
-            >
-              <Columns3 className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
-              <span>
-                {tr(language, {
-                  ru: 'Вид',
-                  en: 'View',
-                  it: 'Vista',
-                  es: 'Vista',
-                  de: 'Ansicht',
-                })}
-              </span>
-              <span className="font-mono text-[11px] opacity-70 tabular-nums">
-                {visibleColumnsCount}/{columnOptions.length}
-              </span>
-              <ChevronDown className="h-3 w-3 opacity-70" />
-            </button>
-
-            {columnsMenuOpen && (
-              <div className="absolute left-0 top-full mt-1.5 z-40 w-64 rounded-xl border border-[#D2D0CE] bg-white shadow-lg overflow-hidden">
-                <div className="flex items-center justify-between gap-2 border-b border-[#EDEBE9] bg-[#FAF9F8] px-3 py-2">
-                  <span className="text-xs font-semibold text-[#181917]">
-                    {tr(language, {
-                      ru: 'Колонки в списке',
-                      en: 'List columns',
-                      it: 'Colonne elenco',
-                      es: 'Columnas de la lista',
-                      de: 'Spalten in der Liste',
+        {catalogSubTab === 'wishlist' ? (
+          <WishlistTabView
+            embedded
+            ingredients={ingredients}
+            projects={projects}
+            estimates={estimates}
+            language={language}
+            currency={currency}
+            supplierStores={supplierStores}
+            autoFillRfShopUrl={autoFillRfShopUrl}
+            compactView={isCompactTableView}
+            onToggleCompactView={onToggleCompactView}
+            onAddIngredient={onAddIngredient}
+            onUpdateIngredient={(ing, options) => onUpdateIngredient(ing, options)}
+            onBulkUpdateIngredients={onBulkUpdateIngredients}
+            onDeleteIngredient={onDeleteIngredient}
+            onAddPurchaseRecord={onAddPurchaseRecord}
+            onAddEstimateItem={onAddEstimateItem}
+            onOpenIngredientsCatalog={(filterMode) => {
+              setCatalogSubTab(filterMode === 'out_of_stock' ? 'out_of_stock' : 'catalog');
+            }}
+            onOpenBudget={onOpenBudget}
+            onToast={onToast}
+          />
+        ) : (
+          <>
+            {/* Row 1: Compact Excel Sheet Title Bar & Quick Sheet Actions */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E1DFDD] bg-[#FAF9F8] px-3 py-1.5">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0 flex-1" title={t.subtitle}>
+            {catalogSubTab === 'out_of_stock' ? (
+              <PackageX className="h-4 w-4 text-[#B91C1C] shrink-0" />
+            ) : (
+              <FileSpreadsheet className="h-4 w-4 text-[#107C41] shrink-0" />
+            )}
+            <h1 className="text-[13.5px] font-semibold tracking-tight text-[#181917] whitespace-nowrap">
+              {catalogSubTab === 'out_of_stock'
+                ? tr(language, {
+                    ru: 'Закончилось',
+                    en: 'Out of stock',
+                    it: 'Esaurito',
+                    es: 'Agotado',
+                    de: 'Aufgebraucht',
+                  })
+                : t.title}
+            </h1>
+            <span className="text-[#C8C6C4]" aria-hidden="true">
+              ·
+            </span>
+            <span className="text-[11px] text-[#605E5C] tabular-nums whitespace-nowrap">
+              {catalogSubTab === 'out_of_stock'
+                ? tr(language, {
+                    ru: `${displayedCatalogIngredients.length} поз.`,
+                    en: `${displayedCatalogIngredients.length} items`,
+                    it: `${displayedCatalogIngredients.length} voci`,
+                    es: `${displayedCatalogIngredients.length} art.`,
+                    de: `${displayedCatalogIngredients.length} Pos.`,
+                  })
+                : displayedCatalogIngredients.length === catalogBaseCount
+                  ? tr(language, {
+                      ru: `${catalogBaseCount} поз.`,
+                      en: `${catalogBaseCount} items`,
+                      it: `${catalogBaseCount} voci`,
+                      es: `${catalogBaseCount} art.`,
+                      de: `${catalogBaseCount} Pos.`,
+                    })
+                  : tr(language, {
+                      ru: `Показано ${displayedCatalogIngredients.length} из ${catalogBaseCount}`,
+                      en: `Showing ${displayedCatalogIngredients.length} of ${catalogBaseCount}`,
+                      it: `Mostrati ${displayedCatalogIngredients.length} su ${catalogBaseCount}`,
+                      es: `Mostrando ${displayedCatalogIngredients.length} de ${catalogBaseCount}`,
+                      de: `${displayedCatalogIngredients.length} von ${catalogBaseCount}`,
                     })}
-                  </span>
-                  <div className="flex items-center gap-2 text-[11px]">
-                    <button
-                      type="button"
-                      onClick={showAllVisibleColumns}
-                      className="font-medium text-[var(--theme-accent)] hover:underline"
-                    >
-                      {tr(language, { ru: 'Все', en: 'All', it: 'Tutte', es: 'Todas', de: 'Alle' })}
-                    </button>
-                    <span className="text-[#C8C6C4]" aria-hidden="true">
-                      ·
-                    </span>
-                    <button
-                      type="button"
-                      onClick={resetVisibleColumns}
-                      className="font-medium text-[#605E5C] hover:text-[#181917] hover:underline"
-                    >
-                      {tr(language, {
-                        ru: 'Сброс',
-                        en: 'Reset',
-                        it: 'Reset',
-                        es: 'Reset',
-                        de: 'Reset',
-                      })}
-                    </button>
-                  </div>
-                </div>
-                <div className="max-h-72 overflow-y-auto p-1.5 space-y-0.5">
-                  {columnOptions.map((col) => {
-                    const checked = visibleColumns[col.key];
-                    return (
-                      <label
-                        key={col.key}
-                        className="flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-xs text-[#252423] hover:bg-[#F3F2F1] cursor-pointer select-none"
-                      >
-                        <span className="inline-flex items-center gap-2 min-w-0">
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() => toggleVisibleColumn(col.key)}
-                            className="rounded border-[#D2D0CE] accent-[var(--theme-accent)]"
-                          />
-                          <span className="truncate">{col.label}</span>
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
+            </span>
+            {wishlistTotalValue > 0 && (
+              <>
+                <span className="hidden xl:inline text-[#C8C6C4]" aria-hidden="true">
+                  ·
+                </span>
+                <span className="hidden xl:inline text-[11px] text-[#605E5C] tabular-nums whitespace-nowrap">
+                  {t.wishlistLabel}{' '}
+                  <strong className="font-semibold text-[#181917]">
+                    {formatCurrencyRub(wishlistTotalValue, language, currency)}
+                  </strong>
+                </span>
+              </>
             )}
           </div>
 
-          {(activeFiltersCount > 0 || filters.sortBy !== 'default') && (
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+            {enabledSupplierStores.length > 0 && ingredients.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setPriceRefreshOpen(true)}
+                className="inline-flex h-7 items-center justify-center gap-1.5 rounded border border-[#D2D0CE] bg-white px-2.5 text-xs font-medium text-[#252423] transition-colors hover:bg-[#F3F2F1] whitespace-nowrap"
+                title={tr(language, {
+                  ru: 'Проверить актуальные цены и наличие в магазинах базы',
+                  en: 'Check latest prices and stock across enabled supplier stores',
+                  it: 'Verifica prezzi e disponibilità nei negozi abilitati',
+                  es: 'Comprobar precios y stock actuales en tiendas activas',
+                  de: 'Aktuelle Preise und Verfügbarkeit in Shops prüfen',
+                })}
+                aria-label={tr(language, {
+                  ru: 'Обновить цены в магазинах',
+                  en: 'Refresh store prices',
+                  it: 'Aggiorna prezzi negozi',
+                  es: 'Actualizar precios',
+                  de: 'Preise aktualisieren',
+                })}
+              >
+                <RefreshCw className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
+                <span className="hidden @[760px]:inline">
+                  {tr(language, {
+                    ru: 'Обновить цены',
+                    en: 'Refresh Prices',
+                    it: 'Aggiorna prezzi',
+                    es: 'Actualizar precios',
+                    de: 'Preise prüfen',
+                  })}
+                </span>
+              </button>
+            )}
             <button
               type="button"
-              onClick={onResetFilters}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-1.5 text-xs font-medium text-[var(--theme-accent)] hover:bg-[#F3F2F1] whitespace-nowrap"
+              onClick={() => {
+                void import('../utils/excelExport').then(({ exportIngredientsToExcel }) => {
+                  exportIngredientsToExcel(displayedCatalogIngredients, language, currency);
+                });
+              }}
+              className="inline-flex h-7 items-center justify-center gap-1.5 rounded border border-[#D2D0CE] bg-white px-2.5 text-xs font-medium text-[#252423] transition-colors hover:bg-[#F3F2F1] whitespace-nowrap"
+              title={t.exportExcelTitle}
+              aria-label={t.exportExcelAria}
             >
-              <RotateCcw className="h-3 w-3" />
-              <span>{t.resetBtn}</span>
+              <FileSpreadsheet className="h-3.5 w-3.5 text-[#15803D] shrink-0" />
+              <span className="hidden @[760px]:inline">{t.exportExcelBtn}</span>
             </button>
-          )}
+            <button
+              type="button"
+              onClick={() => openCreateModal(contextualAddStatus)}
+              className="inline-flex h-7 items-center justify-center gap-1.5 rounded bg-[var(--theme-accent)] px-2.5 @[760px]:px-3 text-xs font-semibold text-white transition-colors hover:bg-[var(--theme-accent-hover)] whitespace-nowrap"
+              title={addIngredientLabel}
+              aria-label={addIngredientLabel}
+            >
+              <Plus className="h-3.5 w-3.5 shrink-0" />
+              <span className="hidden @[760px]:inline">{addIngredientLabel}</span>
+            </button>
+          </div>
         </div>
 
-        <div className="flex items-center gap-4">
-          {wishlistTotalValue > 0 && (
-            <span className="hidden xl:inline text-xs text-[#6B6D68] tabular-nums whitespace-nowrap">
-              {t.wishlistLabel}{' '}
-              <strong className="text-[#181917]">
-                {formatCurrencyRub(wishlistTotalValue, language, currency)}
-              </strong>
-            </span>
-          )}
-          <div className="relative w-full lg:w-64">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#787A74]" />
+        {/* Row 2: Excel Workspace Command Ribbon (Filters, View Modes, Columns, Find) */}
+        <div
+          className={`flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between bg-[#F3F2F1] px-2.5 py-1.5 ${
+            isCompactTableView && displayedCatalogIngredients.length > 0
+              ? 'border-b border-[#D2D0CE]'
+              : catalogSubTab === 'catalog' && topFilterSlot && filterPaneOpen
+                ? 'border-b border-[#D2D0CE]'
+                : 'rounded-b-lg'
+          }`}
+        >
+          <div className="flex flex-wrap items-center gap-1.5">
+            {catalogSubTab === 'catalog' && (
+              <>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onChangeFilters({
+                      lowStockOnly: !filters.lowStockOnly,
+                      outOfStockOnly: false,
+                      status: !filters.lowStockOnly ? 'in_stock' : filters.status,
+                    })
+                  }
+                  className={`inline-flex h-7 items-center gap-1.5 rounded border px-2.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                    filters.lowStockOnly
+                      ? 'border-[#B45309] bg-[#FFFBEB] text-[#B45309] font-semibold'
+                      : 'border-[#D2D0CE] bg-white text-[#252423] hover:bg-[#FAF9F8]'
+                  }`}
+                >
+                  <span className="tabular-nums">
+                    {tr(language, {
+                      ru: 'Заканчивается',
+                      en: 'Running low',
+                      it: 'In esaurimento',
+                      es: 'Agotándose',
+                      de: 'Wird knapp',
+                    })}{' '}
+                    ({runningLowCount})
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onToggleFilterPane}
+                  aria-expanded={filterPaneOpen}
+                  className={`inline-flex h-7 items-center gap-1.5 rounded border px-2.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                    filterPaneOpen || activeFiltersCount > 0
+                      ? 'border-[var(--theme-accent)]/50 bg-[var(--theme-accent-soft)] text-[var(--theme-accent)] font-semibold'
+                      : 'border-[#D2D0CE] bg-white text-[#252423] hover:bg-[#FAF9F8]'
+                  }`}
+                  title={tr(language, {
+                    ru: 'Показать или скрыть панель фильтров',
+                    en: 'Show or hide filters panel',
+                    it: 'Mostra o nascondi pannello filtri',
+                    es: 'Mostrar u ocultar el panel de filtros',
+                    de: 'Filterleiste ein- oder ausblenden',
+                  })}
+                >
+                  <Filter className="h-3.5 w-3.5 shrink-0" />
+                  <span className="tabular-nums">
+                    {t.filtersBtn}
+                    {activeFiltersCount > 0 ? ` (${activeFiltersCount})` : ''}
+                  </span>
+                  {filterPaneOpen ? (
+                    <ChevronUp className="h-3.5 w-3.5 opacity-75 shrink-0" />
+                  ) : (
+                    <ChevronDown className="h-3.5 w-3.5 opacity-75 shrink-0" />
+                  )}
+                </button>
+
+                {(activeFiltersCount > 0 || filters.sortBy !== 'default') && (
+                  <button
+                    type="button"
+                    onClick={onResetFilters}
+                    className="inline-flex h-7 items-center gap-1 rounded border border-[#D2D0CE] bg-white px-2 text-xs font-medium text-[var(--theme-accent)] hover:bg-[#FAF9F8] whitespace-nowrap"
+                  >
+                    <RotateCcw className="h-3 w-3 shrink-0" />
+                    <span>{t.resetBtn}</span>
+                  </button>
+                )}
+
+                <span aria-hidden="true" className="hidden sm:inline-block h-4 w-px bg-[#D2D0CE] mx-0.5 shrink-0" />
+              </>
+            )}
+
+            {onToggleCompactView && (
+              <button
+                type="button"
+                onClick={onToggleCompactView}
+                aria-pressed={isCompactTableView}
+                className={`inline-flex h-7 items-center gap-1.5 rounded border px-2.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                  isCompactTableView
+                    ? 'border-[var(--theme-accent)]/50 bg-[var(--theme-accent-soft)] text-[var(--theme-accent)] font-semibold'
+                    : 'border-[#D2D0CE] bg-white text-[#252423] hover:bg-[#FAF9F8]'
+                }`}
+                title={tr(language, {
+                  ru: 'Переключить компактный табличный вид Excel (независимо от рабочего листа)',
+                  en: 'Toggle compact Excel spreadsheet view',
+                  it: 'Attiva/disattiva vista foglio Excel compatta',
+                  es: 'Alternar vista compacta tipo Excel',
+                  de: 'Kompakte Excel-Tabellenansicht umschalten',
+                })}
+              >
+                <Table2 className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
+                <span>
+                  {tr(language, {
+                    ru: 'Компактный вид',
+                    en: 'Compact View',
+                    it: 'Vista compatta',
+                    es: 'Vista compacta',
+                    de: 'Kompaktansicht',
+                  })}
+                </span>
+              </button>
+            )}
+
+            {/* View ("Вид") Column Visibility Selector */}
+            <div ref={columnsMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setColumnsMenuOpen((v) => !v)}
+                aria-expanded={columnsMenuOpen}
+                className={`inline-flex h-7 items-center gap-1.5 rounded border px-2.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                  columnsMenuOpen
+                    ? 'border-[var(--theme-accent)]/50 bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                    : 'border-[#D2D0CE] bg-white text-[#252423] hover:bg-[#FAF9F8]'
+                }`}
+                title={tr(language, {
+                  ru: 'Настроить отображаемые колонки в списке',
+                  en: 'Customize visible columns in list',
+                  it: 'Personalizza colonne visibili',
+                  es: 'Personalizar columnas visibles',
+                  de: 'Sichtbare Spalten anpassen',
+                })}
+              >
+                <Columns3 className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
+                <span>
+                  {tr(language, {
+                    ru: 'Вид',
+                    en: 'View',
+                    it: 'Vista',
+                    es: 'Vista',
+                    de: 'Ansicht',
+                  })}
+                </span>
+                <span className="font-mono text-[11px] opacity-70 tabular-nums">
+                  {visibleColumnsCount}/{columnOptions.length}
+                </span>
+                <ChevronDown className="h-3 w-3 opacity-70 shrink-0" />
+              </button>
+
+              {columnsMenuOpen && (
+                <div className="absolute left-0 top-full mt-1 z-50 w-64 rounded-lg border border-[#D2D0CE] bg-white shadow-lg overflow-hidden">
+                  <div className="flex items-center justify-between gap-2 border-b border-[#EDEBE9] bg-[#FAF9F8] px-3 py-2">
+                    <span className="text-xs font-semibold text-[#181917]">
+                      {tr(language, {
+                        ru: 'Колонки в списке',
+                        en: 'List columns',
+                        it: 'Colonne elenco',
+                        es: 'Columnas de la lista',
+                        de: 'Spalten in der Liste',
+                      })}
+                    </span>
+                    <div className="flex items-center gap-2 text-[11px]">
+                      <button
+                        type="button"
+                        onClick={showAllVisibleColumns}
+                        className="font-medium text-[var(--theme-accent)] hover:underline"
+                      >
+                        {tr(language, { ru: 'Все', en: 'All', it: 'Tutte', es: 'Todas', de: 'Alle' })}
+                      </button>
+                      <span className="text-[#C8C6C4]" aria-hidden="true">
+                        ·
+                      </span>
+                      <button
+                        type="button"
+                        onClick={resetVisibleColumns}
+                        className="font-medium text-[#605E5C] hover:text-[#181917] hover:underline"
+                      >
+                        {tr(language, {
+                          ru: 'Сброс',
+                          en: 'Reset',
+                          it: 'Reset',
+                          es: 'Reset',
+                          de: 'Reset',
+                        })}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="max-h-72 overflow-y-auto p-1.5 space-y-0.5">
+                    {columnOptions.map((col) => {
+                      const checked = visibleColumns[col.key];
+                      return (
+                        <label
+                          key={col.key}
+                          className="flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-xs text-[#252423] hover:bg-[#F3F2F1] cursor-pointer select-none"
+                        >
+                          <span className="inline-flex items-center gap-2 min-w-0">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleVisibleColumn(col.key)}
+                              className="rounded border-[#D2D0CE] accent-[var(--theme-accent)]"
+                            />
+                            <span className="truncate">{col.label}</span>
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="relative w-full lg:w-64 shrink-0">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#787A74]" />
             <input
               type="text"
               value={filters.searchQuery}
               onChange={(e) => onChangeFilters({ searchQuery: e.target.value })}
               placeholder={t.searchPlaceholder}
-              className="w-full rounded-lg border border-[#E4E4E0] bg-white py-2 pl-9 pr-3 text-sm text-[#181917] placeholder:text-[#8B8D87] focus:border-[var(--theme-accent)] focus:outline-none"
+              className="h-7 w-full rounded border border-[#D2D0CE] bg-white pl-8 pr-7 text-xs text-[#181917] placeholder:text-[#8B8D87] focus:border-[var(--theme-accent)] focus:outline-none"
             />
+            {filters.searchQuery && (
+              <button
+                type="button"
+                onClick={() => onChangeFilters({ searchQuery: '' })}
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#787A74] hover:bg-[#F1F1EE] hover:text-[#181917] transition-colors"
+                aria-label={tr(language, {
+                  ru: 'Очистить поиск',
+                  en: 'Clear search',
+                  it: 'Cancella ricerca',
+                  es: 'Limpiar búsqueda',
+                  de: 'Suche leeren',
+                })}
+                title={tr(language, {
+                  ru: 'Очистить поиск',
+                  en: 'Clear search',
+                  it: 'Cancella ricerca',
+                  es: 'Limpiar búsqueda',
+                  de: 'Suche leeren',
+                })}
+              >
+                <X className="h-3 w-3" />
+              </button>
+            )}
           </div>
         </div>
+
+        {clipboardHint && (
+          <div className="border-b border-[#E1DFDD] bg-[#FFFBEB] px-3 py-1 text-xs text-[#B45309]">
+            {clipboardHint}
+          </div>
+        )}
+
+        {/* Attached Excel Filter Drawer (renders only when open on catalog tab) */}
+        {catalogSubTab === 'catalog' && topFilterSlot}
+
+        {/* Embedded Excel Spreadsheet (seamlessly joined under the Excel Ribbon & Filter Drawer) */}
+        {isCompactTableView && displayedCatalogIngredients.length > 0 && (
+          <IngredientsExcelSheet
+            embedded
+            ingredients={displayedCatalogIngredients}
+            library={library}
+            visibleColumns={visibleColumns}
+            projects={projects}
+            estimates={estimates}
+            showUsedProjectsColumn={catalogSubTab === 'out_of_stock'}
+            language={language}
+            currency={currency}
+            onUpdateIngredient={onUpdateIngredient}
+            onEditIngredientModal={openEditModal}
+            onDeleteIngredient={onDeleteIngredient}
+            onMarkOutOfStock={handleMarkOutOfStock}
+            onOpenReorder={(ing) =>
+              setReorderState({
+                ingredient: ing,
+                markedOutOfStock: false,
+              })
+            }
+            onToast={onToast}
+          />
+        )}
+          </>
+        )}
       </div>
 
-      {clipboardHint && <p className="text-xs text-[#B45309]">{clipboardHint}</p>}
-
-      {/* Top Filter Panel (replaces old Categories & Tags strip, opens downward) */}
-      {topFilterSlot}
-
-      {/* Ingredients List */}
-      {filteredIngredients.length === 0 ? (
-        <div className="rounded-xl border border-[#E4E4E0] bg-white p-12 text-center space-y-3">
-          <p className="text-base font-medium text-[#181917]">{t.emptyTitle}</p>
-          <p className="text-sm text-[#575955]">{t.emptySubtitle}</p>
-          {activeFiltersCount > 0 && (
+      {/* Empty State or Standard Card List */}
+      {(catalogSubTab === 'catalog' || catalogSubTab === 'out_of_stock') &&
+        (displayedCatalogIngredients.length === 0 ? (
+        <div className="rounded-lg border border-[#D2D0CE] bg-white p-12 text-center space-y-3">
+          <p className="text-base font-medium text-[#181917]">
+            {catalogSubTab === 'out_of_stock'
+              ? tr(language, {
+                  ru: 'Нет закончившихся ингредиентов',
+                  en: 'No out-of-stock ingredients',
+                  it: 'Nessun ingrediente esaurito',
+                  es: 'No hay ingredientes agotados',
+                  de: 'Keine aufgebrauchten Rohstoffe',
+                })
+              : t.emptyTitle}
+          </p>
+          <p className="text-sm text-[#575955]">
+            {catalogSubTab === 'out_of_stock'
+              ? tr(language, {
+                  ru: 'Все ингредиенты со склада имеют положительный остаток.',
+                  en: 'All stocked ingredients currently have positive remaining amounts.',
+                  it: 'Tutti gli ingredienti in magazzino hanno disponibilità positiva.',
+                  es: 'Todos los ingredientes en inventario tienen stock positivo.',
+                  de: 'Alle Rohstoffe im Lager haben noch Bestand.',
+                })
+              : t.emptySubtitle}
+          </p>
+          {catalogSubTab === 'catalog' && activeFiltersCount > 0 && (
             <button
               type="button"
               onClick={onResetFilters}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E0] bg-white px-3.5 py-1.5 text-xs font-medium text-[var(--theme-accent)] hover:bg-[#F3F2F1]"
+              className="inline-flex items-center gap-1.5 rounded border border-[#D2D0CE] bg-white px-3.5 py-1.5 text-xs font-medium text-[var(--theme-accent)] hover:bg-[#F3F2F1]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>{t.resetAllFiltersBtn}</span>
             </button>
           )}
         </div>
-      ) : (
+      ) : !isCompactTableView ? (
         <div className="space-y-2">
-          {/* List Header Bar with Count and Expand / Collapse All */}
-          <div className="flex items-center justify-between px-3 py-1.5 text-xs text-[#6B6D68]">
+          <div className="flex items-center justify-between px-2 py-1 text-xs text-[#6B6D68]">
             <div className="flex items-center gap-2">
               <span className="font-semibold text-[#181917]">
                 {tr(language, {
-                  ru: `Ингредиенты: ${filteredIngredients.length}`,
-                  en: `Ingredients: ${filteredIngredients.length}`,
-                  it: `Ingredienti: ${filteredIngredients.length}`,
-                  es: `Ingredientes: ${filteredIngredients.length}`,
-                  de: `Rohstoffe: ${filteredIngredients.length}`,
+                  ru: `Ингредиенты: ${displayedCatalogIngredients.length}`,
+                  en: `Ingredients: ${displayedCatalogIngredients.length}`,
+                  it: `Ingredienti: ${displayedCatalogIngredients.length}`,
+                  es: `Ingredientes: ${displayedCatalogIngredients.length}`,
+                  de: `Rohstoffe: ${displayedCatalogIngredients.length}`,
                 })}
               </span>
-              {filteredIngredients.length !== ingredients.length && (
+              {catalogSubTab === 'catalog' &&
+                displayedCatalogIngredients.length !== catalogBaseCount && (
                 <span className="text-[11px] text-[#8B8D87]">
                   {tr(language, {
-                    ru: `(из ${ingredients.length})`,
-                    en: `(of ${ingredients.length})`,
-                    it: `(su ${ingredients.length})`,
-                    es: `(de ${ingredients.length})`,
-                    de: `(von ${ingredients.length})`,
+                    ru: `(из ${catalogBaseCount})`,
+                    en: `(of ${catalogBaseCount})`,
+                    it: `(su ${catalogBaseCount})`,
+                    es: `(de ${catalogBaseCount})`,
+                    de: `(von ${catalogBaseCount})`,
                   })}
                 </span>
               )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {!isCompactTableView && (
-                expandedIngIds.size > 0 ? (
-                  <button
-                    type="button"
-                    onClick={handleCollapseAll}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-1 text-xs font-medium text-[#4B4D48] hover:bg-[#F3F2F1] transition-colors"
-                  >
-                    <ChevronUp className="h-3.5 w-3.5" />
-                    <span>{t.collapseAllBtn}</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleExpandAll}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-1 text-xs font-medium text-[#4B4D48] hover:bg-[#F3F2F1] transition-colors"
-                  >
-                    <ChevronsUpDown className="h-3.5 w-3.5" />
-                    <span>{t.expandAllBtn}</span>
-                  </button>
-                )
+              {expandedIngIds.size > 0 ? (
+                <button
+                  type="button"
+                  onClick={handleCollapseAll}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-1 text-xs font-medium text-[#4B4D48] hover:bg-[#F3F2F1] transition-colors"
+                >
+                  <ChevronUp className="h-3.5 w-3.5" />
+                  <span>{t.collapseAllBtn}</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleExpandAll}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-1 text-xs font-medium text-[#4B4D48] hover:bg-[#F3F2F1] transition-colors"
+                >
+                  <ChevronsUpDown className="h-3.5 w-3.5" />
+                  <span>{t.expandAllBtn}</span>
+                </button>
               )}
             </div>
           </div>
 
-          {isCompactTableView ? (
-            <IngredientsExcelSheet
-              ingredients={filteredIngredients}
-              library={library}
-              visibleColumns={visibleColumns}
-              language={language}
-              currency={currency}
-              onUpdateIngredient={onUpdateIngredient}
-              onEditIngredientModal={openEditModal}
-              onDeleteIngredient={onDeleteIngredient}
-              onToast={onToast}
-            />
-          ) : (
           <div className="overflow-x-auto pb-1">
-          <div className="space-y-2 min-w-0">
+          <div className="space-y-2 w-full min-w-fit">
           {/* Desktop Column Header */}
-          <div className="hidden @[760px]:flex items-center justify-between gap-3 px-4 py-2 rounded-lg bg-[#FAF9F8] border border-[#EAEAE6] text-[11px] font-semibold text-[#6B6D68]">
+          <div className="hidden @[760px]:flex items-center justify-between gap-2.5 px-4 py-2 rounded-lg bg-[#FAF9F8] border border-[#EAEAE6] text-[11px] font-semibold text-[#6B6D68]">
             <div className="flex-1 min-w-[200px]">{t.colIngredient}</div>
-            <div className="flex items-center justify-end gap-3 shrink-0">
+            <div className="flex items-center justify-end gap-2.5 shrink-0">
               {visibleColumns.ifra && (
-                <div className="w-[70px] text-right whitespace-nowrap">{t.colMaxPct}</div>
+                <div className="w-[64px] text-right whitespace-nowrap">{t.colMaxPct}</div>
               )}
               {visibleColumns.supplier && (
-                <div className="w-[116px] text-left whitespace-nowrap">
+                <div className="w-[108px] text-left whitespace-nowrap">
                   {tr(language, {
                     ru: 'Магазин',
                     en: 'Store',
@@ -2585,25 +2914,26 @@ export function IngredientsCatalog({
                 </div>
               )}
               {visibleColumns.storage && (
-                <div className="w-[112px] text-left whitespace-nowrap">{t.colStorage}</div>
+                <div className="w-[104px] text-left whitespace-nowrap">{t.colStorage}</div>
               )}
               {(visibleColumns.stock || visibleColumns.pack) && (
-                <div className="w-[130px] text-right whitespace-nowrap">{t.colStockVolume}</div>
+                <div className="w-[122px] text-right whitespace-nowrap">{t.colStockVolume}</div>
               )}
               {visibleColumns.price && (
-                <div className="w-[112px] text-right whitespace-nowrap">{t.colUnitPrice}</div>
+                <div className="w-[104px] text-right whitespace-nowrap">{t.colUnitPrice}</div>
               )}
               {visibleColumns.status && (
-                <div className="w-[112px] text-left pl-1 whitespace-nowrap">{t.colStatus}</div>
+                <div className="w-[128px] text-left pl-1 whitespace-nowrap">{t.colStatus}</div>
               )}
-              <div className="w-[152px] text-right pr-1 whitespace-nowrap">{t.colActions}</div>
+              <div className="w-[164px] text-right pr-1 whitespace-nowrap">{t.colActions}</div>
             </div>
           </div>
 
-          {filteredIngredients.map((ing) => {
+          {displayedCatalogIngredients.map((ing) => {
             const unitPrice = ing.quantityGrams > 0 ? ing.priceTotal / ing.quantityGrams : 0;
             const unitLabel = formatUnit(ing.unit, language);
             const isExpanded = expandedIngIds.has(ing.id);
+            const outOfStock = isIngredientOutOfStock(ing);
             const runningLow = isIngredientRunningLow(ing);
             const matchedLib = findMatchingLibraryIngredient(ing, library);
             const displayFamily = matchedLib ? matchedLib.family : ing.family;
@@ -2705,10 +3035,10 @@ export function IngredientsCatalog({
                   </div>
 
                   {/* Right side optional columns + Actions */}
-                  <div className="flex flex-wrap items-center justify-between @[760px]:justify-end gap-3 shrink-0 border-t @[760px]:border-t-0 pt-2 @[760px]:pt-0 border-[#F3F2F1]">
+                  <div className="flex flex-wrap items-center justify-between @[760px]:justify-end gap-2.5 shrink-0 border-t @[760px]:border-t-0 pt-2 @[760px]:pt-0 border-[#F3F2F1]">
                     {/* Optional: IFRA */}
                     {visibleColumns.ifra && (
-                      <div className="w-[70px] text-left @[760px]:text-right font-mono text-xs tabular-nums whitespace-nowrap">
+                      <div className="w-[64px] shrink-0 text-left @[760px]:text-right font-mono text-xs tabular-nums whitespace-nowrap">
                         {ifraStd?.status === 'prohibited' ||
                         ifraStd?.status === 'eu_banned' ||
                         ifraDisplayLimit === 0 ? (
@@ -2736,7 +3066,7 @@ export function IngredientsCatalog({
                     {/* Optional: Supplier */}
                     {visibleColumns.supplier && (
                       <div
-                        className="w-[116px] text-left text-xs text-[#575955] truncate"
+                        className="w-[108px] shrink-0 text-left text-xs text-[#575955] truncate"
                         title={ing.supplier || t.storeNotSet}
                       >
                         {ing.supplier || <span className="text-[#8B8D87]">—</span>}
@@ -2746,7 +3076,7 @@ export function IngredientsCatalog({
                     {/* Optional: Storage */}
                     {visibleColumns.storage && (
                       <div
-                        className="w-[112px] text-left text-xs text-[#575955] truncate"
+                        className="w-[104px] shrink-0 text-left text-xs text-[#575955] truncate"
                         title={ing.storageLocation || '—'}
                       >
                         {ing.storageLocation || <span className="text-[#8B8D87]">—</span>}
@@ -2755,7 +3085,7 @@ export function IngredientsCatalog({
 
                     {/* Optional: Stock & Volume */}
                     {(visibleColumns.stock || visibleColumns.pack) && (
-                      <div className="text-left @[760px]:text-right w-[130px]">
+                      <div className="text-left @[760px]:text-right w-[122px] shrink-0">
                         <div className="text-xs font-mono font-semibold tabular-nums text-[#181917] whitespace-nowrap">
                           {visibleColumns.pack && (
                             <span>
@@ -2783,12 +3113,22 @@ export function IngredientsCatalog({
                               </span>
                             )}
                         </div>
-                        {visibleColumns.stock && runningLow ? (
+                        {visibleColumns.stock && outOfStock ? (
+                          <div className="text-[10px] font-semibold text-[#B91C1C] whitespace-nowrap">
+                            {tr(language, {
+                              ru: 'Закончилось (0)',
+                              en: 'Out of stock (0)',
+                              it: 'Esaurito (0)',
+                              es: 'Agotado (0)',
+                              de: 'Leer (0)',
+                            })}
+                          </div>
+                        ) : visibleColumns.stock && runningLow ? (
                           <div className="text-[10px] font-semibold text-[#B45309] whitespace-nowrap">
                             {t.runningLowBadge}
                           </div>
                         ) : !visibleColumns.storage && ing.storageLocation ? (
-                          <div className="text-[10px] text-[#787A74] truncate max-w-[130px]">
+                          <div className="text-[10px] text-[#787A74] truncate max-w-[122px]">
                             {ing.storageLocation}
                           </div>
                         ) : null}
@@ -2797,7 +3137,7 @@ export function IngredientsCatalog({
 
                     {/* Optional: Price */}
                     {visibleColumns.price && (
-                      <div className="text-left @[760px]:text-right w-[112px]">
+                      <div className="text-left @[760px]:text-right w-[104px] shrink-0">
                         <div className="text-xs font-mono font-semibold tabular-nums text-[#181917] whitespace-nowrap">
                           {formatCurrencyDecimal(unitPrice, language, currency)}/{unitLabel}
                         </div>
@@ -2807,9 +3147,9 @@ export function IngredientsCatalog({
                       </div>
                     )}
 
-                    {/* Optional: Status Quick Selector */}
+                    {/* Optional: Status Quick Selector + Direct Transition Action */}
                     {visibleColumns.status && (
-                      <div className="relative w-[112px]">
+                      <div className="flex flex-col gap-1 w-[128px] shrink-0">
                         <UnifiedSelect
                           value={ing.status}
                           onChange={(e) =>
@@ -2834,19 +3174,96 @@ export function IngredientsCatalog({
                             {getIngredientStatusLabel('wishlist', language)}
                           </option>
                         </UnifiedSelect>
+
+                        {ing.status === 'ordered' && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setStockLocationTarget(ing);
+                              setStockLocationDraft(ing.storageLocation || '');
+                            }}
+                            className="inline-flex w-full items-center justify-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[10.5px] font-medium text-emerald-700 hover:bg-emerald-100 transition-colors whitespace-nowrap"
+                            title={tr(language, {
+                              ru: 'Добавить на склад и указать место хранения',
+                              en: 'Add to stock and set storage location',
+                              it: 'Aggiungi a magazzino e indica posizione',
+                              es: 'Añadir a stock e indicar ubicación',
+                              de: 'Ins Lager aufnehmen und Lagerort angeben',
+                            })}
+                          >
+                            <MapPin className="h-3 w-3 shrink-0" />
+                            <span className="truncate">
+                              {tr(language, {
+                                ru: 'На склад',
+                                en: 'To stock',
+                                it: 'In magazzino',
+                                es: 'Al stock',
+                                de: 'Ins Lager',
+                              })}
+                            </span>
+                          </button>
+                        )}
+                        {ing.status === 'wishlist' && (
+                          <button
+                            type="button"
+                            onClick={() => handleMarkAsPurchased(ing)}
+                            className="inline-flex w-full items-center justify-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[10.5px] font-medium text-emerald-700 hover:bg-emerald-100 transition-colors whitespace-nowrap"
+                            title={t.boughtTitle}
+                          >
+                            <Check className="h-3 w-3 shrink-0" />
+                            <span className="truncate">{t.boughtBtn}</span>
+                          </button>
+                        )}
                       </div>
                     )}
 
                     {/* 5. Actions & Details Toggle Button */}
-                    <div className="flex items-center justify-end gap-1 w-[152px]">
-                      {ing.status === 'ordered' && (
+                    <div className="flex items-center justify-end gap-1 w-[164px] shrink-0">
+                      {ing.status === 'in_stock' && !outOfStock ? (
+                        <button
+                          type="button"
+                          onClick={() => handleMarkOutOfStock(ing)}
+                          className="rounded-md border border-[#FECACA] bg-[#FEF2F2] p-1.5 text-[#B91C1C] hover:bg-[#FEE2E2] transition-colors"
+                          title={tr(language, {
+                            ru: 'Закончился — обнулить остаток и перезаказать',
+                            en: 'Out of stock — set remaining to 0 & reorder',
+                            it: 'Esaurito — azzera e riordina',
+                            es: 'Agotado — poner a 0 y reordenar',
+                            de: 'Aufgebraucht — auf 0 setzen & nachbestellen',
+                          })}
+                        >
+                          <PackageX className="h-3.5 w-3.5" />
+                        </button>
+                      ) : (outOfStock || ing.status === 'wishlist' || ing.status === 'ordered') ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setReorderState({
+                              ingredient: ing,
+                              markedOutOfStock: false,
+                            })
+                          }
+                          className="rounded-md border border-[var(--theme-accent)]/40 bg-[var(--theme-accent-soft)] p-1.5 text-[var(--theme-accent)] hover:opacity-90 transition-colors"
+                          title={tr(language, {
+                            ru: 'Перезаказать или перенести в вишлист',
+                            en: 'Reorder or move to wishlist',
+                            it: 'Riordina o sposta in wishlist',
+                            es: 'Reordenar o mover a deseos',
+                            de: 'Nachbestellen oder zur Wunschliste',
+                          })}
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                        </button>
+                      ) : null}
+
+                      {!visibleColumns.status && ing.status === 'ordered' && (
                         <button
                           type="button"
                           onClick={() => {
                             setStockLocationTarget(ing);
                             setStockLocationDraft(ing.storageLocation || '');
                           }}
-                          className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2 py-1 text-[11px] font-medium text-emerald-700 hover:bg-emerald-100 transition-colors whitespace-nowrap"
+                          className="rounded-md border border-emerald-300 bg-emerald-50 p-1.5 text-emerald-700 hover:bg-emerald-100 transition-colors"
                           title={tr(language, {
                             ru: 'Добавить на склад и указать место хранения',
                             en: 'Add to stock and set storage location',
@@ -2855,27 +3272,7 @@ export function IngredientsCatalog({
                             de: 'Ins Lager aufnehmen und Lagerort angeben',
                           })}
                         >
-                          <MapPin className="h-3 w-3 shrink-0" />
-                          <span>
-                            {tr(language, {
-                              ru: 'Добавить на склад',
-                              en: 'Add to stock',
-                              it: 'In magazzino',
-                              es: 'Al stock',
-                              de: 'Ins Lager',
-                            })}
-                          </span>
-                        </button>
-                      )}
-                      {ing.status === 'wishlist' && (
-                        <button
-                          type="button"
-                          onClick={() => handleMarkAsPurchased(ing)}
-                          className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2 py-1 text-[11px] font-medium text-emerald-700 hover:bg-emerald-100 transition-colors whitespace-nowrap"
-                          title={t.boughtTitle}
-                        >
-                          <Check className="h-3 w-3" />
-                          <span className="hidden sm:inline">{t.boughtBtn}</span>
+                          <MapPin className="h-3.5 w-3.5" />
                         </button>
                       )}
 
@@ -2884,7 +3281,11 @@ export function IngredientsCatalog({
                           type="button"
                           onClick={() => {
                             setEstimateTargetIng(ing);
-                            setEstimateProjectId(projects[0].id);
+                            setEstimateProjectId(
+                              ing.plannedProjectIds?.[0] ||
+                                ing.usedInProjectIds?.[0] ||
+                                projects[0].id
+                            );
                             setEstimateQty(String(ing.quantityGrams || 10));
                           }}
                           className="rounded-md p-1.5 text-[#575955] hover:bg-[#F1F1EE] hover:text-[#181917] transition-colors"
@@ -2936,6 +3337,40 @@ export function IngredientsCatalog({
                     </div>
                   </div>
                 </div>
+
+                {/* Project usage bar directly visible on «Закончилось» cards */}
+                {catalogSubTab === 'out_of_stock' && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#F0EFEA] bg-[#FAF9F8]/70 px-4 py-1.5 text-xs">
+                    <div className="flex flex-wrap items-center gap-2 min-w-0">
+                      <span className="text-[11px] font-medium text-[#605E5C] whitespace-nowrap">
+                        {tr(language, {
+                          ru: 'Использовался в проекте:',
+                          en: 'Used in project:',
+                          it: 'Usato nel progetto:',
+                          es: 'Usado en proyecto:',
+                          de: 'Verwendet in Projekt:',
+                        })}
+                      </span>
+                      <ProjectUsagePicker
+                        mode="used"
+                        variant="inline"
+                        language={language}
+                        projects={projects}
+                        estimates={estimates}
+                        ingredient={ing}
+                        selectedProjectIds={ing.usedInProjectIds || []}
+                        note={ing.usedInProjectNote || ''}
+                        onChange={({ projectIds, note }) =>
+                          onUpdateIngredient({
+                            ...ing,
+                            usedInProjectIds: projectIds,
+                            usedInProjectNote: note,
+                          })
+                        }
+                      />
+                    </div>
+                  </div>
+                )}
 
                 {/* Expanded Accordion: «Дополнительно» */}
                 {isExpanded && (
@@ -3085,9 +3520,13 @@ export function IngredientsCatalog({
                           );
                           return (
                             <UnifiedSelect
-                              value={matchedStore ? matchedStore.name : ''}
+                              value={matchedStore ? matchedStore.name : '__none__'}
                               onChange={(e) => {
                                 const val = e.target.value;
+                                if (val === '__none__') {
+                                  onUpdateIngredient({ ...ing, supplier: '' });
+                                  return;
+                                }
                                 if (val === '__custom__') {
                                   setCustomRowSupplierIds((prev) => ({ ...prev, [ing.id]: true }));
                                   return;
@@ -3112,15 +3551,15 @@ export function IngredientsCatalog({
                                 });
                               }}
                               aria-label={t.storeForAria(ing.name)}
-                              className="w-36 @[760px]:w-44 rounded border border-[#E4E4E0] bg-white px-2 py-1 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
+                              className="w-40 @[760px]:w-48 rounded border border-[#E4E4E0] bg-white px-2 py-1 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
                             >
-                              <option value="">
+                              <option value="__none__">
                                 {tr(language, {
-                                  ru: '— Магазин —',
-                                  en: '— Store —',
-                                  it: '— Negozio —',
-                                  es: '— Tienda —',
-                                  de: '— Shop —',
+                                  ru: 'Не указывать магазин',
+                                  en: 'Do not specify store',
+                                  it: 'Non specificare negozio',
+                                  es: 'No especificar tienda',
+                                  de: 'Keinen Shop angeben',
                                 })}
                               </option>
                               {enabledSupplierStores.map((st) => (
@@ -3218,6 +3657,66 @@ export function IngredientsCatalog({
                       </div>
                     </div>
 
+                    {/* Row 3B: Project usage (planned or used) */}
+                    {catalogSubTab !== 'out_of_stock' && (
+                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#EAEAE6]">
+                        <span className="text-[11px] font-medium text-[#605E5C] whitespace-nowrap">
+                          {ing.status === 'wishlist' || ing.status === 'ordered'
+                            ? tr(language, {
+                                ru: 'Хочу использовать в проекте:',
+                                en: 'Planned for project:',
+                                it: 'Previsto per progetto:',
+                                es: 'Para proyecto:',
+                                de: 'Geplant für Projekt:',
+                              })
+                            : tr(language, {
+                                ru: 'Использовался в проекте:',
+                                en: 'Used in project:',
+                                it: 'Usato nel progetto:',
+                                es: 'Usado en proyecto:',
+                                de: 'Verwendet in Projekt:',
+                              })}
+                        </span>
+                        <ProjectUsagePicker
+                          mode={
+                            ing.status === 'wishlist' || ing.status === 'ordered'
+                              ? 'planned'
+                              : 'used'
+                          }
+                          variant="inline"
+                          language={language}
+                          projects={projects}
+                          estimates={estimates}
+                          ingredient={ing}
+                          selectedProjectIds={
+                            ing.status === 'wishlist' || ing.status === 'ordered'
+                              ? ing.plannedProjectIds || []
+                              : ing.usedInProjectIds || []
+                          }
+                          note={
+                            ing.status === 'wishlist' || ing.status === 'ordered'
+                              ? ing.plannedProjectNote || ''
+                              : ing.usedInProjectNote || ''
+                          }
+                          onChange={({ projectIds, note }) =>
+                            onUpdateIngredient(
+                              ing.status === 'wishlist' || ing.status === 'ordered'
+                                ? {
+                                    ...ing,
+                                    plannedProjectIds: projectIds,
+                                    plannedProjectNote: note,
+                                  }
+                                : {
+                                    ...ing,
+                                    usedInProjectIds: projectIds,
+                                    usedInProjectNote: note,
+                                  }
+                            )
+                          }
+                        />
+                      </div>
+                    )}
+
                     {/* Row 4: Tags bar */}
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#EAEAE6]">
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -3300,9 +3799,8 @@ export function IngredientsCatalog({
           })}
           </div>
           </div>
-          )}
         </div>
-      )}
+      ) : null)}
 
       {/* Quick Add-to-Project-Estimate Modal */}
       {estimateTargetIng && (
@@ -3462,106 +3960,97 @@ export function IngredientsCatalog({
         </div>
       )}
 
-      {/* Create / Edit Ingredient Modal */}
+      {/* Create / Edit Ingredient Full-Screen Studio View */}
       {modalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#181917]/40 p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 flex flex-col bg-[#FAF9F8]"
           role="dialog"
           aria-modal="true"
-          onClick={() => setModalOpen(false)}
         >
           <form
             onSubmit={handleSaveModal}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-4xl lg:max-w-5xl max-h-[92vh] overflow-y-auto rounded-xl border border-[#E4E4E0] bg-white p-6 shadow-xl space-y-5 my-4"
+            className="flex h-full w-full flex-col overflow-hidden"
           >
-            <div className="flex items-center justify-between border-b border-[#EAEAE6] pb-3">
-              <h2 className="text-2xl font-bold text-[#181917]">
-                {editingId ? t.editIngTitle : t.newIngTitle}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="rounded-lg p-1.5 text-[#575955] hover:bg-[#F1F1EE]"
-                aria-label={t.closeFormAria}
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+            {/* Sticky Top Bar: Title + Floating Quick Search + Close */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E4E0] bg-white px-5 py-3 shrink-0">
+              <div className="flex items-center gap-3 min-w-0">
+                <h2 className="text-lg font-bold text-[#181917] whitespace-nowrap">
+                  {editingId ? t.editIngTitle : t.newIngTitle}
+                </h2>
+                {form.quantityGrams > 0 && form.priceTotal > 0 && (
+                  <span className="hidden sm:inline-flex items-center rounded-md border border-[#E4E4E0] bg-[#FAF9F8] px-2 py-0.5 font-mono text-xs text-[#575955] tabular-nums">
+                    {formatCurrencyDecimal(form.priceTotal / form.quantityGrams, language, currency)}/
+                    {formatUnit(form.unit, language)}
+                  </span>
+                )}
+              </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <div className="sm:col-span-2 lg:col-span-3 rounded-lg border border-[#E4E4E0] bg-[#FAF9F8] p-3 space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="block text-xs font-semibold text-[#181917]">
-                    {tr(language, {
-                      ru: 'Поиск в библиотеке и магазинах базы (автозаполнение и фасовка)',
-                      en: 'Search Library & Database Stores (auto-fill & pack sizes)',
-                      it: 'Cerca nella libreria e nei negozi del database',
-                      es: 'Buscar en biblioteca y tiendas registradas',
-                      de: 'In Bibliothek & hinterlegten Shops suchen',
-                    })}
-                  </label>
+              {/* Compact Quick Search with Floating Dropdown */}
+              <div className="relative flex-1 min-w-[260px] max-w-xl">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#787A74]" />
+                <input
+                  type="text"
+                  value={modalLibrarySearch}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setModalLibrarySearch(val);
+                    if (autoFillRfShopUrl && !manualUrlEdited && !noSupplierSelected) {
+                      const q = val.trim() || form.name.trim();
+                      setForm((prev) => {
+                        const targetStore =
+                          enabledSupplierStores.find(
+                            (s) => s.name.toLowerCase() === (prev.supplier || '').trim().toLowerCase()
+                          ) || defaultSupplierStore;
+                        return {
+                          ...prev,
+                          purchaseUrl:
+                            q || prev.inciOrCas?.trim()
+                              ? buildSupplierSearchUrl(targetStore, q, prev.inciOrCas)
+                              : '',
+                          supplier:
+                            (q || prev.inciOrCas?.trim()) && !prev.supplier?.trim()
+                              ? targetStore.name
+                              : prev.supplier,
+                        };
+                      });
+                    }
+                  }}
+                  placeholder={tr(language, {
+                    ru: 'Быстрый поиск в библиотеке и магазинах (название или CAS)...',
+                    en: 'Quick search library & stores (name or CAS)...',
+                    it: 'Ricerca rapida in libreria e negozi (nome o CAS)...',
+                    es: 'Búsqueda rápida en biblioteca y tiendas (nombre o CAS)...',
+                    de: 'Schnellsuche in Bibliothek & Shops (Name oder CAS)...',
+                  })}
+                  className="w-full rounded-lg border border-[#E4E4E0] bg-[#FAF9F8] py-1.5 pl-8 pr-14 text-xs text-[#181917] placeholder:text-[#8B8D87] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
+                />
+                <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
                   {(storeSearchLoading || loadingProductUrl) && (
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--theme-accent)]">
-                      <Loader2 className="h-3 w-3 animate-spin" />
-                      <span>
-                        {loadingProductUrl
-                          ? tr(language, {
-                              ru: 'Загрузка данных из магазина...',
-                              en: 'Loading store details...',
-                              it: 'Caricamento dal negozio...',
-                              es: 'Cargando datos de la tienda...',
-                              de: 'Shop-Daten werden geladen...',
-                            })
-                          : tr(language, {
-                              ru: 'Поиск по магазинам...',
-                              en: 'Searching stores...',
-                              it: 'Ricerca nei negozi...',
-                              es: 'Buscando en tiendas...',
-                              de: 'Suche in Shops...',
-                            })}
-                      </span>
-                    </span>
+                    <Loader2 className="pointer-events-none h-3.5 w-3.5 animate-spin text-[var(--theme-accent)]" />
                   )}
-                </div>
-                <div className="relative">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#787A74]" />
-                  <input
-                    type="text"
-                    value={modalLibrarySearch}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setModalLibrarySearch(val);
-                      if (autoFillRfShopUrl && !manualUrlEdited) {
-                        const q = val.trim() || form.name.trim();
-                        setForm((prev) => {
-                          const targetStore =
-                            enabledSupplierStores.find(
-                              (s) => s.name.toLowerCase() === (prev.supplier || '').trim().toLowerCase()
-                            ) || defaultSupplierStore;
-                          return {
-                            ...prev,
-                            purchaseUrl:
-                              q || prev.inciOrCas?.trim()
-                                ? buildSupplierSearchUrl(targetStore, q, prev.inciOrCas)
-                                : '',
-                            supplier:
-                              (q || prev.inciOrCas?.trim()) && !prev.supplier?.trim()
-                                ? targetStore.name
-                                : prev.supplier,
-                          };
-                        });
-                      }
-                    }}
-                    placeholder={tr(language, {
-                      ru: 'Введите название или CAS (например Iso E Super, Бергамот, 6790-58-5)...',
-                      en: 'Type name or CAS to auto-fill link & pack sizes...',
-                      it: 'Digita nome o CAS dalla libreria...',
-                      es: 'Escribe nombre o CAS de la biblioteca...',
-                      de: 'Name oder CAS eingeben...',
-                    })}
-                    className="w-full rounded-lg border border-[#E4E4E0] bg-white py-1.5 pl-8 pr-3 text-xs text-[#181917] placeholder:text-[#8B8D87] focus:border-[var(--theme-accent)] focus:outline-none"
-                  />
+                  {modalLibrarySearch && (
+                    <button
+                      type="button"
+                      onClick={() => setModalLibrarySearch('')}
+                      className="rounded p-0.5 text-[#787A74] hover:bg-[#EAEAE6] hover:text-[#181917] transition-colors"
+                      aria-label={tr(language, {
+                        ru: 'Очистить поиск',
+                        en: 'Clear search',
+                        it: 'Cancella ricerca',
+                        es: 'Limpiar búsqueda',
+                        de: 'Suche leeren',
+                      })}
+                      title={tr(language, {
+                        ru: 'Очистить поиск',
+                        en: 'Clear search',
+                        it: 'Cancella ricerca',
+                        es: 'Limpiar búsqueda',
+                        de: 'Suche leeren',
+                      })}
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                 </div>
                 {modalLibrarySearch.trim().length > 0 && (() => {
                   const qLib = modalLibrarySearch.trim().toLowerCase();
@@ -3579,7 +4068,7 @@ export function IngredientsCatalog({
                   );
 
                   return (
-                    <div className="max-h-64 overflow-y-auto divide-y divide-[#EAEAE6] rounded-lg border border-[#E4E4E0] bg-white">
+                    <div className="absolute left-0 right-0 top-full z-30 mt-1.5 max-h-80 overflow-y-auto divide-y divide-[#EAEAE6] rounded-lg border border-[#E4E4E0] bg-white shadow-xl">
                       {matchedLibraryItems.map((item) => (
                         <button
                           key={item.id}
@@ -3616,11 +4105,11 @@ export function IngredientsCatalog({
                                 olfactoryNotes:
                                   item.scentDescription || item.properties || prev.olfactoryNotes,
                                 purchaseUrl:
-                                  autoFillRfShopUrl && !manualUrlEdited
+                                  autoFillRfShopUrl && !manualUrlEdited && !noSupplierSelected
                                     ? buildSupplierSearchUrl(targetStore, item.name, item.inciOrCas)
                                     : prev.purchaseUrl,
                                 supplier:
-                                  autoFillRfShopUrl && !prev.supplier?.trim()
+                                  autoFillRfShopUrl && !noSupplierSelected && !prev.supplier?.trim()
                                     ? targetStore.name
                                     : prev.supplier,
                               };
@@ -3766,585 +4255,900 @@ export function IngredientsCatalog({
                 })()}
               </div>
 
-              <div className="sm:col-span-2 lg:col-span-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-[#575955] mb-1">
-                    {t.ingNameLabel}
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={form.name}
-                    onChange={(e) => {
-                      const nextName = e.target.value;
-                      const parsedDil = !manualDilutionEditedRef.current
-                        ? parseDilutionFromName(nextName)
-                        : null;
-                      setForm((prev) => {
-                        const targetStore =
-                          enabledSupplierStores.find(
-                            (s) => s.name.toLowerCase() === (prev.supplier || '').trim().toLowerCase()
-                          ) || defaultSupplierStore;
-                        return {
-                          ...prev,
-                          name: nextName,
-                          ...(!manualDilutionEditedRef.current
-                            ? {
-                                dilutionPercent: parsedDil ? parsedDil.dilutionPercent : 100,
-                                ...(parsedDil?.solventNote
-                                  ? { solventNote: parsedDil.solventNote }
-                                  : {}),
-                              }
-                            : {}),
-                          purchaseUrl:
-                            autoFillRfShopUrl && !manualUrlEdited
-                              ? nextName.trim() || prev.inciOrCas?.trim()
-                                ? buildSupplierSearchUrl(targetStore, nextName, prev.inciOrCas)
-                                : ''
-                              : prev.purchaseUrl,
-                          supplier:
-                            autoFillRfShopUrl &&
-                            !manualUrlEdited &&
-                            (nextName.trim() || prev.inciOrCas?.trim()) &&
-                            !prev.supplier?.trim()
-                              ? targetStore.name
-                              : prev.supplier,
-                        };
-                      });
-                    }}
-                    placeholder={t.ingNamePlaceholder}
-                    className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 text-sm text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-[#575955] mb-1">
-                    CAS / INCI
-                  </label>
-                  <input
-                    type="text"
-                    value={form.inciOrCas || ''}
-                    onChange={(e) => {
-                      const nextCas = e.target.value;
-                      setForm((prev) => {
-                        const targetStore =
-                          enabledSupplierStores.find(
-                            (s) => s.name.toLowerCase() === (prev.supplier || '').trim().toLowerCase()
-                          ) || defaultSupplierStore;
-                        return {
-                          ...prev,
-                          inciOrCas: nextCas,
-                          purchaseUrl:
-                            autoFillRfShopUrl && !manualUrlEdited
-                              ? prev.name.trim() || nextCas.trim()
-                                ? buildSupplierSearchUrl(targetStore, prev.name, nextCas)
-                                : ''
-                              : prev.purchaseUrl,
-                        };
-                      });
-                    }}
-                    placeholder="CAS 8016-96-4"
-                    className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 font-mono text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
-                  />
-                </div>
-              </div>
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#575955] hover:bg-[#F1F1EE] hover:text-[#181917]"
+                aria-label={t.closeFormAria}
+              >
+                <X className="h-4 w-4" />
+                <span className="hidden sm:inline">{t.cancelBtn}</span>
+              </button>
+            </div>
 
-              <div>
-                <label className="block text-xs font-medium text-[#575955] mb-1">
-                  {t.statusLabel}
-                </label>
-                <UnifiedSelect
-                  value={form.status}
-                  onChange={(e) => setForm({ ...form, status: e.target.value as IngredientStatus })}
-                  className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 text-sm"
-                >
-                  {(['in_stock', 'wishlist', 'ordered'] as IngredientStatus[]).map((s) => (
-                    <option key={s} value={s}>
-                      {getIngredientStatusLabel(s, language)}
-                    </option>
-                  ))}
-                </UnifiedSelect>
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-1">
-                  <label className="block text-xs font-medium text-[#575955]">
-                    {t.familyLabel}
-                  </label>
-                  {matchedLibraryForForm && (
-                    <span className="inline-flex items-center gap-1 text-[10.5px] text-[#787A74]">
-                      <Lock className="h-3 w-3 shrink-0" />
-                      <span>
-                        {tr(language, {
-                          ru: 'Из библиотеки',
-                          en: 'From library',
-                          it: 'Dalla libreria',
-                          es: 'De la biblioteca',
-                          de: 'Aus Bibliothek',
-                        })}
-                      </span>
-                    </span>
-                  )}
-                </div>
-                {matchedLibraryForForm ? (
-                  <div
-                    className="flex items-center justify-between gap-2 w-full rounded-lg border border-[#E4E4E0] bg-[#F3F2F1] px-3 py-2 text-sm text-[#575955] cursor-not-allowed select-none"
-                    title={tr(language, {
-                      ru: 'Семейство задано в библиотеке ингредиентов и недоступно для изменения',
-                      en: 'Olfactory family is locked to the Library entry',
-                      it: 'La famiglia olfattiva è bloccata dalla libreria',
-                      es: 'La familia olfativa está bloqueada por la biblioteca',
-                      de: 'Duftfamilie ist durch die Bibliothek gesperrt',
+            {/* Full-Screen 3-Column Studio Body (Zero Vertical Scroll on Desktop) */}
+            <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4">
+              <div className="mx-auto grid max-w-[1680px] grid-cols-1 gap-4 lg:grid-cols-12 items-start">
+                {/* COLUMN 1: Identity, Classification & Scent Profile */}
+                <section className="lg:col-span-4 rounded-xl border border-[#E4E4E0] bg-white p-4 space-y-3">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6D68]">
+                    {tr(language, {
+                      ru: 'Основное и классификация',
+                      en: 'Identity & Classification',
+                      it: 'Identità e Classificazione',
+                      es: 'Identidad y Clasificación',
+                      de: 'Basisdaten & Klassifizierung',
                     })}
-                  >
-                    <span className="truncate">
-                      {getOlfactoryFamilyLabel(matchedLibraryForForm.family, language)}
-                    </span>
-                    <Lock className="h-3.5 w-3.5 shrink-0 text-[#8A8886]" />
                   </div>
-                ) : (
-                  <UnifiedSelect
-                    value={form.family}
-                    onChange={(e) => setForm({ ...form, family: e.target.value as OlfactoryFamilyKey })}
-                    className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 text-sm"
-                  >
-                    {OLFACTORY_FAMILIES.map((f) => (
-                      <option key={f.key} value={f.key}>
-                        {getOlfactoryFamilyLabel(f.key, language)}
-                      </option>
-                    ))}
-                  </UnifiedSelect>
-                )}
-              </div>
 
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-1">
-                  <label className="block text-xs font-medium text-[#575955]">
-                    {t.tierLabel}
-                  </label>
-                  {matchedLibraryForForm && (
-                    <span className="inline-flex items-center gap-1 text-[10.5px] text-[#787A74]">
-                      <Lock className="h-3 w-3 shrink-0" />
-                      <span>
-                        {tr(language, {
-                          ru: 'Из библиотеки',
-                          en: 'From library',
-                          it: 'Dalla libreria',
-                          es: 'De la biblioteca',
-                          de: 'Aus Bibliothek',
-                        })}
-                      </span>
-                    </span>
-                  )}
-                </div>
-                {matchedLibraryForForm ? (
-                  <div
-                    className="flex items-center justify-between gap-2 w-full rounded-lg border border-[#E4E4E0] bg-[#F3F2F1] px-3 py-2 text-sm text-[#575955] cursor-not-allowed select-none"
-                    title={tr(language, {
-                      ru: 'Нота задана в библиотеке ингредиентов и недоступна для изменения',
-                      en: 'Pyramid tier is locked to the Library entry',
-                      it: 'La nota è bloccata dalla libreria',
-                      es: 'La nota está bloqueada por la biblioteca',
-                      de: 'Note ist durch die Bibliothek gesperrt',
-                    })}
-                  >
-                    <span className="truncate">
-                      {getNoteTierLabel(matchedLibraryForForm.tier, language)}
-                    </span>
-                    <Lock className="h-3.5 w-3.5 shrink-0 text-[#8A8886]" />
-                  </div>
-                ) : (
-                  <UnifiedSelect
-                    value={form.tier}
-                    onChange={(e) => setForm({ ...form, tier: e.target.value as NoteTier })}
-                    className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 text-sm"
-                  >
-                    {(['top', 'heart', 'base', 'solvent'] as NoteTier[]).map((tier) => (
-                      <option key={tier} value={tier}>
-                        {getNoteTierLabel(tier, language)}
-                      </option>
-                    ))}
-                  </UnifiedSelect>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[#575955] mb-1">
-                  {t.originLabel}
-                </label>
-                <UnifiedSelect
-                  value={form.origin}
-                  onChange={(e) => setForm({ ...form, origin: e.target.value as IngredientOrigin })}
-                  className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 text-sm"
-                >
-                  {(['natural', 'synthetic', 'base', 'solvent'] as IngredientOrigin[]).map((o) => (
-                    <option key={o} value={o}>
-                      {getIngredientOriginLabel(o, language)}
-                    </option>
-                  ))}
-                </UnifiedSelect>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[#575955] mb-1">
-                  {t.longevityLabel}
-                </label>
-                <input
-                  type="text"
-                  value={form.longevityLabel}
-                  onChange={(e) => setForm({ ...form, longevityLabel: e.target.value })}
-                  placeholder={t.longevityPlaceholder}
-                  className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[#575955] mb-1">
-                  {t.sillageLabel}
-                </label>
-                <UnifiedSelect
-                  value={form.sillage}
-                  onChange={(e) => setForm({ ...form, sillage: e.target.value as SillageLevel })}
-                  className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 text-sm"
-                >
-                  {(['intimate', 'moderate', 'strong'] as SillageLevel[]).map((lvl) => (
-                    <option key={lvl} value={lvl}>
-                      {getSillageLabel(lvl, language)}
-                    </option>
-                  ))}
-                </UnifiedSelect>
-              </div>
-
-              <div className="grid grid-cols-3 gap-2">
-                <div>
-                  <label className="block text-xs font-medium text-[#575955] mb-1">
-                    {t.packSizeLabel}
-                  </label>
-                  <input
-                    type="number"
-                    min={0.01}
-                    step="any"
-                    value={form.quantityGrams}
-                    onChange={(e) => {
-                      const nextQty = Math.max(0.01, Number(e.target.value) || 0);
-                      const matchedPack =
-                        selectedRfProduct && form.unit === 'г'
-                          ? findMatchingInStockPack(selectedRfProduct.packs, nextQty)
+                  <div>
+                    <label className="block text-xs font-medium text-[#575955] mb-1">
+                      {t.ingNameLabel}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={form.name}
+                      onChange={(e) => {
+                        const nextName = e.target.value;
+                        const parsedDil = !manualDilutionEditedRef.current
+                          ? parseDilutionFromName(nextName)
                           : null;
-                      setForm((prev) => ({
-                        ...prev,
-                        quantityGrams: nextQty,
-                        ...(matchedPack ? { priceTotal: matchedPack.price } : {}),
-                      }));
-                    }}
-                    className="w-full rounded-lg border border-[#E4E4E0] px-2.5 py-2 font-mono text-xs tabular-nums"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-[#575955] mb-1">
-                    {t.unitLabel}
-                  </label>
-                  <UnifiedSelect
-                    value={form.unit}
-                    onChange={(e) => setForm({ ...form, unit: e.target.value as MeasurementUnit })}
-                    className="w-full rounded-lg border border-[#E4E4E0] px-2 py-2 text-xs"
-                  >
-                    {(['г', 'мл', 'кг', 'шт'] as MeasurementUnit[]).map((u) => (
-                      <option key={u} value={u}>
-                        {formatUnit(u, language)}
-                      </option>
-                    ))}
-                  </UnifiedSelect>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-[#575955] mb-1">
-                    {t.packPriceLabel(currencySymbol)}
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    step="any"
-                    value={form.priceTotal}
-                    onChange={(e) => {
-                      manualPriceEditedRef.current = true;
-                      setForm({ ...form, priceTotal: Math.max(0, Number(e.target.value) || 0) });
-                    }}
-                    className="w-full rounded-lg border border-[#E4E4E0] px-2.5 py-2 font-mono text-xs tabular-nums"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-2">
-                <div>
-                  <label className="block text-xs font-medium text-[#575955] mb-1">
-                    {t.dilutionPctLabel}
-                  </label>
-                  <input
-                    type="number"
-                    min={0.01}
-                    max={100}
-                    step="any"
-                    value={form.dilutionPercent}
-                    onChange={(e) => {
-                      manualDilutionEditedRef.current = true;
-                      setForm({
-                        ...form,
-                        dilutionPercent: Math.min(100, Math.max(0.01, Number(e.target.value) || 100)),
-                      });
-                    }}
-                    className="w-full rounded-lg border border-[#E4E4E0] px-2.5 py-2 font-mono text-xs tabular-nums"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-[#575955] mb-1">
-                    {t.remainingLabel(formatUnit(form.unit, language))}
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    step="any"
-                    value={form.remainingGrams ?? ''}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        remainingGrams:
-                          e.target.value === '' ? undefined : Math.max(0, Number(e.target.value)),
-                      })
-                    }
-                    placeholder={String(form.quantityGrams)}
-                    className="w-full rounded-lg border border-[#E4E4E0] px-2.5 py-2 font-mono text-xs tabular-nums"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-[#575955] mb-1">
-                    {t.maxIfraLabel}
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={100}
-                    step="any"
-                    value={form.ifraLimitPercent ?? ''}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        ifraLimitPercent: e.target.value === '' ? undefined : Number(e.target.value),
-                      })
-                    }
-                    placeholder={t.ifraPlaceholder}
-                    className="w-full rounded-lg border border-[#E4E4E0] px-2.5 py-2 font-mono text-xs tabular-nums"
-                  />
-                </div>
-              </div>
-
-              <div className="sm:col-span-2 space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <label className="block text-xs font-medium text-[#575955]">
-                    {t.supplierFieldLabel}
-                  </label>
-                  {onOpenSuppliersManager && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setModalOpen(false);
-                        onOpenSuppliersManager();
+                        setForm((prev) => {
+                          const targetStore =
+                            enabledSupplierStores.find(
+                              (s) => s.name.toLowerCase() === (prev.supplier || '').trim().toLowerCase()
+                            ) || defaultSupplierStore;
+                          return {
+                            ...prev,
+                            name: nextName,
+                            ...(!manualDilutionEditedRef.current
+                              ? {
+                                  dilutionPercent: parsedDil ? parsedDil.dilutionPercent : 100,
+                                  ...(parsedDil?.solventNote
+                                    ? { solventNote: parsedDil.solventNote }
+                                    : {}),
+                                }
+                              : {}),
+                            purchaseUrl:
+                              autoFillRfShopUrl && !manualUrlEdited && !noSupplierSelected
+                                ? nextName.trim() || prev.inciOrCas?.trim()
+                                  ? buildSupplierSearchUrl(targetStore, nextName, prev.inciOrCas)
+                                  : ''
+                                : prev.purchaseUrl,
+                            supplier:
+                              autoFillRfShopUrl &&
+                              !manualUrlEdited &&
+                              !noSupplierSelected &&
+                              (nextName.trim() || prev.inciOrCas?.trim()) &&
+                              !prev.supplier?.trim()
+                                ? targetStore.name
+                                : prev.supplier,
+                          };
+                        });
                       }}
-                      className="text-[11px] font-medium text-[var(--theme-accent)] hover:underline"
-                    >
-                      {tr(language, {
-                        ru: 'Управление магазинами',
-                        en: 'Manage stores',
-                        it: 'Gestisci negozi',
-                        es: 'Gestionar tiendas',
-                        de: 'Shops verwalten',
-                      })}
-                    </button>
-                  )}
-                </div>
+                      placeholder={t.ingNamePlaceholder}
+                      className="w-full rounded-lg border border-[#E4E4E0] px-3 py-1.5 text-sm text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
+                    />
+                  </div>
 
-                {(() => {
-                  const currentModalSup = (form.supplier || '').trim();
-                  const matchedModalStore = enabledSupplierStores.find(
-                    (s) => s.name.toLowerCase() === currentModalSup.toLowerCase()
-                  );
-                  const showManualInput =
-                    customModalSupplierMode ||
-                    (Boolean(currentModalSup) && !matchedModalStore);
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-medium text-[#575955] mb-1">
+                        CAS / INCI
+                      </label>
+                      <input
+                        type="text"
+                        value={form.inciOrCas || ''}
+                        onChange={(e) => {
+                          const nextCas = e.target.value;
+                          setForm((prev) => {
+                            const targetStore =
+                              enabledSupplierStores.find(
+                                (s) => s.name.toLowerCase() === (prev.supplier || '').trim().toLowerCase()
+                              ) || defaultSupplierStore;
+                            return {
+                              ...prev,
+                              inciOrCas: nextCas,
+                              purchaseUrl:
+                                autoFillRfShopUrl && !manualUrlEdited && !noSupplierSelected
+                                  ? prev.name.trim() || nextCas.trim()
+                                    ? buildSupplierSearchUrl(targetStore, prev.name, nextCas)
+                                    : ''
+                                  : prev.purchaseUrl,
+                            };
+                          });
+                        }}
+                        placeholder="CAS 8016-96-4"
+                        className="w-full rounded-lg border border-[#E4E4E0] px-2.5 py-1.5 font-mono text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-[#575955] mb-1">
+                        {t.statusLabel}
+                      </label>
+                      <UnifiedSelect
+                        value={form.status}
+                        onChange={(e) => setForm({ ...form, status: e.target.value as IngredientStatus })}
+                        className="w-full rounded-lg border border-[#E4E4E0] px-2.5 py-1.5 text-xs"
+                      >
+                        {(['in_stock', 'wishlist', 'ordered'] as IngredientStatus[]).map((s) => (
+                          <option key={s} value={s}>
+                            {getIngredientStatusLabel(s, language)}
+                          </option>
+                        ))}
+                      </UnifiedSelect>
+                    </div>
+                  </div>
 
-                  return (
-                    <>
-                      <div className="flex flex-wrap items-center gap-2">
-                        {showManualInput ? (
-                          <div className="flex flex-1 min-w-[200px] items-center gap-1.5">
-                            <input
-                              type="text"
-                              value={form.supplier || ''}
-                              onChange={(e) => setForm({ ...form, supplier: e.target.value })}
-                              placeholder={t.supplierPlaceholder}
-                              className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 text-sm"
-                            />
-                            {enabledSupplierStores.length > 0 && (
-                              <button
-                                type="button"
-                                onClick={() => setCustomModalSupplierMode(false)}
-                                className="rounded-lg border border-[#E4E4E0] px-2.5 py-2 text-xs text-[#605E5C] hover:bg-[#F3F2F1] whitespace-nowrap"
-                              >
-                                {tr(language, {
-                                  ru: 'Список',
-                                  en: 'List',
-                                  it: 'Elenco',
-                                  es: 'Lista',
-                                  de: 'Liste',
-                                })}
-                              </button>
-                            )}
-                          </div>
-                        ) : (
-                          <UnifiedSelect
-                            value={matchedModalStore ? matchedModalStore.name : ''}
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              if (val === '__custom__') {
-                                setCustomModalSupplierMode(true);
-                                return;
-                              }
-                              const chosen = enabledSupplierStores.find((s) => s.name === val);
-                              if (chosen?.platform === 'parfclub' && form.name.trim().length >= 2) {
-                                setManualLookupRequested(true);
-                              }
-                              setForm((prev) => ({
-                                ...prev,
-                                supplier: val,
-                                ...(chosen &&
-                                (!prev.purchaseUrl?.trim() || !manualUrlEdited) &&
-                                (prev.name.trim() || prev.inciOrCas?.trim())
-                                  ? {
-                                      purchaseUrl: buildSupplierSearchUrl(
-                                        chosen,
-                                        prev.name,
-                                        prev.inciOrCas
-                                      ),
-                                    }
-                                  : {}),
-                              }));
-                            }}
-                            className="flex-1 min-w-[200px] rounded-lg border border-[#E4E4E0] px-3 py-2 text-sm"
-                          >
-                            <option value="">
-                              {tr(language, {
-                                ru: '— Выберите магазин —',
-                                en: '— Choose store —',
-                                it: '— Scegli negozio —',
-                                es: '— Elegir tienda —',
-                                de: '— Shop wählen —',
-                              })}
-                            </option>
-                            {enabledSupplierStores.map((st) => (
-                              <option key={st.id} value={st.name}>
-                                {st.name}
-                              </option>
-                            ))}
-                            <option value="__custom__">
-                              {tr(language, {
-                                ru: 'Другой (ввести вручную)…',
-                                en: 'Other (manual)…',
-                                it: 'Altro (manuale)…',
-                                es: 'Otro (manual)…',
-                                de: 'Anderer (manuell)…',
-                              })}
-                            </option>
-                          </UnifiedSelect>
-                        )}
-
-                        {(form.name.trim().length >= 2 || extractCasNumber(form.inciOrCas).length >= 5) && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              storeSearchForceRef.current = true;
-                              setManualLookupRequested(true);
-                              setStoreSearchNonce((n) => n + 1);
-                            }}
-                            disabled={storeSearchLoading}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E0] bg-white px-3 py-2 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1] disabled:opacity-50 whitespace-nowrap"
-                          >
-                            {storeSearchLoading ? (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--theme-accent)]" />
-                            ) : (
-                              <Search className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
-                            )}
-                            <span>
-                              {tr(language, {
-                                ru: 'Найти в магазинах',
-                                en: 'Search stores',
-                                it: 'Cerca nei negozi',
-                                es: 'Buscar en tiendas',
-                                de: 'In Shops suchen',
-                              })}
-                            </span>
-                          </button>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <div className="flex items-center justify-between gap-1 mb-1">
+                        <label className="block text-xs font-medium text-[#575955] truncate">
+                          {t.familyLabel}
+                        </label>
+                        {matchedLibraryForForm && (
+                          <span className="inline-flex items-center gap-0.5 text-[10px] text-[#787A74] shrink-0">
+                            <Lock className="h-2.5 w-2.5 shrink-0" />
+                          </span>
                         )}
                       </div>
+                      {matchedLibraryForForm ? (
+                        <div
+                          className="flex items-center justify-between gap-1.5 w-full rounded-lg border border-[#E4E4E0] bg-[#F3F2F1] px-2.5 py-1.5 text-xs text-[#575955] cursor-not-allowed select-none"
+                          title={tr(language, {
+                            ru: 'Семейство задано в библиотеке ингредиентов и недоступно для изменения',
+                            en: 'Olfactory family is locked to the Library entry',
+                            it: 'La famiglia olfattiva è bloccata dalla libreria',
+                            es: 'La familia olfativa está bloqueada por la biblioteca',
+                            de: 'Duftfamilie ist durch die Bibliothek gesperrt',
+                          })}
+                        >
+                          <span className="truncate">
+                            {getOlfactoryFamilyLabel(matchedLibraryForForm.family, language)}
+                          </span>
+                          <Lock className="h-3 w-3 shrink-0 text-[#8A8886]" />
+                        </div>
+                      ) : (
+                        <UnifiedSelect
+                          value={form.family}
+                          onChange={(e) => setForm({ ...form, family: e.target.value as OlfactoryFamilyKey })}
+                          className="w-full rounded-lg border border-[#E4E4E0] px-2.5 py-1.5 text-xs"
+                        >
+                          {OLFACTORY_FAMILIES.map((f) => (
+                            <option key={f.key} value={f.key}>
+                              {getOlfactoryFamilyLabel(f.key, language)}
+                            </option>
+                          ))}
+                        </UnifiedSelect>
+                      )}
+                    </div>
 
-                      {enabledSupplierStores.length > 0 && (
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {enabledSupplierStores.map((st) => {
-                            const isSelected = currentModalSup.toLowerCase() === st.name.toLowerCase();
-                            return (
-                              <button
-                                key={st.id}
-                                type="button"
-                                onClick={() => {
-                                  setCustomModalSupplierMode(false);
-                                  setManualUrlEdited(false);
-                                  if (st.platform === 'parfclub' && form.name.trim().length >= 2) {
+                    <div>
+                      <div className="flex items-center justify-between gap-1 mb-1">
+                        <label className="block text-xs font-medium text-[#575955] truncate">
+                          {t.tierLabel}
+                        </label>
+                        {matchedLibraryForForm && (
+                          <span className="inline-flex items-center gap-0.5 text-[10px] text-[#787A74] shrink-0">
+                            <Lock className="h-2.5 w-2.5 shrink-0" />
+                          </span>
+                        )}
+                      </div>
+                      {matchedLibraryForForm ? (
+                        <div
+                          className="flex items-center justify-between gap-1.5 w-full rounded-lg border border-[#E4E4E0] bg-[#F3F2F1] px-2.5 py-1.5 text-xs text-[#575955] cursor-not-allowed select-none"
+                          title={tr(language, {
+                            ru: 'Нота задана в библиотеке ингредиентов и недоступна для изменения',
+                            en: 'Pyramid tier is locked to the Library entry',
+                            it: 'La nota è bloccata dalla libreria',
+                            es: 'La nota está bloqueada por la biblioteca',
+                            de: 'Note ist durch die Bibliothek gesperrt',
+                          })}
+                        >
+                          <span className="truncate">
+                            {getNoteTierLabel(matchedLibraryForForm.tier, language)}
+                          </span>
+                          <Lock className="h-3 w-3 shrink-0 text-[#8A8886]" />
+                        </div>
+                      ) : (
+                        <UnifiedSelect
+                          value={form.tier}
+                          onChange={(e) => setForm({ ...form, tier: e.target.value as NoteTier })}
+                          className="w-full rounded-lg border border-[#E4E4E0] px-2.5 py-1.5 text-xs"
+                        >
+                          {(['top', 'heart', 'base', 'solvent'] as NoteTier[]).map((tier) => (
+                            <option key={tier} value={tier}>
+                              {getNoteTierLabel(tier, language)}
+                            </option>
+                          ))}
+                        </UnifiedSelect>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-medium text-[#575955] mb-1">
+                        {t.originLabel}
+                      </label>
+                      <UnifiedSelect
+                        value={form.origin}
+                        onChange={(e) => setForm({ ...form, origin: e.target.value as IngredientOrigin })}
+                        className="w-full rounded-lg border border-[#E4E4E0] px-2.5 py-1.5 text-xs"
+                      >
+                        {(['natural', 'synthetic', 'base', 'solvent', 'fragrance_oil'] as IngredientOrigin[]).map((o) => (
+                          <option key={o} value={o}>
+                            {getIngredientOriginLabel(o, language)}
+                          </option>
+                        ))}
+                      </UnifiedSelect>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-[#575955] mb-1">
+                        {t.sillageLabel}
+                      </label>
+                      <UnifiedSelect
+                        value={form.sillage}
+                        onChange={(e) => setForm({ ...form, sillage: e.target.value as SillageLevel })}
+                        className="w-full rounded-lg border border-[#E4E4E0] px-2.5 py-1.5 text-xs"
+                      >
+                        {(['intimate', 'moderate', 'strong'] as SillageLevel[]).map((lvl) => (
+                          <option key={lvl} value={lvl}>
+                            {getSillageLabel(lvl, language)}
+                          </option>
+                        ))}
+                      </UnifiedSelect>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-[#575955] mb-1">
+                      {t.longevityLabel}
+                    </label>
+                    <input
+                      type="text"
+                      value={form.longevityLabel}
+                      onChange={(e) => setForm({ ...form, longevityLabel: e.target.value })}
+                      placeholder={t.longevityPlaceholder}
+                      className="w-full rounded-lg border border-[#E4E4E0] px-3 py-1.5 text-xs"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-[#575955] mb-1">
+                      {t.scentNotesLabel}
+                    </label>
+                    <textarea
+                      rows={4}
+                      value={form.olfactoryNotes}
+                      onChange={(e) => setForm({ ...form, olfactoryNotes: e.target.value })}
+                      placeholder={t.scentNotesPlaceholder}
+                      className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 text-xs leading-relaxed resize-y"
+                    />
+                  </div>
+                </section>
+
+                {/* COLUMN 2: Pack Size, Pricing, Stock, Storage & Tags */}
+                <section className="lg:col-span-4 rounded-xl border border-[#E4E4E0] bg-white p-4 space-y-3">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6D68]">
+                    {tr(language, {
+                      ru: 'Фасовка, цена, хранение и теги',
+                      en: 'Pack, Pricing, Storage & Tags',
+                      it: 'Confezione, Prezzo, Posizione e Tag',
+                      es: 'Envase, Precio, Ubicación y Etiquetas',
+                      de: 'Gebinde, Preis, Lagerung & Tags',
+                    })}
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2">
+                    <div>
+                      <label className="block text-xs font-medium text-[#575955] mb-1">
+                        {t.packSizeLabel}
+                      </label>
+                      <NumericDraftInput
+                        min={0.01}
+                        fallbackOnEmpty={0.01}
+                        placeholder="10"
+                        value={form.quantityGrams}
+                        onChangeNumber={(nextQty) => {
+                          const matchedPack =
+                            selectedRfProduct && form.unit === 'г'
+                              ? findMatchingInStockPack(selectedRfProduct.packs, nextQty)
+                              : null;
+                          setForm((prev) => ({
+                            ...prev,
+                            quantityGrams: nextQty,
+                            ...(matchedPack ? { priceTotal: matchedPack.price } : {}),
+                          }));
+                        }}
+                        className="w-full rounded-lg border border-[#E4E4E0] px-2.5 py-1.5 font-mono text-xs tabular-nums focus:border-[var(--theme-accent)] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-[#575955] mb-1">
+                        {t.unitLabel}
+                      </label>
+                      <UnifiedSelect
+                        value={form.unit}
+                        onChange={(e) => setForm({ ...form, unit: e.target.value as MeasurementUnit })}
+                        className="w-full rounded-lg border border-[#E4E4E0] px-2 py-1.5 text-xs"
+                      >
+                        {(['г', 'мл', 'кг', 'шт'] as MeasurementUnit[]).map((u) => (
+                          <option key={u} value={u}>
+                            {formatUnit(u, language)}
+                          </option>
+                        ))}
+                      </UnifiedSelect>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-[#575955] mb-1">
+                        {t.packPriceLabel(currencySymbol)}
+                      </label>
+                      <NumericDraftInput
+                        min={0}
+                        emptyWhenZero
+                        fallbackOnEmpty={0}
+                        placeholder="0"
+                        value={form.priceTotal}
+                        onChangeNumber={(nextPrice) => {
+                          manualPriceEditedRef.current = true;
+                          setForm((prev) => ({ ...prev, priceTotal: nextPrice }));
+                        }}
+                        className="w-full rounded-lg border border-[#E4E4E0] px-2.5 py-1.5 font-mono text-xs tabular-nums focus:border-[var(--theme-accent)] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2">
+                    <div>
+                      <label className="block text-xs font-medium text-[#575955] mb-1">
+                        {t.dilutionPctLabel}
+                      </label>
+                      <NumericDraftInput
+                        min={0.01}
+                        max={100}
+                        fallbackOnEmpty={100}
+                        placeholder="100"
+                        value={form.dilutionPercent}
+                        onChangeNumber={(nextDil) => {
+                          manualDilutionEditedRef.current = true;
+                          setForm((prev) => ({ ...prev, dilutionPercent: nextDil }));
+                        }}
+                        className="w-full rounded-lg border border-[#E4E4E0] px-2.5 py-1.5 font-mono text-xs tabular-nums focus:border-[var(--theme-accent)] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-[#575955] mb-1">
+                        {t.remainingLabel(formatUnit(form.unit, language))}
+                      </label>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={form.remainingGrams ?? ''}
+                        onChange={(e) => {
+                          const raw = e.target.value.replace(',', '.');
+                          if (raw !== '' && !/^\d*\.?\d*$/.test(raw)) return;
+                          setForm({
+                            ...form,
+                            remainingGrams: raw === '' ? undefined : Math.max(0, Number(raw)),
+                          });
+                        }}
+                        placeholder={String(form.quantityGrams)}
+                        className="w-full rounded-lg border border-[#E4E4E0] px-2.5 py-1.5 font-mono text-xs tabular-nums focus:border-[var(--theme-accent)] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-[#575955] mb-1">
+                        {t.maxIfraLabel}
+                      </label>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={form.ifraLimitPercent ?? ''}
+                        onChange={(e) => {
+                          const raw = e.target.value.replace(',', '.');
+                          if (raw !== '' && !/^\d*\.?\d*$/.test(raw)) return;
+                          setForm({
+                            ...form,
+                            ifraLimitPercent: raw === '' ? undefined : Number(raw),
+                          });
+                        }}
+                        placeholder={t.ifraPlaceholder}
+                        className="w-full rounded-lg border border-[#E4E4E0] px-2.5 py-1.5 font-mono text-xs tabular-nums focus:border-[var(--theme-accent)] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-medium text-[#575955] mb-1">
+                        {t.storageLocationLabel}
+                      </label>
+                      <input
+                        type="text"
+                        value={form.storageLocation || ''}
+                        onChange={(e) => setForm({ ...form, storageLocation: e.target.value })}
+                        placeholder={t.storagePlaceholder}
+                        className="w-full rounded-lg border border-[#E4E4E0] px-2.5 py-1.5 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-[#575955] mb-1">
+                        {t.lastPurchaseDateLabel}
+                      </label>
+                      <input
+                        type="date"
+                        value={form.purchaseDate || ''}
+                        onChange={(e) => setForm({ ...form, purchaseDate: e.target.value })}
+                        className="w-full rounded-lg border border-[#E4E4E0] px-2.5 py-1.5 font-mono text-xs"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-[#575955] mb-1">
+                      {tr(language, {
+                        ru: 'Как подписано на бутылке',
+                        en: 'Bottle Label / Signature',
+                        it: 'Etichetta sul flacone',
+                        es: 'Firma en el frasco',
+                        de: 'Flaschenbeschriftung',
+                      })}
+                    </label>
+                    <input
+                      type="text"
+                      value={form.bottleLabel || ''}
+                      onChange={(e) => setForm({ ...form, bottleLabel: e.target.value })}
+                      placeholder={tr(language, {
+                        ru: 'Напр.: Бергамот 10% DPG (Флакон №12)...',
+                        en: 'e.g. Bergamot 10% DPG (Bottle #12)...',
+                        it: 'Es.: Bergamotto 10% DPG (Flacone n.12)...',
+                        es: 'Ej.: Bergamota 10% DPG (Frasco n.º 12)...',
+                        de: 'z. B. Bergamotte 10% DPG (Flasche Nr. 12)...',
+                      })}
+                      className="w-full rounded-lg border border-[#E4E4E0] px-2.5 py-1.5 text-xs"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5 pt-1 border-t border-[#F0EFEA]">
+                    <label className="block text-xs font-medium text-[#575955]">
+                      {form.status === 'wishlist' || form.status === 'ordered'
+                        ? tr(language, {
+                            ru: 'В каком проекте хочу использовать',
+                            en: 'Planned for project',
+                            it: 'Previsto per progetto',
+                            es: 'En qué proyecto usar',
+                            de: 'Geplant für Projekt',
+                          })
+                        : tr(language, {
+                            ru: 'В каком проекте использовался',
+                            en: 'Used in project',
+                            it: 'Usato nel progetto',
+                            es: 'Usado en proyecto',
+                            de: 'Verwendet in Projekt',
+                          })}
+                    </label>
+                    <ProjectUsagePicker
+                      mode={
+                        form.status === 'wishlist' || form.status === 'ordered'
+                          ? 'planned'
+                          : 'used'
+                      }
+                      variant="form"
+                      language={language}
+                      projects={projects}
+                      estimates={estimates}
+                      ingredient={
+                        editingId ? ingredients.find((i) => i.id === editingId) : undefined
+                      }
+                      selectedProjectIds={
+                        form.status === 'wishlist' || form.status === 'ordered'
+                          ? form.plannedProjectIds || []
+                          : form.usedInProjectIds || []
+                      }
+                      note={
+                        form.status === 'wishlist' || form.status === 'ordered'
+                          ? form.plannedProjectNote || ''
+                          : form.usedInProjectNote || ''
+                      }
+                      onChange={({ projectIds, note }) =>
+                        setForm((prev) =>
+                          prev.status === 'wishlist' || prev.status === 'ordered'
+                            ? {
+                                ...prev,
+                                plannedProjectIds: projectIds,
+                                plannedProjectNote: note,
+                              }
+                            : {
+                                ...prev,
+                                usedInProjectIds: projectIds,
+                                usedInProjectNote: note,
+                              }
+                        )
+                      }
+                    />
+                  </div>
+
+                  <div className="space-y-2 pt-1 border-t border-[#F0EFEA]">
+                    <label className="block text-xs font-medium text-[#575955]">
+                      {t.modalTagsLabel}
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="text"
+                        value={modalTagDraft}
+                        onChange={(e) => setModalTagDraft(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAddModalTag();
+                          }
+                        }}
+                        placeholder={t.modalTagPlaceholder}
+                        className="min-w-0 flex-1 rounded-lg border border-[#E4E4E0] px-2.5 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        disabled={!modalTagDraft.trim()}
+                        onClick={handleAddModalTag}
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#181917] hover:bg-[#F3F2F1] disabled:opacity-40 whitespace-nowrap"
+                      >
+                        <Plus className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
+                        <span>{t.modalTagAddBtn}</span>
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1 max-h-[112px] overflow-y-auto pr-0.5">
+                      {Array.from(
+                        new Set([
+                          ...mergedTags,
+                          ...(form.tags || []),
+                          ...STARTER_INGREDIENT_TAGS[language],
+                        ])
+                      ).map((tag) => {
+                        const active = (form.tags || []).some(
+                          (tg) => tg.toLowerCase() === tag.toLowerCase()
+                        );
+                        return (
+                          <button
+                            key={tag}
+                            type="button"
+                            onClick={() => handleToggleFormTag(tag)}
+                            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                              active
+                                ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                                : 'border-[#E4E4E0] bg-[#FAF9F8] text-[#575955] hover:text-[#181917]'
+                            }`}
+                          >
+                            {active && <Check className="h-2.5 w-2.5 shrink-0" />}
+                            <span>#{tag}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </section>
+
+                {/* COLUMN 3: Store, Purchase Link & Live Store Lookup */}
+                <section className="lg:col-span-4 rounded-xl border border-[#E4E4E0] bg-white p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6D68]">
+                      {tr(language, {
+                        ru: 'Магазин и ссылка на покупку',
+                        en: 'Store & Purchase Link',
+                        it: 'Negozio e Link Acquisto',
+                        es: 'Tienda y Enlace de Compra',
+                        de: 'Shop & Kauflink',
+                      })}
+                    </span>
+                    {onOpenSuppliersManager && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setModalOpen(false);
+                          onOpenSuppliersManager();
+                        }}
+                        className="text-[11px] font-medium text-[var(--theme-accent)] hover:underline"
+                      >
+                        {tr(language, {
+                          ru: 'Управление магазинами',
+                          en: 'Manage stores',
+                          it: 'Gestisci negozi',
+                          es: 'Gestionar tiendas',
+                          de: 'Shops verwalten',
+                        })}
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="block text-xs font-medium text-[#575955]">
+                      {t.supplierFieldLabel}
+                    </label>
+
+                    {(() => {
+                      const currentModalSup = (form.supplier || '').trim();
+                      const matchedModalStore = enabledSupplierStores.find(
+                        (s) => s.name.toLowerCase() === currentModalSup.toLowerCase()
+                      );
+                      const showManualInput =
+                        !noSupplierSelected &&
+                        (customModalSupplierMode ||
+                          (Boolean(currentModalSup) && !matchedModalStore));
+
+                      return (
+                        <>
+                          <div className="flex flex-wrap items-center gap-2">
+                            {showManualInput ? (
+                              <div className="flex flex-1 min-w-[180px] items-center gap-1.5">
+                                <input
+                                  type="text"
+                                  value={form.supplier || ''}
+                                  onChange={(e) => {
+                                    setNoSupplierSelected(false);
+                                    setForm({ ...form, supplier: e.target.value });
+                                  }}
+                                  placeholder={t.supplierPlaceholder}
+                                  className="w-full rounded-lg border border-[#E4E4E0] px-2.5 py-1.5 text-xs"
+                                />
+                                {enabledSupplierStores.length > 0 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setCustomModalSupplierMode(false)}
+                                    className="rounded-lg border border-[#E4E4E0] px-2 py-1.5 text-xs text-[#605E5C] hover:bg-[#F3F2F1] whitespace-nowrap"
+                                  >
+                                    {tr(language, {
+                                      ru: 'Список',
+                                      en: 'List',
+                                      it: 'Elenco',
+                                      es: 'Lista',
+                                      de: 'Liste',
+                                    })}
+                                  </button>
+                                )}
+                              </div>
+                            ) : (
+                              <UnifiedSelect
+                                value={
+                                  noSupplierSelected
+                                    ? '__none__'
+                                    : matchedModalStore
+                                      ? matchedModalStore.name
+                                      : ''
+                                }
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  if (val === '__none__') {
+                                    setNoSupplierSelected(true);
+                                    setCustomModalSupplierMode(false);
+                                    setManualUrlEdited(true);
+                                    setForm((prev) => ({
+                                      ...prev,
+                                      supplier: '',
+                                      purchaseUrl: '',
+                                    }));
+                                    return;
+                                  }
+                                  if (val === '__custom__') {
+                                    setNoSupplierSelected(false);
+                                    setCustomModalSupplierMode(true);
+                                    return;
+                                  }
+                                  setNoSupplierSelected(false);
+                                  const chosen = enabledSupplierStores.find((s) => s.name === val);
+                                  if (chosen?.platform === 'parfclub' && form.name.trim().length >= 2) {
                                     setManualLookupRequested(true);
                                   }
                                   setForm((prev) => ({
                                     ...prev,
-                                    supplier: st.name,
-                                    purchaseUrl: buildSupplierSearchUrl(
-                                      st,
-                                      prev.name,
-                                      prev.inciOrCas
-                                    ),
+                                    supplier: val,
+                                    ...(chosen &&
+                                    (!prev.purchaseUrl?.trim() || !manualUrlEdited) &&
+                                    (prev.name.trim() || prev.inciOrCas?.trim())
+                                      ? {
+                                          purchaseUrl: buildSupplierSearchUrl(
+                                            chosen,
+                                            prev.name,
+                                            prev.inciOrCas
+                                          ),
+                                        }
+                                      : {}),
                                   }));
                                 }}
-                                title={st.baseUrl}
-                                className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap ${
-                                  isSelected
-                                    ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
-                                    : 'border-[#E4E4E0] bg-[#FAFBF9] text-[#3F413D] hover:bg-white hover:border-[var(--theme-accent)]/60'
-                                }`}
+                                className="flex-1 min-w-[180px] rounded-lg border border-[#E4E4E0] px-2.5 py-1.5 text-xs"
                               >
-                                <span>{st.name}</span>
+                                <option value="__none__">
+                                  {tr(language, {
+                                    ru: 'Не указывать магазин',
+                                    en: 'Do not specify store',
+                                    it: 'Non specificare negozio',
+                                    es: 'No especificar tienda',
+                                    de: 'Keinen Shop angeben',
+                                  })}
+                                </option>
+                                <option value="">
+                                  {tr(language, {
+                                    ru: '— Выберите магазин —',
+                                    en: '— Choose store —',
+                                    it: '— Scegli negozio —',
+                                    es: '— Elegir tienda —',
+                                    de: '— Shop wählen —',
+                                  })}
+                                </option>
+                                {enabledSupplierStores.map((st) => (
+                                  <option key={st.id} value={st.name}>
+                                    {st.name}
+                                  </option>
+                                ))}
+                                <option value="__custom__">
+                                  {tr(language, {
+                                    ru: 'Другой (ввести вручную)…',
+                                    en: 'Other (manual)…',
+                                    it: 'Altro (manuale)…',
+                                    es: 'Otro (manual)…',
+                                    de: 'Anderer (manuell)…',
+                                  })}
+                                </option>
+                              </UnifiedSelect>
+                            )}
+
+                            {(form.name.trim().length >= 2 || extractCasNumber(form.inciOrCas).length >= 5) && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  storeSearchForceRef.current = true;
+                                  setManualLookupRequested(true);
+                                  setStoreSearchNonce((n) => n + 1);
+                                }}
+                                disabled={storeSearchLoading}
+                                className="inline-flex items-center gap-1 rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1] disabled:opacity-50 whitespace-nowrap"
+                              >
+                                {storeSearchLoading ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--theme-accent)]" />
+                                ) : (
+                                  <Search className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
+                                )}
+                                <span>
+                                  {tr(language, {
+                                    ru: 'Найти',
+                                    en: 'Search',
+                                    it: 'Cerca',
+                                    es: 'Buscar',
+                                    de: 'Suchen',
+                                  })}
+                                </span>
                               </button>
-                            );
-                          })}
-                        </div>
+                            )}
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setNoSupplierSelected(true);
+                                setCustomModalSupplierMode(false);
+                                setManualUrlEdited(true);
+                                setForm((prev) => ({
+                                  ...prev,
+                                  supplier: '',
+                                  purchaseUrl: '',
+                                }));
+                              }}
+                              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors whitespace-nowrap ${
+                                noSupplierSelected
+                                  ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                                  : 'border-[#E4E4E0] bg-[#FAFBF9] text-[#575955] hover:bg-white hover:border-[var(--theme-accent)]/60'
+                              }`}
+                            >
+                              <span>
+                                {tr(language, {
+                                  ru: 'Не указывать магазин',
+                                  en: 'No store',
+                                  it: 'Nessun negozio',
+                                  es: 'Sin tienda',
+                                  de: 'Kein Shop',
+                                })}
+                              </span>
+                            </button>
+                            {enabledSupplierStores.map((st) => {
+                              const isSelected =
+                                !noSupplierSelected &&
+                                currentModalSup.toLowerCase() === st.name.toLowerCase();
+                              return (
+                                <button
+                                  key={st.id}
+                                  type="button"
+                                  onClick={() => {
+                                    setNoSupplierSelected(false);
+                                    setCustomModalSupplierMode(false);
+                                    setManualUrlEdited(false);
+                                    if (st.platform === 'parfclub' && form.name.trim().length >= 2) {
+                                      setManualLookupRequested(true);
+                                    }
+                                    setForm((prev) => ({
+                                      ...prev,
+                                      supplier: st.name,
+                                      purchaseUrl: buildSupplierSearchUrl(
+                                        st,
+                                        prev.name,
+                                        prev.inciOrCas
+                                      ),
+                                    }));
+                                  }}
+                                  title={st.baseUrl}
+                                  className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors whitespace-nowrap ${
+                                    isSelected
+                                      ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                                      : 'border-[#E4E4E0] bg-[#FAFBF9] text-[#3F413D] hover:bg-white hover:border-[var(--theme-accent)]/60'
+                                  }`}
+                                >
+                                  <span>{st.name}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </>
+                      );
+                    })()}
+                  </div>
+
+                  {/* Purchase URL directly under Store */}
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-medium text-[#575955]">
+                      {t.purchaseUrlLabel}
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="url"
+                        value={form.purchaseUrl || ''}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setManualUrlEdited(Boolean(val.trim() && !isParfclubUrl(val)));
+                          setForm({ ...form, purchaseUrl: val });
+                        }}
+                        placeholder="https://..."
+                        className="min-w-0 flex-1 rounded-lg border border-[#E4E4E0] px-2.5 py-1.5 font-mono text-xs text-[var(--theme-accent)] focus:border-[var(--theme-accent)] focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={handlePasteUrlToModal}
+                        className="rounded-lg border border-[#E4E4E0] p-1.5 text-[#323130] hover:bg-[#F3F2F1] shrink-0"
+                        title={t.pasteBtn}
+                      >
+                        <ClipboardPaste className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!form.purchaseUrl?.trim()}
+                        onClick={() => handleCopyUrl(form.purchaseUrl || '', 'modal-url')}
+                        className="rounded-lg border border-[#E4E4E0] p-1.5 text-[#323130] hover:bg-[#F3F2F1] disabled:opacity-40 shrink-0"
+                        title={copiedId === 'modal-url' ? t.copiedBtn : t.copyBtn}
+                      >
+                        <ClipboardCopy className="h-3.5 w-3.5 text-[#605E5C]" />
+                      </button>
+                      {toSafeHttpUrl(form.purchaseUrl) && (
+                        <a
+                          href={toSafeHttpUrl(form.purchaseUrl)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded-lg border border-[#E4E4E0] p-1.5 text-[var(--theme-accent)] hover:bg-[#F3F2F1] shrink-0"
+                          title={t.openUrlTitle}
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
                       )}
-                    </>
-                  );
-                })()}
-              </div>
+                    </div>
+                  </div>
 
-              <div>
-                <label className="block text-xs font-medium text-[#575955] mb-1">
-                  {t.lastPurchaseDateLabel}
-                </label>
-                <input
-                  type="date"
-                  value={form.purchaseDate || ''}
-                  onChange={(e) => setForm({ ...form, purchaseDate: e.target.value })}
-                  className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 font-mono text-xs"
-                />
-              </div>
-
-              {enabledSupplierStores.length > 0 &&
-                (form.name.trim().length >= 2 ||
-                  extractCasNumber(form.inciOrCas).length >= 5 ||
-                  storeSearchLoading ||
-                  storeSearchEntries.length > 0) && (
-                  <div className="sm:col-span-2 lg:col-span-3 rounded-lg border border-[#E4E4E0] bg-[#FAF9F8] px-3.5 py-3 space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
+                  {/* Live Store Lookup Panel (Internally Scrollable inside Column 3) */}
+                  {enabledSupplierStores.length > 0 &&
+                    (form.name.trim().length >= 2 ||
+                      extractCasNumber(form.inciOrCas).length >= 5 ||
+                      storeSearchLoading ||
+                      storeSearchEntries.length > 0) && (
+                      <div className="rounded-lg border border-[#E4E4E0] bg-[#FAF9F8] p-2.5 space-y-2 max-h-[270px] overflow-y-auto">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
                         <Store className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
                         <span className="text-xs font-semibold text-[#181917]">
@@ -4628,6 +5432,7 @@ export function IngredientsCatalog({
                                       );
                                       return;
                                     }
+                                    setNoSupplierSelected(false);
                                     setCustomModalSupplierMode(false);
                                     setManualUrlEdited(false);
                                     setForm((prev) => ({
@@ -4696,6 +5501,7 @@ export function IngredientsCatalog({
                                           type="button"
                                           onClick={() => {
                                             manualPriceEditedRef.current = false;
+                                            setNoSupplierSelected(false);
                                             setCustomModalSupplierMode(false);
                                             setManualUrlEdited(false);
                                             setForm((prev) => ({
@@ -4773,178 +5579,44 @@ export function IngredientsCatalog({
                     </div>
                   </div>
                 )}
-
-              <div className="sm:col-span-2 lg:col-span-3 space-y-2">
-                <label className="block text-xs font-medium text-[#575955]">
-                  {t.purchaseUrlLabel}
-                </label>
-                <div className="flex flex-wrap items-center gap-2">
-                  <input
-                    type="url"
-                    value={form.purchaseUrl || ''}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setManualUrlEdited(Boolean(val.trim() && !isParfclubUrl(val)));
-                      setForm({ ...form, purchaseUrl: val });
-                    }}
-                    placeholder="https://..."
-                    className="min-w-0 flex-1 rounded-lg border border-[#E4E4E0] px-3 py-2 font-mono text-xs text-[var(--theme-accent)]"
-                  />
-                  <button
-                    type="button"
-                    onClick={handlePasteUrlToModal}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#E4E4E0] px-3 py-2 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1] whitespace-nowrap"
-                  >
-                    <ClipboardPaste className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
-                    <span>{t.pasteBtn}</span>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!form.purchaseUrl?.trim()}
-                    onClick={() => handleCopyUrl(form.purchaseUrl || '', 'modal-url')}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#E4E4E0] px-3 py-2 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1] disabled:opacity-40 whitespace-nowrap"
-                  >
-                    <ClipboardCopy className="h-3.5 w-3.5 text-[#605E5C]" />
-                    <span>{copiedId === 'modal-url' ? t.copiedBtn : t.copyBtn}</span>
-                  </button>
-                  {toSafeHttpUrl(form.purchaseUrl) && (
-                    <a
-                      href={toSafeHttpUrl(form.purchaseUrl)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#E4E4E0] px-2.5 py-2 text-xs font-medium text-[var(--theme-accent)] hover:bg-[#F3F2F1] whitespace-nowrap"
-                      title={t.openUrlTitle}
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[#575955] mb-1">
-                  {t.storageLocationLabel}
-                </label>
-                <input
-                  type="text"
-                  value={form.storageLocation || ''}
-                  onChange={(e) => setForm({ ...form, storageLocation: e.target.value })}
-                  placeholder={t.storagePlaceholder}
-                  className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[#575955] mb-1">
-                  {tr(language, {
-                    ru: 'Как подписано на бутылке',
-                    en: 'Bottle Label / Signature',
-                    it: 'Etichetta sul flacone',
-                    es: 'Firma en el frasco',
-                    de: 'Flaschenbeschriftung',
-                  })}
-                </label>
-                <input
-                  type="text"
-                  value={form.bottleLabel || ''}
-                  onChange={(e) => setForm({ ...form, bottleLabel: e.target.value })}
-                  placeholder={tr(language, {
-                    ru: 'Напр.: Бергамот 10% DPG (Флакон №12)...',
-                    en: 'e.g. Bergamot 10% DPG (Bottle #12)...',
-                    it: 'Es.: Bergamotto 10% DPG (Flacone n.12)...',
-                    es: 'Ej.: Bergamota 10% DPG (Frasco n.º 12)...',
-                    de: 'z. B. Bergamotte 10% DPG (Flasche Nr. 12)...',
-                  })}
-                  className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 text-sm"
-                />
-              </div>
-
-              <div className="sm:col-span-2 lg:col-span-3 space-y-2">
-                <label className="block text-xs font-medium text-[#575955]">
-                  {t.modalTagsLabel}
-                </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    value={modalTagDraft}
-                    onChange={(e) => setModalTagDraft(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        handleAddModalTag();
-                      }
-                    }}
-                    placeholder={t.modalTagPlaceholder}
-                    className="min-w-0 flex-1 rounded-lg border border-[#E4E4E0] px-3 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    disabled={!modalTagDraft.trim()}
-                    onClick={handleAddModalTag}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#E4E4E0] bg-white px-3 py-1.5 text-xs font-medium text-[#181917] hover:bg-[#F3F2F1] disabled:opacity-40 whitespace-nowrap"
-                  >
-                    <Plus className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
-                    <span>{t.modalTagAddBtn}</span>
-                  </button>
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {Array.from(
-                    new Set([
-                      ...mergedTags,
-                      ...(form.tags || []),
-                      ...STARTER_INGREDIENT_TAGS[language],
-                    ])
-                  ).map((tag) => {
-                    const active = (form.tags || []).some(
-                      (tg) => tg.toLowerCase() === tag.toLowerCase()
-                    );
-                    return (
-                      <button
-                        key={tag}
-                        type="button"
-                        onClick={() => handleToggleFormTag(tag)}
-                        className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
-                          active
-                            ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
-                            : 'border-[#E4E4E0] bg-[#FAF9F8] text-[#575955] hover:text-[#181917]'
-                        }`}
-                      >
-                        {active && <Check className="h-3 w-3 shrink-0" />}
-                        <span>#{tag}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="sm:col-span-2 lg:col-span-3">
-                <label className="block text-xs font-medium text-[#575955] mb-1">
-                  {t.scentNotesLabel}
-                </label>
-                <textarea
-                  rows={3}
-                  value={form.olfactoryNotes}
-                  onChange={(e) => setForm({ ...form, olfactoryNotes: e.target.value })}
-                  placeholder={t.scentNotesPlaceholder}
-                  className="w-full rounded-lg border border-[#E4E4E0] px-3 py-2 text-sm"
-                />
+                </section>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 border-t border-[#EAEAE6] pt-4">
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="rounded-lg border border-[#E4E4E0] px-4 py-2 text-sm font-medium text-[#181917]"
-              >
-                {t.cancelBtn}
-              </button>
-              <button
-                type="submit"
-                className="rounded-lg bg-[var(--theme-accent)] px-5 py-2 text-sm font-medium text-white hover:bg-[var(--theme-accent-hover)]"
-              >
-                {editingId ? t.saveChangesBtn : t.addIngBtn}
-              </button>
+            {/* Sticky Bottom Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E4E4E0] bg-white px-5 py-3 shrink-0">
+              <div className="flex items-center gap-3 text-xs text-[#6B6D68] min-w-0">
+                <span className="truncate font-medium text-[#181917]">
+                  {getIngredientOriginLabel(form.origin, language)}
+                </span>
+                <span className="text-[#D2D0CE]">·</span>
+                <span className="truncate">
+                  {noSupplierSelected
+                    ? tr(language, {
+                        ru: 'Без магазина',
+                        en: 'No store',
+                        it: 'Nessun negozio',
+                        es: 'Sin tienda',
+                        de: 'Kein Shop',
+                      })
+                    : form.supplier?.trim() || t.storeNotSet}
+                </span>
+              </div>
+              <div className="flex items-center gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="rounded-lg border border-[#E4E4E0] bg-white px-4 py-2 text-sm font-medium text-[#181917] hover:bg-[#F3F2F1]"
+                >
+                  {t.cancelBtn}
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-lg bg-[var(--theme-accent)] px-5 py-2 text-sm font-medium text-white hover:bg-[var(--theme-accent-hover)]"
+                >
+                  {editingId ? t.saveChangesBtn : t.addIngBtn}
+                </button>
+              </div>
             </div>
           </form>
         </div>
@@ -4976,6 +5648,29 @@ export function IngredientsCatalog({
             })
           );
         }}
+      />
+
+      <ReorderIngredientModal
+        ingredient={reorderState?.ingredient || null}
+        markedOutOfStock={Boolean(reorderState?.markedOutOfStock)}
+        previousRemainingGrams={reorderState?.previousRemainingGrams}
+        language={language}
+        currency={currency}
+        projects={projects}
+        supplierStores={supplierStores}
+        onClose={() => setReorderState(null)}
+        onUpdateIngredient={(updated) => onUpdateIngredient(updated)}
+        onRestorePreviousRemaining={(ing, prevRemaining) => {
+          onUpdateIngredient({
+            ...ing,
+            status: 'in_stock',
+            remainingGrams: prevRemaining,
+          });
+        }}
+        onAddEstimateItem={onAddEstimateItem}
+        onAddPurchaseRecord={onAddPurchaseRecord}
+        onOpenWishlistTab={onOpenWishlistTab || (() => setCatalogSubTab('wishlist'))}
+        onToast={onToast}
       />
     </div>
   );

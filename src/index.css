@@ -129,6 +129,17 @@
     outline: 2px solid var(--theme-accent-ink);
     outline-offset: 2px;
   }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
 }
 
 @media not print {
@@ -384,6 +395,47 @@ html.dark [data-capture-scroll="true"] {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
+}
+
+.onenote-paper-ruled {
+  background-image: linear-gradient(
+    to bottom,
+    transparent 29px,
+    rgba(24, 25, 23, 0.07) 30px
+  );
+  background-size: 100% 30px;
+}
+
+html.dark .onenote-paper-ruled {
+  background-image: linear-gradient(
+    to bottom,
+    transparent 29px,
+    rgba(255, 255, 255, 0.07) 30px
+  );
+}
+
+.onenote-paper-grid {
+  background-image:
+    linear-gradient(to right, rgba(24, 25, 23, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 25, 23, 0.055) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+html.dark .onenote-paper-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+}
+
+.graph-canvas-dots {
+  background-color: #EAE9E7;
+  background-image: radial-gradient(rgba(24, 25, 23, 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+html.dark .graph-canvas-dots {
+  background-color: #121211;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px);
 }
 
 @media (prefers-reduced-motion: reduce) {

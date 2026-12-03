@@ -10,6 +10,7 @@ import type {
   MeasurementUnit,
   OlfactoryFamilyKey,
   PerfumeProject,
+  ProjectEstimateItem,
   PurchaseRecord,
 } from '../types/perfume';
 
@@ -328,6 +329,12 @@ export function getIngredientUnitPriceForUnit(
   return rawUnitPrice;
 }
 
+export function isIngredientOutOfStock(ing: Ingredient): boolean {
+  if (ing.status !== 'in_stock') return false;
+  const raw = ing.remainingGrams ?? ing.quantityGrams;
+  return (Number(raw) || 0) <= 0;
+}
+
 export function isIngredientRunningLow(ing: Ingredient): boolean {
   if (ing.status !== 'in_stock') return false;
   const remaining = getIngredientStockGrams(ing);
@@ -336,6 +343,97 @@ export function isIngredientRunningLow(ing: Ingredient): boolean {
   const total = totalNormalized && totalNormalized > 0 ? totalNormalized : remaining || 1;
   const ratio = Math.max(0, Math.min(1, remaining / total));
   return remaining <= 15 || ratio <= 0.35;
+}
+
+export function getProjectsUsingIngredient(
+  ing: Pick<Ingredient, 'id' | 'name'>,
+  projects: PerfumeProject[],
+  estimates: ProjectEstimateItem[] = []
+): PerfumeProject[] {
+  const normName = ing.name.trim().toLowerCase();
+  const matchedIds = new Set<string>();
+
+  for (const project of projects) {
+    const inMainFormula = project.components.some(
+      (c) =>
+        (c.ingredientId && c.ingredientId === ing.id) ||
+        (normName.length > 0 && c.name.trim().toLowerCase() === normName)
+    );
+    if (inMainFormula) {
+      matchedIds.add(project.id);
+      continue;
+    }
+
+    const inVariants = (project.variants || []).some((v) =>
+      v.components.some(
+        (c) =>
+          (c.ingredientId && c.ingredientId === ing.id) ||
+          (normName.length > 0 && c.name.trim().toLowerCase() === normName)
+      )
+    );
+    if (inVariants) {
+      matchedIds.add(project.id);
+      continue;
+    }
+  }
+
+  for (const est of estimates) {
+    if (
+      (est.ingredientId && est.ingredientId === ing.id) ||
+      (normName.length > 0 && est.ingredientName.trim().toLowerCase() === normName)
+    ) {
+      matchedIds.add(est.projectId);
+    }
+  }
+
+  return projects.filter((p) => matchedIds.has(p.id));
+}
+
+export interface IngredientProjectUsageSummary {
+  autoProjects: PerfumeProject[];
+  selectedProjects: PerfumeProject[];
+  allProjects: PerfumeProject[];
+  customNote: string;
+  displayText: string;
+}
+
+export function getIngredientProjectUsageSummary(
+  ing: Ingredient,
+  projects: PerfumeProject[],
+  estimates: ProjectEstimateItem[] = [],
+  mode: 'planned' | 'used' = 'used'
+): IngredientProjectUsageSummary {
+  const autoProjects =
+    mode === 'used' ? getProjectsUsingIngredient(ing, projects, estimates) : [];
+  const selectedIds = new Set(
+    mode === 'planned' ? ing.plannedProjectIds || [] : ing.usedInProjectIds || []
+  );
+  const selectedProjects = projects.filter((p) => selectedIds.has(p.id));
+
+  const seen = new Set<string>();
+  const allProjects: PerfumeProject[] = [];
+  for (const p of [...autoProjects, ...selectedProjects]) {
+    if (seen.has(p.id)) continue;
+    seen.add(p.id);
+    allProjects.push(p);
+  }
+
+  const customNote = (
+    mode === 'planned' ? ing.plannedProjectNote || '' : ing.usedInProjectNote || ''
+  ).trim();
+
+  const parts = allProjects.map((p) => (p.code ? `${p.code} · ${p.title}` : p.title));
+  if (customNote) {
+    parts.push(customNote);
+  }
+
+  return {
+    autoProjects,
+    selectedProjects,
+    allProjects,
+    customNote,
+    displayText: parts.join(', '),
+  };
 }
 
 export interface IngredientPriceHistoryPoint {

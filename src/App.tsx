@@ -1,4 +1,4 @@
-import { History, Layers, LayoutGrid, Minus, Plus, Redo2, Table2, Undo2, X } from 'lucide-react';
+import { AlertTriangle, Download, History, Layers, LayoutGrid, Minus, Plus, Redo2, RefreshCw, Table2, Undo2, X } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BudgetEstimate } from './components/BudgetEstimate';
 import { ConfirmModal } from './components/ConfirmModal';
@@ -16,6 +16,7 @@ import { ProjectHistoryPane } from './components/ProjectHistoryPane';
 import { ProjectsOverview } from './components/ProjectsOverview';
 import { ProjectTabsBar } from './components/ProjectTabsBar';
 import { SalesStatistics } from './components/SalesStatistics';
+import { StartupWorkspaceModal } from './components/StartupWorkspaceModal';
 import { StudioStatistics } from './components/StudioStatistics';
 import type { CartAddPayload } from './components/SuggestedComponentsModal';
 import { type BackstageTab, WordFileBackstage } from './components/WordFileBackstage';
@@ -31,6 +32,9 @@ const FormulaJpgExportModal = lazy(() =>
   import('./components/FormulaJpgExportModal').then((m) => ({
     default: m.FormulaJpgExportModal,
   }))
+);
+const ScenarsApp = lazy(() =>
+  import('./scenars/ScenarsApp').then((m) => ({ default: m.ScenarsApp }))
 );
 import {
   DEFAULT_APP_SETTINGS,
@@ -68,6 +72,7 @@ import {
   getIngredientStockGrams,
   getIntlLocale,
   getMacerationStatus,
+  isIngredientOutOfStock,
   isIngredientRunningLow,
 } from './utils/calculations';
 import {
@@ -84,15 +89,22 @@ import {
   type DirectoryHandleLike,
 } from './utils/localFolderSync';
 import {
+  requestPersistentStorage,
+  subscribeStorageErrors,
+  type StorageWriteError,
+} from './utils/idbStorage';
+import {
   buildBackupPayload,
   buildProjectWordHtml,
   buildSingleProjectPayload,
   deduplicateLibrary,
   generateId,
+  hydrateStudioDataFromIndexedDB,
   loadInitialData,
   loadSeedStudioSnapshot,
   localizeSeedSnapshot,
   parseImportedFile,
+  saveAllStudioData,
   saveEstimates,
   saveIngredients,
   saveLibrary,
@@ -595,6 +607,7 @@ function readInitialAppSettings(): AppSettings {
         ...parsed,
         language: parsed.language ?? detectedLang,
         autoFillRfShopUrl: Boolean(parsed.autoFillRfShopUrl),
+        enableOtherTools: Boolean(parsed.enableOtherTools),
         criticalStockGrams:
           typeof parsed.criticalStockGrams === 'number' && parsed.criticalStockGrams > 0
             ? parsed.criticalStockGrams
@@ -668,8 +681,7 @@ export default function App() {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          const validIds = new Set(initialData.projects.map((p) => p.id));
-          return parsed.filter((id): id is string => typeof id === 'string' && validIds.has(id));
+          return parsed.filter((id): id is string => typeof id === 'string');
         }
       }
     } catch {
@@ -680,6 +692,25 @@ export default function App() {
   const [projectTabById, setProjectTabById] = useState<Record<string, ProjectTab>>({});
   const [fileBackstageOpen, setFileBackstageOpen] = useState(true);
   const [fileBackstageTab, setFileBackstageTab] = useState<BackstageTab>('home');
+  const [activeWorkspaceApp, setActiveWorkspaceApp] = useState<'perfumery' | 'scenars'>(() => {
+    try {
+      return localStorage.getItem('atelier_essences_active_workspace_v1') === 'scenars'
+        ? 'scenars'
+        : 'perfumery';
+    } catch {
+      return 'perfumery';
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem('atelier_essences_active_workspace_v1', activeWorkspaceApp);
+    } catch {
+      // ignore storage errors
+    }
+  }, [activeWorkspaceApp]);
+  const [showStartupLauncher, setShowStartupLauncher] = useState(() =>
+    Boolean(initialAppSettings.enableOtherTools)
+  );
 
   const t = APP_TEXT[appSettings.language];
 
@@ -713,7 +744,7 @@ export default function App() {
   } | null>(null);
   const [isCapturingExport, setIsCapturingExport] = useState(false);
 
-  // Sync to localStorage (debounced to avoid blocking typing/interactions) & flush on tab close
+  // Sync to IndexedDB (with localStorage fallback) & surface explicit save errors
   const latestStorageRef = useRef({
     projects,
     ingredients,
@@ -731,63 +762,135 @@ export default function App() {
     library,
   };
   const dirtyStorageKeysRef = useRef<Set<keyof StudioSnapshot>>(new Set());
+  const storageHydratedRef = useRef(false);
+  const hydratedSnapshotRef = useRef<StudioSnapshot | null>(null);
+  const [storageHydrated, setStorageHydrated] = useState(false);
+  const [storageError, setStorageError] = useState<StorageWriteError | null>(null);
+  const [storageErrorDismissed, setStorageErrorDismissed] = useState(false);
+  const [retryingStorageSave, setRetryingStorageSave] = useState(false);
+  const [cacheSaveStatus, setCacheSaveStatus] = useState<'saving' | 'saved' | 'error'>('saved');
+  const [lastCacheSavedAt, setLastCacheSavedAt] = useState<string | null>(null);
+  const [cacheStorageBackend, setCacheStorageBackend] = useState<'indexeddb' | 'localstorage'>('indexeddb');
 
   useEffect(() => {
+    return subscribeStorageErrors((err) => {
+      setStorageError(err);
+      if (err) {
+        setStorageErrorDismissed(false);
+        setCacheSaveStatus('error');
+      } else {
+        setCacheSaveStatus('saved');
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void hydrateStudioDataFromIndexedDB(initialAppSettings.language, latestStorageRef.current).then(
+      (result) => {
+        if (!active) return;
+        setCacheStorageBackend(result.backend);
+        if (result.hydratedFromIdb) {
+          hydratedSnapshotRef.current = result.snapshot;
+          storageHydratedRef.current = true;
+          resetHistory(result.snapshot);
+        } else {
+          hydratedSnapshotRef.current = latestStorageRef.current;
+          storageHydratedRef.current = true;
+        }
+        setStorageHydrated(true);
+        setLastCacheSavedAt(new Date().toISOString());
+        void requestPersistentStorage();
+      }
+    );
+    return () => {
+      active = false;
+    };
+  }, [initialAppSettings.language, resetHistory]);
+
+  const markCacheSliceSaved = useCallback((key: keyof StudioSnapshot) => {
+    dirtyStorageKeysRef.current.delete(key);
+    if (dirtyStorageKeysRef.current.size === 0) {
+      setCacheSaveStatus('saved');
+      setLastCacheSavedAt(new Date().toISOString());
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!storageHydratedRef.current) return;
+    if (hydratedSnapshotRef.current?.projects === projects) return;
     dirtyStorageKeysRef.current.add('projects');
+    setCacheSaveStatus('saving');
     const timer = window.setTimeout(() => {
       saveProjects(projects);
-      dirtyStorageKeysRef.current.delete('projects');
+      markCacheSliceSaved('projects');
     }, 350);
     return () => window.clearTimeout(timer);
-  }, [projects]);
+  }, [projects, markCacheSliceSaved]);
 
   useEffect(() => {
+    if (!storageHydratedRef.current) return;
+    if (hydratedSnapshotRef.current?.ingredients === ingredients) return;
     dirtyStorageKeysRef.current.add('ingredients');
+    setCacheSaveStatus('saving');
     const timer = window.setTimeout(() => {
       saveIngredients(ingredients);
-      dirtyStorageKeysRef.current.delete('ingredients');
+      markCacheSliceSaved('ingredients');
     }, 350);
     return () => window.clearTimeout(timer);
-  }, [ingredients]);
+  }, [ingredients, markCacheSliceSaved]);
 
   useEffect(() => {
+    if (!storageHydratedRef.current) return;
+    if (hydratedSnapshotRef.current?.estimates === estimates) return;
     dirtyStorageKeysRef.current.add('estimates');
+    setCacheSaveStatus('saving');
     const timer = window.setTimeout(() => {
       saveEstimates(estimates);
-      dirtyStorageKeysRef.current.delete('estimates');
+      markCacheSliceSaved('estimates');
     }, 350);
     return () => window.clearTimeout(timer);
-  }, [estimates]);
+  }, [estimates, markCacheSliceSaved]);
 
   useEffect(() => {
+    if (!storageHydratedRef.current) return;
+    if (hydratedSnapshotRef.current?.purchases === purchases) return;
     dirtyStorageKeysRef.current.add('purchases');
+    setCacheSaveStatus('saving');
     const timer = window.setTimeout(() => {
       savePurchases(purchases);
-      dirtyStorageKeysRef.current.delete('purchases');
+      markCacheSliceSaved('purchases');
     }, 350);
     return () => window.clearTimeout(timer);
-  }, [purchases]);
+  }, [purchases, markCacheSliceSaved]);
 
   useEffect(() => {
+    if (!storageHydratedRef.current) return;
+    if (hydratedSnapshotRef.current?.sales === sales) return;
     dirtyStorageKeysRef.current.add('sales');
+    setCacheSaveStatus('saving');
     const timer = window.setTimeout(() => {
       saveSales(sales);
-      dirtyStorageKeysRef.current.delete('sales');
+      markCacheSliceSaved('sales');
     }, 350);
     return () => window.clearTimeout(timer);
-  }, [sales]);
+  }, [sales, markCacheSliceSaved]);
 
   useEffect(() => {
+    if (!storageHydratedRef.current) return;
+    if (hydratedSnapshotRef.current?.library === library) return;
     dirtyStorageKeysRef.current.add('library');
+    setCacheSaveStatus('saving');
     const timer = window.setTimeout(() => {
       saveLibrary(library);
-      dirtyStorageKeysRef.current.delete('library');
+      markCacheSliceSaved('library');
     }, 450);
     return () => window.clearTimeout(timer);
-  }, [library]);
+  }, [library, markCacheSliceSaved]);
 
   useEffect(() => {
     const flushDirtyStorage = () => {
+      if (!storageHydratedRef.current) return;
       const dirty = dirtyStorageKeysRef.current;
       if (dirty.size === 0) return;
       const snap = latestStorageRef.current;
@@ -808,6 +911,31 @@ export default function App() {
     };
   }, []);
 
+  const handleRetryStorageSave = useCallback(async () => {
+    setRetryingStorageSave(true);
+    setCacheSaveStatus('saving');
+    try {
+      const ok = await saveAllStudioData(latestStorageRef.current);
+      if (ok) {
+        setCacheSaveStatus('saved');
+        setLastCacheSavedAt(new Date().toISOString());
+        setToastMessage(
+          tr(appSettings.language, {
+            ru: 'Данные успешно сохранены в хранилище браузера.',
+            en: 'Studio data saved successfully to browser storage.',
+            it: 'Dati dello studio salvati nel browser.',
+            es: 'Datos del taller guardados en el navegador.',
+            de: 'Atelierdaten wurden im Browser gespeichert.',
+          })
+        );
+      } else {
+        setCacheSaveStatus('error');
+      }
+    } finally {
+      setRetryingStorageSave(false);
+    }
+  }, [appSettings.language]);
+
   // Local working folder sync state (File System Access API)
   const [workingFolderHandle, setWorkingFolderHandle] = useState<DirectoryHandleLike | null>(null);
   const [autoSaveFolderEnabled, setAutoSaveFolderEnabled] = useState<boolean>(() => {
@@ -819,6 +947,7 @@ export default function App() {
     }
   });
   const [lastFolderSyncAt, setLastFolderSyncAt] = useState<string | null>(null);
+  const [pcFolderSaveStatus, setPcFolderSaveStatus] = useState<'off' | 'saving' | 'saved' | 'error'>('off');
   const folderAutoSaveReadyRef = useRef(false);
 
   useEffect(() => {
@@ -828,6 +957,14 @@ export default function App() {
       // ignore storage errors
     }
   }, [autoSaveFolderEnabled]);
+
+  useEffect(() => {
+    if (!workingFolderHandle || !autoSaveFolderEnabled) {
+      setPcFolderSaveStatus('off');
+    } else if (pcFolderSaveStatus === 'off') {
+      setPcFolderSaveStatus('saved');
+    }
+  }, [workingFolderHandle, autoSaveFolderEnabled, pcFolderSaveStatus]);
 
   useEffect(() => {
     let active = true;
@@ -844,11 +981,12 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!workingFolderHandle || !autoSaveFolderEnabled) return;
+    if (!storageHydrated || !workingFolderHandle || !autoSaveFolderEnabled) return;
     if (!folderAutoSaveReadyRef.current) {
       folderAutoSaveReadyRef.current = true;
       return;
     }
+    setPcFolderSaveStatus('saving');
     const timer = window.setTimeout(() => {
       const snap = latestStorageRef.current;
       const payload = buildBackupPayload(
@@ -864,13 +1002,15 @@ export default function App() {
       })
         .then(() => {
           setLastFolderSyncAt(new Date().toISOString());
+          setPcFolderSaveStatus('saved');
         })
         .catch(() => {
-          // Silent fallback if browser revoked permission; user can reconnect in Storage panel
+          setPcFolderSaveStatus('error');
         });
     }, 1500);
     return () => window.clearTimeout(timer);
   }, [
+    storageHydrated,
     workingFolderHandle,
     autoSaveFolderEnabled,
     projects,
@@ -885,13 +1025,35 @@ export default function App() {
     document.documentElement.dataset.colorMode = appSettings.colorMode;
     document.documentElement.lang = appSettings.language;
     document.documentElement.classList.toggle('dark', appSettings.colorMode === 'dark');
-    document.title = appSettings.studioName?.trim() || UI_TEXT[appSettings.language].brand;
+    document.title =
+      appSettings.enableOtherTools && showStartupLauncher
+        ? appSettings.studioName?.trim() || UI_TEXT[appSettings.language].brand
+        : appSettings.enableOtherTools && activeWorkspaceApp === 'scenars'
+          ? 'Сценариум'
+          : appSettings.studioName?.trim() || UI_TEXT[appSettings.language].brand;
+
+    const themeHeaderHex: Record<AppSettings['themeColor'], string> = {
+      cobalt: '#185ABD',
+      emerald: '#107C41',
+      plum: '#6B21A8',
+      slate: appSettings.colorMode === 'dark' ? '#3F3F46' : '#323130',
+      terracotta: '#B45309',
+    };
+    const activeThemeHex = themeHeaderHex[appSettings.themeColor] || '#185ABD';
+    let themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!themeMeta) {
+      themeMeta = document.createElement('meta');
+      themeMeta.name = 'theme-color';
+      document.head.appendChild(themeMeta);
+    }
+    themeMeta.setAttribute('content', activeThemeHex);
+
     try {
       localStorage.setItem('atelier_essences_app_settings_v1', JSON.stringify(appSettings));
     } catch {
       // ignore storage errors
     }
-  }, [appSettings]);
+  }, [appSettings, activeWorkspaceApp, showStartupLauncher]);
   useEffect(() => {
     try {
       localStorage.setItem('atelier_essences_view_settings_v1', JSON.stringify(viewSettings));
@@ -900,19 +1062,21 @@ export default function App() {
     }
   }, [viewSettings]);
   useEffect(() => {
+    if (!storageHydrated) return;
     try {
       localStorage.setItem('atelier_essences_open_tabs_v1', JSON.stringify(openProjectTabs));
     } catch {
       // ignore storage errors
     }
-  }, [openProjectTabs]);
+  }, [openProjectTabs, storageHydrated]);
   useEffect(() => {
+    if (!storageHydrated) return;
     const validIds = new Set(projects.map((p) => p.id));
     setOpenProjectTabs((prev) => {
       const filtered = prev.filter((id) => validIds.has(id));
       return filtered.length === prev.length ? prev : filtered;
     });
-  }, [projects]);
+  }, [projects, storageHydrated]);
 
   const isFocusMode =
     !viewSettings.showStatusBar &&
@@ -946,6 +1110,7 @@ export default function App() {
   };
   const [projectHistoryPaneOpen, setProjectHistoryPaneOpen] = useState(true);
   const [projectHistoryPaneTab, setProjectHistoryPaneTab] = useState<'history' | 'variants'>('history');
+  const [externalFocusJournalEntryId, setExternalFocusJournalEntryId] = useState<string | null>(null);
   const [statusHistoryPopoverOpen, setStatusHistoryPopoverOpen] = useState(false);
   const [formulaJpgModalOpen, setFormulaJpgModalOpen] = useState(false);
   const [priceFluctuationThreshold, setPriceFluctuationThreshold] = useState<number>(10);
@@ -1033,35 +1198,92 @@ export default function App() {
   // Global Ctrl+K (Quick Ingredient Search) & Ctrl+Z / Ctrl+Y shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (
+        (appSettings.enableOtherTools && activeWorkspaceApp === 'scenars') ||
+        (appSettings.enableOtherTools && showStartupLauncher)
+      ) {
+        return;
+      }
       const mod = e.ctrlKey || e.metaKey;
-      if (!mod) return;
+      if (!mod || e.altKey) return;
 
       const keyLower = e.key.toLowerCase();
-      if ((keyLower === 'k' || e.code === 'KeyK') && !e.shiftKey && !e.altKey) {
+      const isK = keyLower === 'k' || e.code === 'KeyK';
+      if (isK && !e.shiftKey) {
         e.preventDefault();
         setQuickSearchOpen((prev) => !prev);
         return;
       }
 
-      const target = e.target as HTMLElement | null;
-      const isTextField =
-        target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.isContentEditable);
-      if (isTextField) return;
+      const isZ = keyLower === 'z' || e.code === 'KeyZ';
+      const isY = keyLower === 'y' || e.code === 'KeyY';
+      if (!isZ && !isY) return;
 
-      if (keyLower === 'z' && !e.shiftKey) {
+      if (quickSearchOpen) return;
+
+      const target = e.target as HTMLElement | null;
+      const inputEl = target instanceof HTMLInputElement ? target : null;
+      const textareaEl = target instanceof HTMLTextAreaElement ? target : null;
+      const isNonTextInput = Boolean(
+        inputEl &&
+          [
+            'checkbox',
+            'radio',
+            'button',
+            'submit',
+            'reset',
+            'range',
+            'color',
+            'file',
+          ].includes(inputEl.type)
+      );
+      const isStudioUndoTarget = Boolean(
+        target?.closest('[data-studio-undo="true"]') ||
+          target?.closest('[data-cell]')
+      );
+      const isEditableTextTarget = Boolean(
+        !isNonTextInput &&
+          (inputEl || textareaEl || target?.isContentEditable)
+      );
+
+      if (isEditableTextTarget) {
+        if (target?.closest('[data-native-undo="true"]')) return;
+        const placeholder =
+          inputEl?.placeholder || textareaEl?.placeholder || '';
+        const isSearchInput = Boolean(
+          inputEl?.type === 'search' ||
+            /поиск|search|фильтр|filter|найти|find|cerca|buscar|suche/i.test(
+              placeholder
+            )
+        );
+        if (isSearchInput) return;
+
+        const isInsideModalOrLocalForm = Boolean(
+          target?.closest('[role="dialog"], [data-local-form="true"]')
+        );
+        if (!isStudioUndoTarget || isInsideModalOrLocalForm) {
+          return;
+        }
+      }
+
+      if (isZ && !e.shiftKey) {
         e.preventDefault();
         handleUndo();
-      } else if (keyLower === 'y' || (keyLower === 'z' && e.shiftKey)) {
+      } else if (isY || (isZ && e.shiftKey)) {
         e.preventDefault();
         handleRedo();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleUndo, handleRedo]);
+  }, [
+    handleUndo,
+    handleRedo,
+    quickSearchOpen,
+    activeWorkspaceApp,
+    showStartupLauncher,
+    appSettings.enableOtherTools,
+  ]);
 
   const selectedProject = useMemo(
     () => projects.find((p) => p.id === selectedProjectId) || null,
@@ -1086,7 +1308,7 @@ export default function App() {
 
   const ingredientStatusCounts = useMemo(
     () => ({
-      all: ingredients.length,
+      all: ingredients.filter((i) => i.status !== 'wishlist').length,
       in_stock: ingredients.filter((i) => i.status === 'in_stock').length,
       wishlist: wishlistCount,
       ordered: ingredients.filter((i) => i.status === 'ordered').length,
@@ -1205,7 +1427,7 @@ export default function App() {
 
   const activeIngredientFiltersCount = useMemo(() => {
     let count = 0;
-    if (ingredientFilters.status !== 'all') count++;
+    if (ingredientFilters.status !== 'all' && ingredientFilters.status !== 'wishlist') count++;
     if (ingredientFilters.family !== 'all') count++;
     if (ingredientFilters.tier !== 'all') count++;
     if (ingredientFilters.origin !== 'all') count++;
@@ -1214,6 +1436,7 @@ export default function App() {
     if (ingredientFilters.url !== 'all') count++;
     if (ingredientFilters.ifraOnly) count++;
     if (ingredientFilters.lowStockOnly) count++;
+    if (ingredientFilters.outOfStockOnly) count++;
     if ((ingredientFilters.tags || []).length > 0) count += ingredientFilters.tags.length;
     if (ingredientFilters.searchQuery.trim()) count++;
     return count;
@@ -1236,7 +1459,12 @@ export default function App() {
     const tagMatchMode = ingredientFilters.tagMatchMode || 'any';
 
     const list = ingredients.filter((ing) => {
-      if (ingredientFilters.status !== 'all' && ing.status !== ingredientFilters.status) {
+      if (ing.status === 'wishlist') return false;
+      if (
+        ingredientFilters.status !== 'all' &&
+        ingredientFilters.status !== 'wishlist' &&
+        ing.status !== ingredientFilters.status
+      ) {
         return false;
       }
       if (ingredientFilters.family !== 'all' && ing.family !== ingredientFilters.family) {
@@ -1259,6 +1487,7 @@ export default function App() {
       if (ingredientFilters.url === 'without_url' && (ing.purchaseUrl || '').trim()) return false;
       if (ingredientFilters.ifraOnly && ing.ifraLimitPercent === undefined) return false;
       if (ingredientFilters.lowStockOnly && !isIngredientRunningLow(ing)) return false;
+      if (ingredientFilters.outOfStockOnly && !isIngredientOutOfStock(ing)) return false;
       if (selectedTagsLower.length > 0) {
         const ingTagsLower = (ing.tags || []).map((t) => t.toLowerCase());
         const matched =
@@ -1456,6 +1685,7 @@ export default function App() {
       title: t.newFragranceTitle(nextNumber),
       code,
       status: 'idea',
+      tags: [],
       targetConcentration: 'EDP',
       targetBottleMl:
         appSettings.bottleVolumesMl?.includes(30)
@@ -1531,6 +1761,7 @@ export default function App() {
       title: formula.title[lang],
       code,
       status: 'formulating',
+      tags: [],
       targetConcentration: formula.targetConcentration,
       targetBottleMl:
         appSettings.bottleVolumesMl?.includes(30)
@@ -1653,6 +1884,7 @@ export default function App() {
       title: `${source.title} (${t.version2})`,
       code: `${source.code}-v2`,
       status: 'formulating',
+      tags: source.tags ? [...source.tags] : [],
       createdAt: today,
       updatedAt: today,
     };
@@ -1664,13 +1896,21 @@ export default function App() {
     setToastMessage(t.duplicatedProject(source.title));
   };
 
-  const handleUpdateProject = (updated: PerfumeProject) => {
+  const handleUpdateProject = (
+    updated: PerfumeProject,
+    options?: { discrete?: boolean; coalesceKey?: string }
+  ) => {
+    const coalesceKey = options?.discrete
+      ? undefined
+      : options?.coalesceKey !== undefined
+        ? options.coalesceKey
+        : `proj-edit-${updated.id}`;
     commitStudio(
       (prev) => ({
         ...prev,
         projects: prev.projects.map((p) => (p.id === updated.id ? updated : p)),
       }),
-      `proj-edit-${updated.id}`
+      coalesceKey
     );
   };
 
@@ -2052,6 +2292,7 @@ export default function App() {
   );
 
   const handleMarkWorkspaceSynced = useCallback(() => {
+    const nowIso = new Date().toISOString();
     const stamp = new Date().toLocaleString(getIntlLocale(appSettings.language), {
       day: '2-digit',
       month: '2-digit',
@@ -2060,6 +2301,8 @@ export default function App() {
       minute: '2-digit',
     });
     setAppSettings((prev) => ({ ...prev, lastBackupAt: stamp }));
+    setLastFolderSyncAt(nowIso);
+    setPcFolderSaveStatus('saved');
   }, [appSettings.language]);
 
   const handleExportStudioBackup = () => {
@@ -2132,32 +2375,54 @@ export default function App() {
     }));
   };
 
-  const handleDeductIngredientsStock = (
+  const applyStockDeductions = (
+    currentIngredients: Ingredient[],
     deductions: Array<{ ingredientId: string; gramsUsed: number }>
-  ) => {
-    if (deductions.length === 0) return;
+  ): Ingredient[] => {
+    if (deductions.length === 0) return currentIngredients;
     const gramsById = new Map<string, number>();
     for (const d of deductions) {
       if (d.gramsUsed <= 0) continue;
       gramsById.set(d.ingredientId, (gramsById.get(d.ingredientId) || 0) + d.gramsUsed);
     }
-    if (gramsById.size === 0) return;
+    if (gramsById.size === 0) return currentIngredients;
 
+    return currentIngredients.map((ing) => {
+      const usedGrams = gramsById.get(ing.id);
+      if (!usedGrams || ing.status !== 'in_stock' || ing.unit === 'шт') return ing;
+      const currentRemaining =
+        ing.remainingGrams !== undefined ? ing.remainingGrams : ing.quantityGrams;
+      if (ing.unit === 'кг') {
+        const usedKg = usedGrams / 1000;
+        const nextKg = Math.max(0, Number((currentRemaining - usedKg).toFixed(4)));
+        return { ...ing, remainingGrams: nextKg };
+      }
+      const nextVal = Math.max(0, Number((currentRemaining - usedGrams).toFixed(2)));
+      return { ...ing, remainingGrams: nextVal };
+    });
+  };
+
+  const handleDeductIngredientsStock = (
+    deductions: Array<{ ingredientId: string; gramsUsed: number }>
+  ) => {
+    if (deductions.length === 0) return;
     commitStudio((prev) => ({
       ...prev,
-      ingredients: prev.ingredients.map((ing) => {
-        const usedGrams = gramsById.get(ing.id);
-        if (!usedGrams || ing.status !== 'in_stock' || ing.unit === 'шт') return ing;
-        const currentRemaining =
-          ing.remainingGrams !== undefined ? ing.remainingGrams : ing.quantityGrams;
-        if (ing.unit === 'кг') {
-          const usedKg = usedGrams / 1000;
-          const nextKg = Math.max(0, Number((currentRemaining - usedKg).toFixed(4)));
-          return { ...ing, remainingGrams: nextKg };
-        }
-        const nextVal = Math.max(0, Number((currentRemaining - usedGrams).toFixed(2)));
-        return { ...ing, remainingGrams: nextVal };
-      }),
+      ingredients: applyStockDeductions(prev.ingredients, deductions),
+    }));
+  };
+
+  const handleUpdateProjectAndStock = (
+    updated: PerfumeProject,
+    deductions?: Array<{ ingredientId: string; gramsUsed: number }>
+  ) => {
+    commitStudio((prev) => ({
+      ...prev,
+      projects: prev.projects.map((p) => (p.id === updated.id ? updated : p)),
+      ingredients:
+        deductions && deductions.length > 0
+          ? applyStockDeductions(prev.ingredients, deductions)
+          : prev.ingredients,
     }));
   };
 
@@ -2356,7 +2621,7 @@ export default function App() {
       }));
       setToastMessage(t.libraryDeleted);
     } else if (confirmState.type === 'reset_demo') {
-      resetHistory(loadSeedStudioSnapshot(appSettings.language));
+      commitStudio(loadSeedStudioSnapshot(appSettings.language));
       setOpenProjectTabs([]);
       setActiveSection('projects');
       setSelectedProjectId(null);
@@ -2723,12 +2988,158 @@ export default function App() {
     []
   );
 
+  if (appSettings.enableOtherTools && showStartupLauncher) {
+    return (
+      <div
+        data-theme={appSettings.themeColor}
+        data-color-mode={appSettings.colorMode}
+        className="h-screen w-screen overflow-hidden bg-[#EAE9E7] text-[#252423]"
+      >
+        <StartupWorkspaceModal
+          language={appSettings.language}
+          studioName={appSettings.studioName}
+          perfumeryCounts={{
+            projects: projects.length,
+            ingredients: ingredients.length,
+          }}
+          lastWorkspaceApp={activeWorkspaceApp}
+          onSelectPerfumery={() => {
+            setActiveWorkspaceApp('perfumery');
+            setShowStartupLauncher(false);
+          }}
+          onSelectScenars={() => {
+            setActiveWorkspaceApp('scenars');
+            setShowStartupLauncher(false);
+          }}
+          onDismiss={() => setShowStartupLauncher(false)}
+        />
+      </div>
+    );
+  }
+
+  if (appSettings.enableOtherTools && activeWorkspaceApp === 'scenars') {
+    return (
+      <div
+        data-theme={appSettings.themeColor}
+        data-color-mode={appSettings.colorMode}
+        className="h-screen w-screen overflow-hidden bg-[#EAE9E7] text-[#252423]"
+      >
+        <Suspense
+          fallback={
+            <div className="h-screen w-screen flex items-center justify-center bg-[#EAE9E7] text-xs font-medium text-[#605E5C]">
+              Загрузка Сценариума...
+            </div>
+          }
+        >
+          <ScenarsApp
+            darkMode={appSettings.colorMode === 'dark'}
+            onToggleDarkMode={(dark) =>
+              setAppSettings((prev) => ({ ...prev, colorMode: dark ? 'dark' : 'light' }))
+            }
+            studioName={appSettings.studioName}
+            onReturnToStudio={() => setActiveWorkspaceApp('perfumery')}
+          />
+        </Suspense>
+      </div>
+    );
+  }
+
   return (
     <div
       data-theme={appSettings.themeColor}
       data-color-mode={appSettings.colorMode}
       className="h-screen overflow-hidden flex flex-col bg-[#EAE9E7] text-[#252423] print:h-auto print:overflow-visible"
     >
+      {storageError && !storageErrorDismissed && (
+        <div
+          role="alert"
+          className="relative z-[75] shrink-0 print:hidden border-b border-[#DC2626]/35 bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]"
+        >
+          <div className="mx-auto flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex items-start gap-2 min-w-0">
+              <AlertTriangle className="h-4 w-4 text-[#DC2626] shrink-0 mt-0.5" />
+              <div className="min-w-0 leading-snug">
+                <span className="font-semibold">
+                  {storageError.kind === 'quota'
+                    ? tr(appSettings.language, {
+                        ru: 'Хранилище браузера заполнено — изменения могут не сохраниться.',
+                        en: 'Browser storage is full — recent changes could not be saved.',
+                        it: 'Memoria del browser piena — le modifiche potrebbero non essere salvate.',
+                        es: 'Almacenamiento del navegador lleno — los cambios no se pudieron guardar.',
+                        de: 'Browser-Speicher ist voll — Änderungen konnten nicht gespeichert werden.',
+                      })
+                    : tr(appSettings.language, {
+                        ru: 'Не удалось сохранить данные в хранилище браузера.',
+                        en: 'Could not save studio data to browser storage.',
+                        it: 'Impossibile salvare i dati nel browser.',
+                        es: 'No se pudieron guardar los datos en el navegador.',
+                        de: 'Atelierdaten konnten nicht im Browser gespeichert werden.',
+                      })}
+                </span>{' '}
+                <span className="opacity-90">
+                  {tr(appSettings.language, {
+                    ru: 'Скачайте резервную копию (.json), чтобы не потерять работу, или освободите место на диске.',
+                    en: 'Download a JSON backup now to protect your work, or free disk space and retry.',
+                    it: 'Scarica subito un backup JSON per proteggere il lavoro o libera spazio su disco.',
+                    es: 'Descarga una copia JSON ahora para proteger tu trabajo o libera espacio en disco.',
+                    de: 'Laden Sie jetzt ein JSON-Backup herunter oder geben Sie Speicherplatz frei.',
+                  })}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={handleExportStudioBackup}
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#B91C1C] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#991B1B] whitespace-nowrap transition-colors"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>
+                  {tr(appSettings.language, {
+                    ru: 'Скачать бэкап (.json)',
+                    en: 'Download backup (.json)',
+                    it: 'Scarica backup (.json)',
+                    es: 'Descargar copia (.json)',
+                    de: 'Backup laden (.json)',
+                  })}
+                </span>
+              </button>
+              <button
+                type="button"
+                disabled={retryingStorageSave}
+                onClick={() => void handleRetryStorageSave()}
+                className="inline-flex items-center gap-1 rounded-md border border-[#DC2626]/40 bg-white px-2.5 py-1 text-[11px] font-medium text-[#B91C1C] hover:bg-[#FEE2E2] disabled:opacity-50 whitespace-nowrap transition-colors"
+              >
+                <RefreshCw className={`h-3 w-3 ${retryingStorageSave ? 'animate-spin' : ''}`} />
+                <span>
+                  {tr(appSettings.language, {
+                    ru: 'Повторить',
+                    en: 'Retry',
+                    it: 'Riprova',
+                    es: 'Reintentar',
+                    de: 'Wiederholen',
+                  })}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setStorageErrorDismissed(true)}
+                aria-label={tr(appSettings.language, {
+                  ru: 'Скрыть предупреждение',
+                  en: 'Dismiss warning',
+                  it: 'Chiudi avviso',
+                  es: 'Ocultar aviso',
+                  de: 'Hinweis schließen',
+                })}
+                className="rounded-md p-1 text-[#B91C1C] hover:bg-[#FEE2E2] transition-colors"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <div
         ref={workspaceCaptureRef}
         id="workspace-capture-root"
@@ -2818,6 +3229,46 @@ export default function App() {
         onExportSalesExcel={handleExportSalesExcel}
         onExportStudioBackup={handleExportStudioBackup}
         onOpenFile={handleOpenFile}
+        onImportFile={handleImportProjectFile}
+        onOpenBackstageTab={(tab) => {
+          setFileBackstageTab(tab);
+          setFileBackstageOpen(true);
+        }}
+        onChangeLanguage={(language) => {
+          setAppSettings((prev) => ({ ...prev, language }));
+          commitStudio((prev) => localizeSeedSnapshot(prev, language));
+          setToastMessage(APP_TEXT[language].languageSelected);
+        }}
+        onChangeCurrency={(currency) => {
+          setAppSettings((prev) => ({ ...prev, currency }));
+          setToastMessage(t.currencyUpdated(currency));
+        }}
+        onChangeThemeColor={(themeColor) => {
+          setAppSettings((prev) => ({ ...prev, themeColor }));
+          setToastMessage(t.themeColorUpdated);
+        }}
+        onChangeStudioName={(studioName) =>
+          setAppSettings((prev) => ({ ...prev, studioName }))
+        }
+        onRequestResetDemo={() =>
+          setConfirmState({
+            type: 'reset_demo',
+            label: t.resetDemoLabel,
+          })
+        }
+        workingFolderHandle={workingFolderHandle}
+        onChangeWorkingFolderHandle={setWorkingFolderHandle}
+        autoSaveFolderEnabled={autoSaveFolderEnabled}
+        onToggleAutoSaveFolder={setAutoSaveFolderEnabled}
+        lastFolderSyncAt={lastFolderSyncAt}
+        cacheSaveStatus={cacheSaveStatus}
+        lastCacheSavedAt={lastCacheSavedAt}
+        cacheStorageBackend={cacheStorageBackend}
+        pcFolderSaveStatus={pcFolderSaveStatus}
+        onRetryCacheSave={() => void handleRetryStorageSave()}
+        buildCurrentPayload={buildCurrentStudioPayload}
+        onImportRawStudioData={handleImportRawStudioData}
+        onMarkWorkspaceSynced={handleMarkWorkspaceSynced}
         toastMessage={toastMessage}
         onOpenQuickSearch={() => setQuickSearchOpen(true)}
         projectEstimatesCount={projectEstimatesCount}
@@ -2899,7 +3350,11 @@ export default function App() {
             className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden overscroll-contain p-0 bg-white print:p-0"
           >
           <div
-            className={`${zoomClass} w-full max-w-none border-0 shadow-none px-4 py-5 sm:px-8 sm:py-6 lg:px-10 xl:px-12 bg-white min-h-full print:border-none print:shadow-none print:px-0 print:py-0 print:[zoom:1]`}
+            className={`${zoomClass} w-full max-w-none border-0 shadow-none ${
+              activeSection === 'ingredients'
+                ? 'px-3 py-3 sm:px-5 sm:py-3.5'
+                : 'px-4 py-5 sm:px-8 sm:py-6 lg:px-10 xl:px-12'
+            } bg-white min-h-full print:border-none print:shadow-none print:px-0 print:py-0 print:[zoom:1]`}
           >
             {activeSection === 'projects' && !selectedProject && (
               <ProjectsOverview
@@ -2910,6 +3365,7 @@ export default function App() {
                 onSelectProject={(id) => openProjectInTab(id, 'formula')}
                 onCreateProject={handleCreateProject}
                 onDuplicateProject={handleDuplicateProject}
+                onUpdateProject={handleUpdateProject}
                 onDeleteProject={(id) => {
                   const proj = projects.find((p) => p.id === id);
                   setConfirmState({
@@ -2933,8 +3389,14 @@ export default function App() {
                   activeTab={activeProjectTab}
                   onChangeTab={handleSelectProjectSubTab}
                   onUpdateProject={handleUpdateProject}
+                  onUpdateProjectAndStock={handleUpdateProjectAndStock}
                   selectedVariantId={selectedVariantId}
                   onSelectVariantId={setSelectedVariantId}
+                  externalFocusJournalEntryId={externalFocusJournalEntryId}
+                  onOpenHistoryPane={() => {
+                    setProjectHistoryPaneTab('history');
+                    setProjectHistoryPaneOpen(true);
+                  }}
                   ingredients={ingredients}
                   library={library}
                   estimates={estimates}
@@ -2969,12 +3431,17 @@ export default function App() {
                   }}
                   onToast={setToastMessage}
                   onAddToCart={handleAddToShoppingCart}
-                  onUpdateIngredient={(ing) => {
-                    commitStudio((prev) => ({
-                      ...prev,
-                      ingredients: prev.ingredients.map((i) => (i.id === ing.id ? ing : i)),
-                    }));
-                    setToastMessage(t.ingredientUpdated);
+                  onUpdateIngredient={(ing, options) => {
+                    commitStudio(
+                      (prev) => ({
+                        ...prev,
+                        ingredients: prev.ingredients.map((i) => (i.id === ing.id ? ing : i)),
+                      }),
+                      options?.coalesceKey
+                    );
+                    if (!options?.silent) {
+                      setToastMessage(t.ingredientUpdated);
+                    }
                   }}
                   onDeductIngredientsStock={handleDeductIngredientsStock}
                 />
@@ -3022,17 +3489,20 @@ export default function App() {
                       setToastMessage(t.ingredientAdded(ing.name));
                     }
                   }}
-                  onUpdateIngredient={(ing) => {
+                  onUpdateIngredient={(ing, options) => {
                     let wasAddedToEstimates = false;
-                    commitStudio((prev) => {
-                      const { nextEstimates, added } = syncOrderedToEstimates(ing, prev.estimates);
-                      wasAddedToEstimates = added;
-                      return {
-                        ...prev,
-                        ingredients: prev.ingredients.map((i) => (i.id === ing.id ? ing : i)),
-                        estimates: nextEstimates,
-                      };
-                    });
+                    commitStudio(
+                      (prev) => {
+                        const { nextEstimates, added } = syncOrderedToEstimates(ing, prev.estimates);
+                        wasAddedToEstimates = added;
+                        return {
+                          ...prev,
+                          ingredients: prev.ingredients.map((i) => (i.id === ing.id ? ing : i)),
+                          estimates: nextEstimates,
+                        };
+                      },
+                      options?.coalesceKey
+                    );
                     if (wasAddedToEstimates) {
                       setToastMessage(
                         tr(appSettings.language, {
@@ -3043,7 +3513,7 @@ export default function App() {
                           de: `„${ing.name}“ bestellt und automatisch zum Budget hinzugefügt`,
                         })
                       );
-                    } else {
+                    } else if (!options?.silent) {
                       setToastMessage(t.ingredientUpdated);
                     }
                   }}
@@ -3085,6 +3555,7 @@ export default function App() {
                   autoFillRfShopUrl={Boolean(appSettings.autoFillRfShopUrl)}
                   supplierStores={activeSupplierStores}
                   onOpenSuppliersManager={handleOpenSuppliersManager}
+                  onOpenBudget={() => setActiveSection('budget')}
                   onToggleCompactView={() =>
                     handleChangeViewSettings({ compactMode: !viewSettings.compactMode })
                   }
@@ -3095,11 +3566,13 @@ export default function App() {
                       onToggle={() => setIngredientFilterPaneOpen((v) => !v)}
                       placement="top"
                       variant="inline"
+                      hideClosedHandle
+                      embedded
                       filters={ingredientFilters}
                       onChangeFilters={handleChangeIngredientFilters}
                       onResetFilters={handleResetIngredientFilters}
                       activeFiltersCount={activeIngredientFiltersCount}
-                      totalCount={ingredients.length}
+                      totalCount={ingredients.filter((i) => i.status !== 'wishlist').length}
                       filteredCount={filteredIngredients.length}
                       statusCounts={ingredientStatusCounts}
                       uniqueSuppliers={uniqueIngredientSuppliers}
@@ -3238,6 +3711,10 @@ export default function App() {
             currency={appSettings.currency}
             activePaneTab={projectHistoryPaneTab}
             onChangePaneTab={setProjectHistoryPaneTab}
+            onOpenInJournal={(entryId) => {
+              setExternalFocusJournalEntryId(entryId);
+              handleSelectProjectSubTab('journal');
+            }}
           />
         )}
         </div>
@@ -3383,7 +3860,18 @@ export default function App() {
                           const oldP = prevSnap.projects.find((op) => op.id === p.id);
                           return !oldP || JSON.stringify(oldP) !== JSON.stringify(p);
                         });
-                        const label = changedProj
+                        const ingredientsChanged =
+                          snap.ingredients.length !== prevSnap.ingredients.length ||
+                          JSON.stringify(snap.ingredients) !== JSON.stringify(prevSnap.ingredients);
+                        const label = changedProj && ingredientsChanged
+                          ? `${tr(appSettings.language, {
+                              ru: 'Сборка / списание со склада',
+                              en: 'Compounding & stock update',
+                              it: 'Composizione e scarico magazzino',
+                              es: 'Ensamblaje y descuento de stock',
+                              de: 'Herstellung & Lagerabbuchung',
+                            })}: «${changedProj.title}»`
+                          : changedProj
                           ? `${tr(appSettings.language, {
                               ru: 'Правка проекта',
                               en: 'Project edit',
@@ -3391,8 +3879,7 @@ export default function App() {
                               es: 'Cambio en proyecto',
                               de: 'Projektänderung',
                             })}: «${changedProj.title}»`
-                          : snap.ingredients.length !== prevSnap.ingredients.length ||
-                            JSON.stringify(snap.ingredients) !== JSON.stringify(prevSnap.ingredients)
+                          : ingredientsChanged
                           ? tr(appSettings.language, {
                               ru: 'Изменение в каталоге ингредиентов',
                               en: 'Ingredient catalog change',
@@ -3456,7 +3943,18 @@ export default function App() {
                           const oldP = snap.projects.find((op) => op.id === p.id);
                           return !oldP || JSON.stringify(oldP) !== JSON.stringify(p);
                         });
-                        const label = changedProj
+                        const ingredientsChanged =
+                          nextSnap.ingredients.length !== snap.ingredients.length ||
+                          JSON.stringify(nextSnap.ingredients) !== JSON.stringify(snap.ingredients);
+                        const label = changedProj && ingredientsChanged
+                          ? `${tr(appSettings.language, {
+                              ru: 'Сборка / списание со склада',
+                              en: 'Compounding & stock update',
+                              it: 'Composizione e scarico magazzino',
+                              es: 'Ensamblaje y descuento de stock',
+                              de: 'Herstellung & Lagerabbuchung',
+                            })}: «${changedProj.title}»`
+                          : changedProj
                           ? `${tr(appSettings.language, {
                               ru: 'Правка проекта',
                               en: 'Project edit',
@@ -3464,8 +3962,7 @@ export default function App() {
                               es: 'Cambio en proyecto',
                               de: 'Projektänderung',
                             })}: «${changedProj.title}» (${changedProj.components.length} комп.)`
-                          : nextSnap.ingredients.length !== snap.ingredients.length ||
-                            JSON.stringify(nextSnap.ingredients) !== JSON.stringify(snap.ingredients)
+                          : ingredientsChanged
                           ? tr(appSettings.language, {
                               ru: 'Изменение в каталоге ингредиентов',
                               en: 'Ingredient catalog change',
@@ -3891,6 +4388,10 @@ export default function App() {
               setSelectedProjectId(null);
             }}
             onOpenProject={(projectId, tab = 'formula') => openProjectInTab(projectId, tab)}
+            onOpenProjectJournalEntry={(projectId, entryId) => {
+              setExternalFocusJournalEntryId(entryId);
+              openProjectInTab(projectId, 'journal');
+            }}
             onOpenIngredients={() => setActiveSection('ingredients')}
             onOpenBudget={() => setActiveSection('budget')}
             onAcknowledgeMaceration={handleAcknowledgeMaceration}
@@ -3933,11 +4434,69 @@ export default function App() {
             onOpenCriticalStock={handleOpenCriticalStock}
             onOpenQuickSearch={() => setQuickSearchOpen(true)}
             onTabChange={setFileBackstageTab}
+            onAddIngredient={(ing) => {
+              let wasAddedToEstimates = false;
+              commitStudio((prev) => {
+                const { nextEstimates, added } = syncOrderedToEstimates(ing, prev.estimates);
+                wasAddedToEstimates = added;
+                return {
+                  ...prev,
+                  ingredients: [ing, ...prev.ingredients],
+                  estimates: nextEstimates,
+                };
+              });
+              if (wasAddedToEstimates) {
+                setToastMessage(
+                  tr(appSettings.language, {
+                    ru: `«${ing.name}» заказан и автоматически добавлен в смету закупок`,
+                    en: `"${ing.name}" marked as ordered and added to procurement budget`,
+                    it: `"${ing.name}" ordinato e aggiunto automaticamente al budget`,
+                    es: `"${ing.name}" pedido y añadido automáticamente al presupuesto`,
+                    de: `„${ing.name}“ bestellt und automatisch zum Budget hinzugefügt`,
+                  })
+                );
+              } else {
+                setToastMessage(t.ingredientAdded(ing.name));
+              }
+            }}
             onUpdateIngredient={(ing) => {
-              commitStudio((prev) => ({
-                ...prev,
-                ingredients: prev.ingredients.map((i) => (i.id === ing.id ? ing : i)),
-              }));
+              let wasAddedToEstimates = false;
+              commitStudio((prev) => {
+                const { nextEstimates, added } = syncOrderedToEstimates(ing, prev.estimates);
+                wasAddedToEstimates = added;
+                return {
+                  ...prev,
+                  ingredients: prev.ingredients.map((i) => (i.id === ing.id ? ing : i)),
+                  estimates: nextEstimates,
+                };
+              });
+              if (wasAddedToEstimates) {
+                setToastMessage(
+                  tr(appSettings.language, {
+                    ru: `«${ing.name}» заказан и автоматически добавлен в смету закупок`,
+                    en: `"${ing.name}" marked as ordered and added to procurement budget`,
+                    it: `"${ing.name}" ordinato e aggiunto automaticamente al budget`,
+                    es: `"${ing.name}" pedido y añadido automáticamente al presupuesto`,
+                    de: `„${ing.name}“ bestellt und automatisch zum Budget hinzugefügt`,
+                  })
+                );
+              }
+            }}
+            onBulkUpdateIngredients={handleBulkUpdateIngredients}
+            onDeleteIngredient={(id) => {
+              const ing = ingredients.find((i) => i.id === id);
+              setConfirmState({
+                type: 'ingredient',
+                id,
+                label: ing?.name || t.fallbackIngredient,
+              });
+            }}
+            onOpenIngredientsWithOutOfStock={() => {
+              handleChangeIngredientFilters({
+                outOfStockOnly: true,
+                lowStockOnly: false,
+                status: 'in_stock',
+              });
             }}
             onAddEstimateItem={(item) => {
               commitStudio((prev) => ({
@@ -3991,9 +4550,40 @@ export default function App() {
             onChangeStudioName={(studioName) =>
               setAppSettings((prev) => ({ ...prev, studioName }))
             }
+            enableOtherTools={Boolean(appSettings.enableOtherTools)}
+            onChangeEnableOtherTools={(enabled) => {
+              setAppSettings((prev) => ({ ...prev, enableOtherTools: enabled }));
+              if (!enabled) {
+                setShowStartupLauncher(false);
+                if (activeWorkspaceApp === 'scenars') {
+                  setActiveWorkspaceApp('perfumery');
+                }
+              }
+              setToastMessage(
+                enabled
+                  ? tr(appSettings.language, {
+                      ru: 'Другие инструменты активированы — стартовое меню выбора и Сценариум доступны',
+                      en: 'Other tools enabled — startup selector and Scenarium are now available',
+                      it: 'Altri strumenti attivati — menu iniziale e Scenarium disponibili',
+                      es: 'Otras herramientas activadas — menú de inicio y Scenarium disponibles',
+                      de: 'Weitere Werkzeuge aktiviert — Startmenü und Scenarium verfügbar',
+                    })
+                  : tr(appSettings.language, {
+                      ru: 'Другие инструменты отключены — запуск сразу в парфюмерной мастерской',
+                      en: 'Other tools disabled — app starts directly in the perfumery studio',
+                      it: 'Altri strumenti disattivati — avvio diretto nel laboratorio di profumeria',
+                      es: 'Otras herramientas desactivadas — inicio directo en el taller de perfumería',
+                      de: 'Weitere Werkzeuge deaktiviert — direkter Start im Parfümatelier',
+                    })
+              );
+            }}
+            onOpenStartupLauncher={() => setShowStartupLauncher(true)}
+            onOpenScenars={
+              appSettings.enableOtherTools ? () => setActiveWorkspaceApp('scenars') : undefined
+            }
             renderIngredientsCatalog={() => (
               <div className="flex flex-col min-w-0">
-                <div className="w-full min-w-0 rounded-xl border border-[#E1DFDD] bg-white p-5 sm:p-6">
+                <div className="w-full min-w-0">
                   <IngredientsCatalog
                       ingredients={ingredients}
                       filteredIngredients={filteredIngredients}
@@ -4098,6 +4688,7 @@ export default function App() {
                       autoFillRfShopUrl={Boolean(appSettings.autoFillRfShopUrl)}
                       supplierStores={activeSupplierStores}
                       onOpenSuppliersManager={() => setFileBackstageTab('settings')}
+                      onOpenBudget={() => setFileBackstageTab('budget')}
                       compactView={fileIngredientsCompactView}
                       onToggleCompactView={handleToggleFileIngredientsCompactView}
                       topFilterSlot={
@@ -4107,11 +4698,13 @@ export default function App() {
                           onToggle={() => setIngredientFilterPaneOpen((v) => !v)}
                           placement="top"
                           variant="inline"
+                          hideClosedHandle
+                          embedded
                           filters={ingredientFilters}
                           onChangeFilters={handleChangeIngredientFilters}
                           onResetFilters={handleResetIngredientFilters}
                           activeFiltersCount={activeIngredientFiltersCount}
-                          totalCount={ingredients.length}
+                          totalCount={ingredients.filter((i) => i.status !== 'wishlist').length}
                           filteredCount={filteredIngredients.length}
                           statusCounts={ingredientStatusCounts}
                           uniqueSuppliers={uniqueIngredientSuppliers}

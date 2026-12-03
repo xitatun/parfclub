@@ -1,4 +1,5 @@
 import {
+  AlertTriangle,
   ArrowRight,
   BellRing,
   Check,
@@ -8,6 +9,9 @@ import {
   Coins,
   Compass,
   Copy,
+  Database,
+  DatabaseBackup,
+  Download,
   Droplets,
   Eye,
   FileCode2,
@@ -16,6 +20,9 @@ import {
   FileSpreadsheet,
   FileText,
   FlaskConical,
+  FolderOpen,
+  FolderSync,
+  HardDrive,
   History,
   Home,
   Image as ImageIcon,
@@ -28,22 +35,26 @@ import {
   Plus,
   Printer,
   Redo2,
+  RefreshCw,
   RotateCcw,
   Save,
   Scale,
   Scaling,
   Search,
+  Settings,
   ShoppingCart,
   SlidersHorizontal,
   Sparkles,
   Sun,
   Trash2,
   Undo2,
+  Upload,
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CONCENTRATION_TARGET_PERCENT,
+  CURRENCY_OPTIONS,
   DEFAULT_BOTTLE_VOLUMES_ML,
   PROJECT_STATUS_LABELS,
   formatUnit,
@@ -57,8 +68,10 @@ import {
   FRATERWORKS_REFERENCE_MATERIALS,
   getLocalizedFacetName,
 } from '../data/fraterworksProfiles';
-import { UI_TEXT, tr } from '../data/i18n';
+import { LANGUAGE_OPTIONS, THEME_COLOR_OPTIONS, UI_TEXT, tr } from '../data/i18n';
 import type {
+  AppCurrency,
+  AppLanguage,
   AppSection,
   AppSettings,
   ConcentrationType,
@@ -73,6 +86,7 @@ import type {
   ProjectFormulaVariant,
   ProjectStatus,
   ProjectTab,
+  ThemeColorKey,
   ViewSettings,
 } from '../types/perfume';
 import {
@@ -82,8 +96,19 @@ import {
   getMacerationStatus,
   scaleProjectByConcentrateWeight,
 } from '../utils/calculations';
-import { generateId, todayIsoDate } from '../utils/storage';
+import {
+  LOCAL_WORKSPACE_FILE_NAME,
+  isLocalFolderApiSupported,
+  loadStudioFromLocalFolder,
+  pickWorkingFolder,
+  saveStudioToLocalFolder,
+  verifyFolderPermission,
+  type DirectoryHandleLike,
+} from '../utils/localFolderSync';
+import { generateId, todayIsoDate, type StudioBackupPayload } from '../utils/storage';
 import { PWAInstallButton } from './PWAInstallButton';
+import { RibbonOverflowBar } from './RibbonOverflowBar';
+import { useRibbonPortalChildren } from './RibbonToolbarPortal';
 import { CartAddPayload, SuggestedComponentsModal } from './SuggestedComponentsModal';
 import { UnifiedSelect } from './UnifiedSelect';
 
@@ -129,6 +154,26 @@ interface WordRibbonProps {
   onExportSalesExcel: () => void;
   onExportStudioBackup: () => void;
   onOpenFile: (file: File) => void;
+  onImportFile?: (file: File) => void;
+  onOpenBackstageTab?: (tab: 'home' | 'manage' | 'backup' | 'settings') => void;
+  onChangeLanguage?: (language: AppLanguage) => void;
+  onChangeCurrency?: (currency: AppCurrency) => void;
+  onChangeThemeColor?: (color: ThemeColorKey) => void;
+  onChangeStudioName?: (name: string) => void;
+  onRequestResetDemo?: () => void;
+  workingFolderHandle?: DirectoryHandleLike | null;
+  onChangeWorkingFolderHandle?: (handle: DirectoryHandleLike | null) => void;
+  autoSaveFolderEnabled?: boolean;
+  onToggleAutoSaveFolder?: (enabled: boolean) => void;
+  lastFolderSyncAt?: string | null;
+  cacheSaveStatus?: 'saving' | 'saved' | 'error';
+  lastCacheSavedAt?: string | null;
+  cacheStorageBackend?: 'indexeddb' | 'localstorage';
+  pcFolderSaveStatus?: 'off' | 'saving' | 'saved' | 'error';
+  onRetryCacheSave?: () => void;
+  buildCurrentPayload?: () => StudioBackupPayload;
+  onImportRawStudioData?: (raw: unknown, sourceLabel: string) => boolean;
+  onMarkWorkspaceSynced?: () => void;
   toastMessage: string | null;
   macerationReadyCount?: number;
   readyMacerations?: {
@@ -198,6 +243,26 @@ export function WordRibbon({
   onExportSalesExcel,
   onExportStudioBackup,
   onOpenFile,
+  onImportFile,
+  onOpenBackstageTab,
+  onChangeLanguage,
+  onChangeCurrency,
+  onChangeThemeColor,
+  onChangeStudioName,
+  onRequestResetDemo,
+  workingFolderHandle = null,
+  onChangeWorkingFolderHandle,
+  autoSaveFolderEnabled = false,
+  onToggleAutoSaveFolder,
+  lastFolderSyncAt = null,
+  cacheSaveStatus = 'saved',
+  lastCacheSavedAt = null,
+  cacheStorageBackend = 'indexeddb',
+  pcFolderSaveStatus = 'off',
+  onRetryCacheSave,
+  buildCurrentPayload,
+  onImportRawStudioData,
+  onMarkWorkspaceSynced,
   toastMessage,
   macerationReadyCount = 0,
   readyMacerations = [],
@@ -220,6 +285,7 @@ export function WordRibbon({
   onAddToCart,
 }: WordRibbonProps) {
   const [saveMenuOpen, setSaveMenuOpen] = useState(false);
+  const [autoSaveMenuOpen, setAutoSaveMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [concMenuOpen, setConcMenuOpen] = useState(false);
   const [statusMenuOpen, setStatusMenuOpen] = useState(false);
@@ -239,7 +305,8 @@ export function WordRibbon({
   const [quickAddPct, setQuickAddPct] = useState('5');
   const [quickAddCustomTier, setQuickAddCustomTier] = useState<NoteTier>('heart');
   const [suggestionsModalOpen, setSuggestionsModalOpen] = useState(false);
-  const [ribbonMode, setRibbonMode] = useState<'context' | 'view'>('context');
+  const [ribbonMode, setRibbonMode] = useState<'context' | 'view' | 'studio'>('context');
+  const [folderBusy, setFolderBusy] = useState(false);
   const [renameModalOpen, setRenameModalOpen] = useState(false);
   const [renameTitle, setRenameTitle] = useState('');
   const [renameCode, setRenameCode] = useState('');
@@ -279,6 +346,7 @@ export function WordRibbon({
     activeTotalWeightGrams > 0 ? String(Number(activeTotalWeightGrams.toFixed(1))) : '30'
   );
   const saveMenuRef = useRef<HTMLDivElement>(null);
+  const autoSaveMenuRef = useRef<HTMLDivElement>(null);
   const notificationsRef = useRef<HTMLDivElement>(null);
   const concMenuRef = useRef<HTMLDivElement>(null);
   const statusMenuRef = useRef<HTMLDivElement>(null);
@@ -288,6 +356,8 @@ export function WordRibbon({
   const quickAddRef = useRef<HTMLDivElement>(null);
   const quickAddInputRef = useRef<HTMLInputElement>(null);
   const openInputRef = useRef<HTMLInputElement>(null);
+  const importInputRef = useRef<HTMLInputElement>(null);
+  const fsFolderSupported = isLocalFolderApiSupported();
 
   useEffect(() => {
     if (selectedProject) {
@@ -301,8 +371,128 @@ export function WordRibbon({
     }
   }, [selectedProject, effectiveConcGrams, activeTotalWeightGrams]);
 
+  const portalChildren = useRibbonPortalChildren();
+
   const t = UI_TEXT[appSettings.language];
   const language = appSettings.language;
+
+  const handleRibbonChooseFolder = async () => {
+    if (!fsFolderSupported || !buildCurrentPayload) return;
+    setFolderBusy(true);
+    try {
+      const handle = await pickWorkingFolder();
+      onChangeWorkingFolderHandle?.(handle);
+      if (!autoSaveFolderEnabled) {
+        onToggleAutoSaveFolder?.(true);
+      }
+      const payload = buildCurrentPayload();
+      await saveStudioToLocalFolder(handle, payload);
+      onMarkWorkspaceSynced?.();
+      onToast?.(
+        tr(language, {
+          ru: `Папка «${handle.name}» подключена и ${LOCAL_WORKSPACE_FILE_NAME} сохранён`,
+          en: `Folder "${handle.name}" connected and ${LOCAL_WORKSPACE_FILE_NAME} saved`,
+          it: `Cartella "${handle.name}" collegata e ${LOCAL_WORKSPACE_FILE_NAME} salvato`,
+          es: `Carpeta "${handle.name}" conectada y ${LOCAL_WORKSPACE_FILE_NAME} guardado`,
+          de: `Ordner „${handle.name}“ verbunden und ${LOCAL_WORKSPACE_FILE_NAME} gespeichert`,
+        })
+      );
+    } catch (err) {
+      if ((err as Error)?.name !== 'AbortError') {
+        onToast?.(
+          tr(language, {
+            ru: 'Не удалось выбрать папку — используйте экспорт JSON',
+            en: 'Could not select folder — use JSON export instead',
+            it: 'Impossibile selezionare la cartella — usa JSON',
+            es: 'No se pudo abrir la carpeta — usa JSON',
+            de: 'Ordner konnte nicht gewählt werden — nutze JSON-Export',
+          })
+        );
+      }
+    } finally {
+      setFolderBusy(false);
+    }
+  };
+
+  const handleRibbonSaveFolderNow = async () => {
+    if (!workingFolderHandle || !buildCurrentPayload) return;
+    setFolderBusy(true);
+    try {
+      const ok = await verifyFolderPermission(workingFolderHandle, true);
+      if (!ok) {
+        onToast?.(
+          tr(language, {
+            ru: 'Нет прав записи в папку',
+            en: 'Write permission denied for folder',
+            it: 'Permesso di scrittura negato',
+            es: 'Permiso de escritura denegado',
+            de: 'Schreibberechtigung verweigert',
+          })
+        );
+        return;
+      }
+      await saveStudioToLocalFolder(workingFolderHandle, buildCurrentPayload());
+      onMarkWorkspaceSynced?.();
+      onToast?.(
+        tr(language, {
+          ru: `Сохранено в «${workingFolderHandle.name}/${LOCAL_WORKSPACE_FILE_NAME}»`,
+          en: `Saved to "${workingFolderHandle.name}/${LOCAL_WORKSPACE_FILE_NAME}"`,
+          it: `Salvato in "${workingFolderHandle.name}/${LOCAL_WORKSPACE_FILE_NAME}"`,
+          es: `Guardado en "${workingFolderHandle.name}/${LOCAL_WORKSPACE_FILE_NAME}"`,
+          de: `Gespeichert in „${workingFolderHandle.name}/${LOCAL_WORKSPACE_FILE_NAME}“`,
+        })
+      );
+    } catch {
+      onToast?.(
+        tr(language, {
+          ru: 'Ошибка записи в рабочую папку',
+          en: 'Failed to write to working folder',
+          it: 'Errore di scrittura nella cartella',
+          es: 'Error al escribir en la carpeta',
+          de: 'Fehler beim Schreiben in den Ordner',
+        })
+      );
+    } finally {
+      setFolderBusy(false);
+    }
+  };
+
+  const handleRibbonLoadFolderNow = async () => {
+    if (!workingFolderHandle || !onImportRawStudioData) return;
+    setFolderBusy(true);
+    try {
+      const okPerm = await verifyFolderPermission(workingFolderHandle, true);
+      if (!okPerm) {
+        onToast?.(
+          tr(language, {
+            ru: 'Нет прав чтения для выбранной папки',
+            en: 'Read permission denied for folder',
+            it: 'Permesso di lettura negato',
+            es: 'Permiso de lectura denegado',
+            de: 'Leseberechtigung verweigert',
+          })
+        );
+        return;
+      }
+      const raw = await loadStudioFromLocalFolder(workingFolderHandle, LOCAL_WORKSPACE_FILE_NAME);
+      if (onImportRawStudioData(raw, `${workingFolderHandle.name}/${LOCAL_WORKSPACE_FILE_NAME}`)) {
+        onMarkWorkspaceSynced?.();
+      }
+    } catch {
+      onToast?.(
+        tr(language, {
+          ru: `Файл ${LOCAL_WORKSPACE_FILE_NAME} не найден в папке «${workingFolderHandle.name}»`,
+          en: `${LOCAL_WORKSPACE_FILE_NAME} not found in "${workingFolderHandle.name}"`,
+          it: `${LOCAL_WORKSPACE_FILE_NAME} non trovato in "${workingFolderHandle.name}"`,
+          es: `${LOCAL_WORKSPACE_FILE_NAME} no encontrado en "${workingFolderHandle.name}"`,
+          de: `${LOCAL_WORKSPACE_FILE_NAME} nicht in „${workingFolderHandle.name}“ gefunden`,
+        })
+      );
+    } finally {
+      setFolderBusy(false);
+    }
+  };
+
   const effectiveMacerationCount =
     readyMacerations.length > 0 ? readyMacerations.length : macerationReadyCount;
   const totalNotificationsCount = effectiveMacerationCount + criticalStockItems.length;
@@ -326,6 +516,13 @@ export function WordRibbon({
       }
       if (saveMenuOpen && saveMenuRef.current && !saveMenuRef.current.contains(target)) {
         setSaveMenuOpen(false);
+      }
+      if (
+        autoSaveMenuOpen &&
+        autoSaveMenuRef.current &&
+        !autoSaveMenuRef.current.contains(target)
+      ) {
+        setAutoSaveMenuOpen(false);
       }
       if (
         notificationsOpen &&
@@ -356,6 +553,7 @@ export function WordRibbon({
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setSaveMenuOpen(false);
+        setAutoSaveMenuOpen(false);
         setNotificationsOpen(false);
         setConcMenuOpen(false);
         setStatusMenuOpen(false);
@@ -374,6 +572,7 @@ export function WordRibbon({
     };
   }, [
     saveMenuOpen,
+    autoSaveMenuOpen,
     notificationsOpen,
     concMenuOpen,
     statusMenuOpen,
@@ -795,7 +994,9 @@ export function WordRibbon({
   const activeRibbonTab =
     ribbonMode === 'view'
       ? 'view'
-      : activeSection === 'budget'
+      : ribbonMode === 'studio'
+        ? 'studio'
+        : activeSection === 'budget'
         ? 'budget'
         : activeSection === 'statistics'
           ? 'statistics'
@@ -806,7 +1007,9 @@ export function WordRibbon({
               ? 'dilution'
               : selectedProject && activeProjectTab === 'ingredients'
                 ? 'ingredients'
-                : selectedProject && activeProjectTab === 'olfactory'
+                : selectedProject && activeProjectTab === 'compounding'
+                  ? 'compounding'
+                  : selectedProject && activeProjectTab === 'olfactory'
                   ? 'olfactory'
                   : selectedProject && activeProjectTab === 'journal'
                     ? 'journal'
@@ -869,6 +1072,480 @@ export function WordRibbon({
           >
             <Redo2 className="h-4 w-4" />
           </button>
+
+          <span className="mx-0.5 hidden sm:inline-block h-4 w-px bg-white/25" aria-hidden="true" />
+
+          {/* Live AutoSave Indicator (Browser Cache + PC Folder) */}
+          {(() => {
+            const formatClockTime = (iso: string | null): string | null => {
+              if (!iso) return null;
+              const d = new Date(iso);
+              if (Number.isNaN(d.getTime())) return null;
+              return d.toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+              });
+            };
+            const cacheTime = formatClockTime(lastCacheSavedAt);
+            const pcTime = formatClockTime(lastFolderSyncAt);
+            const isPcActive = Boolean(workingFolderHandle && autoSaveFolderEnabled);
+            const hasAnyError =
+              cacheSaveStatus === 'error' || (isPcActive && pcFolderSaveStatus === 'error');
+            const isSavingNow =
+              cacheSaveStatus === 'saving' || (isPcActive && pcFolderSaveStatus === 'saving');
+
+            return (
+              <div className="relative" ref={autoSaveMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => setAutoSaveMenuOpen((v) => !v)}
+                  aria-expanded={autoSaveMenuOpen}
+                  title={tr(language, {
+                    ru: 'Статус автосохранения: кеш браузера и папка на ПК',
+                    en: 'AutoSave status: browser cache & PC folder',
+                    it: 'Stato salvataggio automatico: cache browser e cartella PC',
+                    es: 'Estado de autoguardado: caché del navegador y carpeta en PC',
+                    de: 'Auto-Speichern: Browser-Cache & PC-Ordner',
+                  })}
+                  className={`inline-flex items-center gap-1.5 rounded px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap ${
+                    hasAnyError
+                      ? 'bg-[#DC2626] text-white hover:bg-[#B91C1C]'
+                      : 'bg-white/15 text-white hover:bg-white/25'
+                  }`}
+                >
+                  {/* Cache status segment */}
+                  <span className="inline-flex items-center gap-1">
+                    {cacheSaveStatus === 'saving' ? (
+                      <RefreshCw className="h-3 w-3 animate-spin shrink-0" />
+                    ) : cacheSaveStatus === 'error' ? (
+                      <AlertTriangle className="h-3 w-3 shrink-0" />
+                    ) : (
+                      <Database className="h-3 w-3 shrink-0 opacity-90" />
+                    )}
+                    <span className="hidden md:inline">
+                      {cacheSaveStatus === 'saving'
+                        ? tr(language, {
+                            ru: 'Кеш…',
+                            en: 'Cache…',
+                            it: 'Cache…',
+                            es: 'Caché…',
+                            de: 'Cache…',
+                          })
+                        : cacheSaveStatus === 'error'
+                          ? tr(language, {
+                              ru: 'Кеш!',
+                              en: 'Cache!',
+                              it: 'Cache!',
+                              es: 'Caché!',
+                              de: 'Cache!',
+                            })
+                          : tr(language, {
+                              ru: 'Кеш',
+                              en: 'Cache',
+                              it: 'Cache',
+                              es: 'Caché',
+                              de: 'Cache',
+                            })}
+                    </span>
+                    {cacheSaveStatus === 'saved' && (
+                      <span
+                        className="h-1.5 w-1.5 rounded-full bg-[#86EFAC] shrink-0"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </span>
+
+                  <span className="text-white/40 hidden sm:inline" aria-hidden="true">
+                    ·
+                  </span>
+
+                  {/* PC folder status segment */}
+                  <span
+                    className={`hidden sm:inline-flex items-center gap-1 ${
+                      isPcActive ? 'text-white' : 'text-white/65'
+                    }`}
+                  >
+                    {isPcActive && pcFolderSaveStatus === 'saving' ? (
+                      <RefreshCw className="h-3 w-3 animate-spin shrink-0" />
+                    ) : isPcActive && pcFolderSaveStatus === 'error' ? (
+                      <AlertTriangle className="h-3 w-3 shrink-0" />
+                    ) : (
+                      <HardDrive className="h-3 w-3 shrink-0" />
+                    )}
+                    <span className="hidden md:inline">
+                      {isPcActive
+                        ? pcFolderSaveStatus === 'saving'
+                          ? tr(language, {
+                              ru: 'ПК…',
+                              en: 'PC…',
+                              it: 'PC…',
+                              es: 'PC…',
+                              de: 'PC…',
+                            })
+                          : tr(language, {
+                              ru: 'ПК',
+                              en: 'PC',
+                              it: 'PC',
+                              es: 'PC',
+                              de: 'PC',
+                            })
+                        : tr(language, {
+                            ru: 'ПК: выкл',
+                            en: 'PC: off',
+                            it: 'PC: off',
+                            es: 'PC: off',
+                            de: 'PC: aus',
+                          })}
+                    </span>
+                    {isPcActive && pcFolderSaveStatus === 'saved' && (
+                      <span
+                        className="h-1.5 w-1.5 rounded-full bg-[#86EFAC] shrink-0"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </span>
+
+                  {!isSavingNow && <ChevronDown className="h-3 w-3 opacity-75 shrink-0" />}
+                </button>
+
+                {autoSaveMenuOpen && (
+                  <div
+                    data-capture-ignore="true"
+                    className="absolute left-0 top-full z-50 mt-1.5 w-80 sm:w-[344px] rounded-xl border border-[#D2D0CE] bg-white shadow-xl text-[#252423] overflow-hidden"
+                  >
+                    <div className="flex items-center justify-between border-b border-[#EDEBE9] bg-[#FAF9F8] px-3.5 py-2.5">
+                      <span className="text-xs font-semibold text-[#181917]">
+                        {tr(language, {
+                          ru: 'Автосохранение проекта',
+                          en: 'Project AutoSave',
+                          it: 'Salvataggio Automatico',
+                          es: 'Autoguardado del Proyecto',
+                          de: 'Projekt Auto-Speichern',
+                        })}
+                      </span>
+                      <span className="font-mono text-[10px] text-[#605E5C] tabular-nums">
+                        {cacheStorageBackend === 'indexeddb' ? 'IndexedDB' : 'localStorage'}
+                      </span>
+                    </div>
+
+                    <div className="divide-y divide-[#EDEBE9]">
+                      {/* Section 1: Browser Cache (IndexedDB) */}
+                      <div className="p-3.5 space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <Database className="h-4 w-4 text-[var(--theme-accent)] shrink-0" />
+                            <span className="text-xs font-semibold text-[#181917] truncate">
+                              {tr(language, {
+                                ru: 'Кеш браузера',
+                                en: 'Browser Cache',
+                                it: 'Cache del Browser',
+                                es: 'Caché del Navegador',
+                                de: 'Browser-Cache',
+                              })}
+                            </span>
+                          </div>
+                          {cacheSaveStatus === 'saving' ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--theme-accent)] shrink-0">
+                              <RefreshCw className="h-3 w-3 animate-spin" />
+                              <span>
+                                {tr(language, {
+                                  ru: 'Сохранение…',
+                                  en: 'Saving…',
+                                  it: 'Salvataggio…',
+                                  es: 'Guardando…',
+                                  de: 'Speichern…',
+                                })}
+                              </span>
+                            </span>
+                          ) : cacheSaveStatus === 'error' ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#B91C1C] shrink-0">
+                              <AlertTriangle className="h-3 w-3" />
+                              <span>
+                                {tr(language, {
+                                  ru: 'Ошибка',
+                                  en: 'Error',
+                                  it: 'Errore',
+                                  es: 'Error',
+                                  de: 'Fehler',
+                                })}
+                              </span>
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#15803D] shrink-0 font-mono tabular-nums">
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              <span>
+                                {cacheTime
+                                  ? `${tr(language, {
+                                      ru: 'В',
+                                      en: 'At',
+                                      it: 'Alle',
+                                      es: 'A las',
+                                      de: 'Um',
+                                    })} ${cacheTime}`
+                                  : tr(language, {
+                                      ru: 'Сохранено',
+                                      en: 'Saved',
+                                      it: 'Salvato',
+                                      es: 'Guardado',
+                                      de: 'Gespeichert',
+                                    })}
+                              </span>
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-[#605E5C] leading-snug">
+                          {tr(language, {
+                            ru: 'Изменения формул, ингредиентов и записей сохраняются автоматически.',
+                            en: 'Formulas, inventory, and notes save automatically on every edit.',
+                            it: 'Formule, scorte e note vengono salvate automaticamente.',
+                            es: 'Fórmulas, inventario y notas se guardan automáticamente.',
+                            de: 'Formeln, Bestand und Notizen werden automatisch gespeichert.',
+                          })}
+                        </p>
+                        {cacheSaveStatus === 'error' && onRetryCacheSave && (
+                          <button
+                            type="button"
+                            onClick={() => onRetryCacheSave()}
+                            className="mt-1 inline-flex items-center gap-1 rounded border border-[#DC2626]/40 bg-[#FEF2F2] px-2.5 py-1 text-[11px] font-semibold text-[#B91C1C] hover:bg-[#FEE2E2]"
+                          >
+                            <RefreshCw className="h-3 w-3" />
+                            <span>
+                              {tr(language, {
+                                ru: 'Повторить сохранение',
+                                en: 'Retry save',
+                                it: 'Riprova salvataggio',
+                                es: 'Reintentar guardado',
+                                de: 'Erneut speichern',
+                              })}
+                            </span>
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Section 2: PC Local Folder AutoSave */}
+                      <div className="p-3.5 space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <HardDrive className="h-4 w-4 text-[var(--theme-accent)] shrink-0" />
+                            <span className="text-xs font-semibold text-[#181917] truncate">
+                              {tr(language, {
+                                ru: 'Автосохранение на ПК',
+                                en: 'PC Folder AutoSave',
+                                it: 'Salvataggio su PC',
+                                es: 'Autoguardado en PC',
+                                de: 'PC-Ordner Auto-Speichern',
+                              })}
+                            </span>
+                          </div>
+
+                          {workingFolderHandle && onToggleAutoSaveFolder && (
+                            <button
+                              type="button"
+                              role="switch"
+                              aria-checked={autoSaveFolderEnabled}
+                              onClick={() => onToggleAutoSaveFolder(!autoSaveFolderEnabled)}
+                              className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                                autoSaveFolderEnabled ? 'bg-[var(--theme-accent)]' : 'bg-[#D2D0CE]'
+                              }`}
+                              title={tr(language, {
+                                ru: 'Включить или отключить автосохранение в папку на ПК',
+                                en: 'Toggle PC folder auto-save',
+                                it: 'Attiva/disattiva salvataggio su PC',
+                                es: 'Activar/desactivar autoguardado en PC',
+                                de: 'PC-Auto-Speichern umschalten',
+                              })}
+                            >
+                              <span
+                                className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                                  autoSaveFolderEnabled ? 'translate-x-4.5' : 'translate-x-1'
+                                }`}
+                              />
+                            </button>
+                          )}
+                        </div>
+
+                        {workingFolderHandle ? (
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between gap-2 rounded-md border border-[#EAEAE6] bg-[#FAF9F8] px-2.5 py-1.5 text-[11px]">
+                              <span className="font-mono font-medium text-[#181917] truncate">
+                                {workingFolderHandle.name}/{LOCAL_WORKSPACE_FILE_NAME}
+                              </span>
+                              <span className="shrink-0 font-mono text-[10px] tabular-nums">
+                                {!autoSaveFolderEnabled ? (
+                                  <span className="text-[#605E5C]">
+                                    {tr(language, {
+                                      ru: 'Пауза',
+                                      en: 'Paused',
+                                      it: 'In pausa',
+                                      es: 'Pausado',
+                                      de: 'Pausiert',
+                                    })}
+                                  </span>
+                                ) : pcFolderSaveStatus === 'saving' ? (
+                                  <span className="text-[var(--theme-accent)]">
+                                    {tr(language, {
+                                      ru: 'Запись…',
+                                      en: 'Writing…',
+                                      it: 'Scrittura…',
+                                      es: 'Escribiendo…',
+                                      de: 'Schreiben…',
+                                    })}
+                                  </span>
+                                ) : pcFolderSaveStatus === 'error' ? (
+                                  <span className="font-semibold text-[#B91C1C]">
+                                    {tr(language, {
+                                      ru: 'Ошибка',
+                                      en: 'Error',
+                                      it: 'Errore',
+                                      es: 'Error',
+                                      de: 'Fehler',
+                                    })}
+                                  </span>
+                                ) : (
+                                  <span className="text-[#15803D]">
+                                    {pcTime ||
+                                      tr(language, {
+                                        ru: 'Активно',
+                                        en: 'Active',
+                                        it: 'Attivo',
+                                        es: 'Activo',
+                                        de: 'Aktiv',
+                                      })}
+                                  </span>
+                                )}
+                              </span>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={folderBusy}
+                                onClick={() => void handleRibbonSaveFolderNow()}
+                                className="inline-flex items-center gap-1 rounded-md bg-[var(--theme-accent)] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[var(--theme-accent-hover)] disabled:opacity-50"
+                              >
+                                <FolderSync className="h-3 w-3" />
+                                <span>
+                                  {tr(language, {
+                                    ru: 'Сохранить сейчас',
+                                    en: 'Save now',
+                                    it: 'Salva ora',
+                                    es: 'Guardar ahora',
+                                    de: 'Jetzt speichern',
+                                  })}
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={folderBusy}
+                                onClick={() => void handleRibbonChooseFolder()}
+                                className="inline-flex items-center gap-1 rounded-md border border-[#D2D0CE] bg-white px-2.5 py-1 text-[11px] font-medium text-[#181917] hover:bg-[#F3F2F1] disabled:opacity-50"
+                              >
+                                <FolderOpen className="h-3 w-3 text-[#605E5C]" />
+                                <span>
+                                  {tr(language, {
+                                    ru: 'Сменить папку',
+                                    en: 'Change folder',
+                                    it: 'Cambia cartella',
+                                    es: 'Cambiar carpeta',
+                                    de: 'Ordner wechseln',
+                                  })}
+                                </span>
+                              </button>
+                            </div>
+                          </div>
+                        ) : fsFolderSupported ? (
+                          <div className="space-y-2">
+                            <p className="text-[11px] text-[#605E5C] leading-snug">
+                              {tr(language, {
+                                ru: 'Подключите папку на диске (или папку Яндекс.Диск / OneDrive / iCloud), чтобы проект автоматически сохранялся на ПК.',
+                                en: 'Connect a local folder on your PC to automatically save every project change to disk.',
+                                it: 'Collega una cartella sul PC per salvare automaticamente ogni modifica su disco.',
+                                es: 'Conecta una carpeta local en tu PC para guardar automáticamente cada cambio en disco.',
+                                de: 'Verbinden Sie einen lokalen PC-Ordner, um Änderungen automatisch auf der Festplatte zu speichern.',
+                              })}
+                            </p>
+                            <button
+                              type="button"
+                              disabled={folderBusy}
+                              onClick={() => void handleRibbonChooseFolder()}
+                              className="inline-flex items-center gap-1.5 rounded-md bg-[var(--theme-accent)] px-3 py-1.5 text-[11px] font-medium text-white hover:bg-[var(--theme-accent-hover)] disabled:opacity-50"
+                            >
+                              <FolderOpen className="h-3.5 w-3.5" />
+                              <span>
+                                {tr(language, {
+                                  ru: 'Выбрать папку на ПК',
+                                  en: 'Select folder on PC',
+                                  it: 'Seleziona cartella su PC',
+                                  es: 'Elegir carpeta en PC',
+                                  de: 'Ordner auf PC wählen',
+                                })}
+                              </span>
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="space-y-2">
+                            <p className="text-[11px] text-[#605E5C] leading-snug">
+                              {tr(language, {
+                                ru: 'Прямая запись в папку ПК доступна в Chrome, Edge и Opera. В этом браузере используйте скачивание JSON-копии.',
+                                en: 'Direct PC folder sync is supported in Chrome, Edge, and Opera. Download a JSON copy below.',
+                                it: 'La sincronizzazione diretta su PC è supportata in Chrome, Edge e Opera.',
+                                es: 'La sincronización directa en PC es compatible con Chrome, Edge y Opera.',
+                                de: 'Direkte PC-Ordnersynchronisierung wird in Chrome, Edge und Opera unterstützt.',
+                              })}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 border-t border-[#EDEBE9] bg-[#FAF9F8] px-3.5 py-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAutoSaveMenuOpen(false);
+                          onExportStudioBackup();
+                        }}
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[#323130] hover:text-[var(--theme-accent)]"
+                      >
+                        <Download className="h-3 w-3" />
+                        <span>
+                          {tr(language, {
+                            ru: 'Скачать бэкап (.json)',
+                            en: 'Download backup (.json)',
+                            it: 'Scarica backup (.json)',
+                            es: 'Descargar copia (.json)',
+                            de: 'Backup laden (.json)',
+                          })}
+                        </span>
+                      </button>
+                      {onOpenBackstageTab && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAutoSaveMenuOpen(false);
+                            onOpenBackstageTab('backup');
+                          }}
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--theme-accent)] hover:underline"
+                        >
+                          <span>
+                            {tr(language, {
+                              ru: 'Хранилище',
+                              en: 'Storage',
+                              it: 'Archivio',
+                              es: 'Almacenamiento',
+                              de: 'Speicher',
+                            })}
+                          </span>
+                          <ArrowRight className="h-3 w-3" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </div>
 
         {/* Centered Document Title */}
@@ -1239,6 +1916,26 @@ export function WordRibbon({
               type="button"
               onClick={() => {
                 setRibbonMode('context');
+                onSelectProjectTab('compounding');
+              }}
+              className={tabBtnClass(ribbonMode === 'context' && activeProjectTab === 'compounding')}
+            >
+              <Scale className="h-3.5 w-3.5 shrink-0 opacity-80" />
+              <span>
+                {tr(appSettings.language, {
+                  ru: 'Сборка',
+                  en: 'Compounding',
+                  it: 'Composizione',
+                  es: 'Mezcla',
+                  de: 'Mischen',
+                })}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setRibbonMode('context');
                 onSelectProjectTab('olfactory');
               }}
               className={tabBtnClass(ribbonMode === 'context' && activeProjectTab === 'olfactory')}
@@ -1390,13 +2087,452 @@ export function WordRibbon({
           <Eye className="h-3.5 w-3.5 shrink-0 opacity-80" />
           <span>{t.ribbonView}</span>
         </button>
+
+        <button
+          type="button"
+          onClick={() => setRibbonMode('studio')}
+          className={tabBtnClass(activeRibbonTab === 'studio')}
+        >
+          <DatabaseBackup className="h-3.5 w-3.5 shrink-0 opacity-80" />
+          <span>
+            {tr(appSettings.language, {
+              ru: 'Студия',
+              en: 'Studio',
+              it: 'Studio',
+              es: 'Estudio',
+              de: 'Atelier',
+            })}
+          </span>
+        </button>
       </div>
 
       {/* Ribbon Command Strip (White Toolbar with Command Groups) */}
-      {ribbonMode === 'view' ? (
-        <div className="flex flex-wrap items-center gap-3 bg-white px-4 py-2 text-[#323130]">
+      {ribbonMode === 'studio' ? (
+        <RibbonOverflowBar
+          resetKey={`studio-${language}-${Boolean(workingFolderHandle)}`}
+          language={language}
+        >
+          {/* Studio Group 1: Data Import & Export (.json) */}
+          <div className="flex flex-nowrap items-center gap-1 pr-2.5 border-r border-[#E1DFDD]">
+            <button
+              type="button"
+              onClick={onExportStudioBackup}
+              className={`${level3BtnClass} hover:bg-[#F3F2F1] text-[#323130]`}
+              title={
+                appSettings.lastBackupAt
+                  ? `${tr(language, {
+                      ru: 'Полная резервная копия студии (.json). Последняя:',
+                      en: 'Full studio backup (.json). Last:',
+                      it: 'Backup completo studio (.json). Ultimo:',
+                      es: 'Copia completa del estudio (.json). Última:',
+                      de: 'Vollständiges Atelier-Backup (.json). Zuletzt:',
+                    })} ${appSettings.lastBackupAt}`
+                  : tr(language, {
+                      ru: 'Скачать полную резервную копию всех данных студии (.json)',
+                      en: 'Export full studio backup (.json)',
+                      it: 'Esporta backup completo studio (.json)',
+                      es: 'Exportar copia completa del estudio (.json)',
+                      de: 'Vollständiges Atelier-Backup exportieren (.json)',
+                    })
+              }
+            >
+              <Download className="h-4 w-4 text-[var(--theme-accent)]" />
+              <span className="mt-0.5 whitespace-nowrap truncate max-w-full">
+                {tr(language, {
+                  ru: 'Бэкап (.json)',
+                  en: 'Backup (.json)',
+                  it: 'Backup (.json)',
+                  es: 'Backup (.json)',
+                  de: 'Backup (.json)',
+                })}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => openInputRef.current?.click()}
+              className={`${level3BtnClass} hover:bg-[#F3F2F1] text-[#323130]`}
+              title={tr(language, {
+                ru: 'Открыть файл проекта или восстановить полную копию студии (.json)',
+                en: 'Open project file or restore full studio backup (.json)',
+                it: 'Apri progetto o ripristina backup completo (.json)',
+                es: 'Abrir proyecto o restaurar copia completa (.json)',
+                de: 'Projekt öffnen oder vollständiges Backup wiederherstellen (.json)',
+              })}
+            >
+              <FolderOpen className="h-4 w-4 text-[var(--theme-accent)]" />
+              <span className="mt-0.5 whitespace-nowrap truncate max-w-full">
+                {tr(language, {
+                  ru: 'Восстановить',
+                  en: 'Restore (.json)',
+                  it: 'Ripristina',
+                  es: 'Restaurar',
+                  de: 'Öffnen',
+                })}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => (onImportFile ? importInputRef.current?.click() : openInputRef.current?.click())}
+              className={`${level3BtnClass} hover:bg-[#F3F2F1] text-[#323130]`}
+              title={tr(language, {
+                ru: 'Импортировать проекты из JSON-файла в текущую студию без удаления данных',
+                en: 'Merge projects from JSON file into current workspace without overwriting',
+                it: 'Importa progetti da JSON nello studio attuale senza sovrascrivere',
+                es: 'Importar proyectos desde JSON al estudio sin borrar datos',
+                de: 'Projekte aus JSON-Datei ins bestehende Atelier importieren',
+              })}
+            >
+              <Upload className="h-4 w-4 text-[var(--theme-accent)]" />
+              <span className="mt-0.5 whitespace-nowrap truncate max-w-full">
+                {tr(language, {
+                  ru: 'Импорт (.json)',
+                  en: 'Import (.json)',
+                  it: 'Importa (.json)',
+                  es: 'Importar (.json)',
+                  de: 'Import (.json)',
+                })}
+              </span>
+            </button>
+          </div>
+
+          {/* Studio Group 2: Excel Exports */}
+          <div className="flex items-center gap-1 pr-2.5 border-r border-[#E1DFDD]">
+            <button
+              type="button"
+              onClick={onExportIngredientsExcel}
+              className={`${level3BtnClass} hover:bg-[#F3F2F1] text-[#323130]`}
+              title={tr(language, {
+                ru: 'Экспорт базы ингредиентов в Excel (.xlsx)',
+                en: 'Export ingredients catalog to Excel (.xlsx)',
+                it: 'Esporta catalogo ingredienti in Excel (.xlsx)',
+                es: 'Exportar catálogo de ingredientes a Excel (.xlsx)',
+                de: 'Rohstoffkatalog als Excel exportieren (.xlsx)',
+              })}
+            >
+              <FileSpreadsheet className="h-4 w-4 text-[#107C41]" />
+              <span className="mt-0.5 whitespace-nowrap truncate max-w-full">
+                {tr(language, {
+                  ru: 'Сырьё (.xlsx)',
+                  en: 'Stock (.xlsx)',
+                  it: 'Scorte (.xlsx)',
+                  es: 'Stock (.xlsx)',
+                  de: 'Lager (.xlsx)',
+                })}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onExportSalesExcel}
+              className={`${level3BtnClass} hover:bg-[#F3F2F1] text-[#323130]`}
+              title={tr(language, {
+                ru: 'Экспорт статистики продаж в Excel (.xlsx)',
+                en: 'Export sales statistics to Excel (.xlsx)',
+                it: 'Esporta statistiche vendite in Excel (.xlsx)',
+                es: 'Exportar estadísticas de ventas a Excel (.xlsx)',
+                de: 'Verkaufsstatistik als Excel exportieren (.xlsx)',
+              })}
+            >
+              <FileSpreadsheet className="h-4 w-4 text-[#107C41]" />
+              <span className="mt-0.5 whitespace-nowrap truncate max-w-full">
+                {tr(language, {
+                  ru: 'Продажи (.xlsx)',
+                  en: 'Sales (.xlsx)',
+                  it: 'Vendite (.xlsx)',
+                  es: 'Ventas (.xlsx)',
+                  de: 'Verkauf (.xlsx)',
+                })}
+              </span>
+            </button>
+          </div>
+
+          {/* Studio Group 3: Local Working Folder Sync */}
+          {fsFolderSupported && buildCurrentPayload && (
+            <div className="flex flex-nowrap items-center gap-1.5 pr-2.5 border-r border-[#E1DFDD]">
+              <button
+                type="button"
+                disabled={folderBusy}
+                onClick={() => void handleRibbonChooseFolder()}
+                className="inline-flex items-center gap-1.5 rounded border border-[#D2D0CE] bg-white px-2.5 py-1 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1] hover:border-[var(--theme-accent)] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
+                title={
+                  workingFolderHandle
+                    ? `${workingFolderHandle.name}/${LOCAL_WORKSPACE_FILE_NAME}`
+                    : tr(language, {
+                        ru: 'Подключить локальную папку для хранения резервных копий студии',
+                        en: 'Connect local folder for studio workspace backups',
+                        it: 'Collega cartella locale per i backup',
+                        es: 'Conectar carpeta local para copias de seguridad',
+                        de: 'Lokalen Arbeitsordner für Backups verbinden',
+                      })
+                }
+              >
+                <FolderSync className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
+                <span className="max-w-[120px] truncate">
+                  {workingFolderHandle
+                    ? workingFolderHandle.name
+                    : tr(language, {
+                        ru: 'Рабочая папка',
+                        en: 'Local folder',
+                        it: 'Cartella locale',
+                        es: 'Carpeta local',
+                        de: 'Arbeitsordner',
+                      })}
+                </span>
+              </button>
+
+              {workingFolderHandle && (
+                <>
+                  <button
+                    type="button"
+                    disabled={folderBusy}
+                    onClick={() => void handleRibbonSaveFolderNow()}
+                    className="inline-flex items-center gap-1 rounded border border-[#D2D0CE] bg-white px-2 py-1 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1] hover:border-[var(--theme-accent)] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
+                    title={
+                      lastFolderSyncAt
+                        ? `${tr(language, {
+                            ru: 'Сохранить в папку сейчас · последняя синхр.:',
+                            en: 'Save to folder now · last sync:',
+                            it: 'Salva ora · ultimo:',
+                            es: 'Guardar ahora · última:',
+                            de: 'Jetzt speichern · zuletzt:',
+                          })} ${lastFolderSyncAt}`
+                        : tr(language, {
+                            ru: 'Сохранить данные в рабочую папку сейчас',
+                            en: 'Save studio data to working folder now',
+                            it: 'Salva nella cartella ora',
+                            es: 'Guardar en la carpeta ahora',
+                            de: 'Jetzt im Ordner speichern',
+                          })
+                    }
+                  >
+                    <Save className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
+                    <span>
+                      {tr(language, {
+                        ru: 'Записать',
+                        en: 'Save',
+                        it: 'Salva',
+                        es: 'Guardar',
+                        de: 'Speichern',
+                      })}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={folderBusy}
+                    onClick={() => void handleRibbonLoadFolderNow()}
+                    className="inline-flex items-center gap-1 rounded border border-[#D2D0CE] bg-white px-2 py-1 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1] hover:border-[var(--theme-accent)] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
+                    title={tr(language, {
+                      ru: 'Загрузить данные студии из рабочей папки',
+                      en: 'Load studio data from working folder',
+                      it: 'Carica dati dalla cartella',
+                      es: 'Cargar datos desde la carpeta',
+                      de: 'Daten aus Arbeitsordner laden',
+                    })}
+                  >
+                    <Download className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
+                    <span>
+                      {tr(language, {
+                        ru: 'Загрузить',
+                        en: 'Load',
+                        it: 'Carica',
+                        es: 'Cargar',
+                        de: 'Laden',
+                      })}
+                    </span>
+                  </button>
+                  {onToggleAutoSaveFolder && (
+                    <label className="inline-flex items-center gap-1.5 text-xs text-[#605E5C] cursor-pointer select-none whitespace-nowrap shrink-0">
+                      <input
+                        type="checkbox"
+                        checked={autoSaveFolderEnabled}
+                        onChange={(e) => onToggleAutoSaveFolder(e.target.checked)}
+                        className="rounded border-[#D2D0CE] accent-[var(--theme-accent)]"
+                      />
+                      <span>
+                        {tr(language, {
+                          ru: 'Авто',
+                          en: 'Auto',
+                          it: 'Auto',
+                          es: 'Auto',
+                          de: 'Auto',
+                        })}
+                      </span>
+                    </label>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+
+          {/* Studio Group 4: Studio Name, Language, Currency & Theme */}
+          <>
+            {onChangeStudioName && (
+              <input
+                type="text"
+                value={appSettings.studioName ?? ''}
+                onChange={(e) => onChangeStudioName(e.target.value)}
+                placeholder={t.brand}
+                aria-label={tr(language, {
+                  ru: 'Название студии',
+                  en: 'Studio name',
+                  it: 'Nome studio',
+                  es: 'Nombre del estudio',
+                  de: 'Ateliername',
+                })}
+                className="w-32 sm:w-40 rounded border border-[#D2D0CE] bg-white px-2 py-1 text-xs font-medium text-[#181917] placeholder:text-[#797775] focus:border-[var(--theme-accent)] focus:outline-none"
+              />
+            )}
+
+            {onChangeLanguage && (
+              <UnifiedSelect
+                value={appSettings.language}
+                onChange={(e) => onChangeLanguage(e.target.value as AppLanguage)}
+                aria-label={tr(language, {
+                  ru: 'Язык интерфейса',
+                  en: 'Interface language',
+                  it: 'Lingua interfaccia',
+                  es: 'Idioma de interfaz',
+                  de: 'Sprache',
+                })}
+                className="rounded border border-[#D2D0CE] bg-white px-2 py-1 text-xs font-medium text-[#323130] focus:border-[var(--theme-accent)] focus:outline-none"
+              >
+                {LANGUAGE_OPTIONS.map((opt) => (
+                  <option key={opt.key} value={opt.key}>
+                    {opt.title}
+                  </option>
+                ))}
+              </UnifiedSelect>
+            )}
+
+            {onChangeCurrency && (
+              <UnifiedSelect
+                value={appSettings.currency}
+                onChange={(e) => onChangeCurrency(e.target.value as AppCurrency)}
+                aria-label={tr(language, {
+                  ru: 'Валюта расчётов',
+                  en: 'Currency',
+                  it: 'Valuta',
+                  es: 'Moneda',
+                  de: 'Währung',
+                })}
+                className="rounded border border-[#D2D0CE] bg-white px-2 py-1 text-xs font-medium text-[#323130] focus:border-[var(--theme-accent)] focus:outline-none"
+              >
+                {CURRENCY_OPTIONS.map((opt) => (
+                  <option key={opt.code} value={opt.code}>
+                    {opt.code} ({opt.symbol})
+                  </option>
+                ))}
+              </UnifiedSelect>
+            )}
+
+            {onChangeThemeColor && (
+              <div
+                className="inline-flex items-center gap-1 rounded border border-[#E1DFDD] bg-[#FAF9F8] px-1.5 py-1 shrink-0"
+                role="radiogroup"
+                aria-label={tr(language, {
+                  ru: 'Цвет темы',
+                  en: 'Theme color',
+                  it: 'Colore tema',
+                  es: 'Color del tema',
+                  de: 'Akzentfarbe',
+                })}
+              >
+                {THEME_COLOR_OPTIONS.map((opt) => {
+                  const active = appSettings.themeColor === opt.key;
+                  return (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => onChangeThemeColor(opt.key)}
+                      title={opt.labels[language]}
+                      className={`h-4 w-4 rounded-sm transition-transform ${
+                        active ? 'ring-2 ring-[#181917] ring-offset-1 scale-105' : 'opacity-80 hover:opacity-100'
+                      }`}
+                      style={{ backgroundColor: opt.hex }}
+                    />
+                  );
+                })}
+              </div>
+            )}
+          </>
+
+          {/* Advanced Settings & Reset Demo */}
+          <div className="flex flex-nowrap items-center gap-1 pl-2 border-l border-[#E1DFDD]">
+            {onOpenBackstageTab && (
+              <button
+                type="button"
+                onClick={() => onOpenBackstageTab('backup')}
+                className="inline-flex items-center gap-1 rounded border border-[#D2D0CE] bg-white px-2.5 py-1 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1] hover:border-[var(--theme-accent)] transition-colors whitespace-nowrap shrink-0"
+              >
+                <DatabaseBackup className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
+                <span>
+                  {tr(language, {
+                    ru: 'Данные',
+                    en: 'Data',
+                    it: 'Dati',
+                    es: 'Datos',
+                    de: 'Daten',
+                  })}
+                </span>
+              </button>
+            )}
+
+            {onOpenBackstageTab && (
+              <button
+                type="button"
+                onClick={() => onOpenBackstageTab('settings')}
+                className="inline-flex items-center gap-1 rounded border border-[#D2D0CE] bg-white px-2.5 py-1 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1] hover:border-[var(--theme-accent)] transition-colors whitespace-nowrap shrink-0"
+              >
+                <Settings className="h-3.5 w-3.5 text-[#605E5C]" />
+                <span>
+                  {tr(language, {
+                    ru: 'Все настройки',
+                    en: 'All Settings',
+                    it: 'Impostazioni',
+                    es: 'Ajustes',
+                    de: 'Einstellungen',
+                  })}
+                </span>
+              </button>
+            )}
+
+            {onRequestResetDemo && (
+              <button
+                type="button"
+                onClick={onRequestResetDemo}
+                className={`${iconOnlyBtnClass} text-[#B91C1C] hover:bg-[#FEF2F2] hover:border-[#FECACA]`}
+                title={tr(language, {
+                  ru: 'Сбросить к демонстрационным данным',
+                  en: 'Reset to demo data',
+                  it: 'Ripristina dati demo',
+                  es: 'Restablecer datos demo',
+                  de: 'Auf Demodaten zurücksetzen',
+                })}
+                aria-label={tr(language, {
+                  ru: 'Сбросить демо',
+                  en: 'Reset demo',
+                  it: 'Ripristina demo',
+                  es: 'Restablecer demo',
+                  de: 'Demo zurücksetzen',
+                })}
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+        </RibbonOverflowBar>
+      ) : ribbonMode === 'view' ? (
+        <RibbonOverflowBar
+          resetKey={`view-${language}-${activeSection}-${Boolean(selectedProject)}`}
+          language={language}
+          className="py-2"
+        >
           {/* View Group 1 */}
-          <div className="flex items-center gap-1 pr-3 border-r border-[#E1DFDD]">
+          <div className="flex flex-nowrap items-center gap-1 pr-3 border-r border-[#E1DFDD]">
 
 
             {activeSection === 'projects' && selectedProject && onToggleHistoryPane && (
@@ -1510,12 +2646,79 @@ export function WordRibbon({
               <span>{t.viewShowUrlBar}</span>
             </label>
           </div>
-        </div>
+        </RibbonOverflowBar>
       ) : selectedProject ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 bg-white px-4 py-1.5 text-[#323130]">
-          <div className="flex flex-wrap items-center gap-1.5">
+        <RibbonOverflowBar
+          resetKey={`proj-${selectedProject.id}-${activeProjectTab}-${language}`}
+          language={language}
+          trailing={
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  if (onOpenHistoryTab) onOpenHistoryTab('history');
+                  else if (onToggleHistoryPane) onToggleHistoryPane();
+                }}
+                className={`inline-flex h-7 items-center gap-1.5 rounded px-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 hover:bg-[#F3F2F1] ${
+                  historyPaneOpen
+                    ? 'bg-[var(--theme-accent-soft)] text-[var(--theme-accent)] font-semibold'
+                    : 'text-[#323130]'
+                }`}
+                title={tr(appSettings.language, {
+                  ru: 'История правок',
+                  en: 'Edit History',
+                  it: 'Cronologia',
+                  es: 'Historial',
+                  de: 'Verlauf',
+                })}
+              >
+                <History className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
+                <span className="hidden lg:inline">
+                  {tr(appSettings.language, {
+                    ru: 'История правок',
+                    en: 'Edit History',
+                    it: 'Cronologia',
+                    es: 'Historial',
+                    de: 'Verlauf',
+                  })}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (onOpenHistoryTab) onOpenHistoryTab('variants');
+                  else if (onToggleHistoryPane) onToggleHistoryPane();
+                }}
+                className={`inline-flex h-7 items-center gap-1.5 rounded px-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 hover:bg-[#F3F2F1] ${
+                  historyPaneOpen
+                    ? 'bg-[var(--theme-accent-soft)] text-[var(--theme-accent)] font-semibold'
+                    : 'text-[#323130]'
+                }`}
+                title={tr(appSettings.language, {
+                  ru: 'Варианты',
+                  en: 'Variants',
+                  it: 'Varianti',
+                  es: 'Variantes',
+                  de: 'Varianten',
+                })}
+              >
+                <Layers className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
+                <span className="hidden lg:inline">
+                  {tr(appSettings.language, {
+                    ru: 'Варианты',
+                    en: 'Variants',
+                    it: 'Varianti',
+                    es: 'Variantes',
+                    de: 'Varianten',
+                  })}
+                </span>
+              </button>
+            </>
+          }
+        >
             {/* Standard Document & Project Operations (compact square icon-only buttons with tooltips) */}
-            <div className="flex flex-wrap items-center gap-1">
+            <div className="flex flex-nowrap items-center gap-1 shrink-0">
               {/* Document & File Operations */}
               <div className="flex items-center gap-1">
                   {/* Сохранить (with Export Dropdown) */}
@@ -1689,6 +2892,70 @@ export function WordRibbon({
                             <div className="text-[11px] text-[#605E5C]">{studioTitle}</div>
                           </div>
                         </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSaveMenuOpen(false);
+                            openInputRef.current?.click();
+                          }}
+                          className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs hover:bg-[#F3F2F1]"
+                        >
+                          <FolderOpen className="h-4 w-4 text-[var(--theme-accent)] shrink-0" />
+                          <div>
+                            <div className="font-medium">
+                              {tr(appSettings.language, {
+                                ru: 'Восстановить / Открыть (.json)',
+                                en: 'Restore / Open (.json)',
+                                it: 'Ripristina / Apri (.json)',
+                                es: 'Restaurar / Abrir (.json)',
+                                de: 'Öffnen / Wiederherstellen (.json)',
+                              })}
+                            </div>
+                            <div className="text-[11px] text-[#605E5C]">
+                              {tr(appSettings.language, {
+                                ru: 'Загрузить бэкап студии или файл проекта',
+                                en: 'Load studio backup or project file',
+                                it: 'Carica backup studio o file progetto',
+                                es: 'Cargar copia del estudio o proyecto',
+                                de: 'Atelier-Backup oder Projektdatei laden',
+                              })}
+                            </div>
+                          </div>
+                        </button>
+
+                        {onImportFile && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSaveMenuOpen(false);
+                              importInputRef.current?.click();
+                            }}
+                            className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs hover:bg-[#F3F2F1]"
+                          >
+                            <Upload className="h-4 w-4 text-[var(--theme-accent)] shrink-0" />
+                            <div>
+                              <div className="font-medium">
+                                {tr(appSettings.language, {
+                                  ru: 'Импорт проектов (.json)',
+                                  en: 'Import Projects (.json)',
+                                  it: 'Importa Progetti (.json)',
+                                  es: 'Importar Proyectos (.json)',
+                                  de: 'Projekte importieren (.json)',
+                                })}
+                              </div>
+                              <div className="text-[11px] text-[#605E5C]">
+                                {tr(appSettings.language, {
+                                  ru: 'Добавить в студию без удаления данных',
+                                  en: 'Merge into studio without overwriting',
+                                  it: 'Aggiungi allo studio senza sovrascrivere',
+                                  es: 'Añadir al estudio sin borrar datos',
+                                  de: 'Ins Atelier hinzufügen ohne Überschreiben',
+                                })}
+                              </div>
+                            </div>
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>
@@ -1790,7 +3057,7 @@ export function WordRibbon({
             {activeProjectTab === 'formula' && (
               <>
                 <div className="h-7 w-px bg-[#E1DFDD] mx-1 shrink-0 self-center" aria-hidden="true" />
-                <div className="flex flex-wrap items-center gap-1.5">
+                <>
                   {/* Код проекта */}
                   <div className="flex flex-col items-center justify-center rounded px-1.5 py-0.5 hover:bg-[#F3F2F1]/70 transition-colors">
                     <div className="flex h-7 items-center rounded border border-[#D2D0CE] bg-white px-2 focus-within:border-[var(--theme-accent)] focus-within:ring-1 focus-within:ring-[var(--theme-accent)]">
@@ -2127,7 +3394,7 @@ export function WordRibbon({
                       </div>
                     )}
                   </div>
-                </div>
+                </>
               </>
             )}
 
@@ -3146,6 +4413,69 @@ export function WordRibbon({
 
                 <div className="h-7 w-px bg-[#E1DFDD] mx-1 shrink-0 self-center" aria-hidden="true" />
 
+                {/* Toggle Formula Prices Visibility (default OFF) */}
+                <button
+                  type="button"
+                  onClick={() =>
+                    onChangeViewSettings({
+                      showFormulaPrices: !viewSettings.showFormulaPrices,
+                    })
+                  }
+                  aria-pressed={Boolean(viewSettings.showFormulaPrices)}
+                  className={`group relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded border px-2 text-xs font-medium transition-colors whitespace-nowrap ${
+                    viewSettings.showFormulaPrices
+                      ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                      : 'border-[#E1DFDD] bg-[#FAF9F8] text-[#605E5C] hover:border-[#D2D0CE] hover:bg-white hover:text-[#181917]'
+                  }`}
+                  aria-label={tr(appSettings.language, {
+                    ru: viewSettings.showFormulaPrices
+                      ? 'Скрыть цены в таблице ингредиентов'
+                      : 'Показать цены в таблице ингредиентов',
+                    en: viewSettings.showFormulaPrices
+                      ? 'Hide prices in ingredients table'
+                      : 'Show prices in ingredients table',
+                    it: viewSettings.showFormulaPrices
+                      ? 'Nascondi prezzi nella tabella ingredienti'
+                      : 'Mostra prezzi nella tabella ingredienti',
+                    es: viewSettings.showFormulaPrices
+                      ? 'Ocultar precios en la tabla de ingredientes'
+                      : 'Mostrar precios en la tabla de ingredientes',
+                    de: viewSettings.showFormulaPrices
+                      ? 'Preise in der Rohstofftabelle ausblenden'
+                      : 'Preise in der Rohstofftabelle anzeigen',
+                  })}
+                >
+                  <Coins className="h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    {tr(appSettings.language, {
+                      ru: 'Цены',
+                      en: 'Prices',
+                      it: 'Prezzi',
+                      es: 'Precios',
+                      de: 'Preise',
+                    })}
+                  </span>
+                  <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-1 -translate-x-1/2 rounded border border-white/15 bg-[#181917] px-2 py-0.5 text-[10px] font-medium text-white opacity-0 shadow-sm transition-opacity group-hover:opacity-100 whitespace-nowrap">
+                    {tr(appSettings.language, {
+                      ru: viewSettings.showFormulaPrices
+                        ? 'Отображение цен: вкл. (нажмите, чтобы скрыть)'
+                        : 'Отображение цен: выкл. (нажмите, чтобы показать)',
+                      en: viewSettings.showFormulaPrices
+                        ? 'Show prices: ON (click to hide)'
+                        : 'Show prices: OFF (click to show)',
+                      it: viewSettings.showFormulaPrices
+                        ? 'Mostra prezzi: ON (clicca per nascondere)'
+                        : 'Mostra prezzi: OFF (clicca per mostrare)',
+                      es: viewSettings.showFormulaPrices
+                        ? 'Mostrar precios: SÍ (clic para ocultar)'
+                        : 'Mostrar precios: NO (clic para mostrar)',
+                      de: viewSettings.showFormulaPrices
+                        ? 'Preise anzeigen: EIN (klicken zum Ausblenden)'
+                        : 'Preise anzeigen: AUS (klicken zum Anzeigen)',
+                    })}
+                  </span>
+                </button>
+
                 {/* Suggested Components Button (icon-only Lightbulb with hover tooltip) */}
                 <button
                   type="button"
@@ -3200,74 +4530,182 @@ export function WordRibbon({
                 )}
               </>
             )}
-          </div>
 
-          {/* Right-aligned Revision History & Variants (available on ANY open tab of the project) */}
-          <div className="ml-auto flex items-center gap-0.5 pl-3 border-l border-[#E1DFDD]">
+            {/* Dynamic Contextual Toolbar Slot for Olfactory, Journal, Maceration, Cost, Dilution & Management Tabs */}
+            {activeProjectTab !== 'formula' && activeProjectTab !== 'ingredients' && portalChildren && (
+              <>
+                <div className="h-6 w-px bg-[#E1DFDD] mx-0.5 shrink-0" aria-hidden="true" />
+                {portalChildren}
+              </>
+            )}
+        </RibbonOverflowBar>
+      ) : (
+        <RibbonOverflowBar
+          resetKey={`home-${language}-${appSettings.currency}`}
+          language={language}
+          trailing={
+            <>
+              {onChangeLanguage && (
+                <UnifiedSelect
+                  value={appSettings.language}
+                  onChange={(e) => onChangeLanguage(e.target.value as AppLanguage)}
+                  aria-label={tr(language, {
+                    ru: 'Язык интерфейса',
+                    en: 'Interface language',
+                    it: 'Lingua interfaccia',
+                    es: 'Idioma de interfaz',
+                    de: 'Sprache',
+                  })}
+                  className="rounded border border-[#D2D0CE] bg-white px-2 py-1 text-xs font-medium text-[#323130] focus:border-[var(--theme-accent)] focus:outline-none"
+                >
+                  {LANGUAGE_OPTIONS.map((opt) => (
+                    <option key={opt.key} value={opt.key}>
+                      {opt.title}
+                    </option>
+                  ))}
+                </UnifiedSelect>
+              )}
+
+              {onChangeCurrency && (
+                <UnifiedSelect
+                  value={appSettings.currency}
+                  onChange={(e) => onChangeCurrency(e.target.value as AppCurrency)}
+                  aria-label={tr(language, {
+                    ru: 'Валюта расчётов',
+                    en: 'Currency',
+                    it: 'Valuta',
+                    es: 'Moneda',
+                    de: 'Währung',
+                  })}
+                  className="rounded border border-[#D2D0CE] bg-white px-2 py-1 text-xs font-medium text-[#323130] focus:border-[var(--theme-accent)] focus:outline-none"
+                >
+                  {CURRENCY_OPTIONS.map((opt) => (
+                    <option key={opt.code} value={opt.code}>
+                      {opt.code} ({opt.symbol})
+                    </option>
+                  ))}
+                </UnifiedSelect>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setRibbonMode('studio')}
+                className="inline-flex items-center gap-1 rounded border border-[#D2D0CE] bg-white px-2.5 py-1 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1] hover:border-[var(--theme-accent)] transition-colors whitespace-nowrap shrink-0"
+              >
+                <Settings className="h-3.5 w-3.5 text-[#605E5C]" />
+                <span>
+                  {tr(language, {
+                    ru: 'Студия',
+                    en: 'Studio',
+                    it: 'Studio',
+                    es: 'Estudio',
+                    de: 'Atelier',
+                  })}
+                </span>
+              </button>
+            </>
+          }
+        >
             <button
               type="button"
-              onClick={() => {
-                if (onOpenHistoryTab) onOpenHistoryTab('history');
-                else if (onToggleHistoryPane) onToggleHistoryPane();
-              }}
-              className={`${level3BtnClass} hover:bg-[#F3F2F1] ${
-                historyPaneOpen
-                  ? 'bg-[var(--theme-accent-soft)] text-[var(--theme-accent)] font-semibold'
-                  : 'text-[#323130]'
-              }`}
-              title={tr(appSettings.language, {
-                ru: 'История правок',
-                en: 'Edit History',
-                it: 'Cronologia',
-                es: 'Historial',
-                de: 'Verlauf',
-              })}
+              onClick={onCreateProject}
+              className="inline-flex items-center gap-1.5 rounded bg-[var(--theme-accent)] px-2.5 py-1 text-xs font-medium text-white hover:bg-[var(--theme-accent-hover)] transition-colors whitespace-nowrap shrink-0"
             >
-              <History className="h-4 w-4 text-[var(--theme-accent)]" />
-              <span className="mt-0.5 whitespace-nowrap truncate max-w-full">
-                {tr(appSettings.language, {
-                  ru: 'История правок',
-                  en: 'Edit History',
-                  it: 'Cronologia',
-                  es: 'Historial',
-                  de: 'Verlauf',
+              <FilePlus2 className="h-3.5 w-3.5" />
+              <span>{t.newProject}</span>
+            </button>
+
+            <span className="h-5 w-px bg-[#E1DFDD] mx-0.5 shrink-0" aria-hidden="true" />
+
+            {/* Studio Data Quick Import / Export */}
+            <button
+              type="button"
+              onClick={onExportStudioBackup}
+              className="inline-flex items-center gap-1.5 rounded border border-[#D2D0CE] bg-white px-2.5 py-1 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1] hover:border-[var(--theme-accent)] transition-colors whitespace-nowrap shrink-0"
+            >
+              <Download className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
+              <span>
+                {tr(language, {
+                  ru: 'Экспорт бэкапа (.json)',
+                  en: 'Export Backup (.json)',
+                  it: 'Esporta Backup (.json)',
+                  es: 'Exportar Copia (.json)',
+                  de: 'Backup exportieren (.json)',
                 })}
               </span>
             </button>
 
             <button
               type="button"
-              onClick={() => {
-                if (onOpenHistoryTab) onOpenHistoryTab('variants');
-                else if (onToggleHistoryPane) onToggleHistoryPane();
-              }}
-              className={`${level3BtnClass} hover:bg-[#F3F2F1] ${
-                historyPaneOpen
-                  ? 'bg-[var(--theme-accent-soft)] text-[var(--theme-accent)] font-semibold'
-                  : 'text-[#323130]'
-              }`}
-              title={tr(appSettings.language, {
-                ru: 'Варианты',
-                en: 'Variants',
-                it: 'Varianti',
-                es: 'Variantes',
-                de: 'Varianten',
-              })}
+              onClick={() => openInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 rounded border border-[#D2D0CE] bg-white px-2.5 py-1 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1] hover:border-[var(--theme-accent)] transition-colors whitespace-nowrap shrink-0"
             >
-              <Layers className="h-4 w-4 text-[var(--theme-accent)]" />
-              <span className="mt-0.5 whitespace-nowrap truncate max-w-full">
-                {tr(appSettings.language, {
-                  ru: 'Варианты',
-                  en: 'Variants',
-                  it: 'Varianti',
-                  es: 'Variantes',
-                  de: 'Varianten',
+              <FolderOpen className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
+              <span>
+                {tr(language, {
+                  ru: 'Восстановить (.json)',
+                  en: 'Restore (.json)',
+                  it: 'Ripristina (.json)',
+                  es: 'Restaurar (.json)',
+                  de: 'Öffnen (.json)',
                 })}
               </span>
             </button>
-          </div>
-        </div>
-      ) : null}
+
+            <button
+              type="button"
+              onClick={() => (onImportFile ? importInputRef.current?.click() : openInputRef.current?.click())}
+              className="inline-flex items-center gap-1.5 rounded border border-[#D2D0CE] bg-white px-2.5 py-1 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1] hover:border-[var(--theme-accent)] transition-colors whitespace-nowrap shrink-0"
+            >
+              <Upload className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
+              <span>
+                {tr(language, {
+                  ru: 'Импорт проектов (.json)',
+                  en: 'Import Projects (.json)',
+                  it: 'Importa Progetti (.json)',
+                  es: 'Importar Proyectos (.json)',
+                  de: 'Projekte importieren (.json)',
+                })}
+              </span>
+            </button>
+
+            <span className="h-5 w-px bg-[#E1DFDD] mx-0.5 shrink-0" aria-hidden="true" />
+
+            <button
+              type="button"
+              onClick={onExportIngredientsExcel}
+              className="inline-flex items-center gap-1.5 rounded border border-[#D2D0CE] bg-white px-2.5 py-1 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1] hover:border-[#107C41] transition-colors whitespace-nowrap shrink-0"
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5 text-[#107C41]" />
+              <span>
+                {tr(language, {
+                  ru: 'Сырьё (.xlsx)',
+                  en: 'Stock (.xlsx)',
+                  it: 'Scorte (.xlsx)',
+                  es: 'Stock (.xlsx)',
+                  de: 'Lager (.xlsx)',
+                })}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onExportSalesExcel}
+              className="inline-flex items-center gap-1.5 rounded border border-[#D2D0CE] bg-white px-2.5 py-1 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1] hover:border-[#107C41] transition-colors whitespace-nowrap shrink-0"
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5 text-[#107C41]" />
+              <span>
+                {tr(language, {
+                  ru: 'Продажи (.xlsx)',
+                  en: 'Sales (.xlsx)',
+                  it: 'Vendite (.xlsx)',
+                  es: 'Ventas (.xlsx)',
+                  de: 'Verkauf (.xlsx)',
+                })}
+              </span>
+            </button>
+        </RibbonOverflowBar>
+      )}
 
       {/* Rename Project Modal */}
       {renameModalOpen && selectedProject && (
@@ -3439,6 +4877,20 @@ export function WordRibbon({
           const file = e.target.files?.[0];
           if (file) {
             onOpenFile(file);
+            e.target.value = '';
+          }
+        }}
+      />
+
+      <input
+        ref={importInputRef}
+        type="file"
+        accept="application/json,.json"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) {
+            (onImportFile || onOpenFile)(file);
             e.target.value = '';
           }
         }}

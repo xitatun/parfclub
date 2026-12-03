@@ -18,7 +18,7 @@ export type OlfactoryFamilyKey =
 
 export type IngredientStatus = 'in_stock' | 'wishlist' | 'ordered';
 
-export type IngredientOrigin = 'natural' | 'synthetic' | 'base' | 'solvent';
+export type IngredientOrigin = 'natural' | 'synthetic' | 'base' | 'solvent' | 'fragrance_oil';
 
 export type MeasurementUnit = 'г' | 'мл' | 'кг' | 'шт';
 
@@ -61,6 +61,10 @@ export interface Ingredient {
   bottleLabel?: string;
   olfactoryNotes: string;
   tags?: string[];
+  plannedProjectIds?: string[];
+  plannedProjectNote?: string;
+  usedInProjectIds?: string[];
+  usedInProjectNote?: string;
   createdAt: string;
 }
 
@@ -109,6 +113,18 @@ export interface ScentEvolutionPoint {
   impression?: string;
 }
 
+export interface JournalTodoItem {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
+export interface JournalSection {
+  id: string;
+  name: string;
+  color: string;
+}
+
 export interface JournalEntry {
   id: string;
   date: string;
@@ -117,6 +133,11 @@ export interface JournalEntry {
   content: string;
   formulaSnapshotSummary?: string;
   scentEvolution?: ScentEvolutionPoint[];
+  sectionId?: string;
+  pinned?: boolean;
+  tags?: string[];
+  todos?: JournalTodoItem[];
+  updatedAt?: string;
 }
 
 export interface LibraryNote {
@@ -196,6 +217,15 @@ export interface SaleRecord {
 
 export type MacerationStage = 'concentrate' | 'perfume';
 
+export interface MacerationAdjustmentLog {
+  id: string;
+  date: string;
+  time?: string;
+  summary: string;
+  note?: string;
+  targetVariantLabel?: string;
+}
+
 export interface MacerationBatch {
   id: string;
   stage: MacerationStage;
@@ -204,6 +234,10 @@ export interface MacerationBatch {
   durationDays: number;
   notes?: string;
   acknowledged?: boolean;
+  variantId?: string;
+  variantName?: string;
+  components?: FormulaComponent[];
+  adjustments?: MacerationAdjustmentLog[];
 }
 
 export interface ProjectRevision {
@@ -216,6 +250,7 @@ export interface ProjectRevision {
   targetBottleMl: number;
   components: FormulaComponent[];
   notes: string;
+  tags?: string[];
   isBaseline?: boolean;
 }
 
@@ -231,11 +266,39 @@ export interface ProjectFormulaVariant {
 
 export type IfraCategoryCode = 'cat4' | 'cat5a' | 'cat9' | 'cat10a' | 'cat12';
 
+export type ProjectPresetTagKey = 'gift' | 'for_sale' | 'experiment';
+
+export type CompoundingMode = 'full' | 'concentrate';
+export type WeighingOrder =
+  | 'base_to_top'
+  | 'top_to_base'
+  | 'heavy_to_light'
+  | 'light_to_heavy'
+  | 'formula';
+export type ScaleReadoutMode = 'tare' | 'cumulative';
+
+export interface CompoundingSessionState {
+  mode: CompoundingMode;
+  order: WeighingOrder;
+  scaleMode: ScaleReadoutMode;
+  targetBatchGrams: number;
+  weighedById: Record<string, number>;
+  checkedById: Record<string, boolean>;
+  batchLabel?: string;
+  deductStock?: boolean;
+  startMaceration?: boolean;
+  macerationDays?: number;
+  logJournal?: boolean;
+  syncFormulaWeights?: boolean;
+  lastFinalizedAt?: string;
+}
+
 export interface PerfumeProject {
   id: string;
   title: string;
   code: string;
   status: ProjectStatus;
+  tags?: string[];
   targetConcentration: ConcentrationType;
   targetBottleMl: number;
   targetConcentrateGrams?: number;
@@ -250,9 +313,11 @@ export interface PerfumeProject {
   components: FormulaComponent[];
   olfactoryMap: OlfactoryMapData;
   journal: JournalEntry[];
+  journalSections?: JournalSection[];
   macerations?: MacerationBatch[];
   revisions?: ProjectRevision[];
   variants?: ProjectFormulaVariant[];
+  compoundingSessions?: Record<string, CompoundingSessionState>;
   packagingCostPerUnit: number;
   createdAt: string;
   updatedAt: string;
@@ -277,6 +342,7 @@ export type AppSection =
 export type ProjectTab =
   | 'formula'
   | 'ingredients'
+  | 'compounding'
   | 'olfactory'
   | 'journal'
   | 'maceration'
@@ -292,6 +358,7 @@ export interface ViewSettings {
   showIngredientPurchaseBar: boolean;
   widePageLayout: boolean;
   compactMode?: boolean;
+  showFormulaPrices?: boolean;
 }
 
 export type IngredientSortBy =
@@ -311,6 +378,7 @@ export interface IngredientFilters {
   url: 'all' | 'with_url' | 'without_url';
   ifraOnly: boolean;
   lowStockOnly: boolean;
+  outOfStockOnly?: boolean;
   priceFluctuationOnly?: boolean;
   tags: string[];
   tagMatchMode?: 'any' | 'all';
@@ -356,6 +424,7 @@ export interface AppSettings {
   defaultConcentrateGrams?: number;
   bottleVolumesMl?: number[];
   autoFillRfShopUrl?: boolean;
+  enableOtherTools?: boolean;
   supplierStores?: SupplierStore[];
   lastBackupAt?: string;
 }

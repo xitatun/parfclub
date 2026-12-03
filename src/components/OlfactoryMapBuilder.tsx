@@ -53,6 +53,7 @@ import {
   calculatePerceivedFormulaImpact,
 } from '../utils/calculations';
 import { generateId } from '../utils/storage';
+import { RibbonToolbarPortal } from './RibbonToolbarPortal';
 import { UnifiedSelect } from './UnifiedSelect';
 
 interface OlfactoryMapBuilderProps {
@@ -67,6 +68,7 @@ interface OlfactoryMapBuilderProps {
   selectedVariantId?: string | null;
   onSelectVariantId?: (variantId: string | null) => void;
   onGoToFormulaInput?: () => void;
+  renderToolbarInRibbon?: boolean;
 }
 
 type PyramidTier = 'top' | 'heart' | 'base';
@@ -247,6 +249,7 @@ export function OlfactoryMapBuilder({
   selectedVariantId,
   onSelectVariantId,
   onGoToFormulaInput,
+  renderToolbarInRibbon = false,
 }: OlfactoryMapBuilderProps) {
   const map: OlfactoryMapData = project.olfactoryMap || {
     ...DEFAULT_MAP,
@@ -745,15 +748,242 @@ export function OlfactoryMapBuilder({
   const showRadar = sectionFilter === 'all' || sectionFilter === 'radar';
   const showVolatility = sectionFilter === 'all' || sectionFilter === 'volatility';
 
+  const sectionTabs = [
+    {
+      id: 'all' as const,
+      shortLabel: tr(language, {
+        ru: 'Полная',
+        en: 'All',
+        it: 'Tutta',
+        es: 'Completa',
+        de: 'Alle',
+      }),
+      label: tr(language, {
+        ru: 'Полная карта',
+        en: 'Full Workbench',
+        it: 'Vista Completa',
+        es: 'Vista Completa',
+        de: 'Gesamtansicht',
+      }),
+    },
+    {
+      id: 'pyramid' as const,
+      shortLabel: tr(language, {
+        ru: 'Пирамида',
+        en: 'Pyramid',
+        it: 'Piramide',
+        es: 'Pirámide',
+        de: 'Pyramide',
+      }),
+      label: tr(language, {
+        ru: '1. Пирамида и Жан Карль',
+        en: '1. Pyramid & Jean Carles',
+        it: '1. Piramide & Jean Carles',
+        es: '1. Pirámide y Jean Carles',
+        de: '1. Pyramide & Jean Carles',
+      }),
+    },
+    {
+      id: 'radar' as const,
+      shortLabel: tr(language, {
+        ru: 'Радар',
+        en: 'Radar',
+        it: 'Radar',
+        es: 'Radar',
+        de: 'Radar',
+      }),
+      label: tr(language, {
+        ru: '2. Ольфакторный радар (10 осей)',
+        en: '2. Olfactory Radar (10 Axes)',
+        it: '2. Radar Olfattivo (10 Assi)',
+        es: '2. Radar Olfativo (10 Ejes)',
+        de: '2. Duftradar (10 Achsen)',
+      }),
+    },
+    {
+      id: 'volatility' as const,
+      shortLabel: tr(language, {
+        ru: 'Испарение',
+        en: 'Curve',
+        it: 'Curva',
+        es: 'Curva',
+        de: 'Kurve',
+      }),
+      label: tr(language, {
+        ru: '3. Кривая испарения (0–24ч)',
+        en: '3. Volatility Curve (0–24h)',
+        it: '3. Curva di Evaporazione (0–24h)',
+        es: '3. Curva de Evaporación (0–24h)',
+        de: '3. Abdampfkurve (0–24h)',
+      }),
+    },
+  ] as const;
+
   return (
     <div className="space-y-6">
+      {renderToolbarInRibbon && (
+        <RibbonToolbarPortal>
+          {/* Section View Switcher */}
+          <div className="flex items-center gap-0.5 rounded-md bg-[#F3F2F1] p-0.5">
+            {sectionTabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setSectionFilter(tab.id)}
+                className={`rounded px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                  sectionFilter === tab.id
+                    ? 'bg-white text-[var(--theme-accent)] font-semibold shadow-xs'
+                    : 'text-[#4B4E49] hover:text-[#181917]'
+                }`}
+              >
+                {tab.shortLabel}
+              </button>
+            ))}
+          </div>
+
+          <div className="h-6 w-px bg-[#E1DFDD] mx-0.5 shrink-0" aria-hidden="true" />
+
+          {/* Jean Carles Benchmark Selector */}
+          <div className="flex items-center gap-1.5">
+            <Scale className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
+            <UnifiedSelect
+              value={selectedBenchmarkId}
+              onChange={(e) => setSelectedBenchmarkId(e.target.value)}
+              aria-label={tr(language, {
+                ru: 'Эталон пирамиды Жан Карля',
+                en: 'Jean Carles benchmark',
+                it: 'Riferimento Jean Carles',
+                es: 'Referencia Jean Carles',
+                de: 'Jean-Carles-Referenz',
+              })}
+              className="h-7 rounded border border-[#D2D0CE] bg-white px-2 text-xs font-medium text-[#181917] max-w-[195px] truncate"
+            >
+              {JEAN_CARLES_BENCHMARKS.map((bm) => (
+                <option key={bm.id} value={bm.id}>
+                  {bm.label[language]}
+                </option>
+              ))}
+            </UnifiedSelect>
+          </div>
+
+          {/* Radar Mode Selector */}
+          <div className="flex items-center gap-1.5">
+            <Activity className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
+            <UnifiedSelect
+              value={radarSource}
+              onChange={(e) => setRadarSource(e.target.value as RadarDataSource)}
+              aria-label={tr(language, {
+                ru: 'Режим радара',
+                en: 'Radar mode',
+                it: 'Modalità radar',
+                es: 'Modo del radar',
+                de: 'Radar-Modus',
+              })}
+              className="h-7 rounded border border-[#D2D0CE] bg-white px-2 text-xs font-medium text-[#181917] max-w-[160px]"
+            >
+              <option value="perceived">
+                {tr(language, {
+                  ru: 'Радар: Восприятие',
+                  en: 'Radar: Perceived',
+                  it: 'Radar: Percepito',
+                  es: 'Radar: Percibido',
+                  de: 'Radar: Wirkung',
+                })}
+              </option>
+              <option value="mass">
+                {tr(language, {
+                  ru: 'Радар: По массе',
+                  en: 'Radar: By Mass',
+                  it: 'Radar: Massa',
+                  es: 'Radar: Por masa',
+                  de: 'Radar: Nach Masse',
+                })}
+              </option>
+              <option value="overlay">
+                {tr(language, {
+                  ru: 'Радар: Сравнение',
+                  en: 'Radar: Overlay',
+                  it: 'Radar: Confronto',
+                  es: 'Radar: Comparativa',
+                  de: 'Radar: Vergleich',
+                })}
+              </option>
+              <option value="manual">
+                {tr(language, {
+                  ru: 'Радар: Вручную',
+                  en: 'Radar: Manual',
+                  it: 'Radar: Manuale',
+                  es: 'Radar: Manual',
+                  de: 'Radar: Manuell',
+                })}
+              </option>
+            </UnifiedSelect>
+          </div>
+
+          {/* Variant Selector if variants exist */}
+          {(project.variants || []).length > 0 && onSelectVariantId && (
+            <div className="flex items-center gap-1.5">
+              <Layers className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
+              <UnifiedSelect
+                value={selectedVariantId || ''}
+                onChange={(e) => onSelectVariantId(e.target.value || null)}
+                aria-label="Formula Variant"
+                className="h-7 rounded border border-[#D2D0CE] bg-white px-2 text-xs font-medium text-[#181917] max-w-[155px] truncate"
+              >
+                <option value="">
+                  {tr(language, {
+                    ru: 'Основная формула',
+                    en: 'Main Formula',
+                    it: 'Formula Principale',
+                    es: 'Fórmula Principal',
+                    de: 'Hauptformel',
+                  })}
+                </option>
+                {(project.variants || []).map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.name} ({v.components.length})
+                  </option>
+                ))}
+              </UnifiedSelect>
+            </div>
+          )}
+
+          {/* Sync Map with Formula */}
+          {hasFormula && (
+            <button
+              type="button"
+              onClick={handleSyncMapFromFormula}
+              className="inline-flex h-7 items-center gap-1.5 rounded border border-[#D2D0CE] bg-white px-2.5 text-xs font-medium text-[#181917] hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)] transition-colors whitespace-nowrap shrink-0"
+              title={tr(language, {
+                ru: 'Обновить кастомные ноты и оценки радара из текущих компонентов формулы',
+                en: 'Sync custom notes and radar scores from active formula components',
+                it: 'Sincronizza note e punteggi radar dai componenti attivi',
+                es: 'Sincronizar notas y puntuaciones del radar desde la fórmula activa',
+                de: 'Noten und Radarwerte aus aktiven Formelkomponenten synchronisieren',
+              })}
+            >
+              <RefreshCw className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
+              <span>
+                {tr(language, {
+                  ru: 'Синхр. с формулой',
+                  en: 'Sync Formula',
+                  it: 'Sincronizza',
+                  es: 'Sincronizar',
+                  de: 'Synchronisieren',
+                })}
+              </span>
+            </button>
+          )}
+        </RibbonToolbarPortal>
+      )}
+
       {/* 1. UNIFIED WORKSPACE HEADER & NAVIGATION BAR */}
-      <section className="rounded-xl border border-[#E4E4E0] bg-white p-5 space-y-4">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <section className="rounded-xl border border-[#E1DFDD] bg-white px-5 py-4 space-y-3">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <Compass className="h-4 w-4 text-[var(--theme-accent)]" />
-              <h2 className="font-serif text-xl font-semibold text-[#181917]">
+              <h2 className="text-lg font-bold text-[#181917]">
                 {tr(language, {
                   ru: 'Ольфакторная карта и архитектура композиции',
                   en: 'Olfactory Map & Fragrance Architecture',
@@ -762,182 +992,157 @@ export function OlfactoryMapBuilder({
                   de: 'Duftkarte & Kompositionsarchitektur',
                 })}
               </h2>
-              <span className="text-xs text-[#6B6D68]">
+              <span className="font-mono text-xs text-[#605E5C]">
                 · {project.code} · {project.targetConcentration}
               </span>
             </div>
-            <p className="mt-1 text-xs text-[#6B6D68]">
-              {tr(language, {
-                ru: 'Единое рабочее пространство: интерактивная пирамида, баланс по Жан Карлю, 10-осевой радар реального звучания (Fraterworks Odor Impact) и почасовая кривая испарения.',
-                en: 'Unified workbench: interactive pyramid, Jean Carles structural balance, 10-axis perceived scent radar, and hourly volatility curve.',
-                it: 'Spazio unificato: piramide interattiva, bilanciamento Jean Carles, radar a 10 assi e curva di evaporazione oraria.',
-                es: 'Espacio unificado: pirámide interactiva, balance Jean Carles, radar de 10 ejes y curva de evaporación por horas.',
-                de: 'Einheitlicher Arbeitsbereich: interaktive Pyramide, Jean-Carles-Balance, 10-Achsen-Radar und stündliche Abdampfkurve.',
-              })}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Project Switcher */}
-            {allProjects.length > 1 && onSwitchProject && (
-              <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E0] bg-[#FAFBF9] px-2.5 py-1.5">
-                <FolderOpen className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
-                <UnifiedSelect
-                  value={project.id}
-                  onChange={(e) => onSwitchProject(e.target.value)}
-                  aria-label="Project Switcher"
-                  className="bg-transparent text-xs font-semibold text-[#181917] focus:outline-none max-w-[180px] truncate"
-                >
-                  {allProjects.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.code} — {p.title}
-                    </option>
-                  ))}
-                </UnifiedSelect>
-              </div>
-            )}
-
-            {/* Variant Selector (if project has variants) */}
-            {(project.variants || []).length > 0 && onSelectVariantId && (
-              <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E0] bg-[#FAFBF9] px-2.5 py-1.5">
-                <Layers className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
-                <UnifiedSelect
-                  value={selectedVariantId || ''}
-                  onChange={(e) => onSelectVariantId(e.target.value || null)}
-                  aria-label="Formula Variant"
-                  className="bg-transparent text-xs font-semibold text-[#181917] focus:outline-none max-w-[170px] truncate"
-                >
-                  <option value="">
-                    {tr(language, {
-                      ru: 'Основная формула',
-                      en: 'Main Formula',
-                      it: 'Formula Principale',
-                      es: 'Fórmula Principal',
-                      de: 'Hauptformel',
-                    })}
-                  </option>
-                  {(project.variants || []).map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.name} ({v.components.length})
-                    </option>
-                  ))}
-                </UnifiedSelect>
-              </div>
-            )}
-
-            {/* Sync Map with Formula Button */}
-            {hasFormula && (
-              <button
-                type="button"
-                onClick={handleSyncMapFromFormula}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E0] bg-[#FAFBF9] px-3 py-1.5 text-xs font-medium text-[#181917] hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)] transition-colors"
-                title={tr(language, {
-                  ru: 'Обновить кастомные ноты и оценки радара из текущих компонентов формулы',
-                  en: 'Sync custom notes and radar scores from active formula components',
-                  it: 'Sincronizza note e punteggi radar dai componenti attivi',
-                  es: 'Sincronizar notas y puntuaciones del radar desde la fórmula activa',
-                  de: 'Noten und Radarwerte aus aktiven Formelkomponenten synchronisieren',
+            {!renderToolbarInRibbon && (
+              <p className="mt-1 text-xs text-[#605E5C]">
+                {tr(language, {
+                  ru: 'Единое рабочее пространство: интерактивная пирамида, баланс по Жан Карлю, 10-осевой радар реального звучания (Fraterworks Odor Impact) и почасовая кривая испарения.',
+                  en: 'Unified workbench: interactive pyramid, Jean Carles structural balance, 10-axis perceived scent radar, and hourly volatility curve.',
+                  it: 'Spazio unificato: piramide interattiva, bilanciamento Jean Carles, radar a 10 assi e curva di evaporazione oraria.',
+                  es: 'Espacio unificado: pirámide interactiva, balance Jean Carles, radar de 10 ejes y curva de evaporación por horas.',
+                  de: 'Einheitlicher Arbeitsbereich: interaktive Pyramide, Jean-Carles-Balance, 10-Achsen-Radar und stündliche Abdampfkurve.',
                 })}
-              >
-                <RefreshCw className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
-                <span>
-                  {tr(language, {
-                    ru: 'Синхронизировать с формулой',
-                    en: 'Sync with Formula',
-                    it: 'Sincronizza con Formula',
-                    es: 'Sincronizar con Fórmula',
-                    de: 'Mit Formel synchronisieren',
-                  })}
-                </span>
-              </button>
+              </p>
             )}
           </div>
+
+          {renderToolbarInRibbon ? (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#605E5C] font-mono tabular-nums">
+              <span>
+                {tr(language, { ru: 'Веществ:', en: 'Materials:', it: 'Materie:', es: 'Materias:', de: 'Rohstoffe:' })}{' '}
+                <strong className="text-[#181917]">{aromaticComponents.length}</strong>
+              </span>
+              <span>·</span>
+              <span>
+                {tr(language, { ru: 'Баланс В/С/Б:', en: 'T/H/B Mass:', it: 'T/C/F:', es: 'S/C/F:', de: 'K/H/B:' })}{' '}
+                <strong className="text-[#181917]">
+                  {Math.round(tierMetrics.top.massPct)} / {Math.round(tierMetrics.heart.massPct)} /{' '}
+                  {Math.round(tierMetrics.base.massPct)}%
+                </strong>
+              </span>
+              <span>·</span>
+              <span>
+                {tr(language, { ru: 'Стойкость:', en: 'Longevity:', it: 'Durata:', es: 'Duración:', de: 'Haltbarkeit:' })}{' '}
+                <strong className="text-[var(--theme-accent)]">
+                  ~{hasFormula ? estimatedFormulaLongevityHours : map.longevityHours} ч
+                </strong>
+              </span>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2">
+              {allProjects.length > 1 && onSwitchProject && (
+                <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E0] bg-[#FAFBF9] px-2.5 py-1.5">
+                  <FolderOpen className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
+                  <UnifiedSelect
+                    value={project.id}
+                    onChange={(e) => onSwitchProject(e.target.value)}
+                    aria-label="Project Switcher"
+                    className="bg-transparent text-xs font-semibold text-[#181917] focus:outline-none max-w-[180px] truncate"
+                  >
+                    {allProjects.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.code} — {p.title}
+                      </option>
+                    ))}
+                  </UnifiedSelect>
+                </div>
+              )}
+
+              {(project.variants || []).length > 0 && onSelectVariantId && (
+                <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E0] bg-[#FAFBF9] px-2.5 py-1.5">
+                  <Layers className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
+                  <UnifiedSelect
+                    value={selectedVariantId || ''}
+                    onChange={(e) => onSelectVariantId(e.target.value || null)}
+                    aria-label="Formula Variant"
+                    className="bg-transparent text-xs font-semibold text-[#181917] focus:outline-none max-w-[170px] truncate"
+                  >
+                    <option value="">
+                      {tr(language, {
+                        ru: 'Основная формула',
+                        en: 'Main Formula',
+                        it: 'Formula Principale',
+                        es: 'Fórmula Principal',
+                        de: 'Hauptformel',
+                      })}
+                    </option>
+                    {(project.variants || []).map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.name} ({v.components.length})
+                      </option>
+                    ))}
+                  </UnifiedSelect>
+                </div>
+              )}
+
+              {hasFormula && (
+                <button
+                  type="button"
+                  onClick={handleSyncMapFromFormula}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E0] bg-[#FAFBF9] px-3 py-1.5 text-xs font-medium text-[#181917] hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)] transition-colors"
+                >
+                  <RefreshCw className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
+                  <span>
+                    {tr(language, {
+                      ru: 'Синхронизировать с формулой',
+                      en: 'Sync with Formula',
+                      it: 'Sincronizza con Formula',
+                      es: 'Sincronizar con Fórmula',
+                      de: 'Mit Formel synchronisieren',
+                    })}
+                  </span>
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
-        {/* Sub-navigation & Summary Metrics Strip */}
-        <div className="flex flex-col gap-3 border-t border-[#EAEAE6] pt-3.5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="inline-flex flex-wrap items-center rounded-lg bg-[#EEEEEC] p-0.5 text-xs">
-            {(
-              [
-                {
-                  id: 'all' as const,
-                  label: tr(language, {
-                    ru: 'Полная карта',
-                    en: 'Full Workbench',
-                    it: 'Vista Completa',
-                    es: 'Vista Completa',
-                    de: 'Gesamtansicht',
-                  }),
-                },
-                {
-                  id: 'pyramid' as const,
-                  label: tr(language, {
-                    ru: '1. Пирамида и Жан Карль',
-                    en: '1. Pyramid & Jean Carles',
-                    it: '1. Piramide & Jean Carles',
-                    es: '1. Pirámide y Jean Carles',
-                    de: '1. Pyramide & Jean Carles',
-                  }),
-                },
-                {
-                  id: 'radar' as const,
-                  label: tr(language, {
-                    ru: '2. Ольфакторный радар (10 осей)',
-                    en: '2. Olfactory Radar (10 Axes)',
-                    it: '2. Radar Olfattivo (10 Assi)',
-                    es: '2. Radar Olfativo (10 Ejes)',
-                    de: '2. Duftradar (10 Achsen)',
-                  }),
-                },
-                {
-                  id: 'volatility' as const,
-                  label: tr(language, {
-                    ru: '3. Кривая испарения (0–24ч)',
-                    en: '3. Volatility Curve (0–24h)',
-                    it: '3. Curva di Evaporazione (0–24h)',
-                    es: '3. Curva de Evaporación (0–24h)',
-                    de: '3. Abdampfkurve (0–24h)',
-                  }),
-                },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setSectionFilter(tab.id)}
-                className={`rounded-md px-3 py-1.5 font-medium transition-colors ${
-                  sectionFilter === tab.id
-                    ? 'bg-white text-[#181917] shadow-xs'
-                    : 'text-[#575955] hover:text-[#181917]'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+        {/* Sub-navigation & Summary Metrics Strip (only when NOT in ribbon mode) */}
+        {!renderToolbarInRibbon && (
+          <div className="flex flex-col gap-3 border-t border-[#EAEAE6] pt-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="inline-flex flex-wrap items-center rounded-lg bg-[#EEEEEC] p-0.5 text-xs">
+              {sectionTabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setSectionFilter(tab.id)}
+                  className={`rounded-md px-3 py-1.5 font-medium transition-colors ${
+                    sectionFilter === tab.id
+                      ? 'bg-white text-[#181917] shadow-xs'
+                      : 'text-[#575955] hover:text-[#181917]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
 
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#575955] font-mono tabular-nums">
-            <span>
-              {tr(language, { ru: 'Веществ:', en: 'Materials:', it: 'Materie:', es: 'Materias:', de: 'Rohstoffe:' })}{' '}
-              <strong className="text-[#181917]">{aromaticComponents.length}</strong>
-            </span>
-            <span>·</span>
-            <span>
-              {tr(language, { ru: 'Баланс В/С/Б:', en: 'T/H/B Mass:', it: 'T/C/F:', es: 'S/C/F:', de: 'K/H/B:' })}{' '}
-              <strong className="text-[#181917]">
-                {Math.round(tierMetrics.top.massPct)} / {Math.round(tierMetrics.heart.massPct)} /{' '}
-                {Math.round(tierMetrics.base.massPct)}%
-              </strong>
-            </span>
-            <span>·</span>
-            <span>
-              {tr(language, { ru: 'Стойкость:', en: 'Longevity:', it: 'Durata:', es: 'Duración:', de: 'Haltbarkeit:' })}{' '}
-              <strong className="text-[var(--theme-accent)]">
-                ~{hasFormula ? estimatedFormulaLongevityHours : map.longevityHours} ч
-              </strong>
-            </span>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#575955] font-mono tabular-nums">
+              <span>
+                {tr(language, { ru: 'Веществ:', en: 'Materials:', it: 'Materie:', es: 'Materias:', de: 'Rohstoffe:' })}{' '}
+                <strong className="text-[#181917]">{aromaticComponents.length}</strong>
+              </span>
+              <span>·</span>
+              <span>
+                {tr(language, { ru: 'Баланс В/С/Б:', en: 'T/H/B Mass:', it: 'T/C/F:', es: 'S/C/F:', de: 'K/H/B:' })}{' '}
+                <strong className="text-[#181917]">
+                  {Math.round(tierMetrics.top.massPct)} / {Math.round(tierMetrics.heart.massPct)} /{' '}
+                  {Math.round(tierMetrics.base.massPct)}%
+                </strong>
+              </span>
+              <span>·</span>
+              <span>
+                {tr(language, { ru: 'Стойкость:', en: 'Longevity:', it: 'Durata:', es: 'Duración:', de: 'Haltbarkeit:' })}{' '}
+                <strong className="text-[var(--theme-accent)]">
+                  ~{hasFormula ? estimatedFormulaLongevityHours : map.longevityHours} ч
+                </strong>
+              </span>
+            </div>
           </div>
-        </div>
+        )}
       </section>
 
       {/* EMPTY STATE PROMO IF NO FORMULA YET */}

@@ -1,16 +1,31 @@
 import {
-  ArrowRight,
+  Check,
   Clock,
   Copy,
   FlaskConical,
   Plus,
   Search,
+  Tag,
   Trash2,
+  X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { DEFAULT_VIEW_SETTINGS, getProjectStatusLabel } from '../data/constants';
+import {
+  DEFAULT_VIEW_SETTINGS,
+  getProjectStatusLabel,
+  getProjectTagBadgeClass,
+  getProjectTagLabel,
+  getProjectTagPresetMeta,
+  PROJECT_TAG_PRESETS,
+} from '../data/constants';
 import { tr } from '../data/i18n';
-import type { AppCurrency, AppLanguage, PerfumeProject, ProjectStatus, ViewSettings } from '../types/perfume';
+import type {
+  AppCurrency,
+  AppLanguage,
+  PerfumeProject,
+  ProjectStatus,
+  ViewSettings,
+} from '../types/perfume';
 import {
   calculateFormulaReadiness,
   calculateFormulaSummary,
@@ -28,6 +43,7 @@ interface ProjectsOverviewProps {
   onCreateProject: () => void;
   onDuplicateProject: (projectId: string) => void;
   onDeleteProject: (projectId: string) => void;
+  onUpdateProject?: (updated: PerfumeProject) => void;
 }
 
 const STATUS_FILTER_KEYS: ('all' | ProjectStatus)[] = [
@@ -39,6 +55,14 @@ const STATUS_FILTER_KEYS: ('all' | ProjectStatus)[] = [
   'archived',
 ];
 
+const STATUS_DOT_COLOR: Record<ProjectStatus, string> = {
+  idea: '#64748B',
+  formulating: '#2563EB',
+  macerating: '#D97706',
+  completed: '#107C41',
+  archived: '#8A8886',
+};
+
 export function ProjectsOverview({
   projects,
   viewSettings = DEFAULT_VIEW_SETTINGS,
@@ -48,32 +72,134 @@ export function ProjectsOverview({
   onCreateProject,
   onDuplicateProject,
   onDeleteProject,
+  onUpdateProject,
 }: ProjectsOverviewProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | ProjectStatus>('all');
+  const [tagFilter, setTagFilter] = useState<'all' | string>('all');
+  const [tagPopoverProjectId, setTagPopoverProjectId] = useState<string | null>(null);
+  const [inlineCustomTagDraft, setInlineCustomTagDraft] = useState('');
+
+  const statusCounts = useMemo(() => {
+    const counts: Record<'all' | ProjectStatus, number> = {
+      all: projects.length,
+      idea: 0,
+      formulating: 0,
+      macerating: 0,
+      completed: 0,
+      archived: 0,
+    };
+    for (const p of projects) {
+      counts[p.status] = (counts[p.status] || 0) + 1;
+    }
+    return counts;
+  }, [projects]);
+
+  const { allAvailableTags, tagCounts } = useMemo(() => {
+    const presetKeys = PROJECT_TAG_PRESETS.map((p) => p.key as string);
+    const customSet = new Set<string>();
+    const counts: Record<string, number> = {};
+    for (const p of projects) {
+      for (const tag of p.tags || []) {
+        counts[tag] = (counts[tag] || 0) + 1;
+        if (!presetKeys.includes(tag)) {
+          customSet.add(tag);
+        }
+      }
+    }
+    return {
+      allAvailableTags: [...presetKeys, ...Array.from(customSet)],
+      tagCounts: counts,
+    };
+  }, [projects]);
+
+  const toggleProjectTag = (project: PerfumeProject, tag: string) => {
+    if (!onUpdateProject) return;
+    const current = project.tags || [];
+    const exists = current.includes(tag);
+    const nextTags = exists ? current.filter((t) => t !== tag) : [...current, tag];
+    onUpdateProject({
+      ...project,
+      tags: nextTags,
+    });
+  };
+
+  const addCustomProjectTag = (project: PerfumeProject, rawTag: string) => {
+    if (!onUpdateProject) return;
+    const clean = rawTag.trim();
+    if (!clean) return;
+    const presetMatch = PROJECT_TAG_PRESETS.find(
+      (p) =>
+        p.key.toLowerCase() === clean.toLowerCase() ||
+        Object.values(p.labels).some((lbl) => lbl.toLowerCase() === clean.toLowerCase())
+    );
+    const normalizedTag = presetMatch ? presetMatch.key : clean;
+    const current = project.tags || [];
+    if (!current.includes(normalizedTag)) {
+      onUpdateProject({
+        ...project,
+        tags: [...current, normalizedTag],
+      });
+    }
+    setInlineCustomTagDraft('');
+  };
 
   const filteredProjects = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return projects.filter((p) => {
       if (statusFilter !== 'all' && p.status !== statusFilter) return false;
+      if (tagFilter !== 'all' && !(p.tags || []).includes(tagFilter)) return false;
       if (!q) return true;
       return (
         p.title.toLowerCase().includes(q) ||
         p.code.toLowerCase().includes(q) ||
         p.idea.toLowerCase().includes(q) ||
+        (p.tags || []).some(
+          (tag) =>
+            tag.toLowerCase().includes(q) ||
+            getProjectTagLabel(tag, language).toLowerCase().includes(q)
+        ) ||
         p.olfactoryMap.topNotes.some((n) => n.name.toLowerCase().includes(q)) ||
         p.olfactoryMap.heartNotes.some((n) => n.name.toLowerCase().includes(q)) ||
         p.olfactoryMap.baseNotes.some((n) => n.name.toLowerCase().includes(q))
       );
     });
-  }, [projects, searchQuery, statusFilter]);
+  }, [projects, searchQuery, statusFilter, tagFilter, language]);
+
+  const enrichedProjects = useMemo(
+    () =>
+      filteredProjects.map((project) => {
+        const summary = calculateFormulaSummary(project.components);
+        const readiness = calculateFormulaReadiness(project.components, language);
+        const topCount = project.components.filter((c) => c.tier === 'top').length;
+        const heartCount = project.components.filter((c) => c.tier === 'heart').length;
+        const baseCount = project.components.filter((c) => c.tier === 'base').length;
+        const activeMaceration = (project.macerations || []).find((m) => !m.acknowledged);
+        const allNotes = [
+          ...project.olfactoryMap.topNotes.slice(0, 2).map((n) => n.name),
+          ...project.olfactoryMap.heartNotes.slice(0, 2).map((n) => n.name),
+          ...project.olfactoryMap.baseNotes.slice(0, 2).map((n) => n.name),
+        ];
+        return {
+          project,
+          summary,
+          readiness,
+          topCount,
+          heartCount,
+          baseCount,
+          activeMaceration,
+          allNotes,
+        };
+      }),
+    [filteredProjects, language]
+  );
 
   return (
-    <div className="space-y-6">
-      {/* Header summary & controls */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-5">
+      {/* Unified Page Header */}
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#E1DFDD] pb-4">
         <div>
-          <h1 className="font-serif text-3xl font-semibold tracking-tight text-[#181917]">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#181917]">
             {tr(language, {
               ru: 'Парфюмерные проекты',
               en: 'Perfume Projects',
@@ -83,10 +209,10 @@ export function ProjectsOverview({
             })}
           </h1>
           {viewSettings.showPageDescriptions && (
-            <p className="mt-1 text-sm text-[#575955]">
+            <p className="mt-1 text-sm text-[#605E5C]">
               {tr(language, {
-                ru: 'Идеи композиций, формулы, ольфакторные карты и журнал проб.',
-                en: 'Fragrance concepts, formulas, olfactory maps, and trial notes.',
+                ru: 'Идеи композиций, рабочие формулы, ольфакторные карты и журнал проб.',
+                en: 'Fragrance concepts, active formulas, olfactory maps, and trial logs.',
                 it: 'Idee olfattive, formule, mappe olfattive e diario delle prove.',
                 es: 'Conceptos de fragancias, fórmulas, mapas olfativos y diario de pruebas.',
                 de: 'Duftkonzepte, Rezepturen, Duftpyramiden und Labornotizen.',
@@ -94,13 +220,24 @@ export function ProjectsOverview({
             </p>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <span className="text-xs text-[#605E5C] font-mono tabular-nums">
+            {tr(language, {
+              ru: `Показано ${filteredProjects.length} из ${projects.length}`,
+              en: `Showing ${filteredProjects.length} of ${projects.length}`,
+              it: `${filteredProjects.length} di ${projects.length}`,
+              es: `${filteredProjects.length} de ${projects.length}`,
+              de: `${filteredProjects.length} von ${projects.length}`,
+            })}
+          </span>
+
           <button
             type="button"
             onClick={onCreateProject}
-            className="inline-flex items-center gap-2 rounded-lg bg-[var(--theme-accent)] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--theme-accent-hover)] whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--theme-accent)] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--theme-accent-hover)] whitespace-nowrap shrink-0"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-3.5 w-3.5 shrink-0" />
             <span>
               {tr(language, {
                 ru: 'Новый проект',
@@ -114,57 +251,145 @@ export function ProjectsOverview({
         </div>
       </div>
 
-      {/* Filter & Search bar */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between border-b border-[#E4E4E0] pb-4">
-        <div className="flex flex-wrap items-center gap-1 rounded-lg bg-[#EEEEEC] p-1">
-          {STATUS_FILTER_KEYS.map((key) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setStatusFilter(key)}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                statusFilter === key
-                  ? 'bg-white text-[#181917] shadow-xs'
-                  : 'text-[#575955] hover:text-[#181917]'
-              }`}
-            >
-              {key === 'all'
-                ? tr(language, {
-                    ru: 'Все',
-                    en: 'All',
-                    it: 'Tutti',
-                    es: 'Todos',
-                    de: 'Alle',
-                  })
-                : getProjectStatusLabel(key, language)}
-            </button>
-          ))}
-        </div>
+      {/* Unified Filter, Search & View Mode Toolbar */}
+      <div className="flex flex-col gap-3 rounded-xl border border-[#E1DFDD] bg-white p-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          {/* Status Filter Tabs */}
+          <div className="flex flex-wrap items-center gap-1 rounded-lg bg-[#F3F2F1] p-0.5">
+            {STATUS_FILTER_KEYS.map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setStatusFilter(key)}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  statusFilter === key
+                    ? 'bg-white text-[#181917] shadow-sm'
+                    : 'text-[#605E5C] hover:text-[#181917]'
+                }`}
+              >
+                <span>
+                  {key === 'all'
+                    ? tr(language, {
+                        ru: 'Все',
+                        en: 'All',
+                        it: 'Tutti',
+                        es: 'Todos',
+                        de: 'Alle',
+                      })
+                    : getProjectStatusLabel(key, language)}
+                </span>
+                <span className="font-mono text-[10.5px] text-[#8A8886] tabular-nums">
+                  {statusCounts[key]}
+                </span>
+              </button>
+            ))}
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-          <div className="relative flex-1 lg:w-64 lg:flex-none">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#787A74]" />
+          {/* Search */}
+          <div className="relative w-full sm:w-72">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#605E5C]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={tr(language, {
-                ru: 'Поиск по названию, нотам, коду...',
-                en: 'Search by title, notes, code...',
-                it: 'Cerca per titolo, note, codice...',
-                es: 'Buscar por título, notas, código...',
-                de: 'Suche nach Titel, Noten, Code...',
+                ru: 'Поиск по названию, нотам, тегам, коду...',
+                en: 'Search by title, notes, tags, code...',
+                it: 'Cerca per titolo, note, tag, codice...',
+                es: 'Buscar por título, notas, etiquetas, código...',
+                de: 'Suche nach Titel, Noten, Tags, Code...',
               })}
-              className="w-full rounded-lg border border-[#E4E4E0] bg-white py-2 pl-9 pr-3 text-sm text-[#181917] placeholder:text-[#8B8D87] focus:border-[var(--theme-accent)] focus:outline-none"
+              className="w-full rounded-lg border border-[#D2D0CE] bg-[#FAF9F8] py-1.5 pl-9 pr-7 text-xs text-[#181917] placeholder:text-[#8A8886] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label={tr(language, {
+                  ru: 'Очистить поиск',
+                  en: 'Clear search',
+                  it: 'Cancella ricerca',
+                  es: 'Limpiar búsqueda',
+                  de: 'Suche leeren',
+                })}
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#797775] hover:text-[#181917]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
+        </div>
+
+        {/* Tag Filter Chips Row */}
+        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#EDEBE9]">
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#605E5C] mr-1">
+            <Tag className="h-3 w-3" />
+            <span>
+              {tr(language, {
+                ru: 'Теги:',
+                en: 'Tags:',
+                it: 'Tag:',
+                es: 'Etiquetas:',
+                de: 'Tags:',
+              })}
+            </span>
+          </span>
+
+          <button
+            type="button"
+            onClick={() => setTagFilter('all')}
+            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+              tagFilter === 'all'
+                ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                : 'border-[#E1DFDD] bg-[#FAF9F8] text-[#605E5C] hover:text-[#181917]'
+            }`}
+          >
+            <span>
+              {tr(language, {
+                ru: 'Все теги',
+                en: 'All tags',
+                it: 'Tutti i tag',
+                es: 'Todas',
+                de: 'Alle Tags',
+              })}
+            </span>
+          </button>
+
+          {allAvailableTags.map((tag) => {
+            const preset = getProjectTagPresetMeta(tag);
+            const active = tagFilter === tag;
+            const count = tagCounts[tag] || 0;
+            return (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => setTagFilter((prev) => (prev === tag ? 'all' : tag))}
+                className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                  active
+                    ? preset?.activeClass ||
+                      'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                    : 'border-[#E1DFDD] bg-white text-[#323130] hover:bg-[#FAF9F8]'
+                }`}
+              >
+                {preset && (
+                  <span
+                    className="h-1.5 w-1.5 rounded-full shrink-0"
+                    style={{ backgroundColor: preset.dotColor }}
+                  />
+                )}
+                <span>{getProjectTagLabel(tag, language)}</span>
+                <span className="font-mono text-[10px] text-[#8A8886] tabular-nums">{count}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Projects List */}
-      {filteredProjects.length === 0 ? (
-        <div className="rounded-xl border border-[#E4E4E0] bg-white p-12 text-center">
-          <p className="text-base font-medium text-[#181917]">
+      {/* Empty State */}
+      {enrichedProjects.length === 0 ? (
+        <div className="rounded-xl border border-[#E1DFDD] bg-white px-6 py-12 text-center">
+          <FlaskConical className="mx-auto h-7 w-7 text-[#8A8886]" />
+          <p className="mt-2 text-sm font-semibold text-[#181917]">
             {projects.length === 0
               ? tr(language, {
                   ru: 'У вас пока нет проектов',
@@ -181,7 +406,7 @@ export function ProjectsOverview({
                   de: 'Keine passenden Projekte',
                 })}
           </p>
-          <p className="mt-1 text-sm text-[#575955]">
+          <p className="mt-1 text-xs text-[#605E5C]">
             {projects.length === 0
               ? tr(language, {
                   ru: 'Создайте первый парфюмерный проект, чтобы записать идею, формулу и ольфакторную карту.',
@@ -198,14 +423,14 @@ export function ProjectsOverview({
                   de: 'Ändern Sie die Suchanfrage oder wählen Sie einen anderen Status.',
                 })}
           </p>
-          {projects.length === 0 && (
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          {projects.length === 0 ? (
+            <div className="mt-4 flex justify-center">
               <button
                 type="button"
                 onClick={onCreateProject}
-                className="inline-flex items-center gap-2 rounded-lg bg-[var(--theme-accent)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--theme-accent-hover)]"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--theme-accent)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--theme-accent-hover)]"
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-3.5 w-3.5" />
                 <span>
                   {tr(language, {
                     ru: 'Создать первый проект',
@@ -217,322 +442,334 @@ export function ProjectsOverview({
                 </span>
               </button>
             </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setStatusFilter('all');
+                setTagFilter('all');
+              }}
+              className="mt-3 rounded-lg border border-[#D2D0CE] bg-white px-3.5 py-1.5 text-xs font-medium text-[#181917] hover:bg-[#F3F2F1]"
+            >
+              {tr(language, {
+                ru: 'Сбросить фильтры',
+                en: 'Reset filters',
+                it: 'Reimposta filtri',
+                es: 'Restablecer filtros',
+                de: 'Filter zurücksetzen',
+              })}
+            </button>
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 2xl:grid-cols-3">
-          {filteredProjects.map((project) => {
-            const summary = calculateFormulaSummary(project.components);
-            const readiness = calculateFormulaReadiness(project.components, language);
-            const topCount = project.components.filter((c) => c.tier === 'top').length;
-            const heartCount = project.components.filter((c) => c.tier === 'heart').length;
-            const baseCount = project.components.filter((c) => c.tier === 'base').length;
-            const variantsCount = (project.variants || []).length;
-            const notesCount = project.journal.length;
-            const activeMaceration = (project.macerations || []).find((m) => !m.acknowledged);
-            const allNotes = [
-              ...project.olfactoryMap.topNotes.slice(0, 2).map((n) => n.name),
-              ...project.olfactoryMap.heartNotes.slice(0, 2).map((n) => n.name),
-              ...project.olfactoryMap.baseNotes.slice(0, 2).map((n) => n.name),
-            ];
-
-            return (
-              <article
-                key={project.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => onSelectProject(project.id)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onSelectProject(project.id);
-                  }
-                }}
-                className="group flex flex-col justify-between rounded-xl border border-[#E4E4E0] bg-white p-6 text-left cursor-pointer transition-colors hover:border-[var(--theme-accent)] focus-visible:outline-2 focus-visible:outline-[var(--theme-accent)]"
-              >
-                <div>
-                  {/* Quiet 1-line unboxed metadata */}
-                  <div className="flex items-center justify-between gap-2 text-xs text-[#6B6D68]">
-                    <div className="flex items-center gap-2 truncate">
-                      <span className="font-mono font-medium text-[#181917]">{project.code}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{getProjectStatusLabel(project.status, language)}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{project.targetConcentration}</span>
-                    </div>
-                    <span className="shrink-0 tabular-nums">{project.updatedAt}</span>
-                  </div>
-
-                  {/* Title & Idea */}
-                  <h2 className="mt-2 font-serif text-2xl font-semibold text-[#181917] group-hover:text-[var(--theme-accent)] transition-colors">
-                    {project.title ||
-                      tr(language, {
-                        ru: 'Без названия',
-                        en: 'Untitled',
-                        it: 'Senza titolo',
-                        es: 'Sin título',
-                        de: 'Ohne Titel',
-                      })}
-                  </h2>
-
-                  <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[#575955]">
-                    {project.idea ||
-                      tr(language, {
-                        ru: 'Описание идеи пока не заполнено.',
-                        en: 'No idea description yet.',
-                        it: 'Nessuna descrizione ancora inserita.',
-                        es: 'Aún sin descripción de la idea.',
-                        de: 'Noch keine Konzeptbeschreibung.',
-                      })}
-                  </p>
-
-                  {allNotes.length > 0 && (
-                    <p className="mt-3 text-xs leading-relaxed text-[#6B6D68]">
-                      {tr(language, {
-                        ru: 'Ноты:',
-                        en: 'Notes:',
-                        it: 'Note:',
-                        es: 'Notas:',
-                        de: 'Noten:',
-                      })}{' '}
-                      {allNotes.join(' · ')}
-                    </p>
-                  )}
-                </div>
-
-                {/* Visual Formula Readiness Progress Bar */}
-                <div
-                  className="mt-3.5 pt-3 border-t border-[#EDEBE9] dark:border-[#383735]/60 space-y-1.5"
-                  title={tr(language, {
-                    ru: `Готовность: ${readiness.percent}% (${readiness.stageLabel}). Верхние: ${topCount} · Сердце: ${heartCount} · База: ${baseCount} · Всего: ${readiness.aromaticCount} нот`,
-                    en: `Readiness: ${readiness.percent}% (${readiness.stageLabel}). Top: ${topCount} · Heart: ${heartCount} · Base: ${baseCount} · Total: ${readiness.aromaticCount} notes`,
-                    it: `Prontezza: ${readiness.percent}% (${readiness.stageLabel}). Testa: ${topCount} · Cuore: ${heartCount} · Fondo: ${baseCount} · Totale: ${readiness.aromaticCount} note`,
-                    es: `Madurez: ${readiness.percent}% (${readiness.stageLabel}). Salida: ${topCount} · Corazón: ${heartCount} · Fondo: ${baseCount} · Total: ${readiness.aromaticCount} notas`,
-                    de: `Formelreife: ${readiness.percent}% (${readiness.stageLabel}). Kopf: ${topCount} · Herz: ${heartCount} · Basis: ${baseCount} · Gesamt: ${readiness.aromaticCount} Noten`,
-                  })}
-                >
-                  <div className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <FlaskConical
-                        className={`h-3.5 w-3.5 shrink-0 ${
-                          readiness.isComplete
-                            ? 'text-[#107C41]'
-                            : 'text-[var(--theme-accent)]'
-                        }`}
-                      />
-                      <span className="text-[11px] font-medium text-[#797775] dark:text-[#979593] truncate">
-                        {tr(language, {
-                          ru: 'Готовность формулы:',
-                          en: 'Formula readiness:',
-                          it: 'Maturità formula:',
-                          es: 'Madurez de fórmula:',
-                          de: 'Formelreife:',
-                        })}
-                      </span>
-                      <span
-                        className={`text-[11px] font-semibold truncate ${
-                          readiness.isComplete
-                            ? 'text-[#107C41]'
-                            : 'text-[#181917] dark:text-[#F3F2F1]'
-                        }`}
-                      >
-                        {readiness.stageLabel}
-                      </span>
-                    </div>
-
-                    <span
-                      className={`font-mono text-xs font-bold tabular-nums shrink-0 ml-2 ${
-                        readiness.isComplete
-                          ? 'text-[#107C41]'
-                          : 'text-[var(--theme-accent)]'
-                      }`}
-                    >
-                      {readiness.percent}%
-                    </span>
-                  </div>
-
-                  {/* Horizontal Progress Bar Track */}
-                  <div
-                    role="progressbar"
-                    aria-valuenow={readiness.percent}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-label={`${tr(language, {
-                      ru: 'Готовность формулы',
-                      en: 'Formula readiness',
-                      it: 'Maturità formula',
-                      es: 'Madurez de fórmula',
-                      de: 'Formelreife',
-                    })}: ${readiness.percent}%`}
-                    className="h-1.5 w-full rounded-full bg-[#EAE8E6] dark:bg-[#383735] overflow-hidden"
+        /* Compact Spreadsheet Table View */
+        <div className="overflow-x-auto rounded-xl border border-[#E1DFDD] bg-white">
+          <table className="w-full min-w-[880px] border-collapse text-left text-xs">
+            <thead>
+              <tr className="border-b border-[#EDEBE9] bg-[#FAF9F8] text-[11px] font-semibold text-[#605E5C]">
+                <th className="py-2.5 pl-4 pr-2 whitespace-nowrap">
+                  {tr(language, { ru: 'Код', en: 'Code', it: 'Codice', es: 'Código', de: 'Code' })}
+                </th>
+                <th className="py-2.5 px-2">
+                  {tr(language, { ru: 'Проект', en: 'Project', it: 'Progetto', es: 'Proyecto', de: 'Projekt' })}
+                </th>
+                <th className="py-2.5 px-2 whitespace-nowrap">
+                  {tr(language, { ru: 'Статус', en: 'Status', it: 'Stato', es: 'Estado', de: 'Status' })}
+                </th>
+                <th className="py-2.5 px-2 whitespace-nowrap">
+                  {tr(language, { ru: 'Готовность', en: 'Readiness', it: 'Maturità', es: 'Madurez', de: 'Reife' })}
+                </th>
+                <th className="py-2.5 px-2 text-right whitespace-nowrap">
+                  {tr(language, { ru: 'Конц.', en: 'Conc.', it: 'Conc.', es: 'Conc.', de: 'Konz.' })}
+                </th>
+                <th className="py-2.5 px-2 text-right whitespace-nowrap">
+                  {tr(language, { ru: 'Комп.', en: 'Mat.', it: 'Comp.', es: 'Comp.', de: 'Komp.' })}
+                </th>
+                <th className="py-2.5 px-2 text-right whitespace-nowrap">
+                  {tr(language, { ru: 'Флакон / Вес', en: 'Bottle / Mass', it: 'Flac. / Peso', es: 'Frasco / Masa', de: 'Fl. / Masse' })}
+                </th>
+                <th className="py-2.5 px-2 text-right whitespace-nowrap">
+                  {tr(language, { ru: 'Себест.', en: 'Cost', it: 'Costo', es: 'Coste', de: 'Kosten' })}
+                </th>
+                <th className="py-2.5 px-2 text-right whitespace-nowrap">
+                  {tr(language, { ru: 'Обновлён', en: 'Updated', it: 'Aggiorn.', es: 'Actual.', de: 'Aktual.' })}
+                </th>
+                <th className="py-2.5 pl-2 pr-4 text-right whitespace-nowrap">
+                  {tr(language, { ru: 'Действия', en: 'Actions', it: 'Azioni', es: 'Acciones', de: 'Aktionen' })}
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EDEBE9]">
+              {enrichedProjects.map(
+                ({
+                  project,
+                  summary,
+                  readiness,
+                  topCount,
+                  heartCount,
+                  baseCount,
+                  activeMaceration,
+                  allNotes,
+                }) => (
+                  <tr
+                    key={project.id}
+                    onClick={() => onSelectProject(project.id)}
+                    className="group cursor-pointer transition-colors hover:bg-[#FAF9F8]"
                   >
-                    <div
-                      className={`h-full rounded-full transition-all duration-500 ease-out ${
-                        readiness.isComplete
-                          ? 'bg-[#107C41]'
-                          : 'bg-[var(--theme-accent)]'
-                      }`}
-                      style={{
-                        width: `${Math.max(readiness.percent > 0 ? 5 : 0, readiness.percent)}%`,
-                      }}
-                    />
-                  </div>
-                </div>
-
-                {/* Clean Unboxed Hairline Key Indicators Strip */}
-                <div className="mt-3.5 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 border-t border-[#EAEAE6] pt-3.5">
-                  <div>
-                    <div className="text-[11px] font-medium text-[#797775] whitespace-nowrap">
-                      {tr(language, { ru: 'Концентрация', en: 'Concentration', it: 'Concentrazione', es: 'Concentración', de: 'Konzentration' })}
-                    </div>
-                    <div className="mt-0.5 font-mono text-sm font-semibold text-[#181917] tabular-nums">
-                      {project.targetConcentration}
-                    </div>
-                    <div className="text-[11px] text-[#6B6D68] tabular-nums whitespace-nowrap">
-                      {formatPercent(summary.pureConcentrationPercent, 1)}{' '}
-                      {tr(language, { ru: 'факт.', en: 'actual', it: 'eff.', es: 'real', de: 'ist' })}
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="text-[11px] font-medium text-[#797775] whitespace-nowrap">
-                      {tr(language, { ru: 'Компоненты', en: 'Components', it: 'Componenti', es: 'Componentes', de: 'Komponenten' })}
-                    </div>
-                    <div className="mt-0.5 font-mono text-sm font-semibold text-[#181917] tabular-nums">
-                      {project.components.length}
-                    </div>
-                    <div className="text-[11px] text-[#6B6D68] tabular-nums whitespace-nowrap">
-                      {topCount}в · {heartCount}с · {baseCount}б
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="text-[11px] font-medium text-[#797775] whitespace-nowrap">
-                      {tr(language, { ru: 'Флакон / Вес', en: 'Bottle / Mass', it: 'Flacone / Peso', es: 'Frasco / Masa', de: 'Flasche / Masse' })}
-                    </div>
-                    <div className="mt-0.5 font-mono text-sm font-semibold text-[#181917] tabular-nums">
-                      {project.targetBottleMl} {tr(language, { ru: 'мл', en: 'ml', it: 'ml', es: 'ml', de: 'ml' })}
-                    </div>
-                    <div className="text-[11px] text-[#6B6D68] tabular-nums whitespace-nowrap">
-                      {formatGrams(summary.totalWeightGrams, 1, language)}
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="text-[11px] font-medium text-[#797775] whitespace-nowrap">
-                      {tr(language, { ru: 'Себестоимость', en: 'Unit Cost', it: 'Costo unit.', es: 'Coste', de: 'Selbstkosten' })}
-                    </div>
-                    <div className="mt-0.5 font-mono text-sm font-semibold text-[#181917] tabular-nums">
-                      {formatCurrencyRub(summary.totalFormulaCost, language, currency)}
-                    </div>
-                    <div className="text-[11px] text-[#6B6D68] tabular-nums whitespace-nowrap">
-                      {tr(language, { ru: 'сырьё / флакон', en: 'materials/bottle', it: 'materiali/flac.', es: 'materias/frasco', de: 'Rohstoffe/Fl.' })}
-                    </div>
-                  </div>
-                </div>
-
-                  {/* Active Maceration Notice if present */}
-                  {activeMaceration && (
-                    <div className="mt-3 flex items-center justify-between rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-3 py-1.5 text-xs text-[#92400E]">
+                    <td className="py-2.5 pl-4 pr-2 font-mono font-semibold text-[#181917] whitespace-nowrap">
+                      {project.code}
+                    </td>
+                    <td className="py-2.5 px-2 max-w-[300px]">
                       <div className="flex items-center gap-2 min-w-0">
-                        <Clock className="h-3.5 w-3.5 shrink-0 text-[#D97706]" />
-                        <span className="font-medium truncate">
-                          {activeMaceration.stage === 'concentrate'
-                            ? tr(language, { ru: 'Мацерация концентрата', en: 'Concentrate maturation', it: 'Macerazione concentrato', es: 'Maceración de concentrado', de: 'Konzentrat-Reifung' })
-                            : tr(language, { ru: 'Мацерация парфюма', en: 'Perfume maceration', it: 'Macerazione profumo', es: 'Maceración de perfume', de: 'Parfüm-Reifung' })}
+                        <span className="font-semibold text-[#181917] group-hover:text-[var(--theme-accent)] transition-colors truncate">
+                          {project.title ||
+                            tr(language, {
+                              ru: 'Без названия',
+                              en: 'Untitled',
+                              it: 'Senza titolo',
+                              es: 'Sin título',
+                              de: 'Ohne Titel',
+                            })}
+                        </span>
+                        {activeMaceration && (
+                          <span
+                            className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[#B45309] shrink-0"
+                            title={tr(language, {
+                              ru: 'Активная мацерация',
+                              en: 'Active maceration',
+                              it: 'Macerazione attiva',
+                              es: 'Maceración activa',
+                              de: 'Aktive Reifung',
+                            })}
+                          >
+                            <Clock className="h-3 w-3" />
+                            <span className="font-mono tabular-nums">
+                              {activeMaceration.durationDays}
+                              {tr(language, { ru: 'д', en: 'd', it: 'g', es: 'd', de: 'T' })}
+                            </span>
+                          </span>
+                        )}
+                      </div>
+                      {(allNotes.length > 0 || project.idea) && (
+                        <div className="truncate text-[11px] text-[#605E5C]">
+                          {allNotes.length > 0 ? allNotes.join(' · ') : project.idea}
+                        </div>
+                      )}
+                      {((project.tags && project.tags.length > 0) || onUpdateProject) && (
+                        <div
+                          className="relative mt-1 flex flex-wrap items-center gap-1"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {(project.tags || []).map((tag) => (
+                            <span
+                              key={tag}
+                              className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.2 text-[10px] font-medium ${getProjectTagBadgeClass(
+                                tag
+                              )}`}
+                            >
+                              <span>{getProjectTagLabel(tag, language)}</span>
+                            </span>
+                          ))}
+
+                          {onUpdateProject && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setTagPopoverProjectId((prev) =>
+                                  prev === project.id ? null : project.id
+                                );
+                                setInlineCustomTagDraft('');
+                              }}
+                              className="opacity-0 group-hover:opacity-100 focus:opacity-100 inline-flex items-center gap-0.5 rounded border border-dashed border-[#D2D0CE] bg-white px-1.5 py-0.2 text-[10px] text-[#605E5C] hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)] transition-opacity"
+                              title={tr(language, {
+                                ru: 'Назначить теги',
+                                en: 'Assign tags',
+                                it: 'Assegna tag',
+                                es: 'Asignar etiquetas',
+                                de: 'Tags zuweisen',
+                              })}
+                            >
+                              <Tag className="h-2.5 w-2.5" />
+                              <span>+</span>
+                            </button>
+                          )}
+
+                          {onUpdateProject && tagPopoverProjectId === project.id && (
+                            <div className="absolute left-0 top-full z-30 mt-1 w-56 rounded-lg border border-[#E1DFDD] bg-white p-2.5 shadow-lg space-y-2">
+                              <div className="flex items-center justify-between text-[11px] font-semibold text-[#181917]">
+                                <span>
+                                  {tr(language, {
+                                    ru: 'Теги проекта',
+                                    en: 'Project tags',
+                                    it: 'Tag progetto',
+                                    es: 'Etiquetas del proyecto',
+                                    de: 'Projekt-Tags',
+                                  })}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => setTagPopoverProjectId(null)}
+                                  className="rounded p-0.5 text-[#605E5C] hover:text-[#181917]"
+                                >
+                                  <X className="h-3 w-3" />
+                                </button>
+                              </div>
+                              <div className="flex flex-wrap gap-1">
+                                {allAvailableTags.map((tag) => {
+                                  const selected = (project.tags || []).includes(tag);
+                                  const preset = getProjectTagPresetMeta(tag);
+                                  return (
+                                    <button
+                                      key={tag}
+                                      type="button"
+                                      onClick={() => toggleProjectTag(project, tag)}
+                                      className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] font-medium transition-colors ${
+                                        selected
+                                          ? preset?.activeClass ||
+                                            'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                                          : 'border-[#E1DFDD] bg-[#FAF9F8] text-[#605E5C] hover:text-[#181917]'
+                                      }`}
+                                    >
+                                      {selected && <Check className="h-2.5 w-2.5" />}
+                                      <span>{getProjectTagLabel(tag, language)}</span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                              <form
+                                onSubmit={(e) => {
+                                  e.preventDefault();
+                                  addCustomProjectTag(project, inlineCustomTagDraft);
+                                }}
+                                className="flex items-center gap-1 pt-1 border-t border-[#EDEBE9]"
+                              >
+                                <input
+                                  type="text"
+                                  value={inlineCustomTagDraft}
+                                  onChange={(e) => setInlineCustomTagDraft(e.target.value)}
+                                  placeholder={tr(language, {
+                                    ru: 'Свой тег...',
+                                    en: 'Custom tag...',
+                                    it: 'Tag personalizzato...',
+                                    es: 'Etiqueta...',
+                                    de: 'Eigener Tag...',
+                                  })}
+                                  className="flex-1 min-w-0 rounded border border-[#D2D0CE] px-2 py-1 text-[11px] text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
+                                />
+                                <button
+                                  type="submit"
+                                  disabled={!inlineCustomTagDraft.trim()}
+                                  className="rounded bg-[var(--theme-accent)] px-2 py-1 text-[11px] font-medium text-white disabled:opacity-40"
+                                >
+                                  <Plus className="h-3 w-3" />
+                                </button>
+                              </form>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </td>
+                    <td className="py-2.5 px-2 whitespace-nowrap">
+                      <span className="inline-flex items-center gap-1.5 text-[#323130]">
+                        <span
+                          className="h-2 w-2 rounded-full shrink-0"
+                          style={{ backgroundColor: STATUS_DOT_COLOR[project.status] }}
+                        />
+                        <span>{getProjectStatusLabel(project.status, language)}</span>
+                      </span>
+                    </td>
+                    <td className="py-2.5 px-2 whitespace-nowrap">
+                      <div className="flex items-center gap-2">
+                        <div className="h-1.5 w-14 overflow-hidden rounded-full bg-[#EDEBE9]">
+                          <div
+                            className={`h-full rounded-full ${
+                              readiness.isComplete
+                                ? 'bg-[#107C41]'
+                                : 'bg-[var(--theme-accent)]'
+                            }`}
+                            style={{
+                              width: `${Math.max(readiness.percent > 0 ? 6 : 0, readiness.percent)}%`,
+                            }}
+                          />
+                        </div>
+                        <span
+                          className={`font-mono text-[11px] font-semibold tabular-nums ${
+                            readiness.isComplete
+                              ? 'text-[#107C41]'
+                              : 'text-[#323130]'
+                          }`}
+                        >
+                          {readiness.percent}%
                         </span>
                       </div>
-                      <span className="font-mono text-[11px] tabular-nums shrink-0 ml-2">
-                        {activeMaceration.durationDays}{' '}
-                        {tr(language, { ru: 'дн.', en: 'days', it: 'gg.', es: 'días', de: 'Tage' })}
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Card Actions & Open Link */}
-                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#EAEAE6] pt-3 text-xs text-[#6B6D68]">
-                    <div className="flex items-center gap-2 min-w-0 truncate tabular-nums">
-                      {notesCount > 0 && (
-                        <span>
-                          {notesCount}{' '}
-                          {tr(language, { ru: 'проб в дневнике', en: 'journal trials', it: 'prove nel diario', es: 'pruebas en diario', de: 'Proben im Tagebuch' })}
-                        </span>
-                      )}
-                      {notesCount > 0 && variantsCount > 0 && (
-                        <span aria-hidden="true">·</span>
-                      )}
-                      {variantsCount > 0 && (
-                        <span className="font-medium text-[#575955]">
-                          {variantsCount + 1}{' '}
-                          {tr(language, { ru: 'вар.', en: 'var.', it: 'var.', es: 'var.', de: 'Var.' })}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-2">
-
-                  <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onDuplicateProject(project.id);
-                      }}
-                      className="rounded-lg p-1.5 text-[#6B6D68] transition-colors hover:bg-[#F1F1EE] hover:text-[#181917]"
-                      title={tr(language, {
-                        ru: 'Дублировать проект (создать новую версию)',
-                        en: 'Duplicate project (create new version)',
-                        it: 'Duplica progetto (crea nuova versione)',
-                        es: 'Duplicar proyecto (crear nueva versión)',
-                        de: 'Projekt duplizieren (neue Version)',
-                      })}
-                      aria-label={`${tr(language, {
-                        ru: 'Дублировать проект',
-                        en: 'Duplicate project',
-                        it: 'Duplica progetto',
-                        es: 'Duplicar proyecto',
-                        de: 'Projekt duplizieren',
-                      })} ${project.title}`}
+                    </td>
+                    <td className="py-2.5 px-2 text-right font-mono tabular-nums whitespace-nowrap">
+                      <div className="font-semibold text-[#181917]">{project.targetConcentration}</div>
+                      <div className="text-[10.5px] text-[#605E5C]">
+                        {formatPercent(summary.pureConcentrationPercent, 1)}
+                      </div>
+                    </td>
+                    <td className="py-2.5 px-2 text-right font-mono tabular-nums whitespace-nowrap">
+                      <div className="font-semibold text-[#181917]">{project.components.length}</div>
+                      <div className="text-[10.5px] text-[#605E5C]">
+                        {topCount}·{heartCount}·{baseCount}
+                      </div>
+                    </td>
+                    <td className="py-2.5 px-2 text-right font-mono tabular-nums whitespace-nowrap">
+                      <div className="font-semibold text-[#181917]">
+                        {project.targetBottleMl} {tr(language, { ru: 'мл', en: 'ml', it: 'ml', es: 'ml', de: 'ml' })}
+                      </div>
+                      <div className="text-[10.5px] text-[#605E5C]">
+                        {formatGrams(summary.totalWeightGrams, 1, language)}
+                      </div>
+                    </td>
+                    <td className="py-2.5 px-2 text-right font-mono font-semibold text-[#181917] tabular-nums whitespace-nowrap">
+                      {formatCurrencyRub(summary.totalFormulaCost, language, currency)}
+                    </td>
+                    <td className="py-2.5 px-2 text-right font-mono text-[11px] text-[#605E5C] tabular-nums whitespace-nowrap">
+                      {project.updatedAt}
+                    </td>
+                    <td
+                      className="py-2.5 pl-2 pr-4 text-right whitespace-nowrap"
+                      onClick={(e) => e.stopPropagation()}
                     >
-                      <Copy className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onDeleteProject(project.id);
-                      }}
-                      className="rounded-lg p-1.5 text-[#6B6D68] transition-colors hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
-                      title={tr(language, {
-                        ru: 'Удалить проект',
-                        en: 'Delete project',
-                        it: 'Elimina progetto',
-                        es: 'Eliminar progetto',
-                        de: 'Projekt löschen',
-                      })}
-                      aria-label={`${tr(language, {
-                        ru: 'Удалить проект',
-                        en: 'Delete project',
-                        it: 'Elimina progetto',
-                        es: 'Eliminar proyecto',
-                        de: 'Projekt löschen',
-                      })} ${project.title}`}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-
-                  <div className="inline-flex items-center gap-1 font-medium text-[var(--theme-accent)] group-hover:translate-x-0.5 transition-transform">
-                    <span>
-                      {tr(language, { ru: 'Открыть проект', en: 'Open Project', it: 'Apri Progetto', es: 'Abrir Proyecto', de: 'Projekt öffnen' })}
-                    </span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </div>
-                </div>
-              </div>
-            </article>
-            );
-          })}
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => onDuplicateProject(project.id)}
+                          className="rounded-md p-1.5 text-[#605E5C] transition-colors hover:bg-[#F3F2F1] hover:text-[#181917]"
+                          title={tr(language, {
+                            ru: 'Дублировать проект',
+                            en: 'Duplicate project',
+                            it: 'Duplica progetto',
+                            es: 'Duplicar proyecto',
+                            de: 'Projekt duplizieren',
+                          })}
+                        >
+                          <Copy className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteProject(project.id)}
+                          className="rounded-md p-1.5 text-[#605E5C] transition-colors hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+                          title={tr(language, {
+                            ru: 'Удалить проект',
+                            en: 'Delete project',
+                            it: 'Elimina progetto',
+                            es: 'Eliminar proyecto',
+                            de: 'Projekt löschen',
+                          })}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                )
+              )}
+            </tbody>
+          </table>
         </div>
       )}
     </div>

@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   BookMarked,
   Check,
+  Clock,
   ExternalLink,
   FilePlus2,
   FlaskConical,
@@ -10,14 +11,19 @@ import {
   Plus,
   Search,
   ShoppingCart,
+  Sparkles,
+  Wind,
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
   CONCENTRATION_TARGET_PERCENT,
+  FAMILY_HEX_MAP,
   formatUnit,
   getNoteTierShort,
+  getOlfactoryFamilyLabel,
   getOlfactoryFamilyShort,
+  getSillageLabel,
   OLFACTORY_FAMILIES,
 } from '../data/constants';
 import { tr } from '../data/i18n';
@@ -40,6 +46,7 @@ import type {
   PerfumeProject,
 } from '../types/perfume';
 import { formatGrams, formatPercent, getIngredientStockGrams } from '../utils/calculations';
+import { OlfactoryRadarChart } from './OlfactoryRadarChart';
 import { UnifiedSelect } from './UnifiedSelect';
 
 interface StarterFormulasCatalogProps {
@@ -75,6 +82,62 @@ const SOURCES: ('all' | StarterFormulaSource)[] = [
   'Givaudan / IFF',
   'Basenotes / Reddit',
 ];
+
+function getStarterKindLabel(
+  kind: StarterFormulaKind,
+  language: AppLanguage,
+  verbose = false
+): string {
+  if (kind === 'sketch') {
+    return verbose
+      ? tr(language, {
+          ru: 'Парфюмерный скетч',
+          en: 'Fragrance Sketch',
+          it: 'Bozza Olfattiva',
+          es: 'Boceto Olfativo',
+          de: 'Duftskizze',
+        })
+      : tr(language, {
+          ru: 'Скетч',
+          en: 'Sketch',
+          it: 'Bozza',
+          es: 'Boceto',
+          de: 'Skizze',
+        });
+  }
+  if (kind === 'accord') {
+    return verbose
+      ? tr(language, {
+          ru: 'Базовый аккорд',
+          en: 'Base Accord',
+          it: 'Accordo Base',
+          es: 'Acorde Base',
+          de: 'Basis-Akkord',
+        })
+      : tr(language, {
+          ru: 'Аккорд',
+          en: 'Accord',
+          it: 'Accordo',
+          es: 'Acorde',
+          de: 'Akkord',
+        });
+  }
+  return verbose
+    ? tr(language, {
+        ru: 'Готовая композиция',
+        en: 'Complete Fragrance',
+        it: 'Composizione Completa',
+        es: 'Fragancia Completa',
+        de: 'Komplette Komposition',
+      })
+    : tr(language, {
+        ru: 'Композиция',
+        en: 'Perfume',
+        it: 'Profumo',
+        es: 'Perfume',
+        de: 'Parfüm',
+      });
+}
 
 export function StarterFormulasCatalog({
   language,
@@ -268,6 +331,64 @@ export function StarterFormulasCatalog({
     };
   }, [activeFormula, parsedConcentrateGrams, includeSolvent, ingredients, language]);
 
+  const activeOlfactoryPassport = useMemo(() => {
+    if (!activeFormula) return null;
+
+    let topMass = 0;
+    let heartMass = 0;
+    let baseMass = 0;
+    const tierMaterials: Record<'top' | 'heart' | 'base', { name: string; weight: number }[]> = {
+      top: [],
+      heart: [],
+      base: [],
+    };
+
+    for (const comp of activeFormula.components) {
+      const pureWeight = Math.max(0, comp.partsPerThousand) * (Math.min(100, Math.max(1, comp.dilutionPercent)) / 100);
+      if (comp.tier === 'top') {
+        topMass += pureWeight;
+        tierMaterials.top.push({ name: comp.name, weight: pureWeight });
+      } else if (comp.tier === 'heart') {
+        heartMass += pureWeight;
+        tierMaterials.heart.push({ name: comp.name, weight: pureWeight });
+      } else if (comp.tier === 'base') {
+        baseMass += pureWeight;
+        tierMaterials.base.push({ name: comp.name, weight: pureWeight });
+      }
+    }
+
+    const totalPyramidMass = topMass + heartMass + baseMass;
+    const topPct = totalPyramidMass > 0 ? Math.round((topMass / totalPyramidMass) * 100) : 0;
+    const heartPct = totalPyramidMass > 0 ? Math.round((heartMass / totalPyramidMass) * 100) : 0;
+    const basePct = totalPyramidMass > 0 ? Math.max(0, 100 - topPct - heartPct) : 0;
+
+    const getTopNames = (list: { name: string; weight: number }[]) =>
+      [...list]
+        .sort((a, b) => b.weight - a.weight)
+        .slice(0, 3)
+        .map((item) => item.name);
+
+    const rankedFamilies = OLFACTORY_FAMILIES.map((fam) => ({
+      key: fam.key,
+      score: Math.min(10, Math.max(0, Number(activeFormula.profile?.[fam.key] ?? 0))),
+    }))
+      .filter((item) => item.score > 0)
+      .sort((a, b) => b.score - a.score);
+
+    return {
+      topPct,
+      heartPct,
+      basePct,
+      topNotes: getTopNames(tierMaterials.top),
+      heartNotes: getTopNames(tierMaterials.heart),
+      baseNotes: getTopNames(tierMaterials.base),
+      rankedFamilies:
+        rankedFamilies.length > 0
+          ? rankedFamilies
+          : [{ key: activeFormula.family, score: 8 }],
+    };
+  }, [activeFormula]);
+
   const formulaMetaMap = useMemo(() => {
     const map = new Map<string, { available: number; total: number; ifraAlerts: number }>();
     for (const f of STARTER_FORMULAS) {
@@ -319,11 +440,11 @@ export function StarterFormulasCatalog({
           </h1>
           <p className="mt-1 text-sm text-[#605E5C]">
             {tr(language, {
-              ru: '516 скетчей, 124 демо-формулы Fraterworks, учебные скелеты Жана Карля, TGSC, Basenotes и парфюмерных домов — нажмите на формулу, чтобы открыть состав на весь экран и добавить её в проект.',
-              en: '516 sketches, 124 Fraterworks demo formulas, Jean Carles textbook structures, TGSC, Basenotes, and major house accords — click any formula to open its full breakdown and add it to your project.',
-              it: '516 bozze, formule didattiche e accordi da Fraterworks, Jean Carles, TGSC e Basenotes.',
-              es: '516 bocetos, fórmulas didácticas y acordes de Fraterworks, Jean Carles, TGSC y Basenotes.',
-              de: '516 Skizzen, Lehrformeln und Akkorde von Fraterworks, Jean Carles, TGSC und Basenotes.',
+              ru: '516 скетчей ParfClub, 124 демо-формулы Fraterworks, учебные скелеты Жана Карля, TGSC, Basenotes и парфюмерных домов — нажмите на формулу, чтобы открыть состав и ольфакторную карту на весь экран.',
+              en: '516 ParfClub sketches, 124 Fraterworks demo formulas, Jean Carles textbook structures, TGSC, Basenotes, and major house accords — click any formula to open its full breakdown and olfactory map.',
+              it: '516 bozze ParfClub, formule didattiche e accordi da Fraterworks, Jean Carles, TGSC e Basenotes.',
+              es: '516 bocetos ParfClub, fórmulas didácticas y acordes de Fraterworks, Jean Carles, TGSC y Basenotes.',
+              de: '516 ParfClub-Skizzen, Lehrformeln und Akkorde von Fraterworks, Jean Carles, TGSC und Basenotes.',
             })}
           </p>
         </div>
@@ -390,6 +511,7 @@ export function StarterFormulasCatalog({
                 ['all', { ru: 'Всё', en: 'All', it: 'Tutto', es: 'Todo', de: 'Alle' }],
                 ['accord', { ru: 'Аккорды', en: 'Accords', it: 'Accordi', es: 'Acordes', de: 'Akkorde' }],
                 ['perfume', { ru: 'Композиции', en: 'Perfumes', it: 'Profumi', es: 'Perfumes', de: 'Parfüms' }],
+                ['sketch', { ru: 'Скетчи', en: 'Sketches', it: 'Bozze', es: 'Bocetos', de: 'Skizzen' }],
               ] as const
             ).map(([key, labels]) => (
               <button
@@ -555,23 +677,7 @@ export function StarterFormulasCatalog({
                       {getFormulaSourceLabel(f.source, language)}
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span>
-                      {f.kind === 'accord'
-                        ? tr(language, {
-                            ru: f.source === 'ParfClub' ? 'Скетч' : 'Аккорд',
-                            en: f.source === 'ParfClub' ? 'Sketch' : 'Accord',
-                            it: f.source === 'ParfClub' ? 'Bozza' : 'Accordo',
-                            es: f.source === 'ParfClub' ? 'Boceto' : 'Acorde',
-                            de: f.source === 'ParfClub' ? 'Skizze' : 'Akkord',
-                          })
-                        : tr(language, {
-                            ru: 'Композиция',
-                            en: 'Perfume',
-                            it: 'Profumo',
-                            es: 'Perfume',
-                            de: 'Parfüm',
-                          })}
-                    </span>
+                    <span>{getStarterKindLabel(f.kind, language, false)}</span>
                     <span aria-hidden="true">·</span>
                     <span>
                       {f.difficulty === 'beginner'
@@ -737,82 +843,65 @@ export function StarterFormulasCatalog({
                 </button>
               </div>
 
-              {/* Scrollable Full-Screen Formula Content */}
+              {/* Scrollable Full-Screen Formula Content + Side Olfactory Map */}
               <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-6">
-                <div className="mx-auto max-w-5xl rounded-xl border border-[#E1DFDD] bg-white overflow-hidden">
-                  {/* Inspector Header */}
-                  <div className="border-b border-[#EDEBE9] px-5 sm:px-6 py-5 space-y-3">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#605E5C]">
-                          <span className="font-semibold text-[var(--theme-accent)]">
-                            {activeFormula.source === 'ParfClub'
-                              ? activeFormula.sourceDetail.replace(/^ParfClub\s*·\s*/i, '')
-                              : activeFormula.sourceDetail}
-                          </span>
-                          <span aria-hidden="true">·</span>
-                          <span>
-                            {activeFormula.kind === 'accord'
-                              ? tr(language, {
-                                  ru: activeFormula.source === 'ParfClub' ? 'Скетч' : 'Базовый аккорд',
-                                  en: activeFormula.source === 'ParfClub' ? 'Sketch' : 'Base Accord',
-                                  it: activeFormula.source === 'ParfClub' ? 'Bozza' : 'Accordo Base',
-                                  es: activeFormula.source === 'ParfClub' ? 'Boceto' : 'Acorde Base',
-                                  de: activeFormula.source === 'ParfClub' ? 'Skizze' : 'Basis-Akkord',
-                                })
-                              : tr(language, {
-                                  ru: 'Готовая композиция',
-                                  en: 'Complete Fragrance',
-                                  it: 'Composizione Completa',
-                                  es: 'Fragancia Completa',
-                                  de: 'Komplette Komposition',
-                                })}
-                          </span>
-                          <span aria-hidden="true">·</span>
-                          <span>{getOlfactoryFamilyShort(activeFormula.family, language)}</span>
-                          <span aria-hidden="true">·</span>
-                          <span className="font-mono tabular-nums">
-                            {activeFormula.targetConcentration} ({previewSolventInfo.targetPct}%)
-                          </span>
+                <div className="mx-auto max-w-7xl grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+                  <div className="xl:col-span-8 rounded-xl border border-[#E1DFDD] bg-white overflow-hidden">
+                    {/* Inspector Header */}
+                    <div className="border-b border-[#EDEBE9] px-5 sm:px-6 py-5 space-y-3">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#605E5C]">
+                            <span className="font-semibold text-[var(--theme-accent)]">
+                              {activeFormula.sourceDetail}
+                            </span>
+                            <span aria-hidden="true">·</span>
+                            <span>{getStarterKindLabel(activeFormula.kind, language, true)}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{getOlfactoryFamilyShort(activeFormula.family, language)}</span>
+                            <span aria-hidden="true">·</span>
+                            <span className="font-mono tabular-nums">
+                              {activeFormula.targetConcentration} ({previewSolventInfo.targetPct}%)
+                            </span>
+                          </div>
+                          <h2 className="mt-1 text-2xl font-bold text-[#181917] leading-snug">
+                            {activeFormula.title[language]}
+                          </h2>
                         </div>
-                        <h2 className="mt-1 text-2xl font-bold text-[#181917] leading-snug">
-                          {activeFormula.title[language]}
-                        </h2>
-                      </div>
 
-                      {/* Primary & Secondary Action Buttons */}
-                      <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    {projects.length > 1 && (
-                      <UnifiedSelect
-                        value={effectiveTargetProject?.id || ''}
-                        onChange={(e) => setTargetProjectId(e.target.value)}
-                        className="rounded-lg border border-[#D2D0CE] bg-[#FAF9F8] px-2.5 py-2 text-xs font-medium text-[#181917] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none max-w-[190px] truncate"
-                        aria-label={tr(language, {
-                          ru: 'Целевой проект для добавления',
-                          en: 'Target project',
-                          it: 'Progetto di destinazione',
-                          es: 'Proyecto de destino',
-                          de: 'Zielprojekt',
-                        })}
-                      >
-                        {projects.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.code} · {p.title}
-                          </option>
-                        ))}
-                      </UnifiedSelect>
-                    )}
+                        {/* Primary & Secondary Action Buttons */}
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          {projects.length > 1 && (
+                            <UnifiedSelect
+                              value={effectiveTargetProject?.id || ''}
+                              onChange={(e) => setTargetProjectId(e.target.value)}
+                              className="rounded-lg border border-[#D2D0CE] bg-[#FAF9F8] px-2.5 py-2 text-xs font-medium text-[#181917] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none max-w-[190px] truncate"
+                              aria-label={tr(language, {
+                                ru: 'Целевой проект для добавления',
+                                en: 'Target project',
+                                it: 'Progetto di destinazione',
+                                es: 'Proyecto de destino',
+                                de: 'Zielprojekt',
+                              })}
+                            >
+                              {projects.map((p) => (
+                                <option key={p.id} value={p.id}>
+                                  {p.code} · {p.title}
+                                </option>
+                              ))}
+                            </UnifiedSelect>
+                          )}
 
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onAppendFormulaToProject(
-                          activeFormula,
-                          parsedConcentrateGrams,
-                          activeFormula.kind === 'accord' ? false : includeSolvent,
-                          effectiveTargetProject?.id
-                        )
-                      }
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onAppendFormulaToProject(
+                                activeFormula,
+                                parsedConcentrateGrams,
+                                activeFormula.kind === 'perfume' ? includeSolvent : false,
+                                effectiveTargetProject?.id
+                              )
+                            }
                       className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--theme-accent)] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--theme-accent)] hover:bg-[var(--theme-accent-soft)] transition-colors whitespace-nowrap shrink-0"
                       title={
                         effectiveTargetProject
@@ -1252,9 +1341,252 @@ export function StarterFormulasCatalog({
                   </tbody>
                 </table>
               </div>
+                  </div>
+
+                  {/* Right Side Panel: Olfactory Map & Fragrance Characteristics */}
+                  {activeOlfactoryPassport && (
+                    <aside className="xl:col-span-4 xl:sticky xl:top-6 rounded-xl border border-[#E1DFDD] bg-white p-5 space-y-4">
+                      <div className="flex items-start justify-between gap-2 border-b border-[#EDEBE9] pb-3">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 text-sm font-semibold text-[#181917]">
+                            <Sparkles className="h-4 w-4 shrink-0 text-[var(--theme-accent)]" />
+                            <span>
+                              {tr(language, {
+                                ru: 'Ольфакторная карта аромата',
+                                en: 'Fragrance Olfactory Map',
+                                it: 'Mappa Olfattiva',
+                                es: 'Mapa Olfativo',
+                                de: 'Olfaktorische Duftkarte',
+                              })}
+                            </span>
+                          </div>
+                          <div className="mt-1 flex items-center gap-1.5 text-xs text-[#605E5C]">
+                            <span
+                              className="inline-block h-2.5 w-2.5 rounded-full shrink-0"
+                              style={{ backgroundColor: FAMILY_HEX_MAP[activeFormula.family] }}
+                            />
+                            <span className="truncate font-medium text-[#323130]">
+                              {getOlfactoryFamilyLabel(activeFormula.family, language)}
+                            </span>
+                          </div>
+                        </div>
+                        <span className="font-mono text-xs font-semibold text-[#605E5C] tabular-nums shrink-0">
+                          {activeFormula.targetConcentration}
+                        </span>
+                      </div>
+
+                      {/* Key Fragrance Specs */}
+                      <div className="grid grid-cols-3 gap-2 rounded-lg border border-[#EDEBE9] bg-[#FAF9F8] p-2.5 text-center">
+                        <div>
+                          <div className="text-[10.5px] font-medium text-[#605E5C]">
+                            {tr(language, {
+                              ru: 'Концентрация',
+                              en: 'Concentration',
+                              it: 'Conc.',
+                              es: 'Conc.',
+                              de: 'Konz.',
+                            })}
+                          </div>
+                          <div className="mt-0.5 font-mono text-xs font-bold text-[#181917] tabular-nums">
+                            {previewSolventInfo.targetPct}%
+                          </div>
+                        </div>
+
+                        <div className="border-x border-[#E1DFDD] px-1">
+                          <div className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[#605E5C]">
+                            <Clock className="h-3 w-3 shrink-0" />
+                            <span>
+                              {tr(language, {
+                                ru: 'Стойкость',
+                                en: 'Longevity',
+                                it: 'Durata',
+                                es: 'Duración',
+                                de: 'Haltbark.',
+                              })}
+                            </span>
+                          </div>
+                          <div className="mt-0.5 font-mono text-xs font-bold text-[#181917] tabular-nums">
+                            ~{activeFormula.longevityHours}{' '}
+                            {tr(language, { ru: 'ч', en: 'h', it: 'h', es: 'h', de: 'Std' })}
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[#605E5C]">
+                            <Wind className="h-3 w-3 shrink-0" />
+                            <span>
+                              {tr(language, {
+                                ru: 'Шлейф',
+                                en: 'Sillage',
+                                it: 'Scia',
+                                es: 'Estela',
+                                de: 'Sillage',
+                              })}
+                            </span>
+                          </div>
+                          <div className="mt-0.5 truncate text-xs font-bold text-[#181917]">
+                            {getSillageLabel(activeFormula.sillageLevel, language)}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* 10-Family Olfactory Radar */}
+                      <div className="rounded-lg border border-[#EDEBE9] bg-[#FAF9F8]/60 px-2 py-2">
+                        <OlfactoryRadarChart
+                          profile={activeFormula.profile}
+                          size={310}
+                          language={language}
+                        />
+                      </div>
+
+                      {/* Pyramid Balance & Key Notes */}
+                      <div className="space-y-2.5 border-t border-[#EDEBE9] pt-3">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-semibold text-[#181917]">
+                            {tr(language, {
+                              ru: 'Пирамида композиции',
+                              en: 'Pyramid Structure',
+                              it: 'Piramide Olfattiva',
+                              es: 'Pirámide Olfativa',
+                              de: 'Duftpyramide',
+                            })}
+                          </span>
+                          <span className="font-mono text-[11px] text-[#605E5C] tabular-nums">
+                            {activeOlfactoryPassport.topPct}% · {activeOlfactoryPassport.heartPct}% ·{' '}
+                            {activeOlfactoryPassport.basePct}%
+                          </span>
+                        </div>
+
+                        <div className="flex h-2 w-full overflow-hidden rounded-full bg-[#EDEBE9]">
+                          {activeOlfactoryPassport.topPct > 0 && (
+                            <div
+                              className="h-full bg-[#D97706]"
+                              style={{ width: `${activeOlfactoryPassport.topPct}%` }}
+                              title={`Top: ${activeOlfactoryPassport.topPct}%`}
+                            />
+                          )}
+                          {activeOlfactoryPassport.heartPct > 0 && (
+                            <div
+                              className="h-full bg-[#BE185D]"
+                              style={{ width: `${activeOlfactoryPassport.heartPct}%` }}
+                              title={`Heart: ${activeOlfactoryPassport.heartPct}%`}
+                            />
+                          )}
+                          {activeOlfactoryPassport.basePct > 0 && (
+                            <div
+                              className="h-full bg-[#475569]"
+                              style={{ width: `${activeOlfactoryPassport.basePct}%` }}
+                              title={`Base: ${activeOlfactoryPassport.basePct}%`}
+                            />
+                          )}
+                        </div>
+
+                        <div className="space-y-1.5 text-xs">
+                          {(
+                            [
+                              {
+                                key: 'top',
+                                color: '#D97706',
+                                pct: activeOlfactoryPassport.topPct,
+                                notes: activeOlfactoryPassport.topNotes,
+                                label: tr(language, {
+                                  ru: 'Верхние',
+                                  en: 'Top',
+                                  it: 'Testa',
+                                  es: 'Salida',
+                                  de: 'Kopf',
+                                }),
+                              },
+                              {
+                                key: 'heart',
+                                color: '#BE185D',
+                                pct: activeOlfactoryPassport.heartPct,
+                                notes: activeOlfactoryPassport.heartNotes,
+                                label: tr(language, {
+                                  ru: 'Сердце',
+                                  en: 'Heart',
+                                  it: 'Cuore',
+                                  es: 'Corazón',
+                                  de: 'Herz',
+                                }),
+                              },
+                              {
+                                key: 'base',
+                                color: '#475569',
+                                pct: activeOlfactoryPassport.basePct,
+                                notes: activeOlfactoryPassport.baseNotes,
+                                label: tr(language, {
+                                  ru: 'База',
+                                  en: 'Base',
+                                  it: 'Fondo',
+                                  es: 'Fondo',
+                                  de: 'Basis',
+                                }),
+                              },
+                            ] as const
+                          ).map((tier) => (
+                            <div
+                              key={tier.key}
+                              className="flex items-start justify-between gap-2 text-[11.5px]"
+                            >
+                              <div className="flex items-center gap-1.5 shrink-0 font-medium text-[#323130]">
+                                <span
+                                  className="inline-block h-2 w-2 rounded-full shrink-0"
+                                  style={{ backgroundColor: tier.color }}
+                                />
+                                <span>{tier.label}</span>
+                                <span className="font-mono text-[11px] text-[#605E5C] tabular-nums">
+                                  {tier.pct}%
+                                </span>
+                              </div>
+                              <div className="text-right text-[#605E5C] leading-snug">
+                                {tier.notes.length > 0 ? tier.notes.join(', ') : '—'}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Ranked Olfactory Facets Breakdown */}
+                      <div className="space-y-2 border-t border-[#EDEBE9] pt-3">
+                        <div className="text-xs font-semibold text-[#181917]">
+                          {tr(language, {
+                            ru: 'Выраженность граней (0–10)',
+                            en: 'Olfactory Facets (0–10)',
+                            it: 'Sfaccettature Olfattive (0–10)',
+                            es: 'Facetas Olfativas (0–10)',
+                            de: 'Duftfacetten (0–10)',
+                          })}
+                        </div>
+                        <div className="space-y-2">
+                          {activeOlfactoryPassport.rankedFamilies.map((fam) => (
+                            <div key={fam.key} className="space-y-1">
+                              <div className="flex items-center justify-between text-[11.5px]">
+                                <span className="font-medium text-[#323130]">
+                                  {getOlfactoryFamilyLabel(fam.key, language)}
+                                </span>
+                                <span className="font-mono font-semibold text-[#181917] tabular-nums">
+                                  {fam.score}/10
+                                </span>
+                              </div>
+                              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EDEBE9]">
+                                <div
+                                  className="h-full rounded-full"
+                                  style={{
+                                    width: `${Math.max(8, (fam.score / 10) * 100)}%`,
+                                    backgroundColor: FAMILY_HEX_MAP[fam.key],
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </aside>
+                  )}
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
           )}
         </div>
       )}
