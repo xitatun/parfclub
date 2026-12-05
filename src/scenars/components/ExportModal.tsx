@@ -114,13 +114,16 @@ export function ExportModal({ project, onClose, onImportProject }: ExportModalPr
       }
     }
     const portraits = project.characters.filter((c) => Boolean(c.avatarDataUrl)).length;
+    const refImages = (project.bible?.references ?? []).filter(
+      (r) => r.kind === 'image' && Boolean(r.imageDataUrl)
+    ).length;
     return {
       words: countProjectWords(project),
       scenes: project.scenes.length,
       characters: project.characters.length,
       variables: project.variables.length,
       choices: totalChoices,
-      images: sceneImages + portraits,
+      images: sceneImages + portraits + refImages,
       sceneImages,
       portraits,
     };
@@ -326,7 +329,7 @@ export function ExportModal({ project, onClose, onImportProject }: ExportModalPr
                   В документ войдут следующие разделы:
                 </div>
                 <ul className="space-y-1.5 list-disc pl-5 text-[#605E5C]">
-                  <li>Титульная шапка: название игры, жанр и синопсис</li>
+                  <li>Титульная шапка и материалы раздела «О проекте» (концепция, мир, сюжет, заметки)</li>
                   <li>
                     База персонажей ({projectStats.characters}) с мотивацией, тайнами
                     {projectStats.portraits > 0

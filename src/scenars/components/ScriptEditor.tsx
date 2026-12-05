@@ -37,6 +37,7 @@ import {
 import { AutoSaveStatus } from '../hooks/useScenarioStore';
 import { formatConditionReadable, formatEffectReadable } from '../utils/exporters';
 import { importImageFile } from '../utils/imageImport';
+import { ScenarsRibbonPortal } from './ScenarsRibbonPortal';
 
 type RightDrawerTab = 'properties' | 'links' | 'cast' | 'check';
 
@@ -400,7 +401,7 @@ export function ScriptEditor({
   const activeStyleType: BlockType = focusedBlock?.type ?? 'narration';
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#F3F2F1]">
+    <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#EAE9E7]">
       <input
         ref={imageInputRef}
         type="file"
@@ -408,10 +409,9 @@ export function ScriptEditor({
         onChange={handleImageFileSelected}
         className="hidden"
       />
-      {/* Office-Style Ribbon Card */}
-      <div className="shrink-0 px-2 pt-1.5 pb-1.5 bg-[#F3F2F1] border-b border-[#E1DFDD]">
-        <div className="bg-white border border-[#E1DFDD] rounded-lg px-3 py-1.5 overflow-x-auto shadow-[0_1px_2px_rgba(24,25,23,0.03)]">
-          <div className="flex items-center gap-3 min-w-max">
+      {/* Publish Formatting & Style Gallery directly into Parfclub-style Level 3 Ribbon */}
+      <ScenarsRibbonPortal>
+        <div className="flex items-center gap-3 min-w-max py-0.5">
             {/* 2-Row Font & Paragraph Group */}
             <div className="flex flex-col gap-1 pr-3 border-r border-[#E1DFDD]">
               <div className="flex items-center gap-1">
@@ -686,21 +686,20 @@ export function ScriptEditor({
               </button>
             </div>
           </div>
+      </ScenarsRibbonPortal>
+      {imageError && (
+        <div className="shrink-0 mx-4 mt-2 px-3 py-1.5 rounded-md bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#B91C1C] flex items-center justify-between gap-2">
+          <span>{imageError}</span>
+          <button
+            type="button"
+            onClick={() => setImageError(null)}
+            aria-label="Скрыть ошибку"
+            className="text-[#B91C1C] hover:opacity-75"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
         </div>
-        {imageError && (
-          <div className="mt-1.5 px-3 py-1.5 rounded-md bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#B91C1C] flex items-center justify-between gap-2">
-            <span>{imageError}</span>
-            <button
-              type="button"
-              onClick={() => setImageError(null)}
-              aria-label="Скрыть ошибку"
-              className="text-[#B91C1C] hover:opacity-75"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        )}
-      </div>
+      )}
 
       {/* Main Document Desk + Vertical Ruler + Right Drawer & Slim Rail */}
       <div className="flex-1 flex min-h-0 overflow-hidden">

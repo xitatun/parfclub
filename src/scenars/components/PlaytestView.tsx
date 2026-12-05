@@ -9,6 +9,7 @@ import {
   formatEffectReadable,
   RuntimeState,
 } from '../utils/exporters';
+import { ScenarsRibbonPortal } from './ScenarsRibbonPortal';
 
 interface PlaytestViewProps {
   project: Project;
@@ -127,50 +128,53 @@ export function PlaytestView({
 
   return (
     <div className="flex-1 flex min-w-0 h-full overflow-hidden bg-[#EAE9E7]">
+      <ScenarsRibbonPortal>
+        <div className="flex items-center justify-between gap-4 w-full min-w-max py-0.5">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={history.length === 0}
+              onClick={handleUndo}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#252423] bg-white border border-[#D2D0CE] hover:bg-[#F3F2F1] rounded transition-colors disabled:opacity-40 whitespace-nowrap"
+            >
+              <Undo2 className="w-3.5 h-3.5" />
+              Назад
+            </button>
+            <button
+              type="button"
+              onClick={() => handleRestart()}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#252423] bg-white border border-[#D2D0CE] hover:bg-[#F3F2F1] rounded transition-colors whitespace-nowrap"
+            >
+              <RotateCcw className="w-3.5 h-3.5 text-[var(--theme-accent)]" />
+              Сначала
+            </button>
+            <button
+              type="button"
+              onClick={() => onEditScene(currentScene.id)}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[var(--theme-accent-ink)] bg-white border border-[#D2D0CE] hover:border-[var(--theme-accent)] rounded transition-colors whitespace-nowrap"
+            >
+              <Pencil className="w-3.5 h-3.5" />
+              Править сцену
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 text-xs text-[#605E5C]">
+            <span>{currentScene.act}</span>
+            <span aria-hidden="true">·</span>
+            <span>{currentScene.location}</span>
+            {currentScene.timeOfDay && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{currentScene.timeOfDay}</span>
+              </>
+            )}
+          </div>
+        </div>
+      </ScenarsRibbonPortal>
+
       {/* Reader Stage */}
       <div className="flex-1 overflow-y-auto px-5 md:px-10 py-8">
         <div className="max-w-2xl mx-auto">
-          {/* Playtest Controls */}
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-3.5 border-b border-[#D2D0CE]">
-            <div className="text-xs text-[#605E5C]">
-              <span>{currentScene.act}</span>
-              <span aria-hidden="true"> · </span>
-              <span>{currentScene.location}</span>
-              {currentScene.timeOfDay && (
-                <>
-                  <span aria-hidden="true"> · </span>
-                  <span>{currentScene.timeOfDay}</span>
-                </>
-              )}
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={history.length === 0}
-                onClick={handleUndo}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#252423] bg-white border border-[#D2D0CE] hover:bg-[#FAF9F8] rounded-md disabled:opacity-40 whitespace-nowrap"
-              >
-                <Undo2 className="w-3.5 h-3.5" />
-                Назад
-              </button>
-              <button
-                type="button"
-                onClick={() => handleRestart()}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#252423] bg-white border border-[#D2D0CE] hover:bg-[#FAF9F8] rounded-md whitespace-nowrap"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                Сначала
-              </button>
-              <button
-                type="button"
-                onClick={() => onEditScene(currentScene.id)}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[var(--theme-accent-ink)] bg-white border border-[#D2D0CE] hover:border-[var(--theme-accent)] rounded-md whitespace-nowrap"
-              >
-                <Pencil className="w-3.5 h-3.5" />
-                Править
-              </button>
-            </div>
-          </div>
 
           {/* Story Paper */}
           <article className="bg-white rounded-xl border border-[#D2D0CE] shadow-xs p-8 md:p-10 space-y-6">

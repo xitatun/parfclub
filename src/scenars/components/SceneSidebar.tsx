@@ -4,17 +4,15 @@ import {
   FolderOpen,
   FolderPlus,
   ListTree,
-  Moon,
   Search,
   Settings2,
-  Sun,
   Trash2,
   X,
 } from 'lucide-react';
 import { countProjectWords } from '../data/sampleProject';
 import { DiagnosticIssue, Project, Scene } from '../types/scenario';
 
-type LeftDrawerTab = 'outline' | 'search' | 'projects';
+export type LeftDrawerTab = 'outline' | 'search' | 'projects';
 
 interface SceneSidebarProps {
   projects: Project[];
@@ -22,9 +20,9 @@ interface SceneSidebarProps {
   selectedSceneId: string | null;
   issues: DiagnosticIssue[];
   isOpen: boolean;
-  darkMode: boolean;
+  drawerTab: LeftDrawerTab;
+  onChangeDrawerTab: (tab: LeftDrawerTab) => void;
   onToggleOpen: (open: boolean) => void;
-  onToggleDarkMode: () => void;
   onSelectProject: (projectId: string) => void;
   onCreateProject: (title: string, genre: string) => void;
   onDeleteProject: (projectId: string) => void;
@@ -49,9 +47,9 @@ export function SceneSidebar({
   selectedSceneId,
   issues,
   isOpen,
-  darkMode,
+  drawerTab,
+  onChangeDrawerTab,
   onToggleOpen,
-  onToggleDarkMode,
   onSelectProject,
   onCreateProject,
   onDeleteProject,
@@ -59,7 +57,6 @@ export function SceneSidebar({
   onSelectScene,
   onAddScene,
 }: SceneSidebarProps) {
-  const [drawerTab, setDrawerTab] = useState<LeftDrawerTab>('outline');
   const [searchQuery, setSearchQuery] = useState('');
   const [showNewProjectForm, setShowNewProjectForm] = useState(false);
   const [showProjectSettings, setShowProjectSettings] = useState(false);
@@ -116,7 +113,7 @@ export function SceneSidebar({
     if (isOpen && drawerTab === tab) {
       onToggleOpen(false);
     } else {
-      setDrawerTab(tab);
+      onChangeDrawerTab(tab);
       onToggleOpen(true);
     }
   };
@@ -176,16 +173,6 @@ export function SceneSidebar({
             <FolderOpen className="w-4 h-4" />
           </button>
         </div>
-
-        <button
-          type="button"
-          title={darkMode ? 'Светлая тема' : 'Тёмная тема'}
-          aria-label={darkMode ? 'Светлая тема' : 'Тёмная тема'}
-          onClick={onToggleDarkMode}
-          className="w-8 h-8 rounded-md flex items-center justify-center text-[#605E5C] hover:bg-[#EDEBE9] hover:text-[#181917] transition-colors"
-        >
-          {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-        </button>
       </div>
 
       {/* Collapsible Side Navigation Pane */}
@@ -256,9 +243,9 @@ export function SceneSidebar({
                         key={scene.id}
                         type="button"
                         onClick={() => onSelectScene(scene.id)}
-                        className={`w-full text-left pl-3 pr-2.5 py-1.5 rounded-md transition-colors border-l-2 ${
+                        className={`w-full text-left px-2.5 py-1.5 rounded-md transition-colors border ${
                           isSelected
-                            ? 'bg-[var(--theme-accent-soft)] border-[var(--theme-accent)] text-[var(--theme-accent-ink)] font-medium'
+                            ? 'bg-[var(--theme-accent-soft)] border-[var(--theme-accent)]/35 text-[var(--theme-accent-ink)] font-medium'
                             : 'border-transparent text-[#252423] hover:bg-[#FAF9F8]'
                         }`}
                       >

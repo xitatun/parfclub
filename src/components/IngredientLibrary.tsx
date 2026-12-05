@@ -1,11 +1,10 @@
 import {
-  Activity,
   ArrowLeft,
   ArrowUpRight,
   BookOpen,
   Check,
   Clock,
-  Flame,
+  ExternalLink,
   FlaskConical,
   Lightbulb,
   NotebookPen,
@@ -19,7 +18,6 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
-  FAMILY_HEX_MAP,
   getIngredientOriginLabel,
   getNoteTierShort,
   getOlfactoryFamilyLabel,
@@ -27,12 +25,6 @@ import {
   NOTE_TIER_LABELS,
   OLFACTORY_FAMILIES,
 } from '../data/constants';
-import {
-  FRATERWORKS_REFERENCE_MATERIALS,
-  getLocalizedFacetName,
-  getLocalizedVolatilityLabel,
-  getMaterialScentPassport,
-} from '../data/fraterworksProfiles';
 import { NoteTierBadge } from './NoteTierBadge';
 import { tr } from '../data/i18n';
 import { resolveIfraStandard } from '../data/ifraStandards';
@@ -50,9 +42,15 @@ import type {
   NoteTier,
   OlfactoryFamilyKey,
   PerfumeProject,
-  ScentFacetBreakdown,
 } from '../types/perfume';
 import { formatPercent } from '../utils/calculations';
+import {
+  buildRfShopSearchUrl,
+  pickBestRfShopMatch,
+  searchRfShopProducts,
+  toSafeHttpUrl,
+  type RfShopProductMatch,
+} from '../utils/shopLinks';
 import { generateId, todayIsoDate } from '../utils/storage';
 import { UnifiedSelect } from './UnifiedSelect';
 
@@ -76,20 +74,8 @@ interface IngredientLibraryProps {
   initialSelectedItemId?: string | null;
 }
 
-type LibrarySortBy =
-  | 'updated'
-  | 'scent_desc'
-  | 'ideas_desc'
-  | 'impact_desc'
-  | 'substantivity_desc'
-  | 'name_asc';
+type LibrarySortBy = 'updated' | 'name_asc' | 'scent_desc' | 'ideas_desc';
 type LibraryRatingFilter = 'all' | 'scent_8' | 'ideas_8';
-type LibraryImpactFilter =
-  | 'all'
-  | 'high_impact'
-  | 'ultra_booster'
-  | 'blender'
-  | 'fixative';
 
 const BLOTTER_PRESETS: Record<AppLanguage, string[]> = {
   ru: ['1–2 часа', '6–8 часов', '24 часа', '48+ часов', '5–7 дней'],
@@ -98,6 +84,112 @@ const BLOTTER_PRESETS: Record<AppLanguage, string[]> = {
   es: ['1–2 horas', '6–8 horas', '24 horas', '48+ horas', '5–7 días'],
   de: ['1–2 Std.', '6–8 Std.', '24 Std.', '48+ Std.', '5–7 Tage'],
 };
+
+const PROPERTY_ROW_LABELS = [
+  'Источник',
+  'Source',
+  'Fonte',
+  'Fuente',
+  'Quelle',
+  'Производитель',
+  'Manufacturer',
+  'Produttore',
+  'Fabricante',
+  'Hersteller',
+  'CAS',
+  'Стойкость на блоттере',
+  'Blotter longevity',
+  'Persistenza su mouillette',
+  'Persistencia en secante',
+  'Haltbarkeit auf Riechstreifen',
+  'Субстантивность',
+  'Нота',
+  'Ограничение IFRA',
+  'IFRA 51 Cat\\. 4',
+  'IFRA limit',
+  'Limite IFRA',
+  'Límite IFRA',
+  'IFRA-Grenzwert',
+  'Рекомендуемый ввод в композицию',
+  'Рекомендуемый ввод',
+  'Рекомендуемые ввод',
+  'Recommended dosage',
+  'Dosaggio consigliato',
+  'Dosificación recomendada',
+  'Empfohlene Dosierung',
+];
+
+const SCENT_ROW_LABELS = [
+  'Применение в композициях',
+  'Синонимы',
+  'Синоним',
+  'Ограничение IFRA',
+  'Производитель',
+];
+
+function parseStructuredRows(
+  text: string,
+  knownLabels: string[],
+  stripTrailingDot = false
+): Array<{ label: string; value: string }> {
+  if (!text || !text.trim()) return [];
+  const labelPattern = knownLabels.join('|');
+  const re = new RegExp(`(?:^|\\n|(?:\\.|;)\\s+)(${labelPattern})\\s*:`, 'gi');
+  const matches = [...text.matchAll(re)];
+
+  if (matches.length === 0) {
+    return text
+      .split(/\n+/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => ({
+        label: '',
+        value: stripTrailingDot ? line.replace(/\.$/, '').trim() : line,
+      }));
+  }
+
+  const rows: Array<{ label: string; value: string }> = [];
+  const firstIdx = matches[0].index ?? 0;
+  const lead = text.slice(0, firstIdx).trim();
+  if (lead) {
+    for (const part of lead.split(/\n+/)) {
+      const cleaned = part.trim();
+      if (!cleaned) continue;
+      rows.push({
+        label: '',
+        value: stripTrailingDot ? cleaned.replace(/\.$/, '').trim() : cleaned,
+      });
+    }
+  }
+
+  for (let i = 0; i < matches.length; i++) {
+    const m = matches[i];
+    const fullMatch = m[0];
+    const label = m[1].trim();
+    const matchIdx = m.index ?? 0;
+    const valStart = matchIdx + fullMatch.length;
+    const valEnd = i + 1 < matches.length ? (matches[i + 1].index ?? text.length) : text.length;
+    let val = text.slice(valStart, valEnd).trim();
+    if (stripTrailingDot || i + 1 < matches.length) {
+      val = val.replace(/\.$/, '').trim();
+    }
+    if (val) rows.push({ label, value: val });
+  }
+  return rows;
+}
+
+function getParfclubSearchName(name: string): string {
+  const withoutRuSuffix = (name || '')
+    .replace(/\s*\/[^/]*[А-Яа-яЁё][^/]*$/, '')
+    .trim();
+  return withoutRuSuffix || (name || '').trim();
+}
+
+function getParfclubBuySearchUrl(
+  item: Pick<LibraryIngredient, 'name' | 'inciOrCas'>
+): string {
+  return buildRfShopSearchUrl(getParfclubSearchName(item.name), item.inciOrCas);
+}
 
 function RatingScaleInput({
   label,
@@ -170,7 +262,6 @@ export function IngredientLibrary({
   const [familyFilter, setFamilyFilter] = useState<'all' | OlfactoryFamilyKey>('all');
   const [originFilter, setOriginFilter] = useState<'all' | IngredientOrigin>('all');
   const [ratingFilter, setRatingFilter] = useState<LibraryRatingFilter>('all');
-  const [impactFilter, setImpactFilter] = useState<LibraryImpactFilter>('all');
   const [sortBy, setSortBy] = useState<LibrarySortBy>('updated');
   const [visibleCount, setVisibleCount] = useState<number>(40);
 
@@ -192,13 +283,6 @@ export function IngredientLibrary({
   const [formTier, setFormTier] = useState<NoteTier>('heart');
   const [formOrigin, setFormOrigin] = useState<IngredientOrigin>('natural');
   const [formBlotterLongevity, setFormBlotterLongevity] = useState('');
-  const [formOdorImpact, setFormOdorImpact] = useState('100');
-  const [formSubstantivityHours, setFormSubstantivityHours] = useState('48');
-  const [formAverageUse, setFormAverageUse] = useState('1% – 15%');
-  const [formFacets, setFormFacets] = useState<ScentFacetBreakdown[]>([
-    { facet: 'Primary Accord', family: 'citrus', percent: 75 },
-    { facet: 'Secondary Nuance', family: 'green', percent: 25 },
-  ]);
   const [formProperties, setFormProperties] = useState('');
   const [formScentDesc, setFormScentDesc] = useState('');
   const [formScentRating, setFormScentRating] = useState(8);
@@ -227,18 +311,8 @@ export function IngredientLibrary({
     familyFilter,
     originFilter,
     ratingFilter,
-    impactFilter,
     sortBy,
   ]);
-
-  // Pre-compute Fraterworks passports for all library items
-  const passportById = useMemo(() => {
-    const map = new Map<string, ReturnType<typeof getMaterialScentPassport>>();
-    for (const item of library) {
-      map.set(item.id, getMaterialScentPassport(item));
-    }
-    return map;
-  }, [library]);
 
   const filteredLibrary = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -249,12 +323,6 @@ export function IngredientLibrary({
       if (ratingFilter === 'scent_8' && item.scentRating < 8) return false;
       if (ratingFilter === 'ideas_8' && item.futureIdeasRating < 8) return false;
 
-      const passport = passportById.get(item.id) || getMaterialScentPassport(item);
-      if (impactFilter === 'high_impact' && passport.odorImpact < 200) return false;
-      if (impactFilter === 'ultra_booster' && passport.odorImpact < 450) return false;
-      if (impactFilter === 'blender' && passport.odorImpact > 85) return false;
-      if (impactFilter === 'fixative' && passport.substantivityHours < 168) return false;
-
       if (q) {
         const hay = [
           item.name,
@@ -262,8 +330,7 @@ export function IngredientLibrary({
           item.blotterLongevity || '',
           item.properties,
           item.scentDescription,
-          ...passport.synonyms,
-          ...passport.scentBreakdown.map((f) => f.facet),
+          ...(item.synonyms || []),
           ...item.notes.map((n) => n.text),
         ]
           .join(' ')
@@ -278,28 +345,16 @@ export function IngredientLibrary({
         return b.scentRating - a.scentRating || a.name.localeCompare(b.name);
       if (sortBy === 'ideas_desc')
         return b.futureIdeasRating - a.futureIdeasRating || a.name.localeCompare(b.name);
-      if (sortBy === 'impact_desc') {
-        const pA = passportById.get(a.id)?.odorImpact || 100;
-        const pB = passportById.get(b.id)?.odorImpact || 100;
-        return pB - pA || a.name.localeCompare(b.name);
-      }
-      if (sortBy === 'substantivity_desc') {
-        const sA = passportById.get(a.id)?.substantivityHours || 12;
-        const sB = passportById.get(b.id)?.substantivityHours || 12;
-        return sB - sA || a.name.localeCompare(b.name);
-      }
       if (sortBy === 'name_asc') return a.name.localeCompare(b.name);
-      return b.updatedAt.localeCompare(a.updatedAt);
+      return b.updatedAt.localeCompare(a.updatedAt) || a.name.localeCompare(b.name);
     });
   }, [
     library,
-    passportById,
     searchQuery,
     tierFilter,
     familyFilter,
     originFilter,
     ratingFilter,
-    impactFilter,
     sortBy,
   ]);
 
@@ -317,7 +372,6 @@ export function IngredientLibrary({
       setFamilyFilter('all');
       setOriginFilter('all');
       setRatingFilter('all');
-      setImpactFilter('all');
     }
   }, [initialSelectedItemId, library]);
 
@@ -345,13 +399,31 @@ export function IngredientLibrary({
     [library, selectedId]
   );
 
-  const selectedPassport = useMemo(
-    () =>
-      selectedItem
-        ? passportById.get(selectedItem.id) || getMaterialScentPassport(selectedItem)
-        : null,
-    [selectedItem, passportById]
-  );
+  const [parfclubMatch, setParfclubMatch] = useState<RfShopProductMatch | null>(null);
+
+  useEffect(() => {
+    setParfclubMatch(null);
+    if (!selectedItem || formMode === 'edit') return;
+
+    const queryName = getParfclubSearchName(selectedItem.name);
+    if (!queryName && !selectedItem.inciOrCas) return;
+
+    const controller = new AbortController();
+    void searchRfShopProducts(queryName, selectedItem.inciOrCas, controller.signal).then(
+      (res) => {
+        if (controller.signal.aborted) return;
+        const best = pickBestRfShopMatch(res.results, queryName, selectedItem.inciOrCas);
+        setParfclubMatch(best);
+      }
+    );
+
+    return () => controller.abort();
+  }, [selectedItem, formMode]);
+
+  const parfclubBuyUrl = useMemo(() => {
+    if (!selectedItem) return 'https://parfclub.shop/shop/';
+    return toSafeHttpUrl(parfclubMatch?.url) || getParfclubBuySearchUrl(selectedItem);
+  }, [selectedItem, parfclubMatch]);
 
   const [formulasVisibleLimit, setFormulasVisibleLimit] = useState(8);
 
@@ -363,29 +435,27 @@ export function IngredientLibrary({
     if (!selectedItem) return [];
     return findTopFormulasForLibraryItem(
       selectedItem,
-      selectedPassport?.synonyms || []
+      selectedItem.synonyms || []
     );
-  }, [selectedItem, selectedPassport]);
+  }, [selectedItem]);
 
   const topProjectFormulaHits = useMemo(() => {
     if (!selectedItem || projects.length === 0) return [];
     return findProjectFormulasForLibraryItem(
       selectedItem,
       projects,
-      selectedPassport?.synonyms || []
+      selectedItem.synonyms || []
     );
-  }, [selectedItem, selectedPassport, projects]);
+  }, [selectedItem, projects]);
 
   const stats = useMemo(() => {
     const count = library.length;
     const avgScent =
       count > 0 ? library.reduce((s, i) => s + i.scentRating, 0) / count : 0;
     const highIdeasCount = library.filter((i) => i.futureIdeasRating >= 8).length;
-    const highImpactCount = library.filter(
-      (i) => (passportById.get(i.id)?.odorImpact || 100) >= 200
-    ).length;
-    return { count, avgScent, highIdeasCount, highImpactCount };
-  }, [library, passportById]);
+    const withNotesCount = library.filter((i) => i.notes.length > 0).length;
+    return { count, avgScent, highIdeasCount, withNotesCount };
+  }, [library]);
 
   const studioNamesLower = useMemo(
     () => new Set(studioIngredients.map((i) => i.name.trim().toLowerCase())),
@@ -400,13 +470,6 @@ export function IngredientLibrary({
     setFormTier('heart');
     setFormOrigin('natural');
     setFormBlotterLongevity('');
-    setFormOdorImpact('100');
-    setFormSubstantivityHours('48');
-    setFormAverageUse('1% – 15%');
-    setFormFacets([
-      { facet: 'Primary Citrus / Floral', family: 'citrus', percent: 75 },
-      { facet: 'Secondary Nuance', family: 'green', percent: 25 },
-    ]);
     setFormProperties('');
     setFormScentDesc('');
     setFormScentRating(8);
@@ -415,24 +478,13 @@ export function IngredientLibrary({
   };
 
   const openEditForm = (item: LibraryIngredient) => {
-    const p = passportById.get(item.id) || getMaterialScentPassport(item);
     setFormMode('edit');
     setFormName(item.name);
-    setFormCas(item.inciOrCas || p.inciOrCas || '');
+    setFormCas(item.inciOrCas || '');
     setFormFamily(item.family);
     setFormTier(item.tier);
     setFormOrigin(item.origin);
-    setFormBlotterLongevity(item.blotterLongevity || `${p.substantivityHours} ч`);
-    setFormOdorImpact(String(p.odorImpact));
-    setFormSubstantivityHours(String(p.substantivityHours));
-    setFormAverageUse(p.averageUsePercent);
-    setFormFacets(
-      p.scentBreakdown.map((f) => ({
-        facet: f.facet,
-        family: f.family,
-        percent: f.percent,
-      }))
-    );
+    setFormBlotterLongevity(item.blotterLongevity || '');
     setFormProperties(item.properties);
     setFormScentDesc(item.scentDescription);
     setFormScentRating(item.scentRating);
@@ -443,19 +495,14 @@ export function IngredientLibrary({
   const handlePrefillFromStudio = (ingId: string) => {
     const ing = studioIngredients.find((i) => i.id === ingId);
     if (!ing) return;
-    const p = getMaterialScentPassport(ing);
     setFormName(ing.name);
     setFormCas(ing.inciOrCas || '');
     setFormFamily(ing.family);
     setFormTier(ing.tier);
     setFormOrigin(ing.origin);
     setFormBlotterLongevity(
-      ing.longevityLabel && ing.longevityLabel !== '—' ? ing.longevityLabel : `${p.substantivityHours} ч`
+      ing.longevityLabel && ing.longevityLabel !== '—' ? ing.longevityLabel : ''
     );
-    setFormOdorImpact(String(p.odorImpact));
-    setFormSubstantivityHours(String(p.substantivityHours));
-    setFormAverageUse(p.averageUsePercent);
-    setFormFacets(p.scentBreakdown);
     const propsParts = [
       ing.ifraLimitPercent !== undefined ? `IFRA: ${ing.ifraLimitPercent}%` : '',
       ing.solventNote || '',
@@ -464,47 +511,10 @@ export function IngredientLibrary({
     setFormScentDesc(ing.olfactoryNotes || '');
   };
 
-  const handlePrefillFromFraterworks = (fwId: string) => {
-    const fw = FRATERWORKS_REFERENCE_MATERIALS.find((f) => f.id === fwId);
-    if (!fw) return;
-    const ifraStd = resolveIfraStandard({
-      name: fw.name,
-      inciOrCas: fw.inciOrCas,
-    });
-    const ifraSummary = ifraStd
-      ? ifraStd.category4LimitPercent !== undefined
-        ? ` IFRA 51 Cat. 4: до ${ifraStd.category4LimitPercent}%.`
-        : ifraStd.status === 'exempt_fcf'
-          ? ' IFRA 51 Cat. 4: FCF (не ограничен).'
-          : ' IFRA 51 Cat. 4: не ограничен.'
-      : fw.ifraLimitPercent !== undefined
-        ? ` IFRA 51 Cat. 4: до ${fw.ifraLimitPercent}%.`
-        : '';
-    setFormName(fw.name);
-    setFormCas(fw.inciOrCas || '');
-    setFormFamily(fw.family);
-    setFormTier(fw.tier);
-    setFormOrigin(fw.origin);
-    setFormBlotterLongevity(`${fw.substantivityHours} ч`);
-    setFormOdorImpact(String(fw.odorImpact));
-    setFormSubstantivityHours(String(fw.substantivityHours));
-    setFormAverageUse(fw.averageUsePercent);
-    setFormFacets(fw.scentBreakdown.map((b) => ({ ...b })));
-    setFormProperties(`Летучесть: ${fw.volatilityLabel}.${ifraSummary}`);
-    setFormScentDesc(fw.scentDescription);
-  };
-
   const handleSubmitForm = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formName.trim()) return;
     const today = todayIsoDate();
-    const cleanFacets = formFacets
-      .filter((f) => f.facet.trim().length > 0 && f.percent > 0)
-      .map((f) => ({
-        facet: f.facet.trim(),
-        family: f.family,
-        percent: Math.max(1, Math.min(100, Math.round(Number(f.percent) || 10))),
-      }));
 
     if (formMode === 'edit' && selectedItem) {
       const updated: LibraryIngredient = {
@@ -515,13 +525,10 @@ export function IngredientLibrary({
         tier: formTier,
         origin: formOrigin,
         blotterLongevity: formBlotterLongevity.trim() || undefined,
-        odorImpact: Math.max(10, Math.min(1000, Math.round(Number(formOdorImpact) || 100))),
-        substantivityHours: Math.max(
-          1,
-          Math.min(400, Math.round(Number(formSubstantivityHours) || 24))
-        ),
-        averageUsePercent: formAverageUse.trim() || undefined,
-        scentBreakdown: cleanFacets.length > 0 ? cleanFacets : undefined,
+        odorImpact: undefined,
+        substantivityHours: undefined,
+        averageUsePercent: undefined,
+        scentBreakdown: undefined,
         properties: formProperties.trim(),
         scentDescription: formScentDesc.trim(),
         scentRating: formScentRating,
@@ -546,13 +553,6 @@ export function IngredientLibrary({
       tier: formTier,
       origin: formOrigin,
       blotterLongevity: formBlotterLongevity.trim() || undefined,
-      odorImpact: Math.max(10, Math.min(1000, Math.round(Number(formOdorImpact) || 100))),
-      substantivityHours: Math.max(
-        1,
-        Math.min(400, Math.round(Number(formSubstantivityHours) || 24))
-      ),
-      averageUsePercent: formAverageUse.trim() || undefined,
-      scentBreakdown: cleanFacets.length > 0 ? cleanFacets : undefined,
       properties: formProperties.trim(),
       scentDescription: formScentDesc.trim(),
       scentRating: formScentRating,
@@ -613,20 +613,20 @@ export function IngredientLibrary({
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#181917]">
             {tr(language, {
-              ru: 'Библиотека ингредиентов и паспорта Fraterworks',
-              en: 'Ingredient Library & Fraterworks Scent Passports',
-              it: 'Libreria Ingredienti e Passaporti Fraterworks',
-              es: 'Biblioteca de Ingredientes y Pasaportes Fraterworks',
-              de: 'Rohstoff-Bibliothek & Fraterworks-Passports',
+              ru: 'Библиотека ингредиентов · ParfClub.shop',
+              en: 'Ingredient Library · ParfClub.shop',
+              it: 'Libreria Ingredienti · ParfClub.shop',
+              es: 'Biblioteca de Ingredientes · ParfClub.shop',
+              de: 'Rohstoff-Bibliothek · ParfClub.shop',
             })}
           </h1>
           <p className="mt-1 text-sm text-[#605E5C] max-w-3xl">
             {tr(language, {
-              ru: 'Энциклопедия парфюмерных веществ со шкалой Scent Breakdown (разбор граней аромата), относительной силой звучания (Odor Impact), летучестью и вашими личными заметками.',
-              en: 'Comprehensive perfumery material reference with Fraterworks-style Scent Breakdown bars, Odor Impact strength, volatility hours, ratings, and personal lab notes.',
-              it: 'Enciclopedia delle materie prime con barre Scent Breakdown in stile Fraterworks, Odor Impact, volatilità, valutazioni e note personali.',
-              es: 'Enciclopedia de materiales con barras Scent Breakdown al estilo Fraterworks, fuerza (Odor Impact), volatilidad, valoraciones y notas.',
-              de: 'Umfassendes Nachschlagewerk mit Fraterworks Scent Breakdown, Duftstärke (Odor Impact), Flüchtigkeit, Bewertungen und Labornotizen.',
+              ru: 'Справочник парфюмерных веществ по каталогу ParfClub.shop: описания аромата, свойства, стойкость на блоттере, рекомендуемый ввод, нормы IFRA и ваши личные заметки.',
+              en: 'Perfumery material catalog based on ParfClub.shop: scent descriptions, properties, blotter longevity, recommended dosage, IFRA limits, ratings, and personal notes.',
+              it: 'Catalogo delle materie prime basato su ParfClub.shop: descrizioni olfattive, proprietà, tenuta su mouillette, dosaggio consigliato, limiti IFRA e note personali.',
+              es: 'Catálogo de materias primas basado en ParfClub.shop: descripciones olfativas, propiedades, duración en secante, dosis recomendada, límites IFRA y notas personales.',
+              de: 'Rohstoffkatalog basierend auf ParfClub.shop: Duftbeschreibungen, Eigenschaften, Haltbarkeit auf dem Riechstreifen, empfohlene Dosierung, IFRA-Limits und Notizen.',
             })}
           </p>
         </div>
@@ -653,11 +653,11 @@ export function IngredientLibrary({
         <div className="rounded-xl border border-[#E1DFDD] bg-white p-4">
           <div className="text-xs text-[#605E5C]">
             {tr(language, {
-              ru: 'Веществ в энциклопедии',
-              en: 'Materials in Library',
-              it: 'Materie in libreria',
-              es: 'Materias en biblioteca',
-              de: 'Rohstoffe in Bibliothek',
+              ru: 'Материалов ParfClub.shop',
+              en: 'ParfClub.shop Materials',
+              it: 'Materie ParfClub.shop',
+              es: 'Materias ParfClub.shop',
+              de: 'ParfClub.shop-Rohstoffe',
             })}
           </div>
           <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#181917]">
@@ -667,15 +667,15 @@ export function IngredientLibrary({
         <div className="rounded-xl border border-[#E1DFDD] bg-white p-4">
           <div className="text-xs text-[#605E5C]">
             {tr(language, {
-              ru: 'Высокий импакт (Impact ≥ 200)',
-              en: 'High Impact (≥ 200)',
-              it: 'Alto Impatto (≥ 200)',
-              es: 'Alto Impacto (≥ 200)',
-              de: 'Hoher Impact (≥ 200)',
+              ru: 'С личными заметками',
+              en: 'With Personal Notes',
+              it: 'Con note personali',
+              es: 'Con notas personales',
+              de: 'Mit eigenen Notizen',
             })}
           </div>
-          <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#D97706]">
-            {stats.highImpactCount}
+          <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#181917]">
+            {stats.withNotesCount}
           </div>
         </div>
         <div className="rounded-xl border border-[#E1DFDD] bg-white p-4">
@@ -721,11 +721,11 @@ export function IngredientLibrary({
               <h2 className="text-base font-semibold text-[#181917]">
                 {formMode === 'edit'
                   ? tr(language, {
-                      ru: 'Редактирование паспорта вещества',
-                      en: 'Edit Material & Scent Passport',
-                      it: 'Modifica Passaporto Ingrediente',
-                      es: 'Editar Pasaporte del Material',
-                      de: 'Rohstoff-Passport bearbeiten',
+                      ru: 'Редактирование карточки ингредиента',
+                      en: 'Edit Material Card',
+                      it: 'Modifica Scheda Ingrediente',
+                      es: 'Editar Ficha del Material',
+                      de: 'Rohstoffkarte bearbeiten',
                     })
                   : tr(language, {
                       ru: 'Новое вещество в библиотеке',
@@ -738,29 +738,6 @@ export function IngredientLibrary({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <UnifiedSelect
-                defaultValue=""
-                onChange={(e) => {
-                  if (e.target.value) handlePrefillFromFraterworks(e.target.value);
-                }}
-                className="max-w-[230px] rounded-lg border border-[#D2D0CE] bg-[#FAF9F8] px-2.5 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
-              >
-                <option value="">
-                  {tr(language, {
-                    ru: 'Заполнить из эталонов Fraterworks...',
-                    en: 'Pre-fill from Fraterworks reference...',
-                    it: 'Compila da riferimento Fraterworks...',
-                    es: 'Rellenar desde referencia Fraterworks...',
-                    de: 'Aus Fraterworks-Referenz füllen...',
-                  })}
-                </option>
-                {FRATERWORKS_REFERENCE_MATERIALS.map((fw) => (
-                  <option key={fw.id} value={fw.id}>
-                    {fw.name} (Impact {fw.odorImpact})
-                  </option>
-                ))}
-              </UnifiedSelect>
-
               {formMode === 'create' && studioIngredients.length > 0 && (
                 <UnifiedSelect
                   defaultValue=""
@@ -876,7 +853,7 @@ export function IngredientLibrary({
             </div>
           </div>
 
-          {/* Fraterworks Metrics Row: Origin, Odor Impact, Substantivity Hours */}
+          {/* Origin & Blotter Longevity */}
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 rounded-lg border border-[#EDEBE9] bg-[#FAF9F8] p-3">
             <div className="sm:col-span-4">
               <label className="block text-xs font-medium text-[#605E5C] mb-1">
@@ -901,146 +878,41 @@ export function IngredientLibrary({
               </UnifiedSelect>
             </div>
 
-            <div className="sm:col-span-4">
+            <div className="sm:col-span-8">
               <label className="block text-xs font-medium text-[#605E5C] mb-1">
                 {tr(language, {
-                  ru: 'Сила (Odor Impact, 10–1000)',
-                  en: 'Odor Impact (10–1000)',
-                  it: 'Odor Impact (10–1000)',
-                  es: 'Odor Impact (10–1000)',
-                  de: 'Odor Impact (10–1000)',
+                  ru: 'Стойкость на блоттере',
+                  en: 'Blotter Longevity',
+                  it: 'Tenuta su mouillette',
+                  es: 'Duración en secante',
+                  de: 'Haltbarkeit auf dem Riechstreifen',
                 })}
               </label>
               <input
-                type="number"
-                min={10}
-                max={1000}
-                value={formOdorImpact}
-                onChange={(e) => setFormOdorImpact(e.target.value)}
-                className="w-full rounded-lg border border-[#D2D0CE] bg-white px-2.5 py-1.5 font-mono text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
-              />
-            </div>
-
-            <div className="sm:col-span-4">
-              <label className="block text-xs font-medium text-[#605E5C] mb-1">
-                {tr(language, {
-                  ru: 'Субстантивность (часов, 1–400)',
-                  en: 'Substantivity (hours, 1–400)',
-                  it: 'Sostantività (ore, 1–400)',
-                  es: 'Sustantividad (horas, 1–400)',
-                  de: 'Substantivität (Std., 1–400)',
+                type="text"
+                value={formBlotterLongevity}
+                onChange={(e) => setFormBlotterLongevity(e.target.value)}
+                placeholder={tr(language, {
+                  ru: 'Например: 48 часов, более 400 часов...',
+                  en: 'e.g. 48 hours, over 400 hours...',
+                  it: 'es. 48 ore, oltre 400 ore...',
+                  es: 'ej. 48 horas, más de 400 horas...',
+                  de: 'z. B. 48 Std., über 400 Std....',
                 })}
-              </label>
-              <input
-                type="number"
-                min={1}
-                max={400}
-                value={formSubstantivityHours}
-                onChange={(e) => {
-                  setFormSubstantivityHours(e.target.value);
-                  setFormBlotterLongevity(`${e.target.value} ч`);
-                }}
-                className="w-full rounded-lg border border-[#D2D0CE] bg-white px-2.5 py-1.5 font-mono text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
+                className="w-full rounded-lg border border-[#D2D0CE] bg-white px-2.5 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
               />
-            </div>
-          </div>
-
-          {/* Fraterworks Scent Breakdown Facets Editor */}
-          <div className="rounded-lg border border-[#EDEBE9] bg-[#FAF9F8] p-3.5 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-[#181917] flex items-center gap-1.5">
-                <Sparkles className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
-                {tr(language, {
-                  ru: 'Fraterworks Scent Breakdown (Грани и фасеты аромата в %)',
-                  en: 'Fraterworks Scent Breakdown (Olfactory Facets in %)',
-                  it: 'Fraterworks Scent Breakdown (Sfaccettature in %)',
-                  es: 'Fraterworks Scent Breakdown (Facetas en %)',
-                  de: 'Fraterworks Scent Breakdown (Duftfacetten in %)',
-                })}
-              </label>
-              {formFacets.length < 4 && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setFormFacets([
-                      ...formFacets,
-                      { facet: 'Nuance', family: formFamily, percent: 15 },
-                    ])
-                  }
-                  className="text-xs font-medium text-[var(--theme-accent)] hover:underline"
-                >
-                  + {tr(language, { ru: 'Добавить грань', en: 'Add facet', it: 'Aggiungi', es: 'Añadir', de: 'Facette' })}
-                </button>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              {formFacets.map((fc, idx) => (
-                <div key={idx} className="grid grid-cols-12 gap-2 items-center">
-                  <input
-                    type="text"
-                    value={fc.facet}
-                    onChange={(e) =>
-                      setFormFacets(
-                        formFacets.map((item, i) =>
-                          i === idx ? { ...item, facet: e.target.value } : item
-                        )
-                      )
-                    }
-                    placeholder="Velvety Cedarwood, Sparkling Bergamot..."
-                    className="col-span-6 rounded border border-[#D2D0CE] bg-white px-2.5 py-1 text-xs text-[#181917]"
-                  />
-                  <UnifiedSelect
-                    value={fc.family}
-                    onChange={(e) =>
-                      setFormFacets(
-                        formFacets.map((item, i) =>
-                          i === idx
-                            ? { ...item, family: e.target.value as OlfactoryFamilyKey }
-                            : item
-                        )
-                      )
-                    }
-                    className="col-span-3 rounded border border-[#D2D0CE] bg-white px-2 py-1 text-xs text-[#181917]"
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {BLOTTER_PRESETS[language].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setFormBlotterLongevity(preset)}
+                    className="rounded border border-[#D2D0CE] bg-white px-2 py-0.5 text-[11px] text-[#605E5C] hover:border-[var(--theme-accent)] hover:text-[#181917]"
                   >
-                    {OLFACTORY_FAMILIES.map((f) => (
-                      <option key={f.key} value={f.key}>
-                        {getOlfactoryFamilyLabel(f.key, language)}
-                      </option>
-                    ))}
-                  </UnifiedSelect>
-                  <div className="col-span-2 flex items-center gap-1">
-                    <input
-                      type="number"
-                      min={1}
-                      max={100}
-                      value={fc.percent}
-                      onChange={(e) =>
-                        setFormFacets(
-                          formFacets.map((item, i) =>
-                            i === idx ? { ...item, percent: Number(e.target.value) || 0 } : item
-                          )
-                        )
-                      }
-                      className="w-full rounded border border-[#D2D0CE] bg-white px-2 py-1 text-right font-mono text-xs text-[#181917]"
-                    />
-                    <span className="text-xs text-[#605E5C]">%</span>
-                  </div>
-                  <div className="col-span-1 text-right">
-                    {formFacets.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setFormFacets(formFacets.filter((_, i) => i !== idx))
-                        }
-                        className="rounded p-1 text-[#797775] hover:text-[#B91C1C]"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
+                    {preset}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -1048,17 +920,17 @@ export function IngredientLibrary({
             <div>
               <label className="block text-xs font-medium text-[#605E5C] mb-1">
                 {tr(language, {
-                  ru: 'Свойства (стойкость, диффузия, дозировка, растворимость, IFRA)',
-                  en: 'Properties (tenacity, diffusion, dosage, IFRA, solubility)',
-                  it: 'Proprietà (tenacia, diffusione, dosaggio, IFRA, solubilità)',
-                  es: 'Propiedades (tenacidad, difusión, dosificación, IFRA, solubilidad)',
-                  de: 'Eigenschaften (Haltbarkeit, Diffusion, Dosierung, IFRA, Löslichkeit)',
+                  ru: 'Чем пахнет (описание аромата)',
+                  en: 'What it smells like (scent description)',
+                  it: 'Che odore ha (descrizione olfattiva)',
+                  es: 'A qué huele (descripción olfativa)',
+                  de: 'Wonach es riecht (Duftbeschreibung)',
                 })}
               </label>
               <textarea
-                rows={3}
-                value={formProperties}
-                onChange={(e) => setFormProperties(e.target.value)}
+                rows={4}
+                value={formScentDesc}
+                onChange={(e) => setFormScentDesc(e.target.value)}
                 className="w-full rounded-lg border border-[#D2D0CE] bg-white px-3 py-2 text-xs leading-relaxed text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
               />
             </div>
@@ -1066,21 +938,48 @@ export function IngredientLibrary({
             <div>
               <label className="block text-xs font-medium text-[#605E5C] mb-1">
                 {tr(language, {
-                  ru: 'Чем пахнет (ольфакторный профиль)',
-                  en: 'What it smells like (olfactory impression)',
-                  it: 'Che odore ha (profilo olfattivo)',
-                  es: 'A qué huele (perfil olfativo)',
-                  de: 'Wonach es riecht (Duftprofil)',
+                  ru: 'Свойства (производитель, дозировка, IFRA, стойкость)',
+                  en: 'Properties (manufacturer, dosage, IFRA, longevity)',
+                  it: 'Proprietà (produttore, dosaggio, IFRA, tenuta)',
+                  es: 'Propiedades (fabricante, dosificación, IFRA, duración)',
+                  de: 'Eigenschaften (Hersteller, Dosierung, IFRA, Haltbarkeit)',
                 })}
               </label>
               <textarea
-                rows={3}
-                value={formScentDesc}
-                onChange={(e) => setFormScentDesc(e.target.value)}
+                rows={4}
+                value={formProperties}
+                onChange={(e) => setFormProperties(e.target.value)}
                 className="w-full rounded-lg border border-[#D2D0CE] bg-white px-3 py-2 text-xs leading-relaxed text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
               />
             </div>
           </div>
+
+          {formMode === 'create' && (
+            <div>
+              <label className="block text-xs font-medium text-[#605E5C] mb-1">
+                {tr(language, {
+                  ru: 'Первая личная заметка (необязательно)',
+                  en: 'Initial personal note (optional)',
+                  it: 'Prima nota personale (opzionale)',
+                  es: 'Primera nota personal (opcional)',
+                  de: 'Erste persönliche Notiz (optional)',
+                })}
+              </label>
+              <input
+                type="text"
+                value={formInitialNote}
+                onChange={(e) => setFormInitialNote(e.target.value)}
+                placeholder={tr(language, {
+                  ru: 'Например: хорошо работает в 10% DPG...',
+                  en: 'e.g. works nicely at 10% in DPG...',
+                  it: 'es. funziona bene al 10% in DPG...',
+                  es: 'ej. funciona bien al 10% en DPG...',
+                  de: 'z. B. wirkt sehr gut bei 10 % in DPG...',
+                })}
+                className="w-full rounded-lg border border-[#D2D0CE] bg-white px-3 py-2 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
+              />
+            </div>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 rounded-lg border border-[#EDEBE9] bg-[#FAF9F8] p-3.5">
             <RatingScaleInput
@@ -1160,11 +1059,11 @@ export function IngredientLibrary({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={tr(language, {
-              ru: 'Поиск по названию, CAS, граням Scent Breakdown, запаху или заметкам...',
-              en: 'Search name, CAS, Scent Breakdown facets, smell, or notes...',
-              it: 'Cerca per nome, CAS, sfaccettature Scent Breakdown, odore o note...',
-              es: 'Buscar por nombre, CAS, facetas Scent Breakdown, aroma o notas...',
-              de: 'Suche nach Name, CAS, Scent-Breakdown-Facetten, Duft oder Notizen...',
+              ru: 'Поиск по названию, CAS, описанию ParfClub, свойствам или заметкам...',
+              en: 'Search name, CAS, ParfClub description, properties, or notes...',
+              it: 'Cerca per nome, CAS, descrizione ParfClub, proprietà o note...',
+              es: 'Buscar por nombre, CAS, descripción ParfClub, propiedades o notas...',
+              de: 'Suche nach Name, CAS, ParfClub-Beschreibung, Eigenschaften oder Notizen...',
             })}
             className="w-full rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] pl-8 pr-8 py-1.5 text-xs text-[#181917] placeholder:text-[#797775] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
           />
@@ -1236,55 +1135,24 @@ export function IngredientLibrary({
         </UnifiedSelect>
 
         <UnifiedSelect
-          value={impactFilter}
-          onChange={(e) => setImpactFilter(e.target.value as LibraryImpactFilter)}
+          value={originFilter}
+          onChange={(e) => setOriginFilter(e.target.value as 'all' | IngredientOrigin)}
           className="rounded-lg border border-[#E1DFDD] bg-white px-2.5 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
         >
           <option value="all">
             {tr(language, {
-              ru: 'Любая сила / стойкость',
-              en: 'Any strength / volatility',
-              it: 'Qualsiasi impatto / volatilità',
-              es: 'Cualquier fuerza / volatilidad',
-              de: 'Alle Stärken / Haltbarkeiten',
+              ru: 'Любое происхождение',
+              en: 'All origins',
+              it: 'Tutte le origini',
+              es: 'Todos los orígenes',
+              de: 'Alle Herkünfte',
             })}
           </option>
-          <option value="high_impact">
-            {tr(language, {
-              ru: 'Высокий импакт (Impact ≥ 200)',
-              en: 'High Impact (≥ 200)',
-              it: 'Alto Impatto (≥ 200)',
-              es: 'Alto Impacto (≥ 200)',
-              de: 'Hoher Impact (≥ 200)',
-            })}
-          </option>
-          <option value="ultra_booster">
-            {tr(language, {
-              ru: 'Ультра-бустеры (Impact ≥ 450)',
-              en: 'Ultra Boosters (≥ 450)',
-              it: 'Ultra Booster (≥ 450)',
-              es: 'Ultra Boosters (≥ 450)',
-              de: 'Ultra-Booster (≥ 450)',
-            })}
-          </option>
-          <option value="blender">
-            {tr(language, {
-              ru: 'Прозрачные блендеры (Impact ≤ 85)',
-              en: 'Transparent Blenders (≤ 85)',
-              it: 'Blender Trasparenti (≤ 85)',
-              es: 'Mezcladores Transparentes (≤ 85)',
-              de: 'Transparente Blender (≤ 85)',
-            })}
-          </option>
-          <option value="fixative">
-            {tr(language, {
-              ru: 'Фиксаторы (≥ 168 ч на блоттере)',
-              en: 'Fixatives (≥ 168h on blotter)',
-              it: 'Fissativi (≥ 168h su mouillette)',
-              es: 'Fijadores (≥ 168h en secante)',
-              de: 'Fixateure (≥ 168 Std.)',
-            })}
-          </option>
+          {(Object.keys(INGREDIENT_ORIGIN_LABELS) as IngredientOrigin[]).map((o) => (
+            <option key={o} value={o}>
+              {getIngredientOriginLabel(o, language)}
+            </option>
+          ))}
         </UnifiedSelect>
 
         <UnifiedSelect
@@ -1335,22 +1203,13 @@ export function IngredientLibrary({
               de: 'Zuletzt aktualisiert',
             })}
           </option>
-          <option value="impact_desc">
+          <option value="name_asc">
             {tr(language, {
-              ru: 'Сила звучания (Odor Impact ↓)',
-              en: 'Odor Impact (High → Low)',
-              it: 'Odor Impact (Alto → Basso)',
-              es: 'Odor Impact (Mayor → Menor)',
-              de: 'Duftstärke (Odor Impact ↓)',
-            })}
-          </option>
-          <option value="substantivity_desc">
-            {tr(language, {
-              ru: 'Стойкость на блоттере (часы ↓)',
-              en: 'Substantivity (Hours ↓)',
-              it: 'Sostantività (Ore ↓)',
-              es: 'Sustantividad (Horas ↓)',
-              de: 'Haltbarkeit (Stunden ↓)',
+              ru: 'По алфавиту',
+              en: 'Name A–Z',
+              it: 'Nome A–Z',
+              es: 'Nombre A–Z',
+              de: 'Name A–Z',
             })}
           </option>
           <option value="scent_desc">
@@ -1369,15 +1228,6 @@ export function IngredientLibrary({
               it: 'Migliore per idee future',
               es: 'Mejor para ideas futuras',
               de: 'Bestes Ideenpotenzial',
-            })}
-          </option>
-          <option value="name_asc">
-            {tr(language, {
-              ru: 'По алфавиту',
-              en: 'Name A–Z',
-              it: 'Nome A–Z',
-              es: 'Nombre A–Z',
-              de: 'Name A–Z',
             })}
           </option>
         </UnifiedSelect>
@@ -1403,116 +1253,112 @@ export function IngredientLibrary({
             <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[#605E5C]">
               <span>
                 {tr(language, {
-                  ru: `Найдено: ${filteredLibrary.length} (показано ${visibleLibrary.length}) · Нажмите на ингредиент для полного паспорта`,
-                  en: `Found: ${filteredLibrary.length} (showing ${visibleLibrary.length}) · Click any material to open full passport`,
-                  it: `Trovati: ${filteredLibrary.length} (mostrati ${visibleLibrary.length}) · Clicca per il passaporto completo`,
-                  es: `Encontrados: ${filteredLibrary.length} (mostrando ${visibleLibrary.length}) · Pulsa para ver la ficha completa`,
+                  ru: `Найдено: ${filteredLibrary.length} (показано ${visibleLibrary.length}) · Нажмите на ингредиент для просмотра карточки`,
+                  en: `Found: ${filteredLibrary.length} (showing ${visibleLibrary.length}) · Click any material to open card`,
+                  it: `Trovati: ${filteredLibrary.length} (mostrati ${visibleLibrary.length}) · Clicca per aprire la scheda`,
+                  es: `Encontrados: ${filteredLibrary.length} (mostrando ${visibleLibrary.length}) · Pulsa para abrir la ficha`,
                   de: `Gefunden: ${filteredLibrary.length} (angezeigt ${visibleLibrary.length}) · Zum Öffnen anklicken`,
                 })}
               </span>
               <span className="font-mono text-[11px] text-[#797775]">
-                Fraterworks · IFF · Symrise · Givaudan
+                ParfClub.shop
               </span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
               {visibleLibrary.map((item) => {
-                const passport = passportById.get(item.id) || getMaterialScentPassport(item);
-
+                const buyUrl = getParfclubBuySearchUrl(item);
                 return (
-                  <button
+                  <div
                     key={item.id}
-                    type="button"
+                    role="button"
+                    tabIndex={0}
                     onClick={() => {
                       setSelectedId(item.id);
                       if (formMode === 'edit') setFormMode('closed');
                     }}
-                    className="group w-full rounded-xl border border-[#E1DFDD] bg-white p-4 text-left transition-colors hover:border-[var(--theme-accent)] hover:bg-[#FAF9F8]/60 flex flex-col justify-between"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedId(item.id);
+                        if (formMode === 'edit') setFormMode('closed');
+                      }
+                    }}
+                    className="group w-full cursor-pointer rounded-xl border border-[#E1DFDD] bg-white p-4 text-left transition-colors hover:border-[var(--theme-accent)] hover:bg-[#FAF9F8]/60 flex flex-col justify-between"
                   >
                     <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="text-sm font-semibold text-[#181917] group-hover:text-[var(--theme-accent)] transition-colors truncate">
-                            {item.name}
-                          </div>
-                          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#605E5C]">
-                            <NoteTierBadge tier={item.tier} language={language} size="xs" />
-                            <span aria-hidden="true">·</span>
-                            <span>{getOlfactoryFamilyLabel(item.family, language)}</span>
-                            {(item.inciOrCas || passport.inciOrCas) && (
-                              <>
-                                <span aria-hidden="true">·</span>
-                                <span className="font-mono">
-                                  {item.inciOrCas || passport.inciOrCas}
-                                </span>
-                              </>
-                            )}
-                          </div>
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold text-[#181917] group-hover:text-[var(--theme-accent)] transition-colors line-clamp-1">
+                          {item.name}
                         </div>
-                        <span className="font-mono text-[11px] font-semibold tabular-nums text-[#323130] shrink-0">
-                          {tr(language, { ru: 'Импакт', en: 'Impact', it: 'Impatto', es: 'Impacto', de: 'Impact' })}{' '}
-                          {passport.odorImpact}
-                        </span>
-                      </div>
-
-                      {/* Fraterworks Scent Breakdown Mini Bar */}
-                      <div className="mt-2.5 space-y-1">
-                        <div className="flex h-2 w-full overflow-hidden rounded-full bg-[#EAEAE6]">
-                          {passport.scentBreakdown.map((facet, fIdx) => (
-                            <div
-                              key={`${item.id}-f-${fIdx}`}
-                              style={{
-                                width: `${facet.percent}%`,
-                                backgroundColor: FAMILY_HEX_MAP[facet.family],
-                              }}
-                              title={`${getLocalizedFacetName(facet.facet, language)}: ${facet.percent}%`}
-                              className="h-full"
-                            />
-                          ))}
-                        </div>
-                        <div className="flex flex-wrap items-center gap-x-2 text-[11px] text-[#575955] truncate">
-                          {passport.scentBreakdown.slice(0, 3).map((b, idx) => (
-                            <span key={idx} className="inline-flex items-center gap-1">
-                              <span
-                                className="h-1.5 w-1.5 rounded-full"
-                                style={{ backgroundColor: FAMILY_HEX_MAP[b.family] }}
-                              />
-                              <span>
-                                {getLocalizedFacetName(b.facet, language)} <strong>{b.percent}%</strong>
-                              </span>
-                            </span>
-                          ))}
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#605E5C]">
+                          <NoteTierBadge tier={item.tier} language={language} size="xs" />
+                          <span aria-hidden="true">·</span>
+                          <span>{getOlfactoryFamilyLabel(item.family, language)}</span>
+                          {item.inciOrCas && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-mono">{item.inciOrCas}</span>
+                            </>
+                          )}
                         </div>
                       </div>
 
                       {item.scentDescription && (
-                        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#575955]">
+                        <p className="mt-2.5 line-clamp-3 text-xs leading-relaxed text-[#575955]">
                           {item.scentDescription}
                         </p>
                       )}
                     </div>
 
-                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[#EDEBE9] pt-2.5 text-xs">
-                      <div className="flex items-center gap-1.5">
+                    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-[#EDEBE9] pt-2.5 text-xs">
+                      <div className="flex items-center gap-1">
                         <Sparkles className="h-3.5 w-3.5 text-[#D97706]" />
                         <span className="font-mono font-semibold tabular-nums text-[#181917]">
                           {item.scentRating}/10
                         </span>
                       </div>
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1">
                         <Lightbulb className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
                         <span className="font-mono font-semibold tabular-nums text-[#181917]">
                           {item.futureIdeasRating}/10
                         </span>
                       </div>
-                      <div className="flex items-center gap-1 text-[#575955] ml-auto">
-                        <Clock className="h-3 w-3 text-[#797775] shrink-0" />
-                        <span className="font-mono text-[11px] tabular-nums">
-                          ~{passport.substantivityHours}{tr(language, { ru: 'ч', en: 'h', it: 'h', es: 'h', de: 'Std.' })} · {getLocalizedVolatilityLabel(passport.volatilityLabel, language).split(' ')[0]}
+                      {item.blotterLongevity && (
+                        <div className="flex items-center gap-1 text-[#575955] max-w-[130px]">
+                          <Clock className="h-3 w-3 text-[#797775] shrink-0" />
+                          <span className="truncate text-[11px]">
+                            {item.blotterLongevity}
+                          </span>
+                        </div>
+                      )}
+                      <a
+                        href={buyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        title={tr(language, {
+                          ru: 'Купить на ParfClub.shop',
+                          en: 'Buy on ParfClub.shop',
+                          it: 'Acquista su ParfClub.shop',
+                          es: 'Comprar en ParfClub.shop',
+                          de: 'Auf ParfClub.shop kaufen',
+                        })}
+                        className="ml-auto inline-flex items-center gap-1 rounded-md border border-[#D2D0CE] bg-[#FAF9F8] px-2 py-0.5 text-[11px] font-medium text-[#181917] hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)] transition-colors shrink-0"
+                      >
+                        <span>
+                          {tr(language, {
+                            ru: 'Купить',
+                            en: 'Buy',
+                            it: 'Acquista',
+                            es: 'Comprar',
+                            de: 'Kaufen',
+                          })}
                         </span>
-                      </div>
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
                     </div>
-                  </button>
+                  </div>
                 );
               })}
             </div>
@@ -1551,8 +1397,8 @@ export function IngredientLibrary({
         )}
       </div>
 
-      {/* Full-Screen Ingredient Passport Overlay (opens only on click) */}
-      {selectedItem && selectedPassport && formMode !== 'edit' && (
+      {/* Full-Screen Ingredient Card Overlay (opens only on click) */}
+      {selectedItem && formMode !== 'edit' && (
         <div
           className="fixed inset-0 z-[60] flex flex-col bg-[#FAF9F8]"
           role="dialog"
@@ -1590,6 +1436,35 @@ export function IngredientLibrary({
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
+              <a
+                href={parfclubBuyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={tr(language, {
+                  ru: 'Открыть товар на ParfClub.shop',
+                  en: 'Open product on ParfClub.shop',
+                  it: 'Apri prodotto su ParfClub.shop',
+                  es: 'Abrir producto en ParfClub.shop',
+                  de: 'Produkt auf ParfClub.shop öffnen',
+                })}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--theme-accent)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--theme-accent-hover)] whitespace-nowrap shrink-0"
+              >
+                <span>
+                  {tr(language, {
+                    ru: 'Купить',
+                    en: 'Buy',
+                    it: 'Acquista',
+                    es: 'Comprar',
+                    de: 'Kaufen',
+                  })}
+                </span>
+                {parfclubMatch && parfclubMatch.minPrice > 0 && (
+                  <span className="font-mono text-[11px] opacity-90">
+                    · {tr(language, { ru: 'от', en: 'from', it: 'da', es: 'desde', de: 'ab' })} {parfclubMatch.minPrice} ₽
+                  </span>
+                )}
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
               {!studioNamesLower.has(selectedItem.name.trim().toLowerCase()) && (
                 <button
                   type="button"
@@ -1669,14 +1544,31 @@ export function IngredientLibrary({
                   <span>{getOlfactoryFamilyLabel(selectedItem.family, language)}</span>
                   <span aria-hidden="true">·</span>
                   <span>{getIngredientOriginLabel(selectedItem.origin, language)}</span>
-                  {(selectedItem.inciOrCas || selectedPassport.inciOrCas) && (
+                  {selectedItem.inciOrCas && (
                     <>
                       <span aria-hidden="true">·</span>
                       <span className="font-mono">
                         {(() => {
-                          const rawCas = (selectedItem.inciOrCas || selectedPassport.inciOrCas || '').trim();
+                          const rawCas = selectedItem.inciOrCas.trim();
                           return /^cas\b/i.test(rawCas) ? rawCas : `CAS ${rawCas}`;
                         })()}
+                      </span>
+                    </>
+                  )}
+                  {selectedItem.blotterLongevity && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="h-3.5 w-3.5 text-[#797775]" />
+                        <span>{selectedItem.blotterLongevity}</span>
+                      </span>
+                    </>
+                  )}
+                  {selectedItem.id.startsWith('src3-pc-') && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono text-[11px] font-medium text-[#323130]">
+                        ParfClub.shop
                       </span>
                     </>
                   )}
@@ -1684,281 +1576,90 @@ export function IngredientLibrary({
                 <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold text-[#181917]">
                   {selectedItem.name}
                 </h2>
-                {selectedPassport.synonyms.length > 0 && (
+                {selectedItem.synonyms && selectedItem.synonyms.length > 0 && (
                   <p className="mt-1 text-xs text-[#797775]">
-                    {selectedPassport.synonyms.join(' · ')}
+                    {selectedItem.synonyms.join(' · ')}
                   </p>
                 )}
               </div>
 
-              {/* FRATERWORKS SCENT PASSPORT: Scent Breakdown + Odor Impact + Volatility */}
-              <div className="rounded-xl border border-[#E1DFDD] bg-[#FAF9F8] p-4 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-[#181917] flex items-center gap-1.5">
-                    <Activity className="h-4 w-4 text-[var(--theme-accent)]" />
+              {/* Quick Add to Project Formula directly from Library */}
+              {projects.length > 0 && onAddToProjectFormula && (
+                <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#E1DFDD] bg-[#FAF9F8] p-3.5">
+                  <span className="text-xs font-medium text-[#323130]">
+                    {tr(language, {
+                      ru: 'В формулу проекта:',
+                      en: 'Add to formula:',
+                      it: 'Alla formula:',
+                      es: 'A la fórmula:',
+                      de: 'Zur Formel:',
+                    })}
+                  </span>
+                  <UnifiedSelect
+                    value={targetProjectId}
+                    onChange={(e) => setTargetProjectId(e.target.value)}
+                    className="min-w-[160px] flex-1 rounded-lg border border-[#D2D0CE] bg-white px-2.5 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
+                  >
+                    {projects.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.code} · {p.title}
+                      </option>
+                    ))}
+                  </UnifiedSelect>
+                  <input
+                    type="number"
+                    min={0.01}
+                    step="any"
+                    value={addWeight}
+                    onChange={(e) => setAddWeight(e.target.value)}
+                    className="w-20 rounded-lg border border-[#D2D0CE] bg-white px-2 py-1.5 text-right font-mono text-xs tabular-nums text-[#181917]"
+                  />
+                  <span className="text-xs text-[#605E5C]">{gUnit}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const pid = targetProjectId || projects[0]?.id;
+                      if (!pid) return;
+                      onAddToProjectFormula(
+                        selectedItem,
+                        pid,
+                        Math.max(0.01, Number(addWeight) || 0.5)
+                      );
+                      setAddedFeedback(true);
+                      window.setTimeout(() => setAddedFeedback(false), 1600);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--theme-accent)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--theme-accent-hover)]"
+                  >
+                    {addedFeedback ? (
+                      <Check className="h-3.5 w-3.5" />
+                    ) : (
+                      <Plus className="h-3.5 w-3.5" />
+                    )}
                     <span>
-                      {tr(language, {
-                        ru: 'Fraterworks Scent Passport: Разбор профиля, Сила и Летучесть',
-                        en: 'Fraterworks Scent Passport: Breakdown, Strength & Volatility',
-                        it: 'Passaporto Olfattivo Fraterworks: Profilo, Forza e Volatilità',
-                        es: 'Pasaporte Olfativo Fraterworks: Desglose, Fuerza y Volatilidad',
-                        de: 'Fraterworks Scent Passport: Profil, Duftstärke & Flüchtigkeit',
-                      })}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Multi-Facet Scent Breakdown Bar & Legend */}
-                <div className="rounded-lg border border-[#E1DFDD] bg-white p-3.5 space-y-2.5">
-                  <div className="flex h-3.5 w-full overflow-hidden rounded-md bg-[#EAEAE6]">
-                    {selectedPassport.scentBreakdown.map((facet, idx) => (
-                      <div
-                        key={idx}
-                        style={{
-                          width: `${facet.percent}%`,
-                          backgroundColor: FAMILY_HEX_MAP[facet.family],
-                        }}
-                        title={`${getLocalizedFacetName(facet.facet, language)}: ${facet.percent}%`}
-                        className="h-full first:rounded-l-md last:rounded-r-md transition-all"
-                      />
-                    ))}
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                    {selectedPassport.scentBreakdown.map((facet, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-center justify-between rounded border border-[#EDEBE9] bg-[#FAF9F8] px-2.5 py-1.5 text-xs"
-                      >
-                        <span className="inline-flex items-center gap-2 truncate text-[#181917]">
-                          <span
-                            className="h-2.5 w-2.5 rounded-xs shrink-0"
-                            style={{ backgroundColor: FAMILY_HEX_MAP[facet.family] }}
-                          />
-                          <span className="truncate font-medium">{getLocalizedFacetName(facet.facet, language)}</span>
-                        </span>
-                        <span className="font-mono font-bold tabular-nums text-[#181917] ml-2">
-                          {facet.percent}%
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Odor Impact & Volatility / Substantivity Gauges */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="rounded-lg border border-[#E1DFDD] bg-white p-3 space-y-1.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="inline-flex items-center gap-1.5 font-medium text-[#323130]">
-                        <Flame className="h-3.5 w-3.5 text-[#D97706]" />
-                        {tr(language, {
-                          ru: 'Сила запаха (Odor Impact)',
-                          en: 'Scent Strength (Odor Impact)',
-                          it: 'Forza Odore (Odor Impact)',
-                          es: 'Fuerza (Odor Impact)',
-                          de: 'Duftstärke (Odor Impact)',
-                        })}
-                      </span>
-                      <span className="font-mono text-sm font-bold text-[#181917]">
-                        {selectedPassport.odorImpact}
-                        <span className="text-[11px] font-normal text-[#797775]">/1000</span>
-                      </span>
-                    </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#EAEAE6]">
-                      <div
-                        style={{
-                          width: `${Math.min(100, Math.max(8, (selectedPassport.odorImpact / 600) * 100))}%`,
-                        }}
-                        className="h-full bg-[#D97706]"
-                      />
-                    </div>
-                    <p className="text-[11px] text-[#605E5C]">
-                      {selectedPassport.odorImpact >= 450
+                      {addedFeedback
                         ? tr(language, {
-                            ru: 'Ультра-мощный бустер (доминирует даже в следовых дозах)',
-                            en: 'Ultra-potent booster (dominates even in trace amounts)',
-                            it: 'Booster ultra-potente (domina anche in tracce)',
-                            es: 'Booster ultra-potente (domina incluso en trazas)',
-                            de: 'Ultra-starker Booster (dominiert schon in Spuren)',
+                            ru: 'Добавлено!',
+                            en: 'Added!',
+                            it: 'Aggiunto!',
+                            es: '¡Añadido!',
+                            de: 'Hinzugefügt!',
                           })
-                        : selectedPassport.odorImpact >= 180
-                          ? tr(language, {
-                              ru: 'Высокая ударная сила (выше средней по массе)',
-                              en: 'High odor impact (stronger than its weight %)',
-                              it: 'Alto impatto olfattivo',
-                              es: 'Alto impacto olfativo',
-                              de: 'Hohe Duftstärke',
-                            })
-                          : selectedPassport.odorImpact <= 80
-                            ? tr(language, {
-                                ru: 'Прозрачный / мягкий блендер (можно вводить большими дозами)',
-                                en: 'Transparent / soft blender (suitable for high dosages)',
-                                it: 'Blender trasparente e morbido',
-                                es: 'Mezclador suave y transparente',
-                                de: 'Transparenter, weicher Blender',
-                              })
-                            : tr(language, {
-                                ru: 'Стандартная интенсивность (100 = уровень бергамота)',
-                                en: 'Standard aromatic strength (100 = Bergamot baseline)',
-                                it: 'Intensità standard (100 = Bergamotto)',
-                                es: 'Intensidad estándar (100 = Bergamota)',
-                                de: 'Standard-Intensität (100 = Bergamotte)',
-                              })}
-                    </p>
-                  </div>
-
-                  <div className="rounded-lg border border-[#E1DFDD] bg-white p-3 space-y-1.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="inline-flex items-center gap-1.5 font-medium text-[#323130]">
-                        <Clock className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
-                        {tr(language, {
-                          ru: 'Летучесть / Субстантивность',
-                          en: 'Volatility & Substantivity',
-                          it: 'Volatilità e Sostantività',
-                          es: 'Volatilidad y Sustantividad',
-                          de: 'Flüchtigkeit & Substantivität',
-                        })}
-                      </span>
-                      <span className="font-mono text-sm font-bold text-[#181917]">
-                        ~{selectedPassport.substantivityHours}{' '}
-                        {tr(language, { ru: 'ч', en: 'h', it: 'h', es: 'h', de: 'Std.' })}
-                      </span>
-                    </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#EAEAE6]">
-                      <div
-                        style={{
-                          width: `${Math.min(100, Math.max(8, (selectedPassport.substantivityHours / 400) * 100))}%`,
-                        }}
-                        className="h-full bg-[var(--theme-accent)]"
-                      />
-                    </div>
-                    <p className="text-[11px] text-[#605E5C]">
-                      {getLocalizedVolatilityLabel(selectedPassport.volatilityLabel, language)}
-                      {selectedItem.blotterLongevity
-                        ? ` · ${selectedItem.blotterLongevity}`
-                        : ''}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Quick Add to Project Formula directly from Library */}
-                {projects.length > 0 && onAddToProjectFormula && (
-                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E1DFDD]">
-                    <span className="text-xs font-medium text-[#323130]">
-                      {tr(language, {
-                        ru: 'В формулу проекта:',
-                        en: 'Add to formula:',
-                        it: 'Alla formula:',
-                        es: 'A la fórmula:',
-                        de: 'Zur Formel:',
-                      })}
+                        : tr(language, {
+                            ru: 'Добавить в формулу',
+                            en: 'Add to Formula',
+                            it: 'Aggiungi',
+                            es: 'Añadir',
+                            de: 'Hinzufügen',
+                          })}
                     </span>
-                    <UnifiedSelect
-                      value={targetProjectId}
-                      onChange={(e) => setTargetProjectId(e.target.value)}
-                      className="min-w-[160px] flex-1 rounded-lg border border-[#D2D0CE] bg-white px-2.5 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
-                    >
-                      {projects.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.code} · {p.title}
-                        </option>
-                      ))}
-                    </UnifiedSelect>
-                    <input
-                      type="number"
-                      min={0.01}
-                      step="any"
-                      value={addWeight}
-                      onChange={(e) => setAddWeight(e.target.value)}
-                      className="w-20 rounded-lg border border-[#D2D0CE] bg-white px-2 py-1.5 text-right font-mono text-xs tabular-nums text-[#181917]"
-                    />
-                    <span className="text-xs text-[#605E5C]">{gUnit}</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const pid = targetProjectId || projects[0]?.id;
-                        if (!pid) return;
-                        onAddToProjectFormula(
-                          selectedItem,
-                          pid,
-                          Math.max(0.01, Number(addWeight) || 0.5)
-                        );
-                        setAddedFeedback(true);
-                        window.setTimeout(() => setAddedFeedback(false), 1600);
-                      }}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--theme-accent)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--theme-accent-hover)]"
-                    >
-                      {addedFeedback ? (
-                        <Check className="h-3.5 w-3.5" />
-                      ) : (
-                        <Plus className="h-3.5 w-3.5" />
-                      )}
-                      <span>
-                        {addedFeedback
-                          ? tr(language, {
-                              ru: 'Добавлено!',
-                              en: 'Added!',
-                              it: 'Aggiunto!',
-                              es: '¡Añadido!',
-                              de: 'Hinzugefügt!',
-                            })
-                          : tr(language, {
-                              ru: 'Добавить в формулу',
-                              en: 'Add to Formula',
-                              it: 'Aggiungi',
-                              es: 'Añadir',
-                              de: 'Hinzufügen',
-                            })}
-                      </span>
-                    </button>
-                  </div>
-                )}
-              </div>
+                  </button>
+                </div>
+              )}
 
-              {/* Dual Personal Ratings (Live Editable) */}
-              <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#EDEBE9] bg-[#FAF9F8] p-4">
-                <RatingScaleInput
-                  label={tr(language, {
-                    ru: 'Моя оценка: как пахнет',
-                    en: 'My rating: How it smells',
-                    it: 'La mia valutazione: odore',
-                    es: 'Mi valoración: cómo huele',
-                    de: 'Meine Bewertung: Dufteindruck',
-                  })}
-                  value={selectedItem.scentRating}
-                  onChange={(val) =>
-                    onUpdateLibraryItem({
-                      ...selectedItem,
-                      scentRating: val,
-                      updatedAt: todayIsoDate(),
-                    })
-                  }
-                  accentClass="bg-[#D97706]"
-                  icon={<Sparkles className="h-3.5 w-3.5 text-[#D97706]" />}
-                />
-                <RatingScaleInput
-                  label={tr(language, {
-                    ru: 'Моя оценка: для будущих идей',
-                    en: 'My rating: For future ideas & formulas',
-                    it: 'La mia valutazione: per idee future',
-                    es: 'Mi valoración: para ideas futuras',
-                    de: 'Meine Bewertung: für künftige Ideen',
-                  })}
-                  value={selectedItem.futureIdeasRating}
-                  onChange={(val) =>
-                    onUpdateLibraryItem({
-                      ...selectedItem,
-                      futureIdeasRating: val,
-                      updatedAt: todayIsoDate(),
-                    })
-                  }
-                  accentClass="bg-[var(--theme-accent)]"
-                  icon={<Lightbulb className="h-3.5 w-3.5 text-[var(--theme-accent)]" />}
-                />
-              </div>
-
-              {/* Scent Description & Properties */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="rounded-lg border border-[#EDEBE9] bg-[#FAF9F8] p-4 space-y-1.5">
+              {/* Scent Description & Properties (ParfClub.shop, stacked vertically one under another) */}
+              <div className="space-y-4">
+                {/* 1. Scent Description Block */}
+                <div className="rounded-lg border border-[#EDEBE9] bg-[#FAF9F8] p-4 space-y-2.5">
                   <div className="text-xs font-semibold uppercase tracking-wider text-[#605E5C]">
                     {tr(language, {
                       ru: 'Чем пахнет',
@@ -1968,52 +1669,138 @@ export function IngredientLibrary({
                       de: 'Duftbeschreibung',
                     })}
                   </div>
-                  <p className="whitespace-pre-line text-sm leading-relaxed text-[#181917]">
-                    {selectedItem.scentDescription || selectedPassport.scentDescription || (
-                      <span className="text-[#8A8886]">
-                        {tr(language, {
-                          ru: 'Описание запаха не заполнено. Нажмите «Изменить».',
-                          en: 'No scent description yet. Click Edit to add.',
-                          it: 'Descrizione olfattiva mancante. Premi Modifica per aggiungerla.',
-                          es: 'Sin descripción olfativa aún. Pulsa Editar para añadirla.',
-                          de: 'Noch keine Duftbeschreibung. Zum Ergänzen auf Bearbeiten klicken.',
-                        })}
-                      </span>
-                    )}
-                  </p>
+                  {(() => {
+                    const scentRows = parseStructuredRows(
+                      selectedItem.scentDescription || '',
+                      SCENT_ROW_LABELS,
+                      false
+                    );
+                    if (scentRows.length === 0) {
+                      return (
+                        <p className="text-sm text-[#8A8886]">
+                          {tr(language, {
+                            ru: 'Описание запаха не заполнено. Нажмите «Изменить».',
+                            en: 'No scent description yet. Click Edit to add.',
+                            it: 'Descrizione olfattiva mancante. Premi Modifica per aggiungerla.',
+                            es: 'Sin descripción olfativa aún. Pulsa Editar para añadirla.',
+                            de: 'Noch keine Duftbeschreibung. Zum Ergänzen auf Bearbeiten klicken.',
+                          })}
+                        </p>
+                      );
+                    }
+                    return (
+                      <div className="divide-y divide-[#EDEBE9]">
+                        {scentRows.map((row, idx) => (
+                          <div key={idx} className="py-2.5 first:pt-0 last:pb-0 space-y-1">
+                            <div className="text-[11px] font-medium uppercase tracking-wider text-[#605E5C]">
+                              {row.label ||
+                                tr(language, {
+                                  ru: 'Профиль аромата',
+                                  en: 'Olfactory profile',
+                                  it: 'Profilo olfattivo',
+                                  es: 'Perfil olfativo',
+                                  de: 'Duftprofil',
+                                })}
+                            </div>
+                            <p className="text-sm leading-relaxed text-[#181917]">
+                              {row.value}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })()}
                 </div>
 
-                <div className="rounded-lg border border-[#EDEBE9] bg-[#FAF9F8] p-4 space-y-1.5">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-[#605E5C]">
-                    {tr(language, {
-                      ru: 'Свойства и поведение',
-                      en: 'Properties & Behavior',
-                      it: 'Proprietà e Comportamento',
-                      es: 'Propiedades y Comportamiento',
-                      de: 'Eigenschaften & Verhalten',
-                    })}
-                  </div>
-                  <p className="whitespace-pre-line text-sm leading-relaxed text-[#181917]">
-                    {selectedItem.properties || (
-                      <span className="text-[#8A8886]">
+                {/* 2. Properties, Dosage & IFRA Block (each property on its own row) */}
+                <div className="rounded-lg border border-[#EDEBE9] bg-[#FAF9F8] p-4 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#605E5C]">
+                      {tr(language, {
+                        ru: 'Свойства, дозировка и IFRA',
+                        en: 'Properties, Dosage & IFRA',
+                        it: 'Proprietà, Dosaggio e IFRA',
+                        es: 'Propiedades, Dosificación e IFRA',
+                        de: 'Eigenschaften, Dosierung & IFRA',
+                      })}
+                    </span>
+                    <a
+                      href={parfclubBuyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-md border border-[#D2D0CE] bg-white px-2.5 py-1 text-xs font-medium text-[#181917] hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)] transition-colors"
+                    >
+                      <span>
                         {tr(language, {
-                          ru: 'Свойства не заполнены. Нажмите «Изменить».',
-                          en: 'No properties recorded yet. Click Edit to add.',
-                          it: 'Nessuna proprietà registrata. Premi Modifica.',
-                          es: 'Sin propiedades registradas. Pulsa Editar.',
-                          de: 'Noch keine Eigenschaften hinterlegt. Auf Bearbeiten klicken.',
+                          ru: 'Купить в магазине ParfClub',
+                          en: 'Buy on ParfClub.shop',
+                          it: 'Acquista su ParfClub.shop',
+                          es: 'Comprar en ParfClub.shop',
+                          de: 'Auf ParfClub.shop kaufen',
                         })}
                       </span>
-                    )}
-                  </p>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+
+                  {(() => {
+                    const propRows = parseStructuredRows(
+                      selectedItem.properties || '',
+                      PROPERTY_ROW_LABELS,
+                      true
+                    );
+                    if (propRows.length === 0) {
+                      return (
+                        <p className="text-sm text-[#8A8886]">
+                          {tr(language, {
+                            ru: 'Свойства не заполнены. Нажмите «Изменить».',
+                            en: 'No properties recorded yet. Click Edit to add.',
+                            it: 'Nessuna proprietà registrata. Premi Modifica.',
+                            es: 'Sin propiedades registradas. Pulsa Editar.',
+                            de: 'Noch keine Eigenschaften hinterlegt. Auf Bearbeiten klicken.',
+                          })}
+                        </p>
+                      );
+                    }
+                    return (
+                      <div className="divide-y divide-[#EDEBE9]">
+                        {propRows.map((row, idx) => (
+                          <div
+                            key={idx}
+                            className="grid grid-cols-1 sm:grid-cols-[210px_1fr] gap-0.5 sm:gap-3 py-2 first:pt-0 last:pb-0 items-baseline"
+                          >
+                            {row.label ? (
+                              <span className="text-xs font-medium text-[#605E5C]">
+                                {row.label}
+                              </span>
+                            ) : (
+                              <span className="text-xs font-medium text-[#605E5C]">
+                                {tr(language, {
+                                  ru: 'Примечание',
+                                  en: 'Note',
+                                  it: 'Nota',
+                                  es: 'Nota',
+                                  de: 'Hinweis',
+                                })}
+                              </span>
+                            )}
+                            <span className="text-sm leading-relaxed text-[#181917]">
+                              {row.value}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })()}
+
                   {(() => {
                     const ifraStd = resolveIfraStandard({
                       name: selectedItem.name,
-                      inciOrCas: selectedItem.inciOrCas || selectedPassport.inciOrCas,
+                      inciOrCas: selectedItem.inciOrCas,
                     });
                     const limitVal = ifraStd
                       ? ifraStd.category4LimitPercent
-                      : selectedItem.ifraLimitPercent ?? selectedPassport.ifraLimitPercent;
+                      : selectedItem.ifraLimitPercent;
                     if (!ifraStd && limitVal === undefined) return null;
                     const isBanned =
                       ifraStd?.status === 'prohibited' ||
@@ -2067,6 +1854,48 @@ export function IngredientLibrary({
                     );
                   })()}
                 </div>
+              </div>
+
+              {/* Dual Personal Ratings (Live Editable) */}
+              <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#EDEBE9] bg-[#FAF9F8] p-4">
+                <RatingScaleInput
+                  label={tr(language, {
+                    ru: 'Моя оценка: как пахнет',
+                    en: 'My rating: How it smells',
+                    it: 'La mia valutazione: odore',
+                    es: 'Mi valoración: cómo huele',
+                    de: 'Meine Bewertung: Dufteindruck',
+                  })}
+                  value={selectedItem.scentRating}
+                  onChange={(val) =>
+                    onUpdateLibraryItem({
+                      ...selectedItem,
+                      scentRating: val,
+                      updatedAt: todayIsoDate(),
+                    })
+                  }
+                  accentClass="bg-[#D97706]"
+                  icon={<Sparkles className="h-3.5 w-3.5 text-[#D97706]" />}
+                />
+                <RatingScaleInput
+                  label={tr(language, {
+                    ru: 'Моя оценка: для будущих идей',
+                    en: 'My rating: For future ideas & formulas',
+                    it: 'La mia valutazione: per idee future',
+                    es: 'Mi valoración: para ideas futuras',
+                    de: 'Meine Bewertung: für künftige Ideen',
+                  })}
+                  value={selectedItem.futureIdeasRating}
+                  onChange={(val) =>
+                    onUpdateLibraryItem({
+                      ...selectedItem,
+                      futureIdeasRating: val,
+                      updatedAt: todayIsoDate(),
+                    })
+                  }
+                  accentClass="bg-[var(--theme-accent)]"
+                  icon={<Lightbulb className="h-3.5 w-3.5 text-[var(--theme-accent)]" />}
+                />
               </div>
 
               {/* Personal Notes Section */}

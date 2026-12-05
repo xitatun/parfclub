@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { CharacterBible } from './components/CharacterBible';
 import { ExportModal } from './components/ExportModal';
 import { PlaytestView } from './components/PlaytestView';
-import { SceneSidebar } from './components/SceneSidebar';
+import { ProjectOverview } from './components/ProjectOverview';
+import { SceneSidebar, LeftDrawerTab } from './components/SceneSidebar';
 import { ScriptEditor } from './components/ScriptEditor';
 import { StoryGraph } from './components/StoryGraph';
 import { TopBar } from './components/TopBar';
@@ -54,12 +55,13 @@ export function ScenarsApp({
 }: ScenarsAppProps) {
   const store = useScenarioStore();
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('script');
+  const [leftDrawerTab, setLeftDrawerTab] = useState<LeftDrawerTab>('outline');
   const [selectedSceneId, setSelectedSceneIdState] = useState<string | null>(
     () => store.savedSelectedSceneId ?? store.activeProject.scenes[0]?.id ?? null
   );
   const [playtestStartSceneId, setPlaytestStartSceneId] = useState<string | null>(null);
   const [showHubModal, setShowHubModal] = useState(false);
-  const [hubInitialSection, setHubInitialSection] = useState<HubSection>('projects');
+  const [hubInitialSection, setHubInitialSection] = useState<HubSection>('home');
   const [showExportModal, setShowExportModal] = useState(false);
   const [docSettings, setDocSettings] = useState<DocumentSettings>(loadDocSettings);
 
@@ -96,7 +98,7 @@ export function ScenarsApp({
     }
   }, [docSettings]);
 
-  // Intercept Ctrl+S / Cmd+S to trigger immediate localStorage + Working Folder save
+  // Intercept Ctrl+S / Cmd+S to trigger immediate save and Ctrl+K / Cmd+K to open search
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
@@ -105,6 +107,10 @@ export function ScenarsApp({
         if (folder.status === 'connected') {
           void folder.syncFolderNow();
         }
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setLeftDrawerTab('search');
+        setDocSettings((prev) => ({ ...prev, showSidebar: true }));
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -152,6 +158,14 @@ export function ScenarsApp({
     setDocSettings((prev) => ({ ...prev, ...patch }));
   };
 
+  const handleQuickAddScene = () => {
+    const created = store.addScene({ act: selectedScene?.act || 'Акт I' });
+    setSelectedSceneId(created.id);
+    if (activeTab !== 'script' && activeTab !== 'graph') {
+      setActiveTab('script');
+    }
+  };
+
   return (
     <div className="h-screen w-screen flex flex-col overflow-hidden bg-[#EAE9E7] text-[#252423]">
       <TopBar
@@ -159,16 +173,41 @@ export function ScenarsApp({
         hubOpen={showHubModal}
         projectTitle={store.activeProject.title}
         studioName={studioName}
+        darkMode={darkMode}
+        scenesCount={store.activeProject.scenes.length}
+        charactersCount={store.activeProject.characters.length}
+        variablesCount={store.activeProject.variables.length}
+        issues={issues}
+        docSettings={docSettings}
+        saveStatus={store.saveStatus}
+        lastSavedAt={store.lastSavedAt}
+        folderName={folder.folderName}
+        folderStatus={folder.status}
+        onToggleDarkMode={() => onToggleDarkMode(!darkMode)}
         onReturnToStudio={onReturnToStudio}
         onTabChange={(tab) => {
           if (tab === 'playtest') setPlaytestStartSceneId(null);
           setActiveTab(tab);
         }}
-        onOpenHub={() => {
-          setHubInitialSection('projects');
-          setShowHubModal((prev) => !prev);
+        onOpenHub={(section = 'home') => {
+          setHubInitialSection(section);
+          setShowHubModal((prev) => (prev && hubInitialSection === section ? false : true));
         }}
         onOpenExport={() => setShowExportModal(true)}
+        onOpenSearch={() => {
+          setLeftDrawerTab('search');
+          handleUpdateDocSettings({ showSidebar: true });
+        }}
+        onAddScene={handleQuickAddScene}
+        onSelectScene={setSelectedSceneId}
+        onSaveNow={() => {
+          store.saveNow();
+          if (folder.status === 'connected') {
+            void folder.syncFolderNow();
+          }
+        }}
+        onUpdateDocSettings={handleUpdateDocSettings}
+        onResetDocSettings={() => setDocSettings(DEFAULT_DOC_SETTINGS)}
       />
 
       <div className="flex-1 flex min-h-0 overflow-hidden">
@@ -178,9 +217,9 @@ export function ScenarsApp({
           selectedSceneId={selectedScene?.id ?? null}
           issues={issues}
           isOpen={docSettings.showSidebar}
-          darkMode={darkMode}
+          drawerTab={leftDrawerTab}
+          onChangeDrawerTab={setLeftDrawerTab}
           onToggleOpen={(open) => handleUpdateDocSettings({ showSidebar: open })}
-          onToggleDarkMode={() => onToggleDarkMode(!darkMode)}
           onSelectProject={(projectId) => {
             store.selectProject(projectId);
             setPlaytestStartSceneId(null);
@@ -198,16 +237,27 @@ export function ScenarsApp({
               setActiveTab('script');
             }
           }}
-          onAddScene={() => {
-            const created = store.addScene();
-            setSelectedSceneId(created.id);
-            if (activeTab !== 'script' && activeTab !== 'graph') {
-              setActiveTab('script');
-            }
-          }}
+          onAddScene={handleQuickAddScene}
         />
 
         <main className="flex-1 flex min-w-0 overflow-hidden">
+          {activeTab === 'overview' && (
+            <ProjectOverview
+              project={store.activeProject}
+              onUpdateProjectMeta={store.updateProjectMeta}
+              onUpdateProjectBible={store.updateProjectBible}
+              onAddNoteSection={store.addProjectNoteSection}
+              onUpdateNoteSection={store.updateProjectNoteSection}
+              onDeleteNoteSection={store.deleteProjectNoteSection}
+              onMoveNoteSection={store.moveProjectNoteSection}
+              onAddReference={store.addProjectReference}
+              onUpdateReference={store.updateProjectReference}
+              onDeleteReference={store.deleteProjectReference}
+              onOpenScript={() => setActiveTab('script')}
+              onOpenExport={() => setShowExportModal(true)}
+            />
+          )}
+
           {activeTab === 'script' && (
             <ScriptEditor
               project={store.activeProject}
@@ -296,6 +346,7 @@ export function ScenarsApp({
           initialSection={hubInitialSection}
           projects={store.projects}
           activeProject={store.activeProject}
+          issues={issues}
           docSettings={docSettings}
           darkMode={darkMode}
           saveStatus={store.saveStatus}
@@ -356,6 +407,16 @@ export function ScenarsApp({
             return res;
           }}
           onOpenExport={() => setShowExportModal(true)}
+          onOpenOverview={() => setActiveTab('overview')}
+          onOpenTab={(tab) => {
+            if (tab === 'playtest') setPlaytestStartSceneId(null);
+            setActiveTab(tab);
+          }}
+          onSelectScene={setSelectedSceneId}
+          onOpenSearch={() => {
+            setLeftDrawerTab('search');
+            handleUpdateDocSettings({ showSidebar: true });
+          }}
           onSaveNow={() => {
             store.saveNow();
             if (folder.status === 'connected') {

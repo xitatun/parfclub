@@ -927,3 +927,166 @@ export function calculatePerceivedFormulaImpact(
   };
 }
 
+export type EstimateFulfillmentStatus =
+  | 'bought'
+  | 'in_stock'
+  | 'partial'
+  | 'ordered'
+  | 'not_bought';
+
+export interface EstimateItemFulfillment {
+  linkedIngredient?: Ingredient;
+  matchedPurchases: PurchaseRecord[];
+  boughtQty: number;
+  boughtSum: number;
+  effectiveUnitPrice: number;
+  plannedSum: number;
+  diff: number;
+  remainingToBuyQty: number;
+  isBoughtCovered: boolean;
+  isInStock: boolean;
+  isOrdered: boolean;
+  isPartial: boolean;
+  isCovered: boolean;
+  status: EstimateFulfillmentStatus;
+}
+
+/**
+ * Resolves the best matching catalog ingredient for a formula component or estimate line.
+ * When duplicate entries exist with the same name (e.g., an older depleted/zero-price card
+ * alongside a newly stocked bottle), active in-stock items with available stock are prioritized.
+ */
+export function resolveEstimateLinkedIngredient(
+  item: { ingredientId?: string; ingredientName: string },
+  ingredients: Ingredient[]
+): Ingredient | undefined {
+  const byId = item.ingredientId
+    ? ingredients.find((i) => i.id === item.ingredientId)
+    : undefined;
+
+  if (byId && byId.status === 'in_stock' && !isIngredientOutOfStock(byId)) {
+    return byId;
+  }
+
+  const normName = item.ingredientName.trim().toLowerCase();
+  if (normName) {
+    const exactNameMatches = ingredients.filter(
+      (i) => i.name.trim().toLowerCase() === normName
+    );
+    const activeStockMatches = exactNameMatches.filter(
+      (i) => i.status === 'in_stock' && !isIngredientOutOfStock(i)
+    );
+    if (activeStockMatches.length > 0) {
+      return [...activeStockMatches].sort((a, b) => {
+        const priceDiff = (b.priceTotal > 0 ? 1 : 0) - (a.priceTotal > 0 ? 1 : 0);
+        if (priceDiff !== 0) return priceDiff;
+        return (
+          (Number(b.remainingGrams ?? b.quantityGrams) || 0) -
+          (Number(a.remainingGrams ?? a.quantityGrams) || 0)
+        );
+      })[0];
+    }
+
+    if (byId) return byId;
+
+    if (exactNameMatches.length > 0) {
+      return [...exactNameMatches].sort((a, b) => {
+        const rank = (ing: Ingredient) =>
+          ing.status === 'ordered' ? 2 : ing.status === 'wishlist' ? 1 : 0;
+        const statusDiff = rank(b) - rank(a);
+        if (statusDiff !== 0) return statusDiff;
+        return (b.priceTotal > 0 ? 1 : 0) - (a.priceTotal > 0 ? 1 : 0);
+      })[0];
+    }
+
+    const synonymMatches = ingredients.filter((i) =>
+      (i.synonyms || []).some((syn) => syn.trim().toLowerCase() === normName)
+    );
+    const activeSynonymStock = synonymMatches.find(
+      (i) => i.status === 'in_stock' && !isIngredientOutOfStock(i)
+    );
+    if (activeSynonymStock) return activeSynonymStock;
+    if (synonymMatches.length > 0) return synonymMatches[0];
+  }
+
+  return byId;
+}
+
+export function getEstimateItemFulfillment(
+  item: ProjectEstimateItem,
+  purchases: PurchaseRecord[],
+  ingredients: Ingredient[]
+): EstimateItemFulfillment {
+  const linkedIngredient = resolveEstimateLinkedIngredient(item, ingredients);
+
+  const matchedIngIds = new Set<string>();
+  if (item.ingredientId) matchedIngIds.add(item.ingredientId);
+  if (linkedIngredient?.id) matchedIngIds.add(linkedIngredient.id);
+
+  const matchedPurchases = purchases.filter(
+    (p) =>
+      p.estimateItemId === item.id ||
+      (Boolean(item.projectId) &&
+        p.projectId === item.projectId &&
+        Boolean(p.ingredientId) &&
+        matchedIngIds.has(p.ingredientId!))
+  );
+
+  const boughtQty = matchedPurchases.reduce((s, p) => s + p.quantity, 0);
+  const boughtSum = matchedPurchases.reduce((s, p) => s + p.totalCost, 0);
+
+  const effectiveUnitPrice =
+    item.estimatedUnitPrice > 0
+      ? item.estimatedUnitPrice
+      : linkedIngredient && linkedIngredient.quantityGrams > 0 && linkedIngredient.priceTotal > 0
+        ? Number(getIngredientUnitPriceForUnit(linkedIngredient, item.unit).toFixed(2))
+        : 0;
+
+  const plannedSum = item.requiredQuantity * effectiveUnitPrice;
+  const diff = boughtSum - plannedSum;
+
+  const isBoughtCovered = boughtQty >= item.requiredQuantity && item.requiredQuantity > 0;
+  const isInStock =
+    !isBoughtCovered &&
+    Boolean(
+      linkedIngredient &&
+        linkedIngredient.status === 'in_stock' &&
+        !isIngredientOutOfStock(linkedIngredient)
+    );
+  const isOrdered =
+    !isBoughtCovered && !isInStock && linkedIngredient?.status === 'ordered';
+  const isPartial = !isBoughtCovered && !isInStock && boughtQty > 0;
+  const isCovered = isBoughtCovered || isInStock;
+  const remainingToBuyQty = isCovered
+    ? 0
+    : Math.max(0, Number((item.requiredQuantity - boughtQty).toFixed(2)));
+
+  const status: EstimateFulfillmentStatus = isBoughtCovered
+    ? 'bought'
+    : isInStock
+      ? 'in_stock'
+      : isPartial
+        ? 'partial'
+        : isOrdered
+          ? 'ordered'
+          : 'not_bought';
+
+  return {
+    linkedIngredient,
+    matchedPurchases,
+    boughtQty,
+    boughtSum,
+    effectiveUnitPrice,
+    plannedSum,
+    diff,
+    remainingToBuyQty,
+    isBoughtCovered,
+    isInStock,
+    isOrdered,
+    isPartial,
+    isCovered,
+    status,
+  };
+}
+
+

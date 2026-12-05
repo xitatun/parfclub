@@ -1,11 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createBlankProject, createId, createSampleProject } from '../data/sampleProject';
+import {
+  createBlankProject,
+  createEmptyProjectBible,
+  createId,
+  createSampleProject,
+} from '../data/sampleProject';
 import {
   BlockType,
   Character,
   Choice,
   GameVariable,
   Project,
+  ProjectBible,
+  ProjectNoteSection,
+  ProjectReference,
   Scene,
   ScriptBlock,
 } from '../types/scenario';
@@ -267,6 +275,159 @@ export function useScenarioStore() {
   const updateProjectMeta = useCallback(
     (patch: Partial<Pick<Project, 'title' | 'genre' | 'logline'>>) => {
       updateActiveProject((p) => ({ ...p, ...patch }));
+    },
+    [updateActiveProject]
+  );
+
+  const updateProjectBible = useCallback(
+    (patch: Partial<Omit<ProjectBible, 'sections' | 'references'>>) => {
+      updateActiveProject((p) => ({
+        ...p,
+        bible: {
+          ...createEmptyProjectBible(),
+          ...(p.bible ?? {}),
+          ...patch,
+          sections: p.bible?.sections ?? [],
+          references: p.bible?.references ?? [],
+        },
+      }));
+    },
+    [updateActiveProject]
+  );
+
+  const addProjectNoteSection = useCallback(
+    (initial?: Partial<Pick<ProjectNoteSection, 'title' | 'category' | 'content'>>): ProjectNoteSection => {
+      const created: ProjectNoteSection = {
+        id: createId('note'),
+        title: initial?.title?.trim() || 'Новый раздел проекта',
+        category: initial?.category?.trim() || 'Заметка',
+        content: initial?.content ?? '',
+        updatedAt: Date.now(),
+      };
+      updateActiveProject((p) => {
+        const base = p.bible ?? createEmptyProjectBible();
+        return {
+          ...p,
+          bible: {
+            ...base,
+            sections: [...(base.sections ?? []), created],
+          },
+        };
+      });
+      return created;
+    },
+    [updateActiveProject]
+  );
+
+  const updateProjectNoteSection = useCallback(
+    (sectionId: string, patch: Partial<Omit<ProjectNoteSection, 'id'>>) => {
+      updateActiveProject((p) => {
+        const base = p.bible ?? createEmptyProjectBible();
+        return {
+          ...p,
+          bible: {
+            ...base,
+            sections: (base.sections ?? []).map((sec) =>
+              sec.id === sectionId ? { ...sec, ...patch, updatedAt: Date.now() } : sec
+            ),
+          },
+        };
+      });
+    },
+    [updateActiveProject]
+  );
+
+  const deleteProjectNoteSection = useCallback(
+    (sectionId: string) => {
+      updateActiveProject((p) => {
+        const base = p.bible ?? createEmptyProjectBible();
+        return {
+          ...p,
+          bible: {
+            ...base,
+            sections: (base.sections ?? []).filter((sec) => sec.id !== sectionId),
+            references: (base.references ?? []).filter((ref) => ref.sectionId !== sectionId),
+          },
+        };
+      });
+    },
+    [updateActiveProject]
+  );
+
+  const moveProjectNoteSection = useCallback(
+    (sectionId: string, direction: 'up' | 'down') => {
+      updateActiveProject((p) => {
+        const base = p.bible ?? createEmptyProjectBible();
+        const sections = [...(base.sections ?? [])];
+        const idx = sections.findIndex((s) => s.id === sectionId);
+        if (idx < 0) return p;
+        const target = direction === 'up' ? idx - 1 : idx + 1;
+        if (target < 0 || target >= sections.length) return p;
+        [sections[idx], sections[target]] = [sections[target], sections[idx]];
+        return {
+          ...p,
+          bible: {
+            ...base,
+            sections,
+          },
+        };
+      });
+    },
+    [updateActiveProject]
+  );
+
+  const addProjectReference = useCallback(
+    (ref: Omit<ProjectReference, 'id' | 'createdAt'>): ProjectReference => {
+      const created: ProjectReference = {
+        ...ref,
+        id: createId('ref'),
+        createdAt: Date.now(),
+      };
+      updateActiveProject((p) => {
+        const base = p.bible ?? createEmptyProjectBible();
+        return {
+          ...p,
+          bible: {
+            ...base,
+            references: [...(base.references ?? []), created],
+          },
+        };
+      });
+      return created;
+    },
+    [updateActiveProject]
+  );
+
+  const updateProjectReference = useCallback(
+    (refId: string, patch: Partial<Omit<ProjectReference, 'id' | 'createdAt'>>) => {
+      updateActiveProject((p) => {
+        const base = p.bible ?? createEmptyProjectBible();
+        return {
+          ...p,
+          bible: {
+            ...base,
+            references: (base.references ?? []).map((item) =>
+              item.id === refId ? { ...item, ...patch } : item
+            ),
+          },
+        };
+      });
+    },
+    [updateActiveProject]
+  );
+
+  const deleteProjectReference = useCallback(
+    (refId: string) => {
+      updateActiveProject((p) => {
+        const base = p.bible ?? createEmptyProjectBible();
+        return {
+          ...p,
+          bible: {
+            ...base,
+            references: (base.references ?? []).filter((item) => item.id !== refId),
+          },
+        };
+      });
     },
     [updateActiveProject]
   );
@@ -725,6 +886,14 @@ export function useScenarioStore() {
     duplicateProject,
     deleteProject,
     updateProjectMeta,
+    updateProjectBible,
+    addProjectNoteSection,
+    updateProjectNoteSection,
+    deleteProjectNoteSection,
+    moveProjectNoteSection,
+    addProjectReference,
+    updateProjectReference,
+    deleteProjectReference,
     importProjectFromJSON,
     replaceWorkspace,
     addScene,

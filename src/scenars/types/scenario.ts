@@ -79,11 +79,45 @@ export interface Scene {
   updatedAt: number;
 }
 
+export interface ProjectNoteSection {
+  id: string;
+  title: string;
+  category: string;
+  content: string;
+  updatedAt: number;
+}
+
+export type ProjectReferenceKind = 'image' | 'link';
+
+export interface ProjectReference {
+  id: string;
+  sectionId?: string;
+  kind: ProjectReferenceKind;
+  title: string;
+  category: string;
+  note: string;
+  imageDataUrl?: string;
+  url?: string;
+  createdAt: number;
+}
+
+export interface ProjectBible {
+  premise: string;
+  worldLore: string;
+  plotOutline: string;
+  gameplayNotes: string;
+  visualAudio: string;
+  targetAudience: string;
+  sections: ProjectNoteSection[];
+  references?: ProjectReference[];
+}
+
 export interface Project {
   id: string;
   title: string;
   genre: string;
   logline: string;
+  bible?: ProjectBible;
   createdAt: number;
   updatedAt: number;
   characters: Character[];
@@ -91,7 +125,13 @@ export interface Project {
   scenes: Scene[];
 }
 
-export type WorkspaceTab = 'script' | 'graph' | 'characters' | 'variables' | 'playtest';
+export type WorkspaceTab =
+  | 'overview'
+  | 'script'
+  | 'graph'
+  | 'characters'
+  | 'variables'
+  | 'playtest';
 
 export interface DiagnosticIssue {
   id: string;

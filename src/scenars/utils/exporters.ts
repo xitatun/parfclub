@@ -140,6 +140,7 @@ export function exportGameEngineJSON(project: Project): string {
     title: project.title,
     genre: project.genre,
     logline: project.logline,
+    bible: project.bible ?? null,
     startSceneId: startScene?.id ?? null,
     variables: project.variables.map((v) => ({
       key: v.key,
@@ -373,6 +374,84 @@ export function exportMarkdownManuscript(project: Project): string {
     lines.push(project.logline);
   }
   lines.push('');
+
+  if (project.bible) {
+    const allRefs = project.bible.references ?? [];
+    const coreSpecs: Array<{ key: string; label: string; value: string }> = [
+      { key: 'premise', label: 'Концепция и главная идея', value: project.bible.premise },
+      { key: 'worldLore', label: 'Мир, сеттинг и лор', value: project.bible.worldLore },
+      { key: 'plotOutline', label: 'Сюжетная структура, акты и концовки', value: project.bible.plotOutline },
+      { key: 'gameplayNotes', label: 'Механики, выборы и система переменных', value: project.bible.gameplayNotes },
+      { key: 'visualAudio', label: 'Визуальный стиль, звук и референсы', value: project.bible.visualAudio },
+      { key: 'targetAudience', label: 'Формат, аудитория и тон повествования', value: project.bible.targetAudience },
+    ];
+    const validSectionKeys = new Set<string>([
+      ...coreSpecs.map((s) => s.key),
+      ...(project.bible.sections ?? []).map((s) => s.id),
+    ]);
+
+    const formatRefLines = (refs: typeof allRefs) => {
+      for (const ref of refs) {
+        const cat = ref.category ? `[${ref.category}] ` : '';
+        const title = ref.title.trim() || (ref.kind === 'image' ? 'Изображение' : 'Ссылка');
+        const linkPart = ref.kind === 'link' && ref.url ? ` — ${ref.url}` : ' (изображение)';
+        const notePart = ref.note.trim() ? `: ${ref.note.trim()}` : '';
+        lines.push(`- ${cat}**${title}**${linkPart}${notePart}`);
+      }
+    };
+
+    const activeCore = coreSpecs.filter(
+      (s) => Boolean(s.value?.trim()) || allRefs.some((r) => r.sectionId === s.key)
+    );
+    const customSecs = (project.bible.sections ?? []).filter(
+      (s) =>
+        Boolean(s.title.trim() || s.content.trim()) ||
+        allRefs.some((r) => r.sectionId === s.id)
+    );
+    const generalRefs = allRefs.filter(
+      (r) => !r.sectionId || !validSectionKeys.has(r.sectionId)
+    );
+
+    if (activeCore.length > 0 || customSecs.length > 0 || generalRefs.length > 0) {
+      lines.push('## О проекте');
+      lines.push('');
+
+      for (const item of activeCore) {
+        lines.push(`### ${item.label}`);
+        if (item.value.trim()) {
+          lines.push(item.value.trim());
+        }
+        const secRefs = allRefs.filter((r) => r.sectionId === item.key);
+        if (secRefs.length > 0) {
+          lines.push('');
+          lines.push('**Референсы раздела:**');
+          formatRefLines(secRefs);
+        }
+        lines.push('');
+      }
+
+      for (const sec of customSecs) {
+        const prefix = sec.category?.trim() ? `[${sec.category.trim()}] ` : '';
+        lines.push(`### ${prefix}${sec.title.trim() || 'Раздел'}`);
+        if (sec.content.trim()) {
+          lines.push(sec.content.trim());
+        }
+        const secRefs = allRefs.filter((r) => r.sectionId === sec.id);
+        if (secRefs.length > 0) {
+          lines.push('');
+          lines.push('**Референсы раздела:**');
+          formatRefLines(secRefs);
+        }
+        lines.push('');
+      }
+
+      if (generalRefs.length > 0) {
+        lines.push('### Референсы и мудборд');
+        formatRefLines(generalRefs);
+        lines.push('');
+      }
+    }
+  }
 
   if (project.characters.length > 0) {
     lines.push('## Персонажи');

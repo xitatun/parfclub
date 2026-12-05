@@ -14,6 +14,7 @@ import {
   Download,
   Droplets,
   Eye,
+  Feather,
   FileCode2,
   FileDown,
   FilePlus2,
@@ -187,6 +188,7 @@ interface WordRibbonProps {
   onOpenProject?: (projectId: string, tab?: ProjectTab) => void;
   onAcknowledgeMaceration?: (projectId: string, batchId: string) => void;
   onOpenFileHome?: () => void;
+  onOpenScenars?: () => void;
   onOpenBottleSettings?: () => void;
   onOpenQuickSearch: () => void;
   projectEstimatesCount?: number;
@@ -271,6 +273,7 @@ export function WordRibbon({
   onOpenProject,
   onAcknowledgeMaceration,
   onOpenFileHome,
+  onOpenScenars,
   onOpenBottleSettings,
   onOpenQuickSearch,
   projectEstimatesCount = 0,
@@ -1546,6 +1549,43 @@ export function WordRibbon({
               </div>
             );
           })()}
+
+          {onOpenScenars && (
+            <>
+              <span className="mx-0.5 hidden sm:inline-block h-4 w-px bg-white/25" aria-hidden="true" />
+              <div
+                className="inline-flex items-center rounded bg-white/15 p-0.5 shrink-0"
+                role="group"
+                aria-label={tr(language, {
+                  ru: 'Переключение рабочей среды',
+                  en: 'Switch workspace',
+                  it: 'Cambia ambiente',
+                  es: 'Cambiar espacio',
+                  de: 'Arbeitsbereich wechseln',
+                })}
+              >
+                <span className="inline-flex items-center gap-1 rounded bg-white px-2 py-0.5 text-[11px] font-semibold text-[var(--theme-accent)] shadow-xs whitespace-nowrap shrink-0">
+                  <FlaskConical className="h-3 w-3 shrink-0" />
+                  <span className="hidden md:inline max-w-[130px] truncate">{studioTitle}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={onOpenScenars}
+                  title={tr(language, {
+                    ru: 'Переключиться в Сценариум',
+                    en: 'Switch to Scenarium',
+                    it: 'Passa a Scenarium',
+                    es: 'Cambiar a Scenarium',
+                    de: 'Zu Scenarium wechseln',
+                  })}
+                  className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-white/90 hover:text-white hover:bg-white/15 transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Feather className="h-3 w-3 shrink-0" />
+                  <span>Сценариум</span>
+                </button>
+              </div>
+            </>
+          )}
         </div>
 
         {/* Centered Document Title */}

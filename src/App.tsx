@@ -68,6 +68,7 @@ import type {
   ViewSettings,
 } from './types/perfume';
 import {
+  getEstimateItemFulfillment,
   getIngredientCostPerGram,
   getIngredientStockGrams,
   getIntlLocale,
@@ -1536,12 +1537,9 @@ export default function App() {
 
   const plannedEstimateCount = useMemo(() => {
     return estimates.filter((est) => {
-      const bought = purchases
-        .filter((p) => p.estimateItemId === est.id)
-        .reduce((s, p) => s + p.quantity, 0);
-      return bought < est.requiredQuantity;
+      return !getEstimateItemFulfillment(est, purchases, ingredients).isCovered;
     }).length;
-  }, [estimates, purchases]);
+  }, [estimates, purchases, ingredients]);
 
   const readyMacerations = useMemo(() => {
     const todayIso = todayIsoDate();
@@ -2012,6 +2010,7 @@ export default function App() {
           project: selectedProject,
           estimates,
           purchases,
+          ingredients,
           language: appSettings.language,
           currency: appSettings.currency,
         };
@@ -2030,6 +2029,7 @@ export default function App() {
         project: selectedProject,
         estimates,
         purchases,
+        ingredients,
         language: appSettings.language,
         currency: appSettings.currency,
       };
@@ -2058,6 +2058,7 @@ export default function App() {
         projects,
         estimates,
         purchases,
+        ingredients,
         language: appSettings.language,
         currency: appSettings.currency,
       };
@@ -2080,6 +2081,7 @@ export default function App() {
           project: selectedProject,
           estimates,
           purchases,
+          ingredients,
           language: appSettings.language,
           currency: appSettings.currency,
         };
@@ -3167,6 +3169,9 @@ export default function App() {
           setFileBackstageTab('home');
           setFileBackstageOpen(true);
         }}
+        onOpenScenars={
+          appSettings.enableOtherTools ? () => setActiveWorkspaceApp('scenars') : undefined
+        }
         onOpenBottleSettings={() => {
           setFileBackstageTab('settings');
           setFileBackstageOpen(true);

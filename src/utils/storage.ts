@@ -9,7 +9,6 @@ import {
 } from '../data/constants';
 import {
   DEFAULT_PRIMARY_FACET_LABEL,
-  FRATERWORKS_REFERENCE_MATERIALS,
   inferMaterialOlfactoryFamily,
 } from '../data/fraterworksProfiles';
 import { resolveIfraStandard } from '../data/ifraStandards';
@@ -111,9 +110,7 @@ const LIBRARY_REGION_REGEX =
 function getLibrarySourceRank(id: string): number {
   if (id.startsWith('customlib-')) return 0;
   if (id.startsWith('src3-pc-')) return 1;
-  if (id.startsWith('fw-')) return 2;
-  if (id.startsWith('src3-prm-')) return 3;
-  return 4;
+  return 2;
 }
 
 function extractNumericCas(raw?: string): string {
@@ -237,13 +234,10 @@ function mergeLibraryEntry(
     name: nextName || kept.name,
     inciOrCas: keptCas ? kept.inciOrCas : dupCas ? `CAS ${dupCas}` : kept.inciOrCas,
     synonyms: mergedSynonyms.length > 0 ? mergedSynonyms : kept.synonyms,
-    odorImpact: kept.odorImpact ?? dup.odorImpact,
-    substantivityHours: kept.substantivityHours ?? dup.substantivityHours,
-    averageUsePercent: kept.averageUsePercent ?? dup.averageUsePercent,
-    scentBreakdown:
-      kept.scentBreakdown && kept.scentBreakdown.length > 0
-        ? kept.scentBreakdown
-        : dup.scentBreakdown,
+    odorImpact: undefined,
+    substantivityHours: undefined,
+    averageUsePercent: undefined,
+    scentBreakdown: undefined,
     ifraLimitPercent: kept.ifraLimitPercent ?? dup.ifraLimitPercent,
     blotterLongevity: kept.blotterLongevity ?? dup.blotterLongevity,
     scentDescription:
@@ -258,12 +252,12 @@ function mergeLibraryEntry(
 }
 
 export function deduplicateLibrary(items: LibraryIngredient[]): LibraryIngredient[] {
-  // 1. Remove legacy/auto personal records (lib-*) while keeping customlib-*, src3-pc-*, fw-*, src3-prm-*
+  // 1. Keep only user custom entries (customlib-*) and verified ParfClub.shop entries (src3-pc-*)
   const cleaned = items.filter(
-    (item) => !item.id.startsWith('fc-') && !item.id.startsWith('lib-')
+    (item) => item.id.startsWith('customlib-') || item.id.startsWith('src3-pc-')
   );
 
-  // 2. Sort strictly by priority: customlib (0) -> ParfClub (1) -> Fraterworks (2) -> PerfumeRawMaterial (3)
+  // 2. Sort strictly by priority: customlib (0) -> ParfClub (1)
   const sorted = [...cleaned].sort((a, b) => getLibrarySourceRank(a.id) - getLibrarySourceRank(b.id));
 
   const keptList: LibraryIngredient[] = [];
@@ -405,7 +399,9 @@ function normalizeStudioSnapshot(
 
   const seedLibraryById = new Map(seed.library.map((sl) => [sl.id, sl]));
   const loadedLibrary = (Array.isArray(library) ? library : seed.library).filter(
-    (item) => !item.id.startsWith('fc-') && !item.id.startsWith('lib-')
+    (item) =>
+      item.id.startsWith('customlib-') ||
+      (item.id.startsWith('src3-pc-') && seedLibraryById.has(item.id))
   );
   const normalizedLibrary = loadedLibrary.map((item) => {
     const seedMatch = seedLibraryById.get(item.id);
@@ -415,101 +411,83 @@ function normalizeStudioSnapshot(
       synonyms: item.synonyms,
     });
 
-    if (seedMatch && item.id.startsWith('src3-')) {
-      const hasStaleRecText =
+    if (seedMatch && item.id.startsWith('src3-pc-')) {
+      const hasLegacyFraterworksData =
+        item.odorImpact !== undefined ||
+        item.substantivityHours !== undefined ||
+        item.averageUsePercent !== undefined ||
+        item.scentBreakdown !== undefined ||
+        item.ifraNote !== undefined;
+      const isOutdatedSeedVersion = !item.updatedAt || item.updatedAt < '2026-12-05';
+      const hasStalePropsText =
         typeof item.properties === 'string' &&
         (/\. Рекомендация:/i.test(item.properties) ||
           /IFRA 51 Cat\. 4: не ограничен \(/i.test(item.properties) ||
-          /Рекомендуемый\s+ввод\s*:/i.test(item.properties));
+          /IFF Scent Compendium/i.test(item.properties));
+
+      if (hasLegacyFraterworksData || isOutdatedSeedVersion || hasStalePropsText) {
+        return {
+          ...item,
+          name: seedMatch.name,
+          inciOrCas: seedMatch.inciOrCas,
+          synonyms: seedMatch.synonyms,
+          family: seedMatch.family,
+          tier: seedMatch.tier,
+          origin: seedMatch.origin,
+          blotterLongevity: seedMatch.blotterLongevity,
+          ifraLimitPercent: seedMatch.ifraLimitPercent,
+          properties: seedMatch.properties,
+          scentDescription: seedMatch.scentDescription,
+          updatedAt: seedMatch.updatedAt,
+          odorImpact: undefined,
+          substantivityHours: undefined,
+          averageUsePercent: undefined,
+          scentBreakdown: undefined,
+          ifraNote: undefined,
+        };
+      }
+
       return {
         ...item,
-        family: seedMatch.family,
-        tier: seedMatch.tier,
-        blotterLongevity: seedMatch.blotterLongevity,
-        ifraLimitPercent: seedMatch.ifraLimitPercent,
+        odorImpact: undefined,
+        substantivityHours: undefined,
+        averageUsePercent: undefined,
+        scentBreakdown: undefined,
         ifraNote: undefined,
-        properties:
-          hasStaleRecText || item.updatedAt === '2026-11-14' || !item.updatedAt
-            ? seedMatch.properties
-            : item.properties,
       };
     }
 
+    const baseCustom: LibraryIngredient = {
+      ...item,
+      odorImpact: undefined,
+      substantivityHours: undefined,
+      averageUsePercent: undefined,
+      scentBreakdown: undefined,
+      ifraNote: undefined,
+    };
+
     if (std) {
-      const cleanedProps =
-        typeof item.properties === 'string'
-          ? item.properties.replace(/\s*Рекомендуемый\s+ввод\s*:[^.]*(?:\.|$)/gi, '').trim()
-          : item.properties;
       return {
-        ...item,
-        tier: std.id === 'ifra-unres-dpg' ? 'solvent' : item.tier,
-        blotterLongevity: item.blotterLongevity ?? seedMatch?.blotterLongevity,
+        ...baseCustom,
+        tier: std.id === 'ifra-unres-dpg' ? 'solvent' : baseCustom.tier,
+        blotterLongevity: baseCustom.blotterLongevity ?? seedMatch?.blotterLongevity,
         ifraLimitPercent:
           std.status === 'exempt_fcf' || std.status === 'unrestricted'
             ? undefined
             : std.category4LimitPercent,
-        ifraNote: undefined,
-        properties: cleanedProps,
       };
     }
 
-    const cleanedItem = item.ifraNote ? { ...item, ifraNote: undefined } : item;
-    return cleanedItem.blotterLongevity === undefined && seedMatch?.blotterLongevity
-      ? { ...cleanedItem, blotterLongevity: seedMatch.blotterLongevity }
-      : cleanedItem;
+    return baseCustom.blotterLongevity === undefined && seedMatch?.blotterLongevity
+      ? { ...baseCustom, blotterLongevity: seedMatch.blotterLongevity }
+      : baseCustom;
   });
   const existingLibIds = new Set(normalizedLibrary.map((item) => item.id));
   const missingSeedLib = seed.library.filter((sl) => !existingLibIds.has(sl.id));
   const baseMergedLibrary =
     missingSeedLib.length > 0 ? [...normalizedLibrary, ...missingSeedLib] : normalizedLibrary;
 
-  const existingIdSet = new Set(baseMergedLibrary.map((item) => item.id));
-  const fraterworksLibItems: LibraryIngredient[] = FRATERWORKS_REFERENCE_MATERIALS.filter(
-    (fw) => !existingIdSet.has(fw.id)
-  ).map((fw) => {
-    const std = resolveIfraStandard({
-      name: fw.name,
-      inciOrCas: fw.inciOrCas,
-      synonyms: fw.synonyms,
-    });
-    const ifraLimit =
-      std
-        ? std.status === 'exempt_fcf' || std.status === 'unrestricted'
-          ? undefined
-          : std.category4LimitPercent
-        : fw.ifraLimitPercent;
-    const ifraSuffix =
-      ifraLimit !== undefined
-        ? ` IFRA 51 Cat. 4: до ${ifraLimit}%.`
-        : std?.status === 'exempt_fcf'
-          ? ' IFRA 51 Cat. 4: FCF (не ограничен).'
-          : std?.status === 'unrestricted'
-            ? ' IFRA 51 Cat. 4: не ограничен.'
-            : '';
-    return {
-      id: fw.id,
-      name: fw.name,
-      inciOrCas: fw.inciOrCas,
-      synonyms: fw.synonyms,
-      family: fw.family,
-      tier: fw.tier,
-      origin: fw.origin,
-      blotterLongevity: `${fw.substantivityHours} ч`,
-      odorImpact: fw.odorImpact,
-      substantivityHours: fw.substantivityHours,
-      averageUsePercent: fw.averageUsePercent,
-      scentBreakdown: fw.scentBreakdown,
-      ifraLimitPercent: ifraLimit,
-      properties: `Летучесть: ${fw.volatilityLabel}.${ifraSuffix}`,
-      scentDescription: fw.scentDescription,
-      scentRating: 9,
-      futureIdeasRating: 9,
-      notes: [],
-      createdAt: '2026-01-15',
-      updatedAt: '2026-01-15',
-    };
-  });
-  const mergedLibrary = deduplicateLibrary([...baseMergedLibrary, ...fraterworksLibItems]);
+  const mergedLibrary = deduplicateLibrary(baseMergedLibrary);
 
   const loadedIngredients = Array.isArray(ingredients) ? ingredients : seed.ingredients;
   const normalizedIngredients = loadedIngredients.map((ing) => {
@@ -665,7 +643,21 @@ export async function hydrateStudioDataFromIndexedDB(
       if (records[STORAGE_KEYS.sales] === undefined) {
         missingEntries[STORAGE_KEYS.sales] = normalized.sales;
       }
-      if (records[STORAGE_KEYS.library] === undefined) {
+      const rawIdbLibrary = records[STORAGE_KEYS.library] as LibraryIngredient[] | undefined;
+      const libraryNeedsMigration =
+        rawIdbLibrary === undefined ||
+        !Array.isArray(rawIdbLibrary) ||
+        rawIdbLibrary.length !== normalized.library.length ||
+        rawIdbLibrary.some(
+          (item) =>
+            (!item.id.startsWith('src3-pc-') && !item.id.startsWith('customlib-')) ||
+            item.odorImpact !== undefined ||
+            item.scentBreakdown !== undefined ||
+            item.substantivityHours !== undefined ||
+            item.averageUsePercent !== undefined ||
+            (item.id.startsWith('src3-pc-') && (!item.updatedAt || item.updatedAt < '2026-12-05'))
+        );
+      if (libraryNeedsMigration) {
         missingEntries[STORAGE_KEYS.library] = normalized.library;
       }
 

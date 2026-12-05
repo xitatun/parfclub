@@ -81,10 +81,12 @@ import {
   formatGrams,
   formatPercent,
   getEffectiveConcentrateGrams,
+  getEstimateItemFulfillment,
   getIngredientCostPerGram,
   getIngredientStockGrams,
   getIngredientUnitPriceForUnit,
   getMacerationStatus,
+  resolveEstimateLinkedIngredient,
 } from '../utils/calculations';
 import { tr } from '../data/i18n';
 import { getLocalizedFacetName } from '../data/fraterworksProfiles';
@@ -275,8 +277,11 @@ interface ProjectDetailText {
   colStatus: string;
   colActions: string;
   statusCovered: string;
+  statusInStock: string;
+  statusOrdered: string;
   statusPartial: string;
   statusNotBought: string;
+  toBuyPrefix: string;
   buyBtn: string;
   deleteItemAria: (name: string) => string;
   emptyProjectEstimate: string;
@@ -429,8 +434,11 @@ const PROJECT_DETAIL_TEXT: Record<AppLanguage, ProjectDetailText> = {
     colStatus: 'Статус',
     colActions: 'Действия',
     statusCovered: 'Закрыто',
+    statusInStock: 'В наличии',
+    statusOrdered: 'Заказано',
     statusPartial: 'Частично',
     statusNotBought: 'Не куплено',
+    toBuyPrefix: 'К докупке:',
     buyBtn: 'Купить',
     deleteItemAria: (name) => `Удалить позицию ${name}`,
     emptyProjectEstimate: 'Смета этого проекта пуста. Добавьте нужные ингредиенты или нажмите «Подтянуть компоненты из формулы».',
@@ -581,8 +589,11 @@ const PROJECT_DETAIL_TEXT: Record<AppLanguage, ProjectDetailText> = {
     colStatus: 'Status',
     colActions: 'Actions',
     statusCovered: 'Covered',
+    statusInStock: 'In stock',
+    statusOrdered: 'Ordered',
     statusPartial: 'Partial',
     statusNotBought: 'Not bought',
+    toBuyPrefix: 'To buy:',
     buyBtn: 'Buy',
     deleteItemAria: (name) => `Delete item ${name}`,
     emptyProjectEstimate: 'This project estimate is empty. Add needed materials below or click «Pull components from formula».',
@@ -733,8 +744,11 @@ const PROJECT_DETAIL_TEXT: Record<AppLanguage, ProjectDetailText> = {
     colStatus: 'Stato',
     colActions: 'Azioni',
     statusCovered: 'Coperto',
+    statusInStock: 'In stock',
+    statusOrdered: 'Ordinato',
     statusPartial: 'Parziale',
     statusNotBought: 'Non acquistato',
+    toBuyPrefix: 'Da comprare:',
     buyBtn: 'Acquista',
     deleteItemAria: (name) => `Elimina voce ${name}`,
     emptyProjectEstimate: 'Il preventivo è vuoto. Aggiungi materiali sotto o clicca «Importa componenti dalla formula».',
@@ -885,8 +899,11 @@ const PROJECT_DETAIL_TEXT: Record<AppLanguage, ProjectDetailText> = {
     colStatus: 'Estado',
     colActions: 'Acciones',
     statusCovered: 'Cubierto',
+    statusInStock: 'En stock',
+    statusOrdered: 'Pedido',
     statusPartial: 'Parcial',
     statusNotBought: 'No comprado',
+    toBuyPrefix: 'Por comprar:',
     buyBtn: 'Comprar',
     deleteItemAria: (name) => `Eliminar partida ${name}`,
     emptyProjectEstimate: 'Este presupuesto está vacío. Añade materiales abajo o pulsa «Importar componentes de la fórmula».',
@@ -1037,8 +1054,11 @@ const PROJECT_DETAIL_TEXT: Record<AppLanguage, ProjectDetailText> = {
     colStatus: 'Status',
     colActions: 'Aktionen',
     statusCovered: 'Gedeckt',
+    statusInStock: 'Auf Lager',
+    statusOrdered: 'Bestellt',
     statusPartial: 'Teilweise',
     statusNotBought: 'Nicht gekauft',
+    toBuyPrefix: 'Noch zu kaufen:',
     buyBtn: 'Kaufen',
     deleteItemAria: (name) => `Position ${name} löschen`,
     emptyProjectEstimate: 'Dieses Projektbudget ist leer. Unten Material hinzufügen oder «Komponenten aus Formel übernehmen» klicken.',
@@ -1756,9 +1776,10 @@ export function ProjectDetail({
       );
       if (alreadyInEstimate) continue;
 
-      const linkedIng =
-        ingredients.find((i) => i.id === comp.ingredientId) ||
-        ingredients.find((i) => i.name.trim().toLowerCase() === comp.name.trim().toLowerCase());
+      const linkedIng = resolveEstimateLinkedIngredient(
+        { ingredientId: comp.ingredientId, ingredientName: comp.name },
+        ingredients
+      );
       // Only suggest adding if it's missing or not yet in estimate
       const targetUnit: MeasurementUnit =
         linkedIng && linkedIng.unit !== 'кг' ? linkedIng.unit : 'г';
@@ -1774,7 +1795,7 @@ export function ProjectDetail({
       onAddEstimateItem({
         id: generateId('est'),
         projectId: project.id,
-        ingredientId: comp.ingredientId || linkedIng?.id,
+        ingredientId: linkedIng?.id || comp.ingredientId,
         ingredientName: comp.name,
         category: comp.tier === 'solvent' ? 'solvent' : 'raw_materials',
         requiredQuantity,
@@ -1790,27 +1811,14 @@ export function ProjectDetail({
   };
 
   const getEffectiveEstimateUnitPrice = (item: ProjectEstimateItem): number => {
-    if (item.estimatedUnitPrice > 0) return item.estimatedUnitPrice;
-    const linked = ingredients.find(
-      (i) =>
-        (item.ingredientId && i.id === item.ingredientId) ||
-        i.name.trim().toLowerCase() === item.ingredientName.trim().toLowerCase()
-    );
-    if (linked && linked.quantityGrams > 0 && linked.priceTotal > 0) {
-      return Number(getIngredientUnitPriceForUnit(linked, item.unit).toFixed(2));
-    }
-    return 0;
+    return getEstimateItemFulfillment(item, purchases, ingredients).effectiveUnitPrice;
   };
 
   const openQuickPurchase = (item: ProjectEstimateItem) => {
     setQuickPurchaseEstimateId(item.id);
     setQpQty(String(item.requiredQuantity));
     setQpUnitPrice(String(getEffectiveEstimateUnitPrice(item)));
-    const linked = ingredients.find(
-      (i) =>
-        (item.ingredientId && i.id === item.ingredientId) ||
-        i.name.trim().toLowerCase() === item.ingredientName.trim().toLowerCase()
-    );
+    const linked = resolveEstimateLinkedIngredient(item, ingredients);
     setQpSupplier(linked?.supplier || '');
     setQpDate(todayIsoDate());
   };
@@ -1839,19 +1847,17 @@ export function ProjectDetail({
   const estimateTotals = useMemo(() => {
     let plannedCost = 0;
     let matchedPurchaseCost = 0;
+    let inStockCount = 0;
+    let toBuyCost = 0;
     for (const est of projectEstimates) {
-      let unitPrice = est.estimatedUnitPrice;
-      if (unitPrice <= 0) {
-        const linked = ingredients.find(
-          (i) =>
-            (est.ingredientId && i.id === est.ingredientId) ||
-            i.name.trim().toLowerCase() === est.ingredientName.trim().toLowerCase()
-        );
-        if (linked && linked.quantityGrams > 0 && linked.priceTotal > 0) {
-          unitPrice = Number(getIngredientUnitPriceForUnit(linked, est.unit).toFixed(2));
-        }
+      const f = getEstimateItemFulfillment(est, purchases, ingredients);
+      plannedCost += f.plannedSum;
+      if (f.isInStock) {
+        inStockCount++;
       }
-      plannedCost += est.requiredQuantity * unitPrice;
+      if (!f.isCovered) {
+        toBuyCost += f.remainingToBuyQty * f.effectiveUnitPrice;
+      }
     }
     for (const p of projectPurchases) {
       matchedPurchaseCost += p.totalCost;
@@ -1859,9 +1865,11 @@ export function ProjectDetail({
     return {
       plannedCost,
       matchedPurchaseCost,
+      inStockCount,
+      toBuyCost,
       diff: matchedPurchaseCost - plannedCost,
     };
-  }, [projectEstimates, projectPurchases, ingredients]);
+  }, [projectEstimates, projectPurchases, purchases, ingredients]);
 
   const homeOverview = useMemo(() => {
     const ingById = new Map<string, Ingredient>();
@@ -6415,6 +6423,11 @@ export function ProjectDetail({
               </div>
               <div className="mt-1 text-xs text-[#6B6D68] tabular-nums">
                 {projectEstimates.length} {t.itemsWord}
+                {estimateTotals.inStockCount > 0 && (
+                  <>
+                    {' '}· <span className="font-medium text-[#15803D]">{t.statusInStock}: {estimateTotals.inStockCount}</span>
+                  </>
+                )}
               </div>
             </div>
 
@@ -6428,6 +6441,11 @@ export function ProjectDetail({
               <div className="mt-1 text-xs text-[#6B6D68] tabular-nums">
                 {t.variancePrefix} {estimateTotals.diff >= 0 ? '+' : ''}
                 {formatCurrencyRub(estimateTotals.diff, language, currency)}
+                {estimateTotals.inStockCount > 0 && (
+                  <>
+                    {' '}· {t.toBuyPrefix} {formatCurrencyRub(estimateTotals.toBuyCost, language, currency)}
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -6463,38 +6481,31 @@ export function ProjectDetail({
             {isCompactMode ? (
               (() => {
                 const enrichedEstimates = projectEstimates.map((item) => {
-                  const matched = purchases.filter(
-                    (p) =>
-                      p.estimateItemId === item.id ||
-                      (p.projectId === project.id &&
-                        item.ingredientId &&
-                        p.ingredientId === item.ingredientId)
-                  );
-                  const boughtQty = matched.reduce((s, p) => s + p.quantity, 0);
-                  const boughtSum = matched.reduce((s, p) => s + p.totalCost, 0);
-                  const linkedStockIng = ingredients.find(
-                    (i) =>
-                      (item.ingredientId && i.id === item.ingredientId) ||
-                      i.name.trim().toLowerCase() === item.ingredientName.trim().toLowerCase()
-                  );
-                  const effectiveUnitPrice =
-                    item.estimatedUnitPrice > 0
-                      ? item.estimatedUnitPrice
-                      : linkedStockIng && linkedStockIng.quantityGrams > 0 && linkedStockIng.priceTotal > 0
-                        ? Number(getIngredientUnitPriceForUnit(linkedStockIng, item.unit).toFixed(2))
-                        : 0;
-                  const plannedSum = item.requiredQuantity * effectiveUnitPrice;
-                  const isCovered = boughtQty >= item.requiredQuantity && item.requiredQuantity > 0;
-                  const isPartial = boughtQty > 0 && !isCovered;
+                  const f = getEstimateItemFulfillment(item, purchases, ingredients);
+                  const statusLabel =
+                    f.status === 'bought'
+                      ? t.statusCovered
+                      : f.status === 'in_stock'
+                        ? t.statusInStock
+                        : f.status === 'partial'
+                          ? t.statusPartial
+                          : f.status === 'ordered'
+                            ? t.statusOrdered
+                            : t.statusNotBought;
+                  const stockRem =
+                    f.isInStock && f.linkedIngredient
+                      ? `${Number(f.linkedIngredient.remainingGrams ?? f.linkedIngredient.quantityGrams) || 0} ${formatUnit(f.linkedIngredient.unit, language)}`
+                      : undefined;
                   return {
                     item,
-                    boughtQty,
-                    boughtSum,
-                    effectiveUnitPrice,
-                    plannedSum,
-                    diff: boughtSum - plannedSum,
-                    isCovered,
-                    isPartial,
+                    boughtQty: f.boughtQty,
+                    boughtSum: f.boughtSum,
+                    effectiveUnitPrice: f.effectiveUnitPrice,
+                    plannedSum: f.plannedSum,
+                    diff: f.diff,
+                    fulfillment: f,
+                    statusLabel,
+                    stockRem,
                     unitLabel: formatUnit(item.unit, language),
                   };
                 });
@@ -6627,17 +6638,21 @@ export function ProjectDetail({
                       {
                         key: 'status',
                         label: t.colStatus,
-                        minWidth: 'min-w-[110px]',
-                        exportWidth: 14,
-                        getValue: (r) =>
-                          r.isCovered ? t.statusCovered : r.isPartial ? t.statusPartial : t.statusNotBought,
+                        minWidth: 'min-w-[115px]',
+                        exportWidth: 16,
+                        getValue: (r) => r.statusLabel,
                         render: (r) =>
-                          r.isCovered ? (
-                            <span className="font-semibold text-[#15803D]">{t.statusCovered}</span>
-                          ) : r.isPartial ? (
-                            <span className="font-semibold text-[#B45309]">{t.statusPartial}</span>
+                          r.fulfillment.status === 'bought' || r.fulfillment.status === 'in_stock' ? (
+                            <span
+                              className="font-semibold text-[#15803D]"
+                              title={r.stockRem ? `${t.statusInStock}: ${r.stockRem}` : r.statusLabel}
+                            >
+                              {r.statusLabel}
+                            </span>
+                          ) : r.fulfillment.status === 'partial' || r.fulfillment.status === 'ordered' ? (
+                            <span className="font-semibold text-[#B45309]">{r.statusLabel}</span>
                           ) : (
-                            <span className="text-[#6B6D68]">{t.statusNotBought}</span>
+                            <span className="text-[#6B6D68]">{r.statusLabel}</span>
                           ),
                       },
                     ]}
@@ -6681,30 +6696,16 @@ export function ProjectDetail({
                 </thead>
                 <tbody className="divide-y divide-[#EAEAE6]">
                   {projectEstimates.map((item) => {
-                    const matched = purchases.filter(
-                      (p) =>
-                        p.estimateItemId === item.id ||
-                        (p.projectId === project.id &&
-                          item.ingredientId &&
-                          p.ingredientId === item.ingredientId)
-                    );
-                    const boughtQty = matched.reduce((s, p) => s + p.quantity, 0);
-                    const boughtSum = matched.reduce((s, p) => s + p.totalCost, 0);
-                    const linkedStockIng = ingredients.find(
-                      (i) =>
-                        (item.ingredientId && i.id === item.ingredientId) ||
-                        i.name.trim().toLowerCase() === item.ingredientName.trim().toLowerCase()
-                    );
-                    const effectiveUnitPrice =
-                      item.estimatedUnitPrice > 0
-                        ? item.estimatedUnitPrice
-                        : linkedStockIng && linkedStockIng.quantityGrams > 0 && linkedStockIng.priceTotal > 0
-                          ? Number(getIngredientUnitPriceForUnit(linkedStockIng, item.unit).toFixed(2))
-                          : 0;
-                    const plannedSum = item.requiredQuantity * effectiveUnitPrice;
-                    const isCovered = boughtQty >= item.requiredQuantity && item.requiredQuantity > 0;
-                    const isPartial = boughtQty > 0 && !isCovered;
+                    const f = getEstimateItemFulfillment(item, purchases, ingredients);
+                    const boughtQty = f.boughtQty;
+                    const boughtSum = f.boughtSum;
+                    const effectiveUnitPrice = f.effectiveUnitPrice;
+                    const plannedSum = f.plannedSum;
                     const unitLabel = formatUnit(item.unit, language);
+                    const stockRem =
+                      f.isInStock && f.linkedIngredient
+                        ? `${Number(f.linkedIngredient.remainingGrams ?? f.linkedIngredient.quantityGrams) || 0} ${formatUnit(f.linkedIngredient.unit, language)}`
+                        : undefined;
 
                     return (
                       <tr key={item.id} className="hover:bg-[#FAFBF9]">
@@ -6735,14 +6736,31 @@ export function ProjectDetail({
                           </div>
                         </td>
                         <td className="py-3 px-2 text-xs">
-                          {isCovered ? (
+                          {f.status === 'bought' ? (
                             <span className="inline-flex items-center gap-1 font-medium text-[#15803D]">
                               <CheckCircle2 className="h-3.5 w-3.5" />
                               {t.statusCovered}
                             </span>
-                          ) : isPartial ? (
+                          ) : f.status === 'in_stock' ? (
+                            <span
+                              className="inline-flex items-center gap-1 font-medium text-[#15803D]"
+                              title={stockRem ? `${t.statusInStock}: ${stockRem}` : t.statusInStock}
+                            >
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              {t.statusInStock}
+                              {stockRem && (
+                                <span className="font-mono text-[11px] font-normal text-[#6B6D68] tabular-nums">
+                                  ({stockRem})
+                                </span>
+                              )}
+                            </span>
+                          ) : f.status === 'partial' ? (
                             <span className="font-medium text-[#B45309]">
                               {t.statusPartial}
+                            </span>
+                          ) : f.status === 'ordered' ? (
+                            <span className="font-medium text-[#B45309]">
+                              {t.statusOrdered}
                             </span>
                           ) : (
                             <span className="text-[#6B6D68]">

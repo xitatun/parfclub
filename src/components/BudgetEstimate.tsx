@@ -37,7 +37,8 @@ import type {
 import {
   formatCurrencyDecimal,
   formatCurrencyRub,
-  getIngredientUnitPriceForUnit,
+  getEstimateItemFulfillment,
+  resolveEstimateLinkedIngredient,
 } from '../utils/calculations';
 import { exportPdfHostSheets } from '../utils/pdfDocumentExport';
 import { DEFAULT_SUPPLIER_STORES } from '../utils/shopLinks';
@@ -833,29 +834,14 @@ export function BudgetEstimate({
     return map;
   }, [estimates]);
 
-  const ingredientById = useMemo(() => {
-    const map = new Map<string, Ingredient>();
-    for (const ing of ingredients) map.set(ing.id, ing);
-    return map;
-  }, [ingredients]);
-
-  const ingredientByName = useMemo(() => {
-    const map = new Map<string, Ingredient>();
-    for (const ing of ingredients) map.set(ing.name.trim().toLowerCase(), ing);
-    return map;
-  }, [ingredients]);
-
   const resolveLinkedIngredient = (
     ingredientId?: string,
     ingredientName?: string
   ): Ingredient | undefined => {
-    if (ingredientId && ingredientById.has(ingredientId)) {
-      return ingredientById.get(ingredientId);
-    }
-    if (ingredientName) {
-      return ingredientByName.get(ingredientName.trim().toLowerCase());
-    }
-    return undefined;
+    return resolveEstimateLinkedIngredient(
+      { ingredientId, ingredientName: ingredientName || '' },
+      ingredients
+    );
   };
 
   const resolvePurchaseStatus = (
@@ -1036,17 +1022,7 @@ export function BudgetEstimate({
   );
 
   const getEffectiveEstimateUnitPrice = (item: ProjectEstimateItem): number => {
-    if (item.estimatedUnitPrice > 0) return item.estimatedUnitPrice;
-    const itemNameLower = item.ingredientName.trim().toLowerCase();
-    const linked = ingredients.find(
-      (i) =>
-        (item.ingredientId && i.id === item.ingredientId) ||
-        i.name.trim().toLowerCase() === itemNameLower
-    );
-    if (linked && linked.quantityGrams > 0 && linked.priceTotal > 0) {
-      return Number(getIngredientUnitPriceForUnit(linked, item.unit).toFixed(2));
-    }
-    return 0;
+    return getEstimateItemFulfillment(item, purchases, ingredients).effectiveUnitPrice;
   };
 
   const overviewMetrics = useMemo(() => {
@@ -1117,15 +1093,9 @@ export function BudgetEstimate({
     for (const item of filteredEstimates) {
       const key = item.projectId || '__unassigned__';
       const proj = projectMap[item.projectId];
-      const matched = purchases.filter(
-        (p) =>
-          p.estimateItemId === item.id ||
-          (p.projectId === item.projectId &&
-            item.ingredientId &&
-            p.ingredientId === item.ingredientId)
-      );
-      const itemBought = matched.reduce((s, p) => s + p.totalCost, 0);
-      const itemPlanned = item.requiredQuantity * getEffectiveEstimateUnitPrice(item);
+      const f = getEstimateItemFulfillment(item, purchases, ingredients);
+      const itemBought = f.boughtSum;
+      const itemPlanned = f.plannedSum;
 
       const existing = groups.get(key);
       if (existing) {
@@ -1778,48 +1748,44 @@ export function BudgetEstimate({
                   {(() => {
                     const renderEstimateRow = (item: ProjectEstimateItem, showProjectCol: boolean) => {
                       const proj = projectMap[item.projectId];
-                      const matched = purchases.filter(
-                        (p) =>
-                          p.estimateItemId === item.id ||
-                          (p.projectId === item.projectId &&
-                            item.ingredientId &&
-                            p.ingredientId === item.ingredientId)
-                      );
-                      const boughtQty = matched.reduce((s, p) => s + p.quantity, 0);
-                      const boughtSum = matched.reduce((s, p) => s + p.totalCost, 0);
-                      const effectiveUnitPrice = getEffectiveEstimateUnitPrice(item);
-                      const plannedSum = item.requiredQuantity * effectiveUnitPrice;
-                      const remainingQty = Math.max(0, item.requiredQuantity - boughtQty);
-                      const isCovered =
-                        boughtQty >= item.requiredQuantity && item.requiredQuantity > 0;
-                      const linkedIng = resolveLinkedIngredient(
-                        item.ingredientId,
-                        item.ingredientName
-                      );
-                      const isInTransit =
-                        (!isCovered && boughtQty > 0) || linkedIng?.status === 'ordered';
-                      const statusKind: ProcurementStatusKind = isCovered
+                      const f = getEstimateItemFulfillment(item, purchases, ingredients);
+                      const boughtQty = f.boughtQty;
+                      const boughtSum = f.boughtSum;
+                      const effectiveUnitPrice = f.effectiveUnitPrice;
+                      const plannedSum = f.plannedSum;
+                      const remainingQty = f.remainingToBuyQty;
+                      const statusKind: ProcurementStatusKind = f.isCovered
                         ? 'in_stock'
-                        : isInTransit
+                        : f.isPartial || f.isOrdered
                           ? 'in_transit'
                           : 'pending';
-                      const statusTitle = isCovered
-                        ? `${t.coveredStatus} (${tr(language, {
-                            ru: 'На складе',
-                            en: 'In stock',
-                            it: 'In magazzino',
-                            es: 'En almacén',
-                            de: 'Auf Lager',
-                          })})`
-                        : isInTransit
-                          ? tr(language, {
-                              ru: 'В пути / Частично закуплено',
-                              en: 'In transit / Partially bought',
-                              it: 'In transito / Parziale',
-                              es: 'En camino / Parcial',
-                              de: 'Unterwegs / Teilweise',
-                            })
-                          : t.pendingStatus;
+                      const inStockLabel = tr(language, {
+                        ru: 'В наличии',
+                        en: 'In stock',
+                        it: 'In stock',
+                        es: 'En stock',
+                        de: 'Auf Lager',
+                      });
+                      const statusTitle =
+                        f.status === 'bought'
+                          ? t.coveredStatus
+                          : f.status === 'in_stock'
+                            ? `${inStockLabel} (${tr(language, {
+                                ru: 'На складе',
+                                en: 'In warehouse',
+                                it: 'In magazzino',
+                                es: 'En almacén',
+                                de: 'Auf Lager',
+                              })})`
+                            : f.status === 'partial' || f.status === 'ordered'
+                              ? tr(language, {
+                                  ru: 'Заказано / Частично закуплено',
+                                  en: 'Ordered / Partially bought',
+                                  it: 'Ordinato / Parziale',
+                                  es: 'Pedido / Parcial',
+                                  de: 'Bestellt / Teilweise',
+                                })
+                              : t.pendingStatus;
                       const unitLabel = formatUnit(item.unit, language);
                       const cellY = compactTable ? 'py-1.5' : 'py-2.5';
 
@@ -1880,11 +1846,17 @@ export function BudgetEstimate({
                             )}
                           </td>
                           <td className={`${cellY} px-2 text-right font-mono text-xs tabular-nums text-[#575955] whitespace-nowrap`}>
-                            {remainingQty > 0
-                              ? `${t.needPrefix} ${remainingQty} ${unitLabel}`
-                              : boughtSum > plannedSum
-                                ? `+${formatCurrencyRub(boughtSum - plannedSum, language, currency)}`
-                                : t.completeStatus}
+                            {f.isInStock ? (
+                              <span className="font-sans font-medium text-[#15803D]">
+                                {inStockLabel}
+                              </span>
+                            ) : remainingQty > 0 ? (
+                              `${t.needPrefix} ${remainingQty} ${unitLabel}`
+                            ) : boughtSum > plannedSum ? (
+                              `+${formatCurrencyRub(boughtSum - plannedSum, language, currency)}`
+                            ) : (
+                              t.completeStatus
+                            )}
                           </td>
                           <td className={`${cellY} px-2 text-center whitespace-nowrap`}>
                             {renderStatusIcon(statusKind, statusTitle)}

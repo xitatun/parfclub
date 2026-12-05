@@ -21,6 +21,59 @@ function splitParagraphLines(text: string): string[] {
   return normalized.split('\n');
 }
 
+interface CollectedBibleSection {
+  title: string;
+  body: string;
+  references: import('../types/scenario').ProjectReference[];
+}
+
+function collectBibleSections(project: Project): {
+  entries: CollectedBibleSection[];
+  generalReferences: import('../types/scenario').ProjectReference[];
+} {
+  if (!project.bible) return { entries: [], generalReferences: [] };
+  const allRefs = project.bible.references ?? [];
+  const entries: CollectedBibleSection[] = [];
+  const core: Array<{ key: string; title: string; body: string }> = [
+    { key: 'premise', title: 'Концепция и главная идея', body: project.bible.premise },
+    { key: 'worldLore', title: 'Мир, сеттинг и лор', body: project.bible.worldLore },
+    { key: 'plotOutline', title: 'Сюжетная структура, акты и концовки', body: project.bible.plotOutline },
+    { key: 'gameplayNotes', title: 'Механики, выборы и система переменных', body: project.bible.gameplayNotes },
+    { key: 'visualAudio', title: 'Визуальный стиль, звук и референсы', body: project.bible.visualAudio },
+    { key: 'targetAudience', title: 'Формат, аудитория и тон повествования', body: project.bible.targetAudience },
+  ];
+  const validKeys = new Set<string>([
+    ...core.map((c) => c.key),
+    ...(project.bible.sections ?? []).map((s) => s.id),
+  ]);
+
+  for (const item of core) {
+    const secRefs = allRefs.filter((r) => r.sectionId === item.key);
+    if (item.body?.trim() || secRefs.length > 0) {
+      entries.push({
+        title: item.title,
+        body: (item.body ?? '').trim(),
+        references: secRefs,
+      });
+    }
+  }
+  for (const sec of project.bible.sections ?? []) {
+    const secRefs = allRefs.filter((r) => r.sectionId === sec.id);
+    if (sec.title.trim() || sec.content.trim() || secRefs.length > 0) {
+      const prefix = sec.category?.trim() ? `${sec.category.trim()}: ` : '';
+      entries.push({
+        title: `${prefix}${sec.title.trim() || 'Заметка'}`,
+        body: sec.content.trim(),
+        references: secRefs,
+      });
+    }
+  }
+  const generalReferences = allRefs.filter(
+    (r) => !r.sectionId || !validKeys.has(r.sectionId)
+  );
+  return { entries, generalReferences };
+}
+
 /**
  * Generates a formatted Word (.docx) document for the full game scenario,
  * including characters with portraits, variables, scenes, dialogues, embedded images, and choices.
@@ -100,6 +153,144 @@ export async function exportProjectToDocx(project: Project): Promise<Blob> {
       ],
     })
   );
+
+  // Project Bible / Dossier Section
+  const { entries: bibleEntries, generalReferences: generalRefs } = collectBibleSections(project);
+  const pushDocxReferences = async (
+    refs: import('../types/scenario').ProjectReference[],
+    subheadingLabel?: string
+  ) => {
+    if (refs.length === 0) return;
+    if (subheadingLabel) {
+      children.push(
+        new Paragraph({
+          spacing: { before: 80, after: 40 },
+          children: [
+            new TextRun({
+              text: subheadingLabel,
+              bold: true,
+              color: '475569',
+              size: 20,
+            }),
+          ],
+        })
+      );
+    }
+    for (const ref of refs) {
+      const cat = ref.category ? `[${ref.category}] ` : '';
+      children.push(
+        new Paragraph({
+          spacing: { before: 80, after: 45 },
+          children: [
+            new TextRun({
+              text: `${cat}${ref.title || (ref.kind === 'image' ? 'Изображение' : 'Ссылка')}`,
+              bold: true,
+              color: '0F172A',
+              size: 21,
+            }),
+            ...(ref.kind === 'link' && ref.url
+              ? [
+                  new TextRun({
+                    text: ` — ${ref.url}`,
+                    color: '1D4ED8',
+                    size: 19,
+                  }),
+                ]
+              : []),
+          ],
+        })
+      );
+      if (ref.kind === 'image' && ref.imageDataUrl) {
+        const metrics = await getImageMetrics(ref.imageDataUrl);
+        if (metrics) {
+          const scale = Math.min(440 / metrics.width, 300 / metrics.height, 1);
+          children.push(
+            new Paragraph({
+              spacing: { before: 40, after: 70 },
+              children: [
+                new ImageRun({
+                  type: metrics.format,
+                  data: metrics.bytes,
+                  transformation: {
+                    width: Math.max(60, Math.round(metrics.width * scale)),
+                    height: Math.max(40, Math.round(metrics.height * scale)),
+                  },
+                }),
+              ],
+            })
+          );
+        }
+      }
+      if (ref.note?.trim()) {
+        children.push(
+          new Paragraph({
+            spacing: { after: 70 },
+            children: [
+              new TextRun({
+                text: ref.note.trim(),
+                color: '475569',
+                italics: true,
+                size: 19,
+              }),
+            ],
+          })
+        );
+      }
+    }
+  };
+
+  if (bibleEntries.length > 0 || generalRefs.length > 0) {
+    children.push(
+      new Paragraph({
+        text: 'О проекте',
+        heading: HeadingLevel.HEADING_1,
+        spacing: { before: 180, after: 140 },
+      })
+    );
+    for (const entry of bibleEntries) {
+      children.push(
+        new Paragraph({
+          spacing: { before: 120, after: 60 },
+          children: [
+            new TextRun({
+              text: entry.title,
+              bold: true,
+              color: '0F172A',
+              size: 24,
+            }),
+          ],
+        })
+      );
+      if (entry.body) {
+        for (const line of splitParagraphLines(entry.body)) {
+          children.push(
+            new Paragraph({
+              spacing: { after: 70 },
+              children: [
+                new TextRun({
+                  text: line,
+                  color: '334155',
+                  size: 21,
+                }),
+              ],
+            })
+          );
+        }
+      }
+      await pushDocxReferences(entry.references, 'Референсы раздела:');
+    }
+
+    if (generalRefs.length > 0) {
+      children.push(
+        new Paragraph({
+          text: 'Референсы и мудборд',
+          heading: HeadingLevel.HEADING_2,
+          spacing: { before: 160, after: 100 },
+        })
+      );
+      await pushDocxReferences(generalRefs);
+    }
+  }
 
   // Characters Section
   if (project.characters.length > 0) {
@@ -639,6 +830,98 @@ export async function exportProjectToPdf(project: Project): Promise<Blob> {
     canvas: [{ type: 'line', x1: 0, y1: 0, x2: 495, y2: 0, lineWidth: 0.75, lineColor: '#CBD5E1' }],
     margin: [0, 0, 0, 18],
   });
+
+  // Project Bible / Dossier
+  const { entries: pdfBibleEntries, generalReferences: pdfGeneralRefs } =
+    collectBibleSections(project);
+  const pushPdfReferences = async (
+    refs: import('../types/scenario').ProjectReference[],
+    subheadingLabel?: string
+  ) => {
+    if (refs.length === 0) return;
+    if (subheadingLabel) {
+      content.push({
+        text: subheadingLabel,
+        bold: true,
+        fontSize: 9.5,
+        color: '#475569',
+        margin: [0, 3, 0, 2],
+      });
+    }
+    for (const ref of refs) {
+      const cat = ref.category ? `[${ref.category}] ` : '';
+      content.push({
+        text: [
+          {
+            text: `${cat}${ref.title || (ref.kind === 'image' ? 'Изображение' : 'Ссылка')}`,
+            bold: true,
+            color: '#0F172A',
+          },
+          ...(ref.kind === 'link' && ref.url
+            ? [{ text: ` — ${ref.url}`, color: '#1D4ED8', fontSize: 9.5 }]
+            : []),
+        ],
+        fontSize: 10,
+        margin: [0, 3, 0, 3],
+      });
+      if (ref.kind === 'image' && ref.imageDataUrl) {
+        const metrics = await getImageMetrics(ref.imageDataUrl);
+        if (metrics) {
+          content.push({
+            image: metrics.safeDataUrl,
+            fit: [400, 240],
+            margin: [0, 2, 0, 4],
+          });
+        }
+      }
+      if (ref.note?.trim()) {
+        content.push({
+          text: ref.note.trim(),
+          italics: true,
+          fontSize: 9.5,
+          color: '#475569',
+          margin: [0, 0, 0, 7],
+        });
+      }
+    }
+  };
+
+  if (pdfBibleEntries.length > 0 || pdfGeneralRefs.length > 0) {
+    content.push({
+      text: 'О проекте',
+      style: 'sectionHeading',
+    });
+    for (const entry of pdfBibleEntries) {
+      content.push({
+        text: entry.title,
+        bold: true,
+        fontSize: 11.5,
+        color: '#0F172A',
+        margin: [0, 6, 0, 3],
+      });
+      if (entry.body) {
+        content.push({
+          text: entry.body,
+          fontSize: 10,
+          lineHeight: 1.45,
+          color: '#334155',
+          margin: [0, 0, 0, entry.references.length > 0 ? 4 : 8],
+        });
+      }
+      await pushPdfReferences(entry.references, 'Референсы раздела:');
+    }
+
+    if (pdfGeneralRefs.length > 0) {
+      content.push({
+        text: 'Референсы и мудборд',
+        bold: true,
+        fontSize: 13,
+        color: '#1D4ED8',
+        margin: [0, 10, 0, 6],
+      });
+      await pushPdfReferences(pdfGeneralRefs);
+    }
+  }
 
   // Characters
   if (project.characters.length > 0) {

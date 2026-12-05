@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { GameVariable, Project, VariableType } from '../types/scenario';
+import { ScenarsRibbonPortal } from './ScenarsRibbonPortal';
 
 interface VariableManagerProps {
   project: Project;
@@ -79,8 +80,30 @@ export function VariableManager({
     setInitialRaw(type === 'boolean' ? 'false' : type === 'number' ? '0' : '');
   };
 
+  const boolCount = project.variables.filter((v) => v.type === 'boolean').length;
+  const numCount = project.variables.filter((v) => v.type === 'number').length;
+  const strCount = project.variables.filter((v) => v.type === 'string').length;
+
   return (
     <div className="flex-1 overflow-y-auto bg-[#EAE9E7] px-5 md:px-10 py-6">
+      <ScenarsRibbonPortal>
+        <div className="flex items-center justify-between gap-4 w-full min-w-max py-0.5 text-xs text-[#605E5C]">
+          <div className="flex items-center gap-3">
+            <span className="font-semibold text-[#181917]">Переменные состояния мира</span>
+            <span aria-hidden="true">·</span>
+            <span className="tabular-nums font-mono">Всего: {project.variables.length}</span>
+            <span aria-hidden="true">·</span>
+            <span className="tabular-nums">Флаги: {boolCount}</span>
+            <span aria-hidden="true">·</span>
+            <span className="tabular-nums">Числа: {numCount}</span>
+            <span aria-hidden="true">·</span>
+            <span className="tabular-nums">Текст: {strCount}</span>
+          </div>
+          <span className="hidden md:inline">
+            Используйте флаги и счётчики в условиях выборов и блоках «Событие»
+          </span>
+        </div>
+      </ScenarsRibbonPortal>
       <div className="max-w-5xl mx-auto rounded-xl bg-white border border-[#E1DFDD] p-6 md:p-8 space-y-7">
         <div className="flex flex-wrap items-end justify-between gap-4 pb-5 border-b border-[#E1DFDD]">
           <div>

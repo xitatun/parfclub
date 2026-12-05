@@ -3,6 +3,7 @@ import { ArrowRight, ImagePlus, Plus, Trash2, X } from 'lucide-react';
 import { CHARACTER_SWATCHES } from '../data/sampleProject';
 import { Character, Project } from '../types/scenario';
 import { importImageFile } from '../utils/imageImport';
+import { ScenarsRibbonPortal } from './ScenarsRibbonPortal';
 
 interface CharacterBibleProps {
   project: Project;
@@ -89,6 +90,36 @@ export function CharacterBible({
 
   return (
     <div className="flex-1 flex min-w-0 h-full overflow-hidden bg-[#EAE9E7]">
+      <ScenarsRibbonPortal>
+        <div className="flex items-center justify-between gap-4 w-full min-w-max py-0.5">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCreate}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[var(--theme-accent)] hover:bg-[var(--theme-accent-hover)] rounded transition-colors whitespace-nowrap"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Новый персонаж
+            </button>
+
+            {activeChar && (
+              <button
+                type="button"
+                onClick={() => portraitInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#252423] bg-white border border-[#D2D0CE] hover:bg-[#F3F2F1] hover:border-[var(--theme-accent)] rounded transition-colors whitespace-nowrap"
+              >
+                <ImagePlus className="w-3.5 h-3.5 text-[var(--theme-accent)]" />
+                Портрет: {activeChar.name}
+              </button>
+            )}
+          </div>
+
+          <span className="text-xs text-[#605E5C] font-mono tabular-nums">
+            Персонажей: {project.characters.length}
+          </span>
+        </div>
+      </ScenarsRibbonPortal>
+
       {/* Character List Column */}
       <div className="w-72 sm:w-80 shrink-0 border-r border-[#E1DFDD] bg-[#FAF9F8] flex flex-col">
         <div className="p-4 border-b border-[#E1DFDD] bg-[#F3F2F1] flex items-center justify-between gap-3">

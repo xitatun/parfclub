@@ -9,6 +9,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { DiagnosticIssue, Project, Scene } from '../types/scenario';
+import { ScenarsRibbonPortal } from './ScenarsRibbonPortal';
 
 interface StoryGraphProps {
   project: Project;
@@ -175,80 +176,82 @@ export function StoryGraph({
 
   return (
     <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#EAE9E7]">
-      {/* Graph Toolbar */}
-      <div className="px-5 py-2.5 bg-[#F3F2F1] border-b border-[#E1DFDD] flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3 text-xs text-[#605E5C]">
-          <span className="font-semibold text-sm text-[#181917]">Схема ветвлений</span>
-          <span aria-hidden="true">·</span>
-          <span className="tabular-nums font-mono">
-            {project.scenes.length} сцен / {edges.length} переходов
-          </span>
-          <span className="hidden md:inline" aria-hidden="true">
-            ·
-          </span>
-          <span className="hidden md:inline">
-            Перетаскивайте узлы мышью, двойной клик открывает редактор
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              const created = onAddScene({
-                position: {
-                  x: Math.round((-pan.x + 260) / zoom),
-                  y: Math.round((-pan.y + 180) / zoom),
-                },
-              });
-              onSelectScene(created.id);
-            }}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[var(--theme-accent)] hover:bg-[var(--theme-accent-hover)] rounded-md transition-colors whitespace-nowrap"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            Новая сцена
-          </button>
-
-          <button
-            type="button"
-            onClick={onAutoLayout}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#252423] bg-white border border-[#D2D0CE] hover:bg-[#FAF9F8] rounded-md transition-colors whitespace-nowrap"
-          >
-            <LayoutGrid className="w-3.5 h-3.5" />
-            Выровнять
-          </button>
-
-          <div className="flex items-center border border-[#D2D0CE] rounded-md overflow-hidden bg-white">
+      <ScenarsRibbonPortal>
+        <div className="flex flex-wrap items-center justify-between gap-4 w-full min-w-max py-0.5">
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setZoom((z) => Math.max(0.4, Number((z - 0.1).toFixed(2))))}
-              aria-label="Уменьшить масштаб"
-              className="p-1.5 text-[#575955] hover:bg-[#F3F2F1] hover:text-[#181917]"
+              onClick={() => {
+                const created = onAddScene({
+                  position: {
+                    x: Math.round((-pan.x + 260) / zoom),
+                    y: Math.round((-pan.y + 180) / zoom),
+                  },
+                });
+                onSelectScene(created.id);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[var(--theme-accent)] hover:bg-[var(--theme-accent-hover)] rounded transition-colors whitespace-nowrap"
             >
-              <ZoomOut className="w-3.5 h-3.5" />
+              <Plus className="w-3.5 h-3.5" />
+              Новая сцена
             </button>
-            <span className="px-2 text-xs font-mono tabular-nums text-[#252423]">
-              {Math.round(zoom * 100)}%
+
+            <button
+              type="button"
+              onClick={onAutoLayout}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#252423] bg-white border border-[#D2D0CE] hover:bg-[#F3F2F1] hover:border-[var(--theme-accent)] rounded transition-colors whitespace-nowrap"
+            >
+              <LayoutGrid className="w-3.5 h-3.5 text-[var(--theme-accent)]" />
+              Выровнять
+            </button>
+
+            <span className="h-4 w-px bg-[#E1DFDD] mx-1" aria-hidden="true" />
+
+            <div className="flex items-center border border-[#D2D0CE] rounded overflow-hidden bg-white">
+              <button
+                type="button"
+                onClick={() => setZoom((z) => Math.max(0.4, Number((z - 0.1).toFixed(2))))}
+                aria-label="Уменьшить масштаб"
+                className="p-1.5 text-[#575955] hover:bg-[#F3F2F1] hover:text-[#181917]"
+              >
+                <ZoomOut className="w-3.5 h-3.5" />
+              </button>
+              <span className="px-2 text-xs font-mono tabular-nums text-[#252423]">
+                {Math.round(zoom * 100)}%
+              </span>
+              <button
+                type="button"
+                onClick={() => setZoom((z) => Math.min(1.5, Number((z + 0.1).toFixed(2))))}
+                aria-label="Увеличить масштаб"
+                className="p-1.5 text-[#575955] hover:bg-[#F3F2F1] hover:text-[#181917]"
+              >
+                <ZoomIn className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={handleFitView}
+                aria-label="Показать всю схему"
+                title="Показать всю схему"
+                className="p-1.5 border-l border-[#E1DFDD] text-[#575955] hover:bg-[#F3F2F1] hover:text-[#181917]"
+              >
+                <Maximize2 className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5 text-xs text-[#605E5C]">
+            <span className="tabular-nums font-mono">
+              {project.scenes.length} сцен · {edges.length} переходов
             </span>
-            <button
-              type="button"
-              onClick={() => setZoom((z) => Math.min(1.5, Number((z + 0.1).toFixed(2))))}
-              aria-label="Увеличить масштаб"
-              className="p-1.5 text-[#575955] hover:bg-[#F3F2F1] hover:text-[#181917]"
-            >
-              <ZoomIn className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={handleFitView}
-              aria-label="Показать всю схему"
-              className="p-1.5 border-l border-[#E1DFDD] text-[#575955] hover:bg-[#F3F2F1] hover:text-[#181917]"
-            >
-              <Maximize2 className="w-3.5 h-3.5" />
-            </button>
+            <span className="hidden lg:inline" aria-hidden="true">
+              ·
+            </span>
+            <span className="hidden lg:inline">
+              Перетаскивайте узлы мышью, двойной клик открывает редактор
+            </span>
           </div>
         </div>
-      </div>
+      </ScenarsRibbonPortal>
 
       {/* Interactive Canvas */}
       <div

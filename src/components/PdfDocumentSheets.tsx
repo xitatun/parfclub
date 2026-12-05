@@ -36,6 +36,7 @@ import {
   formatCurrencyRub,
   formatGrams,
   formatPercent,
+  getEstimateItemFulfillment,
   getIngredientStockGrams,
   getIntlLocale,
   getMacerationStatus,
@@ -68,6 +69,7 @@ export type PdfExportJob =
       project: PerfumeProject;
       estimates: ProjectEstimateItem[];
       purchases: PurchaseRecord[];
+      ingredients?: Ingredient[];
       selectedSections?: ProjectPdfSectionKey[];
       language: AppLanguage;
       currency: AppCurrency;
@@ -91,6 +93,7 @@ export type PdfExportJob =
       projects: PerfumeProject[];
       estimates: ProjectEstimateItem[];
       purchases: PurchaseRecord[];
+      ingredients?: Ingredient[];
       language: AppLanguage;
       currency: AppCurrency;
     }
@@ -809,7 +812,8 @@ function buildProjectSheets(
   purchases: PurchaseRecord[],
   language: AppLanguage,
   currency: AppCurrency,
-  selectedSections?: ProjectPdfSectionKey[]
+  selectedSections?: ProjectPdfSectionKey[],
+  ingredients: Ingredient[] = []
 ): SheetDescriptor[] {
   const allowedSet = new Set<ProjectPdfSectionKey>(
     selectedSections && selectedSections.length > 0 ? selectedSections : ALL_PROJECT_PDF_SECTIONS
@@ -1812,7 +1816,7 @@ function buildProjectSheets(
   const projEstimates = estimates.filter((e) => e.projectId === project.id);
   const projPurchases = purchases.filter((p) => p.projectId === project.id);
   const totalPlannedBudget = projEstimates.reduce(
-    (s, e) => s + e.requiredQuantity * e.estimatedUnitPrice,
+    (s, e) => s + getEstimateItemFulfillment(e, purchases, ingredients).plannedSum,
     0
   );
   const totalActualSpent = projPurchases.reduce((s, p) => s + p.totalCost, 0);
@@ -1908,9 +1912,7 @@ function buildProjectSheets(
               </thead>
               <tbody className="divide-y divide-[#E2E8F0]">
                 {projEstimates.slice(0, 13).map((est) => {
-                  const boughtQty = purchases
-                    .filter((p) => p.estimateItemId === est.id)
-                    .reduce((s, p) => s + p.quantity, 0);
+                  const f = getEstimateItemFulfillment(est, purchases, ingredients);
                   return (
                     <tr key={est.id}>
                       <td className="py-2 px-3 font-medium text-[#0F172A]">{est.ingredientName}</td>
@@ -1919,10 +1921,18 @@ function buildProjectSheets(
                         {est.requiredQuantity} {formatUnit(est.unit, language)}
                       </td>
                       <td className="py-2 px-3 text-right font-mono text-[#059669]">
-                        {boughtQty} {formatUnit(est.unit, language)}
+                        {f.isInStock && f.boughtQty === 0
+                          ? tr(language, {
+                              ru: 'В наличии',
+                              en: 'In stock',
+                              it: 'In stock',
+                              es: 'En stock',
+                              de: 'Auf Lager',
+                            })
+                          : `${f.boughtQty} ${formatUnit(est.unit, language)}`}
                       </td>
                       <td className="py-2 px-3 text-right font-mono font-semibold text-[#0F172A]">
-                        {formatCurrencyRub(est.requiredQuantity * est.estimatedUnitPrice, language, currency)}
+                        {formatCurrencyRub(f.plannedSum, language, currency)}
                       </td>
                     </tr>
                   );
@@ -2136,7 +2146,8 @@ function buildBudgetSheets(
   estimates: ProjectEstimateItem[],
   purchases: PurchaseRecord[],
   language: AppLanguage,
-  currency: AppCurrency
+  currency: AppCurrency,
+  ingredients: Ingredient[] = []
 ): SheetDescriptor[] {
   const sectionTitle = tr(language, {
     ru: 'Бюджет и закупки',
@@ -2154,7 +2165,10 @@ function buildBudgetSheets(
   });
 
   const projMap = new Map(projects.map((p) => [p.id, `${p.code} ${p.title}`]));
-  const totalPlanned = estimates.reduce((s, e) => s + e.requiredQuantity * e.estimatedUnitPrice, 0);
+  const totalPlanned = estimates.reduce(
+    (s, e) => s + getEstimateItemFulfillment(e, purchases, ingredients).plannedSum,
+    0
+  );
   const totalSpent = purchases.reduce((s, p) => s + p.totalCost, 0);
 
   const sheets: SheetDescriptor[] = [
@@ -2215,7 +2229,11 @@ function buildBudgetSheets(
                       {est.requiredQuantity} {formatUnit(est.unit, language)}
                     </td>
                     <td className="py-2 px-3 text-right font-mono font-semibold text-[#0F172A]">
-                      {formatCurrencyRub(est.requiredQuantity * est.estimatedUnitPrice, language, currency)}
+                      {formatCurrencyRub(
+                        getEstimateItemFulfillment(est, purchases, ingredients).plannedSum,
+                        language,
+                        currency
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -2726,7 +2744,8 @@ export function PdfDocumentSheets({ job }: { job: PdfExportJob | null }) {
       job.purchases,
       job.language,
       job.currency,
-      job.selectedSections
+      job.selectedSections,
+      job.ingredients || []
     );
   } else if (job.kind === 'projects_overview') {
     sheets = buildProjectsOverviewSheets(job.projects, job.language, job.currency);
@@ -2744,7 +2763,8 @@ export function PdfDocumentSheets({ job }: { job: PdfExportJob | null }) {
       job.estimates,
       job.purchases,
       job.language,
-      job.currency
+      job.currency,
+      job.ingredients || []
     );
   } else if (job.kind === 'statistics') {
     sheets = buildStatisticsSheets(

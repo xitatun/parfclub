@@ -110,7 +110,7 @@ export function WishlistTabView({
   onToast,
   embedded = false,
 }: WishlistTabViewProps) {
-  const [subTab, setSubTab] = useState<WishlistSubTab>('all');
+  const [subTab, setSubTab] = useState<WishlistSubTab>('wishlist');
   const [searchQuery, setSearchQuery] = useState('');
   const [supplierFilter, setSupplierFilter] = useState<string>('all');
   const [internalCompactView, setInternalCompactView] = useState(false);
@@ -406,11 +406,11 @@ export function WishlistTabView({
             </span>
             <span className="text-xs text-[#605E5C] tabular-nums whitespace-nowrap">
               {tr(language, {
-                ru: `Позиций: ${allProcurementItems.length}`,
-                en: `Items: ${allProcurementItems.length}`,
-                it: `Voci: ${allProcurementItems.length}`,
-                es: `Artículos: ${allProcurementItems.length}`,
-                de: `Positionen: ${allProcurementItems.length}`,
+                ru: `Позиций: ${activeList.length}`,
+                en: `Items: ${activeList.length}`,
+                it: `Voci: ${activeList.length}`,
+                es: `Artículos: ${activeList.length}`,
+                de: `Positionen: ${activeList.length}`,
               })}
             </span>
           </div>
@@ -595,11 +595,11 @@ export function WishlistTabView({
           >
             <div className="text-[11px] font-medium text-[#605E5C]">
               {tr(language, {
-                ru: 'Всего к закупке',
-                en: 'Total procurement',
-                it: 'Totale acquisti',
-                es: 'Total compras',
-                de: 'Einkauf gesamt',
+                ru: 'Все позиции',
+                en: 'All items',
+                it: 'Tutti gli articoli',
+                es: 'Todos los artículos',
+                de: 'Alle Positionen',
               })}
             </div>
             <div className="mt-0.5 flex items-baseline justify-between gap-2">
@@ -618,17 +618,6 @@ export function WishlistTabView({
           <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
-                {
-                  key: 'all' as WishlistSubTab,
-                  label: tr(language, {
-                    ru: 'Все позиции',
-                    en: 'All items',
-                    it: 'Tutti',
-                    es: 'Todos',
-                    de: 'Alle',
-                  }),
-                  count: allProcurementItems.length,
-                },
                 {
                   key: 'wishlist' as WishlistSubTab,
                   label: getIngredientStatusLabel('wishlist', language),
@@ -650,6 +639,17 @@ export function WishlistTabView({
                   key: 'ordered' as WishlistSubTab,
                   label: getIngredientStatusLabel('ordered', language),
                   count: orderedItems.length,
+                },
+                {
+                  key: 'all' as WishlistSubTab,
+                  label: tr(language, {
+                    ru: 'Все позиции',
+                    en: 'All items',
+                    it: 'Tutti',
+                    es: 'Todos',
+                    de: 'Alle',
+                  }),
+                  count: allProcurementItems.length,
                 },
               ] as Array<{ key: WishlistSubTab; label: string; count: number; danger?: boolean }>
             ).map((tab) => (
@@ -959,22 +959,38 @@ export function WishlistTabView({
         >
           <ShoppingBag className="mx-auto h-7 w-7 text-[#8B8D87]" />
           <p className="text-sm font-semibold text-[#181917]">
-            {tr(language, {
-              ru: 'В этом списке пока нет позиций',
-              en: 'No items in this view yet',
-              it: 'Nessuna voce in questa vista',
-              es: 'Aún no hay artículos en esta lista',
-              de: 'Noch keine Einträge in dieser Ansicht',
-            })}
+            {subTab === 'wishlist'
+              ? tr(language, {
+                  ru: 'В вишлисте «Хочу купить» пока нет позиций',
+                  en: 'Your wishlist is empty',
+                  it: 'La lista desideri è vuota',
+                  es: 'Tu lista de deseos está vacía',
+                  de: 'Die Wunschliste ist leer',
+                })
+              : tr(language, {
+                  ru: 'В этом списке пока нет позиций',
+                  en: 'No items in this view yet',
+                  it: 'Nessuna voce in questa vista',
+                  es: 'Aún no hay artículos en esta lista',
+                  de: 'Noch keine Einträge in dieser Ansicht',
+                })}
           </p>
           <p className="text-xs text-[#605E5C] max-w-md mx-auto">
-            {tr(language, {
-              ru: 'Добавьте нужный ингредиент в вишлист кнопкой выше или нажмите «Закончился» на любом сырье со склада, чтобы быстро перезаказать его.',
-              en: 'Add a material to your wishlist above or click "Out of stock" on any inventory item to reorder it cleanly.',
-              it: 'Aggiungi un ingrediente alla lista desideri sopra o clicca "Esaurito" su una materia prima per riordinarla.',
-              es: 'Añade un ingrediente arriba o haz clic en "Agotado" en cualquier materia prima para reponerla.',
-              de: 'Fügen Sie oben einen Rohstoff hinzu oder klicken Sie im Lager auf „Aufgebraucht“, um ihn nachzubestellen.',
-            })}
+            {subTab === 'wishlist'
+              ? tr(language, {
+                  ru: 'Добавьте нужный ингредиент кнопкой «Добавить в вишлист» или выберите статус «Хочу купить» в каталоге.',
+                  en: 'Add an ingredient using «Add to wishlist» above or set its status to Wishlist in the catalog.',
+                  it: 'Aggiungi un ingrediente con il pulsante sopra o imposta lo stato «Da acquistare».',
+                  es: 'Añade un ingrediente con el botón de arriba o cambia su estado a Lista de deseos.',
+                  de: 'Fügen Sie oben einen Rohstoff hinzu oder setzen Sie den Status auf Wunschliste.',
+                })
+              : tr(language, {
+                  ru: 'Добавьте нужный ингредиент в вишлист кнопкой выше или нажмите «Закончился» на любом сырье со склада, чтобы быстро перезаказать его.',
+                  en: 'Add a material to your wishlist above or click "Out of stock" on any inventory item to reorder it cleanly.',
+                  it: 'Aggiungi un ingrediente alla lista desideri sopra o clicca "Esaurito" su una materia prima per riordinarla.',
+                  es: 'Añade un ingrediente arriba o haz clic en "Agotado" en cualquier materia prima para reponerla.',
+                  de: 'Fügen Sie oben einen Rohstoff hinzu oder klicken Sie im Lager auf „Aufgebraucht“, um ihn nachzubestellen.',
+                })}
           </p>
         </div>
       ) : isCompact ? (

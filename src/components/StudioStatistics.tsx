@@ -38,6 +38,7 @@ import {
   formatPercent,
   getIngredientUnitPriceForUnit,
   getMacerationStatus,
+  resolveEstimateLinkedIngredient,
 } from '../utils/calculations';
 import { todayIsoDate } from '../utils/storage';
 
@@ -123,16 +124,9 @@ export function StudioStatistics({
   const todayIso = todayIsoDate();
 
   const analytics = useMemo(() => {
-    const ingredientById = new Map(ingredients.map((i) => [i.id, i]));
-    const ingredientByName = new Map(
-      ingredients.map((i) => [i.name.trim().toLowerCase(), i])
-    );
-
     const getEffectiveEstimateUnitPrice = (item: ProjectEstimateItem): number => {
       if (item.estimatedUnitPrice > 0) return item.estimatedUnitPrice;
-      const linked =
-        (item.ingredientId ? ingredientById.get(item.ingredientId) : undefined) ||
-        ingredientByName.get(item.ingredientName.trim().toLowerCase());
+      const linked = resolveEstimateLinkedIngredient(item, ingredients);
       if (linked && linked.quantityGrams > 0 && linked.priceTotal > 0) {
         return Number(getIngredientUnitPriceForUnit(linked, item.unit).toFixed(2));
       }
@@ -224,9 +218,10 @@ export function StudioStatistics({
       for (const comp of proj.components) {
         totalFormulaLines++;
         const normName = comp.name.trim().toLowerCase();
-        const linked =
-          (comp.ingredientId ? ingredientById.get(comp.ingredientId) : undefined) ||
-          ingredientByName.get(normName);
+        const linked = resolveEstimateLinkedIngredient(
+          { ingredientId: comp.ingredientId, ingredientName: comp.name },
+          ingredients
+        );
 
         if (linked) usedIngredientIds.add(linked.id);
         if (normName) usedIngredientNames.add(normName);
