@@ -425,6 +425,7 @@ export interface AppSettings {
   bottleVolumesMl?: number[];
   autoFillRfShopUrl?: boolean;
   enableOtherTools?: boolean;
+  showStartupScreen?: boolean;
   supplierStores?: SupplierStore[];
   lastBackupAt?: string;
 }

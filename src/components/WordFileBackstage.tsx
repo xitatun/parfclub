@@ -107,7 +107,6 @@ import { IngredientDilutionCalculator } from './IngredientDilutionCalculator';
 import { IngredientLibrary } from './IngredientLibrary';
 import { IngredientUsageMap } from './IngredientUsageMap';
 import { JeanCarlesMethodGuide } from './JeanCarlesMethodGuide';
-import { OfflineStatusCard } from './PWAInstallButton';
 import { SalesStatistics } from './SalesStatistics';
 import { StarterFormulasCatalog } from './StarterFormulasCatalog';
 import { StudioStatistics } from './StudioStatistics';
@@ -156,6 +155,8 @@ interface WordFileBackstageProps {
   onChangeAutoFillRfShopUrl?: (enabled: boolean) => void;
   enableOtherTools?: boolean;
   onChangeEnableOtherTools?: (enabled: boolean) => void;
+  showStartupScreen?: boolean;
+  onChangeShowStartupScreen?: (enabled: boolean) => void;
   onOpenStartupLauncher?: () => void;
   supplierStores?: SupplierStore[];
   onChangeSupplierStores?: (stores: SupplierStore[]) => void;
@@ -1130,6 +1131,8 @@ export function WordFileBackstage({
   onChangeAutoFillRfShopUrl,
   enableOtherTools = false,
   onChangeEnableOtherTools,
+  showStartupScreen = true,
+  onChangeShowStartupScreen,
   onOpenStartupLauncher,
   supplierStores = DEFAULT_SUPPLIER_STORES,
   onChangeSupplierStores,
@@ -4786,9 +4789,6 @@ export function WordFileBackstage({
                 </div>
               </div>
 
-              {/* Offline Readiness & Local Cache Status */}
-              <OfflineStatusCard language={language} />
-
               {/* Reset Demo Data */}
               <div className="rounded-xl border border-[#FECACA] bg-white p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
@@ -4931,6 +4931,56 @@ export function WordFileBackstage({
                     <span
                       className={`inline-flex h-5 w-9 items-center rounded-full p-0.5 transition-colors shrink-0 ${
                         enableOtherTools
+                          ? 'bg-[var(--theme-accent)] justify-end'
+                          : 'bg-[#D2D0CE] justify-start'
+                      }`}
+                    >
+                      <span className="h-4 w-4 rounded-full bg-white shadow-xs" />
+                    </span>
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#EAEAE6] bg-[#FAF9F8] px-3.5 py-2.5 text-xs">
+                  <span className="text-[#605E5C]">
+                    {tr(language, {
+                      ru: 'Показывать стартовый экран при запуске приложения.',
+                      en: 'Show the start screen when the app launches.',
+                      it: 'Mostra la schermata iniziale all’avvio dell’app.',
+                      es: 'Mostrar la pantalla de inicio al abrir la aplicación.',
+                      de: 'Startbildschirm beim Start der App anzeigen.',
+                    })}
+                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={showStartupScreen}
+                    onClick={() => onChangeShowStartupScreen?.(!showStartupScreen)}
+                    className={`inline-flex items-center gap-2.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors shrink-0 ${
+                      showStartupScreen
+                        ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                        : 'border-[#E1DFDD] bg-[#FAF9F8] text-[#605E5C] hover:bg-white'
+                    }`}
+                  >
+                    <span>
+                      {showStartupScreen
+                        ? tr(language, {
+                            ru: 'Включено',
+                            en: 'Enabled',
+                            it: 'Attivo',
+                            es: 'Activado',
+                            de: 'Aktiviert',
+                          })
+                        : tr(language, {
+                            ru: 'Выключено',
+                            en: 'Disabled',
+                            it: 'Disattivo',
+                            es: 'Desactivado',
+                            de: 'Deaktiviert',
+                          })}
+                    </span>
+                    <span
+                      className={`inline-flex h-5 w-9 items-center rounded-full p-0.5 transition-colors shrink-0 ${
+                        showStartupScreen
                           ? 'bg-[var(--theme-accent)] justify-end'
                           : 'bg-[#D2D0CE] justify-start'
                       }`}
@@ -5670,9 +5720,6 @@ export function WordFileBackstage({
                   })}
                 </div>
               </section>
-
-              {/* Offline Mode & Cache Management */}
-              <OfflineStatusCard language={language} />
 
               {/* Project Authors & Credits (Bottom of Settings) */}
               <section className="rounded-xl border border-[#E1DFDD] bg-white p-6 space-y-4">

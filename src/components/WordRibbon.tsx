@@ -107,7 +107,6 @@ import {
   type DirectoryHandleLike,
 } from '../utils/localFolderSync';
 import { generateId, todayIsoDate, type StudioBackupPayload } from '../utils/storage';
-import { PWAInstallButton } from './PWAInstallButton';
 import { RibbonOverflowBar } from './RibbonOverflowBar';
 import { useRibbonPortalChildren } from './RibbonToolbarPortal';
 import { CartAddPayload, SuggestedComponentsModal } from './SuggestedComponentsModal';
@@ -1027,7 +1026,7 @@ export function WordRibbon({
   return (
     <header className="print:hidden relative z-30 shrink-0 select-none bg-[#F3F2F1] border-b border-[#D2D0CE]">
       {/* Word Top Title Bar */}
-      <div className="flex items-center justify-between gap-2 sm:gap-4 bg-[var(--theme-accent)] px-3 py-1.5 text-white transition-colors">
+      <div className="flex min-h-10 items-center justify-between gap-2 sm:gap-4 bg-[var(--theme-accent)] px-3 py-1.5 text-white transition-colors">
         {/* Top File & Quick Access Controls: File, Undo, Redo */}
         <div className="flex items-center gap-1 shrink-0">
           <button
@@ -1566,7 +1565,15 @@ export function WordRibbon({
               >
                 <span className="inline-flex items-center gap-1 rounded bg-white px-2 py-0.5 text-[11px] font-semibold text-[var(--theme-accent)] shadow-xs whitespace-nowrap shrink-0">
                   <FlaskConical className="h-3 w-3 shrink-0" />
-                  <span className="hidden md:inline max-w-[130px] truncate">{studioTitle}</span>
+                  <span className="hidden md:inline max-w-[130px] truncate">
+                    {tr(language, {
+                      ru: `Мастерская в ${studioTitle}`,
+                      en: `Workshop at ${studioTitle}`,
+                      it: `Laboratorio di ${studioTitle}`,
+                      es: `Taller en ${studioTitle}`,
+                      de: `Werkstatt in ${studioTitle}`,
+                    })}
+                  </span>
                 </span>
                 <button
                   type="button"
@@ -1885,9 +1892,6 @@ export function WordRibbon({
               {appSettings.colorMode === 'dark' ? t.lightMode : t.darkMode}
             </span>
           </button>
-          <div className="[&_button]:border-white/25 [&_button]:bg-white/10 [&_button]:text-white [&_button:hover]:bg-white/20 [&_svg]:text-white">
-            <PWAInstallButton language={appSettings.language} />
-          </div>
         </div>
       </div>
 

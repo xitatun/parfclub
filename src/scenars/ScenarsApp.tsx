@@ -65,6 +65,29 @@ export function ScenarsApp({
   const [showExportModal, setShowExportModal] = useState(false);
   const [docSettings, setDocSettings] = useState<DocumentSettings>(loadDocSettings);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+      ) {
+        return;
+      }
+      const key = e.key.toLowerCase();
+      if (key === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        store.undo();
+      } else if ((key === 'z' && e.shiftKey) || key === 'y') {
+        e.preventDefault();
+        store.redo();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [store.undo, store.redo]);
+
   const setSelectedSceneId = (sceneId: string | null) => {
     setSelectedSceneIdState(sceneId);
     store.setSelectedSceneForActiveProject(sceneId);
@@ -200,6 +223,12 @@ export function ScenarsApp({
         }}
         onAddScene={handleQuickAddScene}
         onSelectScene={setSelectedSceneId}
+        canUndo={store.canUndo}
+        canRedo={store.canRedo}
+        onUndo={store.undo}
+        onRedo={store.redo}
+        canDeleteProject={store.projects.length > 1}
+        onDeleteProject={() => store.deleteProject(store.activeProject.id)}
         onSaveNow={() => {
           store.saveNow();
           if (folder.status === 'connected') {

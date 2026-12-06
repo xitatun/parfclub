@@ -23,6 +23,7 @@ import {
   Moon,
   Play,
   Plus,
+  Redo2,
   RefreshCw,
   RotateCcw,
   Ruler,
@@ -31,6 +32,8 @@ import {
   Settings,
   SlidersHorizontal,
   Sun,
+  Trash2,
+  Undo2,
   Users,
 } from 'lucide-react';
 import { AutoSaveStatus } from '../hooks/useScenarioStore';
@@ -64,6 +67,12 @@ interface TopBarProps {
   onOpenSearch: () => void;
   onAddScene: () => void;
   onSelectScene: (sceneId: string) => void;
+  canUndo: boolean;
+  canRedo: boolean;
+  onUndo: () => void;
+  onRedo: () => void;
+  canDeleteProject: boolean;
+  onDeleteProject: () => void;
   onSaveNow: () => void;
   onUpdateDocSettings: (patch: Partial<DocumentSettings>) => void;
   onResetDocSettings: () => void;
@@ -92,12 +101,19 @@ export function TopBar({
   onOpenSearch,
   onAddScene,
   onSelectScene,
+  canUndo,
+  canRedo,
+  onUndo,
+  onRedo,
+  canDeleteProject,
+  onDeleteProject,
   onSaveNow,
   onUpdateDocSettings,
   onResetDocSettings,
 }: TopBarProps) {
   const [ribbonMode, setRibbonMode] = useState<RibbonMode>('context');
   const [issuesOpen, setIssuesOpen] = useState(false);
+  const [deleteArmed, setDeleteArmed] = useState(false);
   const issuesRef = useRef<HTMLDivElement>(null);
   const portalChildren = useScenarsRibbonChildren();
 
@@ -146,7 +162,7 @@ export function TopBar({
   return (
     <header className="relative z-30 shrink-0 select-none bg-[#F3F2F1] border-b border-[#D2D0CE]">
       {/* Level 1: Parfclub Word Top Title Bar */}
-      <div className="flex items-center justify-between gap-2 sm:gap-4 bg-[var(--theme-accent)] px-3 py-1.5 text-white transition-colors">
+      <div className="flex min-h-10 items-center justify-between gap-2 sm:gap-4 bg-[var(--theme-accent)] px-3 py-1.5 text-white transition-colors">
         {/* Left: File Backstage, New Scene, Live Save Indicator, Workspace Switcher */}
         <div className="flex items-center gap-1 shrink-0 min-w-0">
           <button
@@ -170,6 +186,52 @@ export function TopBar({
           >
             <FilePlus2 className="h-3.5 w-3.5 shrink-0" />
             <span className="hidden sm:inline">Новая сцена</span>
+          </button>
+
+          <span className="mx-0.5 hidden sm:inline-block h-4 w-px bg-white/25" aria-hidden="true" />
+
+          <button
+            type="button"
+            onClick={onUndo}
+            disabled={!canUndo}
+            title="Отменить (Ctrl+Z)"
+            aria-label="Отменить"
+            className="inline-flex items-center justify-center rounded p-1.5 text-white transition-colors hover:bg-white/15 disabled:opacity-40 disabled:hover:bg-transparent shrink-0"
+          >
+            <Undo2 className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={onRedo}
+            disabled={!canRedo}
+            title="Повторить (Ctrl+Y)"
+            aria-label="Повторить"
+            className="inline-flex items-center justify-center rounded p-1.5 text-white transition-colors hover:bg-white/15 disabled:opacity-40 disabled:hover:bg-transparent shrink-0"
+          >
+            <Redo2 className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (!deleteArmed) {
+                setDeleteArmed(true);
+                return;
+              }
+              onDeleteProject();
+              setDeleteArmed(false);
+            }}
+            onBlur={() => setDeleteArmed(false)}
+            disabled={!canDeleteProject}
+            title={deleteArmed ? 'Нажмите ещё раз, чтобы удалить проект' : 'Удалить проект'}
+            aria-label="Удалить проект"
+            className={`inline-flex items-center justify-center rounded px-1.5 py-1.5 text-white transition-colors shrink-0 ${
+              deleteArmed
+                ? 'bg-[#B91C1C] hover:bg-[#991B1B]'
+                : 'hover:bg-white/15 disabled:opacity-40 disabled:hover:bg-transparent'
+            }`}
+          >
+            <Trash2 className="h-4 w-4" />
+            {deleteArmed && <span className="ml-1 text-[11px] font-medium">Удалить?</span>}
           </button>
 
           <span className="mx-0.5 hidden sm:inline-block h-4 w-px bg-white/25" aria-hidden="true" />

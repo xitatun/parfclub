@@ -16,7 +16,7 @@ import { ProjectHistoryPane } from './components/ProjectHistoryPane';
 import { ProjectsOverview } from './components/ProjectsOverview';
 import { ProjectTabsBar } from './components/ProjectTabsBar';
 import { SalesStatistics } from './components/SalesStatistics';
-import { StartupWorkspaceModal } from './components/StartupWorkspaceModal';
+import { StartPage, type StartProjectEntry } from './components/StartPage';
 import { StudioStatistics } from './components/StudioStatistics';
 import type { CartAddPayload } from './components/SuggestedComponentsModal';
 import { type BackstageTab, WordFileBackstage } from './components/WordFileBackstage';
@@ -115,6 +115,8 @@ import {
   todayIsoDate,
 } from './utils/storage';
 import { saveBlobFile } from './utils/fileExport';
+import { recentProjectKey, readRecentOpenedMap, recordProjectOpened } from './utils/recentProjects';
+import { readScenariumProjects, setScenariumActiveProject } from './utils/scenariumProjects';
 
 interface StudioSnapshot {
   projects: PerfumeProject[];
@@ -711,8 +713,8 @@ export default function App() {
       // ignore storage errors
     }
   }, [activeWorkspaceApp]);
-  const [showStartupLauncher, setShowStartupLauncher] = useState(() =>
-    Boolean(initialAppSettings.enableOtherTools)
+  const [showStartupLauncher, setShowStartupLauncher] = useState(
+    () => initialAppSettings.showStartupScreen !== false
   );
 
   const t = APP_TEXT[appSettings.language];
@@ -1631,6 +1633,7 @@ export default function App() {
 
   const openProjectInTab = useCallback(
     (projectId: string, subTab?: ProjectTab) => {
+      recordProjectOpened('perfume', projectId);
       setOpenProjectTabs((prev) => (prev.includes(projectId) ? prev : [...prev, projectId]));
       const resolvedTab = subTab ?? projectTabById[projectId] ?? 'formula';
       if (subTab) {
@@ -3019,28 +3022,99 @@ export default function App() {
     []
   );
 
-  if (appSettings.enableOtherTools && showStartupLauncher) {
+  const scenariumProjects = useMemo(() => readScenariumProjects(), [showStartupLauncher]);
+  const recentOpenedMap = useMemo(() => readRecentOpenedMap(), [showStartupLauncher]);
+
+  const startProjectEntries = useMemo<StartProjectEntry[]>(() => {
+    const perfumeEntries: StartProjectEntry[] = projects.map((p) => ({
+      kind: 'perfume',
+      id: p.id,
+      title: p.title,
+      code: p.code,
+      itemsCount: p.components.length,
+      updatedAt: p.updatedAt,
+      lastOpenedAt: recentOpenedMap[recentProjectKey('perfume', p.id)],
+    }));
+    const scenarioEntries: StartProjectEntry[] = appSettings.enableOtherTools
+      ? scenariumProjects.map((p) => ({
+          kind: 'scenario',
+          id: p.id,
+          title: p.title,
+          itemsCount: p.scenes,
+          updatedAt: p.updatedAt,
+          lastOpenedAt: recentOpenedMap[recentProjectKey('scenario', p.id)],
+        }))
+      : [];
+    return [...perfumeEntries, ...scenarioEntries];
+  }, [projects, scenariumProjects, recentOpenedMap, appSettings.enableOtherTools]);
+
+  const scenariumScenesCount = useMemo(
+    () => scenariumProjects.reduce((sum, p) => sum + p.scenes, 0),
+    [scenariumProjects]
+  );
+
+  const handleOpenStartProject = (entry: StartProjectEntry) => {
+    recordProjectOpened(entry.kind, entry.id);
+    setShowStartupLauncher(false);
+    setFileBackstageOpen(false);
+    if (entry.kind === 'perfume') {
+      setActiveWorkspaceApp('perfumery');
+      openProjectInTab(entry.id);
+    } else {
+      setScenariumActiveProject(entry.id);
+      setActiveWorkspaceApp('scenars');
+    }
+  };
+
+  if (showStartupLauncher) {
     return (
       <div
         data-theme={appSettings.themeColor}
         data-color-mode={appSettings.colorMode}
         className="h-screen w-screen overflow-hidden bg-[#EAE9E7] text-[#252423]"
       >
-        <StartupWorkspaceModal
+        <StartPage
           language={appSettings.language}
           studioName={appSettings.studioName}
-          perfumeryCounts={{
+          counts={{
             projects: projects.length,
             ingredients: ingredients.length,
+            scenarsProjects: scenariumProjects.length,
+            scenarsScenes: scenariumScenesCount,
           }}
+          projects={startProjectEntries}
           lastWorkspaceApp={activeWorkspaceApp}
-          onSelectPerfumery={() => {
+          showOnStartup={appSettings.showStartupScreen !== false}
+          scenarsEnabled={Boolean(appSettings.enableOtherTools)}
+          onChangeShowOnStartup={(value) =>
+            setAppSettings((prev) => ({ ...prev, showStartupScreen: value }))
+          }
+          onCreateProject={() => {
             setActiveWorkspaceApp('perfumery');
+            setFileBackstageOpen(false);
+            setShowStartupLauncher(false);
+            handleCreateProject();
+          }}
+          onImportProject={(file) => {
+            setFileBackstageOpen(false);
+            setShowStartupLauncher(false);
+            handleImportProjectFile(file);
+          }}
+          onOpenPerfumery={() => {
+            setActiveWorkspaceApp('perfumery');
+            setFileBackstageOpen(false);
             setShowStartupLauncher(false);
           }}
-          onSelectScenars={() => {
+          onOpenScenars={() => {
             setActiveWorkspaceApp('scenars');
             setShowStartupLauncher(false);
+          }}
+          onOpenProject={handleOpenStartProject}
+          onOpenStudioSettings={() => {
+            setShowStartupLauncher(false);
+            setActiveWorkspaceApp('perfumery');
+            setFileBackstageTab('settings');
+            setFileBackstageOpen(true);
           }}
           onDismiss={() => setShowStartupLauncher(false)}
         />
@@ -4591,6 +4665,10 @@ export default function App() {
             studioName={appSettings.studioName}
             onChangeStudioName={(studioName) =>
               setAppSettings((prev) => ({ ...prev, studioName }))
+            }
+            showStartupScreen={appSettings.showStartupScreen !== false}
+            onChangeShowStartupScreen={(enabled) =>
+              setAppSettings((prev) => ({ ...prev, showStartupScreen: enabled }))
             }
             enableOtherTools={Boolean(appSettings.enableOtherTools)}
             onChangeEnableOtherTools={(enabled) => {

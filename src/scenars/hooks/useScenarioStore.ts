@@ -25,6 +25,7 @@ import {
 
 const STORAGE_KEY = 'scenarium_workspace_v1';
 const BACKUP_STORAGE_KEY = 'scenarium_workspace_backup_v1';
+const MAX_HISTORY_ENTRIES = 100;
 
 export type AutoSaveStatus = 'saved' | 'saving' | 'error';
 
@@ -91,12 +92,69 @@ function writeWorkspaceToStorage(data: PersistedWorkspace): { ok: boolean; error
 }
 
 export function useScenarioStore() {
-  const [workspace, setWorkspace] = useState<PersistedWorkspace>(loadInitialWorkspace);
+  const [workspace, setWorkspaceRaw] = useState<PersistedWorkspace>(loadInitialWorkspace);
   const [saveStatus, setSaveStatus] = useState<AutoSaveStatus>('saved');
   const [lastSavedAt, setLastSavedAt] = useState<number | null>(() => Date.now());
   const [saveError, setSaveError] = useState<string | null>(null);
   const latestWorkspaceRef = useRef<PersistedWorkspace>(workspace);
   const isFirstRenderRef = useRef(true);
+  const pastWorkspacesRef = useRef<PersistedWorkspace[]>([]);
+  const futureWorkspacesRef = useRef<PersistedWorkspace[]>([]);
+  const lastCommitAtRef = useRef(0);
+  const [historyState, setHistoryState] = useState({ canUndo: false, canRedo: false });
+
+  const syncHistoryState = useCallback(() => {
+    setHistoryState({
+      canUndo: pastWorkspacesRef.current.length > 0,
+      canRedo: futureWorkspacesRef.current.length > 0,
+    });
+  }, []);
+
+  // Изменения содержимого проектов записываются в историю для отмены/повтора.
+  const commitWorkspace = useCallback(
+    (updater: PersistedWorkspace | ((prev: PersistedWorkspace) => PersistedWorkspace)) => {
+      const prev = latestWorkspaceRef.current;
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      if (next === prev) return;
+      if (next.projects !== prev.projects) {
+        const now = Date.now();
+        // Быстрые правки подряд (ввод текста) объединяем в один шаг истории.
+        const coalesce = now - lastCommitAtRef.current < 900 && pastWorkspacesRef.current.length > 0;
+        lastCommitAtRef.current = now;
+        if (!coalesce) {
+          pastWorkspacesRef.current.push(prev);
+          if (pastWorkspacesRef.current.length > MAX_HISTORY_ENTRIES) {
+            pastWorkspacesRef.current.shift();
+          }
+        }
+        futureWorkspacesRef.current = [];
+        syncHistoryState();
+      }
+      latestWorkspaceRef.current = next;
+      setWorkspaceRaw(next);
+    },
+    [syncHistoryState]
+  );
+
+  const undoWorkspace = useCallback(() => {
+    const previous = pastWorkspacesRef.current.pop();
+    if (!previous) return;
+    lastCommitAtRef.current = 0;
+    futureWorkspacesRef.current.push(latestWorkspaceRef.current);
+    latestWorkspaceRef.current = previous;
+    setWorkspaceRaw(previous);
+    syncHistoryState();
+  }, [syncHistoryState]);
+
+  const redoWorkspace = useCallback(() => {
+    const next = futureWorkspacesRef.current.pop();
+    if (!next) return;
+    lastCommitAtRef.current = 0;
+    pastWorkspacesRef.current.push(latestWorkspaceRef.current);
+    latestWorkspaceRef.current = next;
+    setWorkspaceRaw(next);
+    syncHistoryState();
+  }, [syncHistoryState]);
 
   // Hydrate from IndexedDB vault on mount if it has a newer or recovered copy (e.g. when localStorage was cleared or hit 5MB limit)
   useEffect(() => {
@@ -113,7 +171,7 @@ export function useScenarioStore() {
         !localStorage.getItem(STORAGE_KEY);
 
       if (isOnlyStarterDemo || vaultMaxUpdated > currentMaxUpdated) {
-        setWorkspace(vault.payload);
+        setWorkspaceRaw(vault.payload);
       }
     })();
     return () => {
@@ -162,7 +220,7 @@ export function useScenarioStore() {
       if (event.key !== STORAGE_KEY || !event.newValue) return;
       const incoming = parseWorkspacePayload(event.newValue);
       if (incoming) {
-        setWorkspace(incoming);
+        setWorkspaceRaw(incoming);
         setSaveStatus('saved');
         setLastSavedAt(Date.now());
       }
@@ -202,7 +260,7 @@ export function useScenarioStore() {
 
   const setSelectedSceneForActiveProject = useCallback((sceneId: string | null) => {
     if (!sceneId) return;
-    setWorkspace((prev) => {
+    commitWorkspace((prev) => {
       if (prev.selectedSceneByProject?.[prev.activeProjectId] === sceneId) {
         return prev;
       }
@@ -217,7 +275,7 @@ export function useScenarioStore() {
   }, []);
 
   const updateActiveProject = useCallback((updater: (project: Project) => Project) => {
-    setWorkspace((prev) => ({
+    commitWorkspace((prev) => ({
       ...prev,
       projects: prev.projects.map((p) =>
         p.id === prev.activeProjectId ? { ...updater(p), updatedAt: Date.now() } : p
@@ -226,13 +284,13 @@ export function useScenarioStore() {
   }, []);
 
   const selectProject = useCallback((projectId: string) => {
-    setWorkspace((prev) => ({ ...prev, activeProjectId: projectId }));
+    commitWorkspace((prev) => ({ ...prev, activeProjectId: projectId }));
   }, []);
 
   const createProject = useCallback((title: string, genre: string, logline?: string) => {
     const base = createBlankProject(title, genre);
     const next: Project = logline?.trim() ? { ...base, logline: logline.trim() } : base;
-    setWorkspace((prev) => ({
+    commitWorkspace((prev) => ({
       ...prev,
       projects: [next, ...prev.projects],
       activeProjectId: next.id,
@@ -251,7 +309,7 @@ export function useScenarioStore() {
       createdAt: now,
       updatedAt: now,
     };
-    setWorkspace((prev) => ({
+    commitWorkspace((prev) => ({
       ...prev,
       projects: [cloned, ...prev.projects],
       activeProjectId: cloned.id,
@@ -260,7 +318,7 @@ export function useScenarioStore() {
   }, []);
 
   const deleteProject = useCallback((projectId: string) => {
-    setWorkspace((prev) => {
+    commitWorkspace((prev) => {
       const remaining = prev.projects.filter((p) => p.id !== projectId);
       if (remaining.length === 0) {
         const fresh = createBlankProject('Мой игровой сценарий');
@@ -455,7 +513,7 @@ export function useScenarioStore() {
             ...candidate,
             updatedAt: candidate.updatedAt || Date.now(),
           };
-          setWorkspace((prev) => {
+          commitWorkspace((prev) => {
             const exists = prev.projects.some((p) => p.id === updated.id);
             return {
               ...prev,
@@ -473,7 +531,7 @@ export function useScenarioStore() {
           id: createId('proj'),
           updatedAt: Date.now(),
         };
-        setWorkspace((prev) => ({
+        commitWorkspace((prev) => ({
           ...prev,
           projects: [imported, ...prev.projects],
           activeProjectId: imported.id,
@@ -494,7 +552,7 @@ export function useScenarioStore() {
     const validActive = payload.projects.some((p) => p.id === payload.activeProjectId)
       ? payload.activeProjectId
       : payload.projects[0].id;
-    setWorkspace({
+    commitWorkspace({
       projects: payload.projects,
       activeProjectId: validActive,
       selectedSceneByProject: payload.selectedSceneByProject ?? {},
@@ -881,6 +939,10 @@ export function useScenarioStore() {
     lastSavedAt,
     saveError,
     saveNow,
+    canUndo: historyState.canUndo,
+    canRedo: historyState.canRedo,
+    undo: undoWorkspace,
+    redo: redoWorkspace,
     selectProject,
     createProject,
     duplicateProject,
