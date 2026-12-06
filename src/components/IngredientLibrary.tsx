@@ -79,10 +79,10 @@ type LibraryRatingFilter = 'all' | 'scent_8' | 'ideas_8';
 
 const BLOTTER_PRESETS: Record<AppLanguage, string[]> = {
   ru: ['1–2 часа', '6–8 часов', '24 часа', '48+ часов', '5–7 дней'],
-  en: ['1–2 hours', '6–8 hours', '24 hours', '48+ hours', '5–7 days'],
-  it: ['1–2 ore', '6–8 ore', '24 ore', '48+ ore', '5–7 giorni'],
-  es: ['1–2 horas', '6–8 horas', '24 horas', '48+ horas', '5–7 días'],
-  de: ['1–2 Std.', '6–8 Std.', '24 Std.', '48+ Std.', '5–7 Tage'],
+  
+  
+  
+  
 };
 
 const PROPERTY_ROW_LABELS = [
@@ -614,19 +614,19 @@ export function IngredientLibrary({
           <h1 className="text-2xl sm:text-3xl font-bold text-[#181917]">
             {tr(language, {
               ru: 'Библиотека ингредиентов · ParfClub.shop',
-              en: 'Ingredient Library · ParfClub.shop',
-              it: 'Libreria Ingredienti · ParfClub.shop',
-              es: 'Biblioteca de Ingredientes · ParfClub.shop',
-              de: 'Rohstoff-Bibliothek · ParfClub.shop',
+              
+              
+              
+              
             })}
           </h1>
           <p className="mt-1 text-sm text-[#605E5C] max-w-3xl">
             {tr(language, {
               ru: 'Справочник парфюмерных веществ по каталогу ParfClub.shop: описания аромата, свойства, стойкость на блоттере, рекомендуемый ввод, нормы IFRA и ваши личные заметки.',
-              en: 'Perfumery material catalog based on ParfClub.shop: scent descriptions, properties, blotter longevity, recommended dosage, IFRA limits, ratings, and personal notes.',
-              it: 'Catalogo delle materie prime basato su ParfClub.shop: descrizioni olfattive, proprietà, tenuta su mouillette, dosaggio consigliato, limiti IFRA e note personali.',
-              es: 'Catálogo de materias primas basado en ParfClub.shop: descripciones olfativas, propiedades, duración en secante, dosis recomendada, límites IFRA y notas personales.',
-              de: 'Rohstoffkatalog basierend auf ParfClub.shop: Duftbeschreibungen, Eigenschaften, Haltbarkeit auf dem Riechstreifen, empfohlene Dosierung, IFRA-Limits und Notizen.',
+              
+              
+              
+              
             })}
           </p>
         </div>
@@ -639,10 +639,10 @@ export function IngredientLibrary({
           <span>
             {tr(language, {
               ru: 'Добавить вещество',
-              en: 'Add Material',
-              it: 'Aggiungi Ingrediente',
-              es: 'Añadir Ingrediente',
-              de: 'Rohstoff hinzufügen',
+              
+              
+              
+              
             })}
           </span>
         </button>
@@ -654,10 +654,10 @@ export function IngredientLibrary({
           <div className="text-xs text-[#605E5C]">
             {tr(language, {
               ru: 'Материалов ParfClub.shop',
-              en: 'ParfClub.shop Materials',
-              it: 'Materie ParfClub.shop',
-              es: 'Materias ParfClub.shop',
-              de: 'ParfClub.shop-Rohstoffe',
+              
+              
+              
+              
             })}
           </div>
           <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#181917]">
@@ -668,10 +668,10 @@ export function IngredientLibrary({
           <div className="text-xs text-[#605E5C]">
             {tr(language, {
               ru: 'С личными заметками',
-              en: 'With Personal Notes',
-              it: 'Con note personali',
-              es: 'Con notas personales',
-              de: 'Mit eigenen Notizen',
+              
+              
+              
+              
             })}
           </div>
           <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#181917]">
@@ -682,10 +682,10 @@ export function IngredientLibrary({
           <div className="text-xs text-[#605E5C]">
             {tr(language, {
               ru: 'Средняя оценка аромата',
-              en: 'Avg. Scent Rating',
-              it: 'Valutazione media odore',
-              es: 'Valoración media aroma',
-              de: 'Ø Duftbewertung',
+              
+              
+              
+              
             })}
           </div>
           <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#B45309]">
@@ -697,10 +697,10 @@ export function IngredientLibrary({
           <div className="text-xs text-[#605E5C]">
             {tr(language, {
               ru: 'Для будущих идей (8+)',
-              en: 'Top for Future Ideas (8+)',
-              it: 'Top per idee future (8+)',
-              es: 'Top para ideas futuras (8+)',
-              de: 'Top für künftige Ideen (8+)',
+              
+              
+              
+              
             })}
           </div>
           <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[var(--theme-accent)]">
@@ -722,17 +722,17 @@ export function IngredientLibrary({
                 {formMode === 'edit'
                   ? tr(language, {
                       ru: 'Редактирование карточки ингредиента',
-                      en: 'Edit Material Card',
-                      it: 'Modifica Scheda Ingrediente',
-                      es: 'Editar Ficha del Material',
-                      de: 'Rohstoffkarte bearbeiten',
+                      
+                      
+                      
+                      
                     })
                   : tr(language, {
                       ru: 'Новое вещество в библиотеке',
-                      en: 'New Library Material',
-                      it: 'Nuovo Ingrediente in Libreria',
-                      es: 'Nuevo Material en Biblioteca',
-                      de: 'Neuer Bibliotheks-Rohstoff',
+                      
+                      
+                      
+                      
                     })}
               </h2>
             </div>
@@ -749,10 +749,10 @@ export function IngredientLibrary({
                   <option value="">
                     {tr(language, {
                       ru: 'Подставить со склада...',
-                      en: 'Pre-fill from studio stock...',
-                      it: 'Precompila dallo studio...',
-                      es: 'Rellenar desde el taller...',
-                      de: 'Aus Bestand vorbefüllen...',
+                      
+                      
+                      
+                      
                     })}
                   </option>
                   {studioIngredients.map((ing) => (
@@ -777,10 +777,10 @@ export function IngredientLibrary({
               <label className="block text-xs font-medium text-[#605E5C] mb-1">
                 {tr(language, {
                   ru: 'Название вещества *',
-                  en: 'Material Name *',
-                  it: 'Nome Ingrediente *',
-                  es: 'Nombre del Material *',
-                  de: 'Rohstoffname *',
+                  
+                  
+                  
+                  
                 })}
               </label>
               <input
@@ -810,10 +810,10 @@ export function IngredientLibrary({
               <label className="block text-xs font-medium text-[#605E5C] mb-1">
                 {tr(language, {
                   ru: 'Ярус ноты',
-                  en: 'Note Tier',
-                  it: 'Livello Nota',
-                  es: 'Nivel de Nota',
-                  de: 'Duftebene',
+                  
+                  
+                  
+                  
                 })}
               </label>
               <UnifiedSelect
@@ -833,10 +833,10 @@ export function IngredientLibrary({
               <label className="block text-xs font-medium text-[#605E5C] mb-1">
                 {tr(language, {
                   ru: 'Семейство',
-                  en: 'Family',
-                  it: 'Famiglia',
-                  es: 'Familia',
-                  de: 'Duftfamilie',
+                  
+                  
+                  
+                  
                 })}
               </label>
               <UnifiedSelect
@@ -859,10 +859,10 @@ export function IngredientLibrary({
               <label className="block text-xs font-medium text-[#605E5C] mb-1">
                 {tr(language, {
                   ru: 'Происхождение',
-                  en: 'Origin',
-                  it: 'Origine',
-                  es: 'Origen',
-                  de: 'Herkunft',
+                  
+                  
+                  
+                  
                 })}
               </label>
               <UnifiedSelect
@@ -882,10 +882,10 @@ export function IngredientLibrary({
               <label className="block text-xs font-medium text-[#605E5C] mb-1">
                 {tr(language, {
                   ru: 'Стойкость на блоттере',
-                  en: 'Blotter Longevity',
-                  it: 'Tenuta su mouillette',
-                  es: 'Duración en secante',
-                  de: 'Haltbarkeit auf dem Riechstreifen',
+                  
+                  
+                  
+                  
                 })}
               </label>
               <input
@@ -894,10 +894,10 @@ export function IngredientLibrary({
                 onChange={(e) => setFormBlotterLongevity(e.target.value)}
                 placeholder={tr(language, {
                   ru: 'Например: 48 часов, более 400 часов...',
-                  en: 'e.g. 48 hours, over 400 hours...',
-                  it: 'es. 48 ore, oltre 400 ore...',
-                  es: 'ej. 48 horas, más de 400 horas...',
-                  de: 'z. B. 48 Std., über 400 Std....',
+                  
+                  
+                  
+                  
                 })}
                 className="w-full rounded-lg border border-[#D2D0CE] bg-white px-2.5 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
               />
@@ -921,10 +921,10 @@ export function IngredientLibrary({
               <label className="block text-xs font-medium text-[#605E5C] mb-1">
                 {tr(language, {
                   ru: 'Чем пахнет (описание аромата)',
-                  en: 'What it smells like (scent description)',
-                  it: 'Che odore ha (descrizione olfattiva)',
-                  es: 'A qué huele (descripción olfativa)',
-                  de: 'Wonach es riecht (Duftbeschreibung)',
+                  
+                  
+                  
+                  
                 })}
               </label>
               <textarea
@@ -939,10 +939,10 @@ export function IngredientLibrary({
               <label className="block text-xs font-medium text-[#605E5C] mb-1">
                 {tr(language, {
                   ru: 'Свойства (производитель, дозировка, IFRA, стойкость)',
-                  en: 'Properties (manufacturer, dosage, IFRA, longevity)',
-                  it: 'Proprietà (produttore, dosaggio, IFRA, tenuta)',
-                  es: 'Propiedades (fabricante, dosificación, IFRA, duración)',
-                  de: 'Eigenschaften (Hersteller, Dosierung, IFRA, Haltbarkeit)',
+                  
+                  
+                  
+                  
                 })}
               </label>
               <textarea
@@ -959,10 +959,10 @@ export function IngredientLibrary({
               <label className="block text-xs font-medium text-[#605E5C] mb-1">
                 {tr(language, {
                   ru: 'Первая личная заметка (необязательно)',
-                  en: 'Initial personal note (optional)',
-                  it: 'Prima nota personale (opzionale)',
-                  es: 'Primera nota personal (opcional)',
-                  de: 'Erste persönliche Notiz (optional)',
+                  
+                  
+                  
+                  
                 })}
               </label>
               <input
@@ -971,10 +971,10 @@ export function IngredientLibrary({
                 onChange={(e) => setFormInitialNote(e.target.value)}
                 placeholder={tr(language, {
                   ru: 'Например: хорошо работает в 10% DPG...',
-                  en: 'e.g. works nicely at 10% in DPG...',
-                  it: 'es. funziona bene al 10% in DPG...',
-                  es: 'ej. funciona bien al 10% en DPG...',
-                  de: 'z. B. wirkt sehr gut bei 10 % in DPG...',
+                  
+                  
+                  
+                  
                 })}
                 className="w-full rounded-lg border border-[#D2D0CE] bg-white px-3 py-2 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
               />
@@ -985,10 +985,10 @@ export function IngredientLibrary({
             <RatingScaleInput
               label={tr(language, {
                 ru: 'Оценка: как пахнет',
-                en: 'Rating: How it smells',
-                it: 'Valutazione: odore',
-                es: 'Valoración: cómo huele',
-                de: 'Bewertung: Dufteindruck',
+                
+                
+                
+                
               })}
               value={formScentRating}
               onChange={setFormScentRating}
@@ -998,10 +998,10 @@ export function IngredientLibrary({
             <RatingScaleInput
               label={tr(language, {
                 ru: 'Оценка: для будущих идей',
-                en: 'Rating: Potential for future ideas',
-                it: 'Valutazione: per idee future',
-                es: 'Valoración: para ideas futuras',
-                de: 'Bewertung: für künftige Ideen',
+                
+                
+                
+                
               })}
               value={formIdeasRating}
               onChange={setFormIdeasRating}
@@ -1018,10 +1018,10 @@ export function IngredientLibrary({
             >
               {tr(language, {
                 ru: 'Отмена',
-                en: 'Cancel',
-                it: 'Annulla',
-                es: 'Cancelar',
-                de: 'Abbrechen',
+                
+                
+                
+                
               })}
             </button>
             <button
@@ -1032,17 +1032,17 @@ export function IngredientLibrary({
                 {formMode === 'edit'
                   ? tr(language, {
                       ru: 'Сохранить изменения',
-                      en: 'Save Changes',
-                      it: 'Salva Modifiche',
-                      es: 'Guardar Cambios',
-                      de: 'Änderungen speichern',
+                      
+                      
+                      
+                      
                     })
                   : tr(language, {
                       ru: 'Добавить в библиотеку',
-                      en: 'Add to Library',
-                      it: 'Aggiungi alla Libreria',
-                      es: 'Añadir a la Biblioteca',
-                      de: 'Zur Bibliothek hinzufügen',
+                      
+                      
+                      
+                      
                     })}
               </span>
             </button>
@@ -1060,10 +1060,10 @@ export function IngredientLibrary({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={tr(language, {
               ru: 'Поиск по названию, CAS, описанию ParfClub, свойствам или заметкам...',
-              en: 'Search name, CAS, ParfClub description, properties, or notes...',
-              it: 'Cerca per nome, CAS, descrizione ParfClub, proprietà o note...',
-              es: 'Buscar por nombre, CAS, descripción ParfClub, propiedades o notas...',
-              de: 'Suche nach Name, CAS, ParfClub-Beschreibung, Eigenschaften oder Notizen...',
+              
+              
+              
+              
             })}
             className="w-full rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] pl-8 pr-8 py-1.5 text-xs text-[#181917] placeholder:text-[#797775] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
           />
@@ -1074,17 +1074,17 @@ export function IngredientLibrary({
               className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#797775] hover:bg-[#EDEBE9] hover:text-[#181917] transition-colors"
               aria-label={tr(language, {
                 ru: 'Очистить поиск',
-                en: 'Clear search',
-                it: 'Cancella ricerca',
-                es: 'Limpiar búsqueda',
-                de: 'Suche leeren',
+                
+                
+                
+                
               })}
               title={tr(language, {
                 ru: 'Очистить поиск',
-                en: 'Clear search',
-                it: 'Cancella ricerca',
-                es: 'Limpiar búsqueda',
-                de: 'Suche leeren',
+                
+                
+                
+                
               })}
             >
               <X className="h-3.5 w-3.5" />
@@ -1100,10 +1100,10 @@ export function IngredientLibrary({
           <option value="all">
             {tr(language, {
               ru: 'Все ноты',
-              en: 'All tiers',
-              it: 'Tutti i livelli',
-              es: 'Todas las notas',
-              de: 'Alle Ebenen',
+              
+              
+              
+              
             })}
           </option>
           {(Object.keys(NOTE_TIER_LABELS) as NoteTier[]).map((t) => (
@@ -1121,10 +1121,10 @@ export function IngredientLibrary({
           <option value="all">
             {tr(language, {
               ru: 'Все семейства',
-              en: 'All families',
-              it: 'Tutte le famiglie',
-              es: 'Todas las familias',
-              de: 'Alle Familien',
+              
+              
+              
+              
             })}
           </option>
           {OLFACTORY_FAMILIES.map((f) => (
@@ -1142,10 +1142,10 @@ export function IngredientLibrary({
           <option value="all">
             {tr(language, {
               ru: 'Любое происхождение',
-              en: 'All origins',
-              it: 'Tutte le origini',
-              es: 'Todos los orígenes',
-              de: 'Alle Herkünfte',
+              
+              
+              
+              
             })}
           </option>
           {(Object.keys(INGREDIENT_ORIGIN_LABELS) as IngredientOrigin[]).map((o) => (
@@ -1163,28 +1163,28 @@ export function IngredientLibrary({
           <option value="all">
             {tr(language, {
               ru: 'Любая оценка',
-              en: 'Any rating',
-              it: 'Qualsiasi voto',
-              es: 'Cualquier nota',
-              de: 'Alle Bewertungen',
+              
+              
+              
+              
             })}
           </option>
           <option value="scent_8">
             {tr(language, {
               ru: 'Как пахнет ≥ 8',
-              en: 'How it smells ≥ 8',
-              it: 'Odore ≥ 8',
-              es: 'Cómo huele ≥ 8',
-              de: 'Dufteindruck ≥ 8',
+              
+              
+              
+              
             })}
           </option>
           <option value="ideas_8">
             {tr(language, {
               ru: 'Для будущих идей ≥ 8',
-              en: 'Future ideas ≥ 8',
-              it: 'Idee future ≥ 8',
-              es: 'Ideas futuras ≥ 8',
-              de: 'Für Ideen ≥ 8',
+              
+              
+              
+              
             })}
           </option>
         </UnifiedSelect>
@@ -1197,37 +1197,37 @@ export function IngredientLibrary({
           <option value="updated">
             {tr(language, {
               ru: 'Сначала обновлённые',
-              en: 'Recently updated',
-              it: 'Aggiornati di recente',
-              es: 'Actualizados recientemente',
-              de: 'Zuletzt aktualisiert',
+              
+              
+              
+              
             })}
           </option>
           <option value="name_asc">
             {tr(language, {
               ru: 'По алфавиту',
-              en: 'Name A–Z',
-              it: 'Nome A–Z',
-              es: 'Nombre A–Z',
-              de: 'Name A–Z',
+              
+              
+              
+              
             })}
           </option>
           <option value="scent_desc">
             {tr(language, {
               ru: 'Выше оценка аромата',
-              en: 'Best aroma rating',
-              it: 'Miglior voto odore',
-              es: 'Mejor puntuación de aroma',
-              de: 'Beste Duftbewertung',
+              
+              
+              
+              
             })}
           </option>
           <option value="ideas_desc">
             {tr(language, {
               ru: 'Выше для будущих идей',
-              en: 'Best for future ideas',
-              it: 'Migliore per idee future',
-              es: 'Mejor para ideas futuras',
-              de: 'Bestes Ideenpotenzial',
+              
+              
+              
+              
             })}
           </option>
         </UnifiedSelect>
@@ -1241,10 +1241,10 @@ export function IngredientLibrary({
             <p className="text-sm font-medium text-[#181917]">
               {tr(language, {
                 ru: 'Ничего не найдено по фильтрам',
-                en: 'No matching materials',
-                it: 'Nessun ingrediente trovato',
-                es: 'Sin materiales coincidentes',
-                de: 'Keine passenden Rohstoffe',
+                
+                
+                
+                
               })}
             </p>
           </div>
@@ -1254,10 +1254,10 @@ export function IngredientLibrary({
               <span>
                 {tr(language, {
                   ru: `Найдено: ${filteredLibrary.length} (показано ${visibleLibrary.length}) · Нажмите на ингредиент для просмотра карточки`,
-                  en: `Found: ${filteredLibrary.length} (showing ${visibleLibrary.length}) · Click any material to open card`,
-                  it: `Trovati: ${filteredLibrary.length} (mostrati ${visibleLibrary.length}) · Clicca per aprire la scheda`,
-                  es: `Encontrados: ${filteredLibrary.length} (mostrando ${visibleLibrary.length}) · Pulsa para abrir la ficha`,
-                  de: `Gefunden: ${filteredLibrary.length} (angezeigt ${visibleLibrary.length}) · Zum Öffnen anklicken`,
+                  
+                  
+                  
+                  
                 })}
               </span>
               <span className="font-mono text-[11px] text-[#797775]">
@@ -1339,20 +1339,20 @@ export function IngredientLibrary({
                         onClick={(e) => e.stopPropagation()}
                         title={tr(language, {
                           ru: 'Купить на ParfClub.shop',
-                          en: 'Buy on ParfClub.shop',
-                          it: 'Acquista su ParfClub.shop',
-                          es: 'Comprar en ParfClub.shop',
-                          de: 'Auf ParfClub.shop kaufen',
+                          
+                          
+                          
+                          
                         })}
                         className="ml-auto inline-flex items-center gap-1 rounded-md border border-[#D2D0CE] bg-[#FAF9F8] px-2 py-0.5 text-[11px] font-medium text-[#181917] hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)] transition-colors shrink-0"
                       >
                         <span>
                           {tr(language, {
                             ru: 'Купить',
-                            en: 'Buy',
-                            it: 'Acquista',
-                            es: 'Comprar',
-                            de: 'Kaufen',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                         <ExternalLink className="h-3 w-3" />
@@ -1372,10 +1372,10 @@ export function IngredientLibrary({
                 >
                   {tr(language, {
                     ru: `Показать ещё 60 (осталось ${filteredLibrary.length - visibleLibrary.length})`,
-                    en: `Show 60 more (${filteredLibrary.length - visibleLibrary.length} left)`,
-                    it: `Mostra altri 60 (${filteredLibrary.length - visibleLibrary.length} rimanenti)`,
-                    es: `Mostrar 60 más (${filteredLibrary.length - visibleLibrary.length} restantes)`,
-                    de: `60 weitere anzeigen (${filteredLibrary.length - visibleLibrary.length} übrig)`,
+                    
+                    
+                    
+                    
                   })}
                 </button>
                 <button
@@ -1385,10 +1385,10 @@ export function IngredientLibrary({
                 >
                   {tr(language, {
                     ru: 'Показать все',
-                    en: 'Show all',
-                    it: 'Mostra tutti',
-                    es: 'Mostrar todos',
-                    de: 'Alle anzeigen',
+                    
+                    
+                    
+                    
                   })}
                 </button>
               </div>
@@ -1417,10 +1417,10 @@ export function IngredientLibrary({
                 <span>
                   {tr(language, {
                     ru: 'Назад к библиотеке',
-                    en: 'Back to Library',
-                    it: 'Torna alla Libreria',
-                    es: 'Volver a la Biblioteca',
-                    de: 'Zurück zur Bibliothek',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </button>
@@ -1442,25 +1442,25 @@ export function IngredientLibrary({
                 rel="noopener noreferrer"
                 title={tr(language, {
                   ru: 'Открыть товар на ParfClub.shop',
-                  en: 'Open product on ParfClub.shop',
-                  it: 'Apri prodotto su ParfClub.shop',
-                  es: 'Abrir producto en ParfClub.shop',
-                  de: 'Produkt auf ParfClub.shop öffnen',
+                  
+                  
+                  
+                  
                 })}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--theme-accent)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--theme-accent-hover)] whitespace-nowrap shrink-0"
               >
                 <span>
                   {tr(language, {
                     ru: 'Купить',
-                    en: 'Buy',
-                    it: 'Acquista',
-                    es: 'Comprar',
-                    de: 'Kaufen',
+                    
+                    
+                    
+                    
                   })}
                 </span>
                 {parfclubMatch && parfclubMatch.minPrice > 0 && (
                   <span className="font-mono text-[11px] opacity-90">
-                    · {tr(language, { ru: 'от', en: 'from', it: 'da', es: 'desde', de: 'ab' })} {parfclubMatch.minPrice} ₽
+                    · {tr(language, { ru: 'от',    })} {parfclubMatch.minPrice} ₽
                   </span>
                 )}
                 <ExternalLink className="h-3.5 w-3.5" />
@@ -1475,10 +1475,10 @@ export function IngredientLibrary({
                   <span>
                     {tr(language, {
                       ru: 'В список покупок',
-                      en: 'To Wishlist',
-                      it: 'Da acquistare',
-                      es: 'A la lista',
-                      de: 'Wunschliste',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </button>
@@ -1492,10 +1492,10 @@ export function IngredientLibrary({
                 <span>
                   {tr(language, {
                     ru: 'Изменить',
-                    en: 'Edit',
-                    it: 'Modifica',
-                    es: 'Editar',
-                    de: 'Bearbeiten',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </button>
@@ -1508,10 +1508,10 @@ export function IngredientLibrary({
                 className="inline-flex items-center gap-1 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1.5 text-xs font-medium text-[#B91C1C] hover:bg-[#FEE2E2] shrink-0"
                 title={tr(language, {
                   ru: 'Удалить из библиотеки',
-                  en: 'Delete from library',
-                  it: 'Elimina',
-                  es: 'Eliminar',
-                  de: 'Löschen',
+                  
+                  
+                  
+                  
                 })}
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -1522,10 +1522,10 @@ export function IngredientLibrary({
                 className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E1DFDD] bg-white text-[#605E5C] hover:bg-[#F3F2F1] hover:text-[#181917] shrink-0"
                 aria-label={tr(language, {
                   ru: 'Закрыть',
-                  en: 'Close',
-                  it: 'Chiudi',
-                  es: 'Cerrar',
-                  de: 'Schließen',
+                  
+                  
+                  
+                  
                 })}
               >
                 <X className="h-4 w-4" />
@@ -1589,10 +1589,10 @@ export function IngredientLibrary({
                   <span className="text-xs font-medium text-[#323130]">
                     {tr(language, {
                       ru: 'В формулу проекта:',
-                      en: 'Add to formula:',
-                      it: 'Alla formula:',
-                      es: 'A la fórmula:',
-                      de: 'Zur Formel:',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                   <UnifiedSelect
@@ -1639,17 +1639,17 @@ export function IngredientLibrary({
                       {addedFeedback
                         ? tr(language, {
                             ru: 'Добавлено!',
-                            en: 'Added!',
-                            it: 'Aggiunto!',
-                            es: '¡Añadido!',
-                            de: 'Hinzugefügt!',
+                            
+                            
+                            
+                            
                           })
                         : tr(language, {
                             ru: 'Добавить в формулу',
-                            en: 'Add to Formula',
-                            it: 'Aggiungi',
-                            es: 'Añadir',
-                            de: 'Hinzufügen',
+                            
+                            
+                            
+                            
                           })}
                     </span>
                   </button>
@@ -1663,10 +1663,10 @@ export function IngredientLibrary({
                   <div className="text-xs font-semibold uppercase tracking-wider text-[#605E5C]">
                     {tr(language, {
                       ru: 'Чем пахнет',
-                      en: 'What It Smells Like',
-                      it: 'Che Odore Ha',
-                      es: 'A Qué Huele',
-                      de: 'Duftbeschreibung',
+                      
+                      
+                      
+                      
                     })}
                   </div>
                   {(() => {
@@ -1680,10 +1680,10 @@ export function IngredientLibrary({
                         <p className="text-sm text-[#8A8886]">
                           {tr(language, {
                             ru: 'Описание запаха не заполнено. Нажмите «Изменить».',
-                            en: 'No scent description yet. Click Edit to add.',
-                            it: 'Descrizione olfattiva mancante. Premi Modifica per aggiungerla.',
-                            es: 'Sin descripción olfativa aún. Pulsa Editar para añadirla.',
-                            de: 'Noch keine Duftbeschreibung. Zum Ergänzen auf Bearbeiten klicken.',
+                            
+                            
+                            
+                            
                           })}
                         </p>
                       );
@@ -1696,10 +1696,10 @@ export function IngredientLibrary({
                               {row.label ||
                                 tr(language, {
                                   ru: 'Профиль аромата',
-                                  en: 'Olfactory profile',
-                                  it: 'Profilo olfattivo',
-                                  es: 'Perfil olfativo',
-                                  de: 'Duftprofil',
+                                  
+                                  
+                                  
+                                  
                                 })}
                             </div>
                             <p className="text-sm leading-relaxed text-[#181917]">
@@ -1718,10 +1718,10 @@ export function IngredientLibrary({
                     <span className="text-xs font-semibold uppercase tracking-wider text-[#605E5C]">
                       {tr(language, {
                         ru: 'Свойства, дозировка и IFRA',
-                        en: 'Properties, Dosage & IFRA',
-                        it: 'Proprietà, Dosaggio e IFRA',
-                        es: 'Propiedades, Dosificación e IFRA',
-                        de: 'Eigenschaften, Dosierung & IFRA',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                     <a
@@ -1733,10 +1733,10 @@ export function IngredientLibrary({
                       <span>
                         {tr(language, {
                           ru: 'Купить в магазине ParfClub',
-                          en: 'Buy on ParfClub.shop',
-                          it: 'Acquista su ParfClub.shop',
-                          es: 'Comprar en ParfClub.shop',
-                          de: 'Auf ParfClub.shop kaufen',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                       <ExternalLink className="h-3 w-3" />
@@ -1754,10 +1754,10 @@ export function IngredientLibrary({
                         <p className="text-sm text-[#8A8886]">
                           {tr(language, {
                             ru: 'Свойства не заполнены. Нажмите «Изменить».',
-                            en: 'No properties recorded yet. Click Edit to add.',
-                            it: 'Nessuna proprietà registrata. Premi Modifica.',
-                            es: 'Sin propiedades registradas. Pulsa Editar.',
-                            de: 'Noch keine Eigenschaften hinterlegt. Auf Bearbeiten klicken.',
+                            
+                            
+                            
+                            
                           })}
                         </p>
                       );
@@ -1777,10 +1777,10 @@ export function IngredientLibrary({
                               <span className="text-xs font-medium text-[#605E5C]">
                                 {tr(language, {
                                   ru: 'Примечание',
-                                  en: 'Note',
-                                  it: 'Nota',
-                                  es: 'Nota',
-                                  de: 'Hinweis',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </span>
                             )}
@@ -1824,26 +1824,26 @@ export function IngredientLibrary({
                             {isBanned
                               ? tr(language, {
                                   ru: 'Запрещён (0%)',
-                                  en: 'Prohibited (0%)',
-                                  it: 'Vietato (0%)',
-                                  es: 'Prohibido (0%)',
-                                  de: 'Verboten (0%)',
+                                  
+                                  
+                                  
+                                  
                                 })
                               : ifraStd?.status === 'exempt_fcf'
                                 ? tr(language, {
                                     ru: 'FCF — без лимита 0.4%',
-                                    en: 'FCF — exempt',
-                                    it: 'FCF — esente',
-                                    es: 'FCF — exento',
-                                    de: 'FCF — befreit',
+                                    
+                                    
+                                    
+                                    
                                   })
                                 : ifraStd?.status === 'unrestricted'
                                   ? tr(language, {
                                       ru: 'Не ограничен',
-                                      en: 'Unrestricted',
-                                      it: 'Non limitato',
-                                      es: 'Sin límite',
-                                      de: 'Nicht beschränkt',
+                                      
+                                      
+                                      
+                                      
                                     })
                                   : limitVal !== undefined
                                     ? `≤ ${limitVal}%`
@@ -1861,10 +1861,10 @@ export function IngredientLibrary({
                 <RatingScaleInput
                   label={tr(language, {
                     ru: 'Моя оценка: как пахнет',
-                    en: 'My rating: How it smells',
-                    it: 'La mia valutazione: odore',
-                    es: 'Mi valoración: cómo huele',
-                    de: 'Meine Bewertung: Dufteindruck',
+                    
+                    
+                    
+                    
                   })}
                   value={selectedItem.scentRating}
                   onChange={(val) =>
@@ -1880,10 +1880,10 @@ export function IngredientLibrary({
                 <RatingScaleInput
                   label={tr(language, {
                     ru: 'Моя оценка: для будущих идей',
-                    en: 'My rating: For future ideas & formulas',
-                    it: 'La mia valutazione: per idee future',
-                    es: 'Mi valoración: para ideas futuras',
-                    de: 'Meine Bewertung: für künftige Ideen',
+                    
+                    
+                    
+                    
                   })}
                   value={selectedItem.futureIdeasRating}
                   onChange={(val) =>
@@ -1906,10 +1906,10 @@ export function IngredientLibrary({
                     <h3 className="text-base font-semibold text-[#181917]">
                       {tr(language, {
                         ru: 'Мои заметки по ингредиенту',
-                        en: 'My Notes & Observations',
-                        it: 'Le Mie Note sull’Ingrediente',
-                        es: 'Mis Notas y Observaciones',
-                        de: 'Meine Notizen zum Rohstoff',
+                        
+                        
+                        
+                        
                       })}
                     </h3>
                     <span className="font-mono text-xs tabular-nums text-[#605E5C]">
@@ -1936,10 +1936,10 @@ export function IngredientLibrary({
                       onChange={(e) => setNewNoteText(e.target.value)}
                       placeholder={tr(language, {
                         ru: 'Запишите заметку, идею сочетания, результат теста разведения...',
-                        en: 'Write a personal note, pairing idea, dilution test...',
-                        it: 'Scrivi una nota personale, un’idea di accordo, un test di diluizione...',
-                        es: 'Escribe una nota personal, idea de acorde, prueba de dilución...',
-                        de: 'Persönliche Notiz, Akkord-Idee oder Verdünnungstest festhalten...',
+                        
+                        
+                        
+                        
                       })}
                       className="flex-1 rounded-lg border border-[#D2D0CE] bg-white px-3 py-1.5 text-xs text-[#181917] placeholder:text-[#797775] focus:border-[var(--theme-accent)] focus:outline-none"
                     />
@@ -1952,10 +1952,10 @@ export function IngredientLibrary({
                       <span>
                         {tr(language, {
                           ru: 'Добавить',
-                          en: 'Add Note',
-                          it: 'Aggiungi',
-                          es: 'Añadir',
-                          de: 'Hinzufügen',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </button>
@@ -1967,10 +1967,10 @@ export function IngredientLibrary({
                   <p className="py-4 text-center text-xs text-[#797775]">
                     {tr(language, {
                       ru: 'Заметок пока нет. Добавьте первую запись выше.',
-                      en: 'No personal notes yet. Add your first observation above.',
-                      it: 'Nessuna nota ancora. Aggiungi la prima osservazione sopra.',
-                      es: 'Aún no hay notas personales. Añade tu primera observación arriba.',
-                      de: 'Noch keine Notizen vorhanden. Fügen Sie oben die erste hinzu.',
+                      
+                      
+                      
+                      
                     })}
                   </p>
                 ) : (
@@ -2021,10 +2021,10 @@ export function IngredientLibrary({
                               >
                                 {tr(language, {
                                   ru: 'Сохранить',
-                                  en: 'Save',
-                                  it: 'Salva',
-                                  es: 'Guardar',
-                                  de: 'Speichern',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </button>
                               <button
@@ -2034,10 +2034,10 @@ export function IngredientLibrary({
                               >
                                 {tr(language, {
                                   ru: 'Отмена',
-                                  en: 'Cancel',
-                                  it: 'Annulla',
-                                  es: 'Cancelar',
-                                  de: 'Abbrechen',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </button>
                             </div>
@@ -2061,10 +2061,10 @@ export function IngredientLibrary({
                     <h3 className="text-base font-semibold text-[#181917]">
                       {tr(language, {
                         ru: 'Формулы, где используется больше всего',
-                        en: 'Formulas With Highest Dosage',
-                        it: 'Formule con dosaggio più alto',
-                        es: 'Fórmulas con mayor proporción',
-                        de: 'Formeln mit höchster Dosierung',
+                        
+                        
+                        
+                        
                       })}
                     </h3>
                     {(topStarterFormulaHits.length > 0 || topProjectFormulaHits.length > 0) && (
@@ -2077,10 +2077,10 @@ export function IngredientLibrary({
                     <span className="text-[11px] text-[#605E5C]">
                       {tr(language, {
                         ru: 'Отсортировано по % в концентрате',
-                        en: 'Sorted by % in concentrate',
-                        it: 'Ordinate per % nel concentrato',
-                        es: 'Ordenadas por % en concentrado',
-                        de: 'Sortiert nach % im Konzentrat',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   )}
@@ -2091,10 +2091,10 @@ export function IngredientLibrary({
                     <div className="text-[11px] font-semibold uppercase tracking-wider text-[#605E5C]">
                       {tr(language, {
                         ru: 'Ваши проекты',
-                        en: 'Your Projects',
-                        it: 'I tuoi progetti',
-                        es: 'Tus proyectos',
-                        de: 'Eigene Projekte',
+                        
+                        
+                        
+                        
                       })}
                     </div>
                     <div className="grid grid-cols-1 gap-1.5">
@@ -2146,10 +2146,10 @@ export function IngredientLibrary({
                   <p className="rounded-lg border border-dashed border-[#E1DFDD] bg-[#FAF9F8] px-3.5 py-3 text-xs text-[#605E5C]">
                     {tr(language, {
                       ru: 'Этот материал пока не встречается в готовых формулах и скетчах каталога.',
-                      en: 'This material has not been matched in starter formulas or sketches yet.',
-                      it: 'Questo materiale non compare ancora nelle formule pronte.',
-                      es: 'Este material aún no aparece en las fórmulas listas.',
-                      de: 'Dieser Rohstoff kommt in den hinterlegten Formeln noch nicht vor.',
+                      
+                      
+                      
+                      
                     })}
                   </p>
                 ) : (
@@ -2182,17 +2182,17 @@ export function IngredientLibrary({
                                     {formula.kind === 'accord'
                                       ? tr(language, {
                                           ru: formula.source === 'ParfClub' ? 'Скетч' : 'Аккорд',
-                                          en: formula.source === 'ParfClub' ? 'Sketch' : 'Accord',
-                                          it: 'Accordo',
-                                          es: 'Acorde',
-                                          de: 'Akkord',
+                                          
+                                          
+                                          
+                                          
                                         })
                                       : tr(language, {
                                           ru: 'Композиция',
-                                          en: 'Perfume',
-                                          it: 'Profumo',
-                                          es: 'Perfume',
-                                          de: 'Parfüm',
+                                          
+                                          
+                                          
+                                          
                                         })}
                                   </span>
                                   {hit.matchedComponentName.toLowerCase() !==
@@ -2216,10 +2216,10 @@ export function IngredientLibrary({
                                   }`}
                                   title={tr(language, {
                                     ru: `Позиция по доле в формуле (${hit.rankInFormula} из ${hit.totalComponents})`,
-                                    en: `Dosage rank in formula (${hit.rankInFormula} of ${hit.totalComponents})`,
-                                    it: `Posizione per dosaggio (${hit.rankInFormula}/${hit.totalComponents})`,
-                                    es: `Posición por dosis (${hit.rankInFormula}/${hit.totalComponents})`,
-                                    de: `Dosierungsrang (${hit.rankInFormula}/${hit.totalComponents})`,
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 >
                                   №{hit.rankInFormula}/{hit.totalComponents}
@@ -2245,20 +2245,20 @@ export function IngredientLibrary({
                           >
                             {tr(language, {
                               ru: `Показать ещё (${Math.min(12, topStarterFormulaHits.length - formulasVisibleLimit)})`,
-                              en: `Show ${Math.min(12, topStarterFormulaHits.length - formulasVisibleLimit)} more`,
-                              it: `Mostra altri ${Math.min(12, topStarterFormulaHits.length - formulasVisibleLimit)}`,
-                              es: `Mostrar ${Math.min(12, topStarterFormulaHits.length - formulasVisibleLimit)} más`,
-                              de: `${Math.min(12, topStarterFormulaHits.length - formulasVisibleLimit)} weitere zeigen`,
+                              
+                              
+                              
+                              
                             })}
                           </button>
                           {formulasVisibleLimit < Math.min(30, topStarterFormulaHits.length) && (
                             <span className="text-[11px] text-[#797775]">
                               {tr(language, {
                                 ru: `Всего найдено: ${topStarterFormulaHits.length}`,
-                                en: `Total matches: ${topStarterFormulaHits.length}`,
-                                it: `Totale: ${topStarterFormulaHits.length}`,
-                                es: `Total: ${topStarterFormulaHits.length}`,
-                                de: `Gesamt: ${topStarterFormulaHits.length}`,
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           )}

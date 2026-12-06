@@ -111,28 +111,28 @@ function formatRelativeDays(dateIso: string, todayIso: string, language: AppLang
   if (delta === 0) {
     return tr(language, {
       ru: 'сегодня',
-      en: 'today',
-      it: 'oggi',
-      es: 'hoy',
-      de: 'heute',
+      
+      
+      
+      
     });
   }
   if (delta > 0) {
     return tr(language, {
       ru: `через ${delta} дн.`,
-      en: `in ${delta}d`,
-      it: `tra ${delta}g`,
-      es: `en ${delta}d`,
-      de: `in ${delta} T.`,
+      
+      
+      
+      
     });
   }
   const ago = Math.abs(delta);
   return tr(language, {
     ru: `${ago} дн. назад`,
-    en: `${ago}d ago`,
-    it: `${ago}g fa`,
-    es: `hace ${ago}d`,
-    de: `vor ${ago} T.`,
+    
+    
+    
+    
   });
 }
 
@@ -215,26 +215,26 @@ export function ProjectTimeline({
       kind: 'created',
       phaseLabel: tr(language, {
         ru: 'Создание формулы',
-        en: 'Formula Creation',
-        it: 'Creazione Formula',
-        es: 'Creación de Fórmula',
-        de: 'Formelerstellung',
+        
+        
+        
+        
       }),
       title: tr(language, {
         ru: `Старт проекта ${project.code}`,
-        en: `Project ${project.code} initiated`,
-        it: `Avvio progetto ${project.code}`,
-        es: `Inicio del proyecto ${project.code}`,
-        de: `Projektstart ${project.code}`,
+        
+        
+        
+        
       }),
       subtitle: `${project.targetConcentration} · ${project.targetBottleMl} ml · ${project.components.length} ${tr(
         language,
         {
           ru: 'комп.',
-          en: 'comp.',
-          it: 'comp.',
-          es: 'comp.',
-          de: 'Komp.',
+          
+          
+          
+          
         }
       )}`,
       detail: project.idea?.trim() ? project.idea.trim().slice(0, 140) : undefined,
@@ -256,25 +256,25 @@ export function ProjectTimeline({
         phaseLabel: rev.isBaseline
           ? tr(language, {
               ru: 'Базовая ревизия',
-              en: 'Baseline Revision',
-              it: 'Revisione Base',
-              es: 'Revisión Base',
-              de: 'Basisrevision',
+              
+              
+              
+              
             })
           : tr(language, {
               ru: 'Ревизия формулы',
-              en: 'Formula Revision',
-              it: 'Revisione Formula',
-              es: 'Revisión de Fórmula',
-              de: 'Formelrevision',
+              
+              
+              
+              
             }),
         title: `${rev.versionCode}${rev.title ? ` — ${rev.title}` : ''}`,
         subtitle: `${rev.targetConcentration} · ${rev.components.length} ${tr(language, {
           ru: 'комп.',
-          en: 'materials',
-          it: 'materiali',
-          es: 'materiales',
-          de: 'Stoffe',
+          
+          
+          
+          
         })}`,
         detail: rev.notes?.trim() ? rev.notes.trim().slice(0, 140) : undefined,
         targetTab: 'ingredients',
@@ -295,18 +295,18 @@ export function ProjectTimeline({
         kind: 'variant',
         phaseLabel: tr(language, {
           ru: 'Вариант формулы',
-          en: 'Formula Variant',
-          it: 'Variante Formula',
-          es: 'Variante de Fórmula',
-          de: 'Formelvariante',
+          
+          
+          
+          
         }),
         title: variant.name,
         subtitle: `${variant.targetConcentration} · ${variant.components.length} ${tr(language, {
           ru: 'комп.',
-          en: 'materials',
-          it: 'materiali',
-          es: 'materiales',
-          de: 'Stoffe',
+          
+          
+          
+          
         })}`,
         detail: variant.notes?.trim() ? variant.notes.trim().slice(0, 140) : undefined,
         targetTab: 'ingredients',
@@ -325,17 +325,17 @@ export function ProjectTimeline({
         batch.stage === 'concentrate'
           ? tr(language, {
               ru: 'Концентрат',
-              en: 'Concentrate',
-              it: 'Concentrato',
-              es: 'Concentrado',
-              de: 'Konzentrat',
+              
+              
+              
+              
             })
           : tr(language, {
               ru: 'Готовый парфюм',
-              en: 'Finished Perfume',
-              it: 'Profumo Finito',
-              es: 'Perfume Final',
-              de: 'Fertiges Parfüm',
+              
+              
+              
+              
             });
 
       const startId = `mac-start-${batch.id}`;
@@ -363,18 +363,18 @@ export function ProjectTimeline({
         kind: 'maceration_start',
         phaseLabel: tr(language, {
           ru: 'Старт мацерации',
-          en: 'Maceration Start',
-          it: 'Inizio Macerazione',
-          es: 'Inicio Maceración',
-          de: 'Mazerationsstart',
+          
+          
+          
+          
         }),
         title: batch.label || stageLabel,
         subtitle: `${stageLabel} · ${progress.totalDays} ${tr(language, {
           ru: 'дн.',
-          en: 'days',
-          it: 'giorni',
-          es: 'días',
-          de: 'Tage',
+          
+          
+          
+          
         })} → ${formatShortDate(progress.endDate, language)}`,
         detail: batch.notes?.trim() ? batch.notes.trim().slice(0, 140) : undefined,
         targetTab: 'maceration',
@@ -392,33 +392,33 @@ export function ProjectTimeline({
         phaseLabel: progress.isComplete
           ? tr(language, {
               ru: 'Мацерация завершена',
-              en: 'Maceration Complete',
-              it: 'Macerazione Completata',
-              es: 'Maceración Completada',
-              de: 'Mazeration abgeschlossen',
+              
+              
+              
+              
             })
           : tr(language, {
               ru: 'Готовность мацерации',
-              en: 'Maceration Ready Date',
-              it: 'Fine Macerazione',
-              es: 'Fin de Maceración',
-              de: 'Mazerationsende',
+              
+              
+              
+              
             }),
         title: batch.label || stageLabel,
         subtitle: progress.isComplete
           ? `${stageLabel} · 100% (${progress.totalDays} ${tr(language, {
               ru: 'дн.',
-              en: 'days',
-              it: 'giorni',
-              es: 'días',
-              de: 'Tage',
+              
+              
+              
+              
             })})`
           : `${stageLabel} · ${progress.progressPercent}% (${tr(language, {
               ru: `осталось ${progress.remainingDays} дн.`,
-              en: `${progress.remainingDays}d remaining`,
-              it: `${progress.remainingDays}g rimanenti`,
-              es: `faltan ${progress.remainingDays}d`,
-              de: `noch ${progress.remainingDays} T.`,
+              
+              
+              
+              
             })})`,
         targetTab: 'maceration',
         statusTone: progress.isComplete ? 'green' : 'amber',
@@ -446,10 +446,10 @@ export function ProjectTimeline({
         evolutionCount > 0
           ? ` · ${evolutionCount} ${tr(language, {
               ru: 'точек раскрытия',
-              en: 'evolution pts',
-              it: 'punti evol.',
-              es: 'ptos. evol.',
-              de: 'Verlaufspkt.',
+              
+              
+              
+              
             })}`
           : '';
 
@@ -460,19 +460,19 @@ export function ProjectTimeline({
         kind: 'testing',
         phaseLabel: tr(language, {
           ru: 'Фаза тестирования',
-          en: 'Testing Phase',
-          it: 'Fase di Test',
-          es: 'Fase de Prueba',
-          de: 'Testphase',
+          
+          
+          
+          
         }),
         title:
           entry.trialLabel?.trim() ||
           tr(language, {
             ru: `Тест #${idx + 1}`,
-            en: `Trial #${idx + 1}`,
-            it: `Prova #${idx + 1}`,
-            es: `Prueba #${idx + 1}`,
-            de: `Test #${idx + 1}`,
+            
+            
+            
+            
           }),
         subtitle: `${verdictText}${evolutionNote}`,
         detail: entry.content?.trim() ? entry.content.trim().slice(0, 150) : undefined,
@@ -498,39 +498,39 @@ export function ProjectTimeline({
         phaseLabel: isCompleted
           ? tr(language, {
               ru: 'Завершение проекта',
-              en: 'Project Completed',
-              it: 'Progetto Completato',
-              es: 'Proyecto Completado',
-              de: 'Projekt abgeschlossen',
+              
+              
+              
+              
             })
           : tr(language, {
               ru: 'Последнее обновление',
-              en: 'Latest Update',
-              it: 'Ultimo Aggiornamento',
-              es: 'Última Actualización',
-              de: 'Letztes Update',
+              
+              
+              
+              
             }),
         title: isCompleted
           ? tr(language, {
               ru: `Финальная стадия: ${getProjectStatusLabel(project.status, language)}`,
-              en: `Final status: ${getProjectStatusLabel(project.status, language)}`,
-              it: `Stato finale: ${getProjectStatusLabel(project.status, language)}`,
-              es: `Estado final: ${getProjectStatusLabel(project.status, language)}`,
-              de: `Endstatus: ${getProjectStatusLabel(project.status, language)}`,
+              
+              
+              
+              
             })
           : tr(language, {
               ru: `Актуальное состояние (${getProjectStatusLabel(project.status, language)})`,
-              en: `Current state (${getProjectStatusLabel(project.status, language)})`,
-              it: `Stato attuale (${getProjectStatusLabel(project.status, language)})`,
-              es: `Estado actual (${getProjectStatusLabel(project.status, language)})`,
-              de: `Aktueller Stand (${getProjectStatusLabel(project.status, language)})`,
+              
+              
+              
+              
             }),
         subtitle: `${project.components.length} ${tr(language, {
           ru: 'комп. в активной формуле',
-          en: 'components in active formula',
-          it: 'componenti nella formula attiva',
-          es: 'componentes en fórmula activa',
-          de: 'Stoffe in aktiver Formel',
+          
+          
+          
+          
         })}`,
         targetTab: 'management',
         statusTone: isCompleted ? 'green' : 'neutral',
@@ -680,10 +680,10 @@ export function ProjectTimeline({
       key: 'all',
       label: tr(language, {
         ru: 'Все',
-        en: 'All',
-        it: 'Tutti',
-        es: 'Todo',
-        de: 'Alle',
+        
+        
+        
+        
       }),
       count: counts.all,
     },
@@ -691,10 +691,10 @@ export function ProjectTimeline({
       key: 'formula',
       label: tr(language, {
         ru: 'Формула',
-        en: 'Formula',
-        it: 'Formula',
-        es: 'Fórmula',
-        de: 'Formel',
+        
+        
+        
+        
       }),
       count: counts.formula,
     },
@@ -702,10 +702,10 @@ export function ProjectTimeline({
       key: 'maceration',
       label: tr(language, {
         ru: 'Мацерация',
-        en: 'Maceration',
-        it: 'Macerazione',
-        es: 'Maceración',
-        de: 'Mazeration',
+        
+        
+        
+        
       }),
       count: counts.maceration,
     },
@@ -713,10 +713,10 @@ export function ProjectTimeline({
       key: 'testing',
       label: tr(language, {
         ru: 'Тестирование',
-        en: 'Testing',
-        it: 'Test',
-        es: 'Pruebas',
-        de: 'Tests',
+        
+        
+        
+        
       }),
       count: counts.testing,
     },
@@ -732,10 +732,10 @@ export function ProjectTimeline({
             <h2 className="font-serif text-xl font-semibold text-[#181917]">
               {tr(language, {
                 ru: 'Хронология проекта',
-                en: 'Project Timeline',
-                it: 'Cronologia Progetto',
-                es: 'Línea Temporal del Proyecto',
-                de: 'Projekt-Zeitachse',
+                
+                
+                
+                
               })}
             </h2>
           </div>
@@ -748,17 +748,17 @@ export function ProjectTimeline({
               {axisData.spanDays > 0
                 ? tr(language, {
                     ru: `${axisData.spanDays} дн.`,
-                    en: `${axisData.spanDays} days`,
-                    it: `${axisData.spanDays} giorni`,
-                    es: `${axisData.spanDays} días`,
-                    de: `${axisData.spanDays} Tage`,
+                    
+                    
+                    
+                    
                   })
                 : tr(language, {
                     ru: '1 день',
-                    en: '1 day',
-                    it: '1 giorno',
-                    es: '1 día',
-                    de: '1 Tag',
+                    
+                    
+                    
+                    
                   })}
             </span>
             <span aria-hidden="true">·</span>
@@ -766,10 +766,10 @@ export function ProjectTimeline({
               {visibleMilestones.length}{' '}
               {tr(language, {
                 ru: 'вех',
-                en: 'milestones',
-                it: 'tappe',
-                es: 'hitos',
-                de: 'Meilensteine',
+                
+                
+                
+                
               })}
             </span>
           </div>
@@ -781,10 +781,10 @@ export function ProjectTimeline({
             role="tablist"
             aria-label={tr(language, {
               ru: 'Фильтр этапов',
-              en: 'Filter milestones',
-              it: 'Filtra tappe',
-              es: 'Filtrar hitos',
-              de: 'Meilensteine filtern',
+              
+              
+              
+              
             })}
             className="inline-flex items-center rounded-md border border-[#E1DFDD] bg-[#F7F7F5] p-0.5"
           >
@@ -816,10 +816,10 @@ export function ProjectTimeline({
             className="inline-flex items-center gap-1 rounded-md border border-[#D2D0CE] bg-white px-2.5 py-1.5 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1] hover:border-[var(--theme-accent)] transition-colors whitespace-nowrap"
             title={tr(language, {
               ru: 'Переключить порядок дат',
-              en: 'Toggle chronological order',
-              it: 'Inverti ordine cronologico',
-              es: 'Invertir orden cronológico',
-              de: 'Reihenfolge umkehren',
+              
+              
+              
+              
             })}
           >
             <ArrowDownUp className="h-3.5 w-3.5 text-[#6B6D68]" />
@@ -827,17 +827,17 @@ export function ProjectTimeline({
               {sortDesc
                 ? tr(language, {
                     ru: 'Сначала новые',
-                    en: 'Newest first',
-                    it: 'Più recenti',
-                    es: 'Más recientes',
-                    de: 'Neueste zuerst',
+                    
+                    
+                    
+                    
                   })
                 : tr(language, {
                     ru: 'Хронологически',
-                    en: 'Chronological',
-                    it: 'Cronologico',
-                    es: 'Cronológico',
-                    de: 'Chronologisch',
+                    
+                    
+                    
+                    
                   })}
             </span>
           </button>
@@ -853,20 +853,20 @@ export function ProjectTimeline({
               <span>
                 {tr(language, {
                   ru: 'Окна мацерации',
-                  en: 'Maceration Windows',
-                  it: 'Periodi di macerazione',
-                  es: 'Ventanas de maceración',
-                  de: 'Mazerationszeiträume',
+                  
+                  
+                  
+                  
                 })}
               </span>
               <span className="font-mono text-[10px] tabular-nums">
                 {axisData.spans.length}{' '}
                 {tr(language, {
                   ru: 'парт.',
-                  en: 'batches',
-                  it: 'lotti',
-                  es: 'lotes',
-                  de: 'Chargen',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </div>
@@ -935,10 +935,10 @@ export function ProjectTimeline({
               <span className="font-mono text-[9px] font-semibold uppercase tracking-wider text-[var(--theme-accent)] leading-none">
                 {tr(language, {
                   ru: 'Сегодня',
-                  en: 'Today',
-                  it: 'Oggi',
-                  es: 'Hoy',
-                  de: 'Heute',
+                  
+                  
+                  
+                  
                 })}
               </span>
               <div className="mt-1 flex-1 w-px border-l border-dashed border-[var(--theme-accent)]" />
@@ -993,40 +993,40 @@ export function ProjectTimeline({
                 />
                 {tr(language, {
                   ru: 'Формула',
-                  en: 'Formula',
-                  it: 'Formula',
-                  es: 'Fórmula',
-                  de: 'Formel',
+                  
+                  
+                  
+                  
                 })}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-full bg-[#D97706]" />
                 {tr(language, {
                   ru: 'Мацерация',
-                  en: 'Maceration',
-                  it: 'Macerazione',
-                  es: 'Maceración',
-                  de: 'Mazeration',
+                  
+                  
+                  
+                  
                 })}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-full bg-[#15803D]" />
                 {tr(language, {
                   ru: 'Готово / одобрено',
-                  en: 'Ready / Approved',
-                  it: 'Pronto / Approvato',
-                  es: 'Listo / Aprobado',
-                  de: 'Fertig / Freigegeben',
+                  
+                  
+                  
+                  
                 })}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-full border-2 border-[#D97706] bg-white" />
                 {tr(language, {
                   ru: 'Плановая дата',
-                  en: 'Upcoming',
-                  it: 'Pianificato',
-                  es: 'Próximo',
-                  de: 'Geplant',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </div>
@@ -1044,10 +1044,10 @@ export function ProjectTimeline({
           <p className="text-xs text-[#6B6D68]">
             {tr(language, {
               ru: 'В выбранной категории пока нет зафиксированных дат.',
-              en: 'No dated milestones in this category yet.',
-              it: 'Nessuna tappa registrata in questa categoria.',
-              es: 'Aún no hay hitos con fecha en esta categoría.',
-              de: 'In dieser Kategorie gibt es noch keine datierten Meilensteine.',
+              
+              
+              
+              
             })}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
@@ -1061,10 +1061,10 @@ export function ProjectTimeline({
                 <span>
                   {tr(language, {
                     ru: 'Добавить мацерацию',
-                    en: 'Add maceration batch',
-                    it: 'Aggiungi macerazione',
-                    es: 'Añadir maceración',
-                    de: 'Mazeration anlegen',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </button>
@@ -1079,10 +1079,10 @@ export function ProjectTimeline({
                 <span>
                   {tr(language, {
                     ru: 'Добавить запись теста',
-                    en: 'Add testing note',
-                    it: 'Aggiungi nota di test',
-                    es: 'Añadir nota de prueba',
-                    de: 'Testnotiz hinzufügen',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </button>
@@ -1171,10 +1171,10 @@ export function ProjectTimeline({
                       <span>
                         {tr(language, {
                           ru: 'Открыть',
-                          en: 'Open',
-                          it: 'Apri',
-                          es: 'Abrir',
-                          de: 'Öffnen',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                       <ArrowUpRight className="h-3 w-3" />
@@ -1210,10 +1210,10 @@ export function ProjectTimeline({
         <span>
           {tr(language, {
             ru: 'Вехи автоматически синхронизируются с формулой, мацерациями и записями тестов.',
-            en: 'Milestones stay automatically in sync with formula revisions, maceration batches, and testing logs.',
-            it: 'Le tappe si aggiornano automaticamente da formula, macerazioni e note di test.',
-            es: 'Los hitos se sincronizan automáticamente con la fórmula, maceraciones y pruebas.',
-            de: 'Meilensteine synchronisieren sich automatisch mit Formel, Mazerationen und Testnotizen.',
+            
+            
+            
+            
           })}
         </span>
         <div className="flex flex-wrap items-center gap-2">
@@ -1226,10 +1226,10 @@ export function ProjectTimeline({
             <span>
               {tr(language, {
                 ru: '+ Мацерация',
-                en: '+ Maceration',
-                it: '+ Macerazione',
-                es: '+ Maceración',
-                de: '+ Mazeration',
+                
+                
+                
+                
               })}
             </span>
           </button>
@@ -1242,10 +1242,10 @@ export function ProjectTimeline({
             <span>
               {tr(language, {
                 ru: '+ Запись теста',
-                en: '+ Test Log',
-                it: '+ Nota Test',
-                es: '+ Registro Prueba',
-                de: '+ Testnotiz',
+                
+                
+                
+                
               })}
             </span>
           </button>

@@ -39,7 +39,6 @@ import type {
   JournalTodoItem,
   JournalVerdict,
   PerfumeProject,
-  ScentEvolutionPoint,
 } from '../types/perfume';
 import { formatGrams, formatPercent } from '../utils/calculations';
 import {
@@ -50,7 +49,6 @@ import {
 import { generateId, todayIsoDate } from '../utils/storage';
 import { parseDiaryDateParts } from './DiaryFeed';
 import { RibbonToolbarPortal } from './RibbonToolbarPortal';
-import { ScentEvolutionMiniPreview, ScentEvolutionVisualizer } from './ScentEvolutionPanel';
 import { UnifiedSelect } from './UnifiedSelect';
 
 type PaperStyle = 'blank' | 'ruled' | 'grid';
@@ -84,10 +82,10 @@ function getDefaultSections(language: AppLanguage): JournalSection[] {
       id: 'trials',
       name: tr(language, {
         ru: 'Пробы и тесты',
-        en: 'Trials & Tests',
-        it: 'Prove e test',
-        es: 'Pruebas y tests',
-        de: 'Proben & Tests',
+        
+        
+        
+        
       }),
       color: '#7719AA',
     },
@@ -95,10 +93,10 @@ function getDefaultSections(language: AppLanguage): JournalSection[] {
       id: 'blotter',
       name: tr(language, {
         ru: 'Блоттер и кожа',
-        en: 'Blotter & Skin',
-        it: 'Mouillette e pelle',
-        es: 'Secante y piel',
-        de: 'Streifen & Haut',
+        
+        
+        
+        
       }),
       color: '#185ABD',
     },
@@ -106,10 +104,10 @@ function getDefaultSections(language: AppLanguage): JournalSection[] {
       id: 'ideas',
       name: tr(language, {
         ru: 'Идеи и заметки',
-        en: 'Ideas & Notes',
-        it: 'Idee e note',
-        es: 'Ideas y notas',
-        de: 'Ideen & Notizen',
+        
+        
+        
+        
       }),
       color: '#038387',
     },
@@ -117,10 +115,10 @@ function getDefaultSections(language: AppLanguage): JournalSection[] {
       id: 'adjustments',
       name: tr(language, {
         ru: 'Корректировки',
-        en: 'Adjustments',
-        it: 'Correzioni',
-        es: 'Ajustes',
-        de: 'Anpassungen',
+        
+        
+        
+        
       }),
       color: '#B45309',
     },
@@ -150,10 +148,10 @@ function buildFormulaSnapshotText(
   const pct = formatPercent(pureConcentrationPercent, 1);
   return tr(language, {
     ru: `${g} · ${pct} чистых веществ · ${componentsCount} комп.`,
-    en: `${g} · ${pct} pure aromatics · ${componentsCount} comp.`,
-    it: `${g} · ${pct} puri · ${componentsCount} comp.`,
-    es: `${g} · ${pct} puros · ${componentsCount} comp.`,
-    de: `${g} · ${pct} rein · ${componentsCount} Komp.`,
+    
+    
+    
+    
   });
 }
 
@@ -163,51 +161,51 @@ function getPageTemplates(language: AppLanguage) {
       id: 'blotter',
       label: tr(language, {
         ru: 'Тест на блоттере',
-        en: 'Blotter Test',
-        it: 'Test su mouillette',
-        es: 'Prueba en secante',
-        de: 'Riechstreifen-Test',
+        
+        
+        
+        
       }),
       body: tr(language, {
         ru: 'Старт (0–15 мин):\n\nСердце (30–90 мин):\n\nБаза и остаток (4+ ч):\n\nВывод и правки:',
-        en: 'Opening (0–15 min):\n\nHeart (30–90 min):\n\nDry-down (4+ h):\n\nTakeaways & tweaks:',
-        it: 'Apertura (0–15 min):\n\nCuore (30–90 min):\n\nFondo (4+ h):\n\nNote e correzioni:',
-        es: 'Salida (0–15 min):\n\nCorazón (30–90 min):\n\nFondo (4+ h):\n\nConclusiones y ajustes:',
-        de: 'Kopfnote (0–15 Min):\n\nHerznote (30–90 Min):\n\nBasis (4+ Std):\n\nFazit & Anpassungen:',
+        
+        
+        
+        
       }),
     },
     {
       id: 'skin',
       label: tr(language, {
         ru: 'Тест на коже',
-        en: 'Skin Wear Test',
-        it: 'Test su pelle',
-        es: 'Prueba en piel',
-        de: 'Hauttest',
+        
+        
+        
+        
       }),
       body: tr(language, {
         ru: 'Посадка на коже:\n\nШлейф и диффузия:\n\nСтойкость (часы):\n\nУсловия (температура / влажность):',
-        en: 'Skin character:\n\nSillage & diffusion:\n\nLongevity (hours):\n\nConditions (temp / humidity):',
-        it: 'Resa su pelle:\n\nScia e diffusione:\n\nPersistenza (ore):\n\nCondizioni (temp / umidità):',
-        es: 'Comportamiento en piel:\n\nEstela y difusión:\n\nDuración (horas):\n\nCondiciones (temp / humedad):',
-        de: 'Hautwirkung:\n\nSillage & Diffusion:\n\nHaltbarkeit (Stunden):\n\nBedingungen (Temp / Luftfeuchte):',
+        
+        
+        
+        
       }),
     },
     {
       id: 'maceration',
       label: tr(language, {
         ru: 'Контроль мацерации',
-        en: 'Maceration Check',
-        it: 'Controllo macerazione',
-        es: 'Control de maceración',
-        de: 'Mazerations-Check',
+        
+        
+        
+        
       }),
       body: tr(language, {
         ru: 'Срок выдержки:\n\nСглаженность спирта и переходов:\n\nЧто изменилось в балансе:\n\nДальнейшие шаги:',
-        en: 'Aging duration:\n\nAlcohol smoothness & blending:\n\nBalance shifts:\n\nNext steps:',
-        it: 'Durata maturazione:\n\nMorbidezza alcolica:\n\nCambiamenti nell’equilibrio:\n\nProssimi passi:',
-        es: 'Tiempo de maceración:\n\nSuavidad del alcohol:\n\nCambios de equilibrio:\n\nSiguientes pasos:',
-        de: 'Reifedauer:\n\nAlkohol-Abrundung:\n\nBalance-Veränderungen:\n\nNächste Schritte:',
+        
+        
+        
+        
       }),
     },
   ];
@@ -247,7 +245,6 @@ export function OneNoteJournalWorkspace({
   const [showSectionsPane, setShowSectionsPane] = useState(true);
   const [showPagesPane, setShowPagesPane] = useState(true);
   const [paperStyle, setPaperStyle] = useState<PaperStyle>('blank');
-  const [showEvolutionDrawer, setShowEvolutionDrawer] = useState(false);
   const [templateMenuOpen, setTemplateMenuOpen] = useState(false);
   const [pagesGroupBy, setPagesGroupBy] = useState<'date' | 'tag' | 'none'>('date');
   const [collapsedPageGroups, setCollapsedPageGroups] = useState<Record<string, boolean>>({});
@@ -262,6 +259,41 @@ export function OneNoteJournalWorkspace({
   // Safe two-step inline delete confirmation (no window.confirm)
   const [confirmDeleteEntryId, setConfirmDeleteEntryId] = useState<string | null>(null);
   const [confirmDeleteSectionId, setConfirmDeleteSectionId] = useState<string | null>(null);
+
+  // Подгоняем поверхность записной книжки под видимую область рабочей зоны,
+  // чтобы не появлялась внешняя прокрутка страницы.
+  const notebookSurfaceRef = useRef<HTMLDivElement>(null);
+  const [notebookHeight, setNotebookHeight] = useState<number | null>(null);
+
+  useEffect(() => {
+    const surface = notebookSurfaceRef.current;
+    if (!surface) return;
+
+    let scrollParent: HTMLElement | null = surface.parentElement;
+    while (scrollParent) {
+      const style = getComputedStyle(scrollParent);
+      if (/(auto|scroll)/.test(style.overflowY) && scrollParent.clientHeight > 0) break;
+      scrollParent = scrollParent.parentElement;
+    }
+    if (!scrollParent) return;
+
+    const measure = () => {
+      const parentRect = scrollParent.getBoundingClientRect();
+      const surfaceRect = surface.getBoundingClientRect();
+      const topOffset = surfaceRect.top - parentRect.top + scrollParent.scrollTop;
+      const available = Math.floor(scrollParent.clientHeight - topOffset - 24);
+      setNotebookHeight(Math.max(420, available));
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(scrollParent);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [project.id]);
 
   const titleInputRef = useRef<HTMLInputElement>(null);
   const bodyTextareaRef = useRef<HTMLTextAreaElement>(null);
@@ -408,10 +440,10 @@ export function OneNoteJournalWorkspace({
   const suggestedJournalTags = useMemo(() => {
     const defaults = tr(language, {
       ru: 'проба,правка,мацерация,блоттер,идея',
-      en: 'trial,revision,maceration,blotter,idea',
-      it: 'prova,modifica,macerazione,mouillette,idea',
-      es: 'prueba,ajuste,maceración,secante,idea',
-      de: 'Probe,Anpassung,Mazeration,Streifen,Idee',
+      
+      
+      
+      
     }).split(',');
     return Array.from(new Set([...allJournalTags, ...defaults]));
   }, [allJournalTags, language]);
@@ -430,10 +462,10 @@ export function OneNoteJournalWorkspace({
           ? parts.fullFormatted || entry.date
           : tr(language, {
               ru: 'Без даты',
-              en: 'No date',
-              it: 'Senza data',
-              es: 'Sin fecha',
-              de: 'Ohne Datum',
+              
+              
+              
+              
             });
         const existingIdx = idxByKey.get(key);
         if (existingIdx !== undefined) {
@@ -470,10 +502,10 @@ export function OneNoteJournalWorkspace({
         key: 'tag:__untagged__',
         label: tr(language, {
           ru: 'Без тега',
-          en: 'Untagged',
-          it: 'Senza tag',
-          es: 'Sin etiqueta',
-          de: 'Ohne Tag',
+          
+          
+          
+          
         }),
         entries: untaggedEntries,
       });
@@ -531,11 +563,6 @@ export function OneNoteJournalWorkspace({
     el.style.height = `${Math.max(320, el.scrollHeight)}px`;
   }, [activeEntry?.id, activeEntry?.content]);
 
-  const evolutionCurvesCount = useMemo(
-    () => effectiveJournal.filter((j) => j.scentEvolution && j.scentEvolution.length > 0).length,
-    [effectiveJournal]
-  );
-
   const updateEntry = (entryId: string, patch: Partial<JournalEntry>) => {
     const existsInProject = project.journal.some((j) => j.id === entryId);
     if (existsInProject) {
@@ -563,10 +590,10 @@ export function OneNoteJournalWorkspace({
     onToast?.(
       tr(language, {
         ru: 'История правок обновлена из версий формулы',
-        en: 'Revision history synced from formula versions',
-        it: 'Cronologia aggiornata dalle versioni della formula',
-        es: 'Historial actualizado desde las versiones de fórmula',
-        de: 'Änderungsverlauf mit Formelversionen synchronisiert',
+        
+        
+        
+        
       })
     );
   };
@@ -581,10 +608,10 @@ export function OneNoteJournalWorkspace({
     const nextNum = project.journal.length + 1;
     const defaultTitle = tr(language, {
       ru: `Проба №${nextNum}`,
-      en: `Trial #${nextNum}`,
-      it: `Prova n.${nextNum}`,
-      es: `Prueba n.º ${nextNum}`,
-      de: `Probe Nr. ${nextNum}`,
+      
+      
+      
+      
     });
     const newId = generateId('j');
     const newEntry: JournalEntry = {
@@ -623,10 +650,10 @@ export function OneNoteJournalWorkspace({
     const copyId = generateId('j');
     const copySuffix = tr(language, {
       ru: 'копия',
-      en: 'copy',
-      it: 'copia',
-      es: 'copia',
-      de: 'Kopie',
+      
+      
+      
+      
     });
     const cloned: JournalEntry = {
       ...entry,
@@ -645,10 +672,10 @@ export function OneNoteJournalWorkspace({
     onToast?.(
       tr(language, {
         ru: 'Страница дублирована',
-        en: 'Page duplicated',
-        it: 'Pagina duplicata',
-        es: 'Página duplicada',
-        de: 'Seite dupliziert',
+        
+        
+        
+        
       })
     );
   };
@@ -722,10 +749,10 @@ export function OneNoteJournalWorkspace({
     onToast?.(
       tr(language, {
         ru: 'Срез текущей формулы добавлен на страницу',
-        en: 'Current formula snapshot attached',
-        it: 'Istantanea formula allegata',
-        es: 'Resumen de fórmula adjuntado',
-        de: 'Aktueller Formelstand angehängt',
+        
+        
+        
+        
       })
     );
   };
@@ -740,10 +767,10 @@ export function OneNoteJournalWorkspace({
         date: todayIsoDate(),
         trialLabel: tr(language, {
           ru: `Проба №${project.journal.length + 1}`,
-          en: `Trial #${project.journal.length + 1}`,
-          it: `Prova n.${project.journal.length + 1}`,
-          es: `Prueba n.º ${project.journal.length + 1}`,
-          de: `Probe Nr. ${project.journal.length + 1}`,
+          
+          
+          
+          
         }),
         verdict: 'promising',
         content: templateBody,
@@ -814,22 +841,15 @@ export function OneNoteJournalWorkspace({
       onToast?.(
         tr(language, {
           ru: 'Текст страницы скопирован',
-          en: 'Page copied to clipboard',
-          it: 'Testo copiato',
-          es: 'Página copiada',
-          de: 'Seite kopiert',
+          
+          
+          
+          
         })
       );
     } catch {
       // Ignore clipboard permission denials cleanly
     }
-  };
-
-  const handleUpdateEntryEvolution = (
-    entryId: string,
-    points: ScentEvolutionPoint[] | undefined
-  ) => {
-    updateEntry(entryId, { scentEvolution: points });
   };
 
   const templates = useMemo(() => getPageTemplates(language), [language]);
@@ -854,7 +874,7 @@ export function OneNoteJournalWorkspace({
         : '';
 
   return (
-    <div className="space-y-4">
+    <div className="flex h-full min-h-0 flex-col gap-4">
       {/* Contextual OneNote-style WordRibbon Controls */}
       <RibbonToolbarPortal>
         {/* New Page & New Section */}
@@ -867,10 +887,10 @@ export function OneNoteJournalWorkspace({
           <span>
             {tr(language, {
               ru: 'Страница',
-              en: 'New Page',
-              it: 'Nuova pagina',
-              es: 'Nueva página',
-              de: 'Neue Seite',
+              
+              
+              
+              
             })}
           </span>
         </button>
@@ -887,10 +907,10 @@ export function OneNoteJournalWorkspace({
           <span>
             {tr(language, {
               ru: 'Раздел',
-              en: 'Section',
-              it: 'Sezione',
-              es: 'Sección',
-              de: 'Abschnitt',
+              
+              
+              
+              
             })}
           </span>
         </button>
@@ -904,20 +924,20 @@ export function OneNoteJournalWorkspace({
           className="inline-flex items-center gap-1 rounded border border-[#D2D0CE] bg-white px-2 py-1 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1] hover:border-[var(--theme-accent)] transition-colors whitespace-nowrap shrink-0"
           title={tr(language, {
             ru: 'Добавить флажок задачи на страницу',
-            en: 'Insert To-Do checkbox on page',
-            it: 'Inserisci attività',
-            es: 'Insertar tarea',
-            de: 'Aufgabe einfügen',
+            
+            
+            
+            
           })}
         >
           <ListTodo className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
           <span>
             {tr(language, {
               ru: 'Задача',
-              en: 'To-Do',
-              it: 'Attività',
-              es: 'Tarea',
-              de: 'Aufgabe',
+              
+              
+              
+              
             })}
           </span>
         </button>
@@ -928,20 +948,20 @@ export function OneNoteJournalWorkspace({
           className="inline-flex items-center gap-1 rounded border border-[#D2D0CE] bg-white px-2 py-1 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1] hover:border-[var(--theme-accent)] transition-colors whitespace-nowrap shrink-0"
           title={tr(language, {
             ru: 'Зафиксировать текущие вес и концентрацию формулы',
-            en: 'Snapshot current formula weight & concentration',
-            it: 'Allega istantanea formula',
-            es: 'Adjuntar resumen de fórmula',
-            de: 'Aktuellen Formelstand anhängen',
+            
+            
+            
+            
           })}
         >
           <FlaskConical className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
           <span>
             {tr(language, {
               ru: 'Срез формулы',
-              en: 'Snapshot',
-              it: 'Formula',
-              es: 'Fórmula',
-              de: 'Formelstand',
+              
+              
+              
+              
             })}
           </span>
         </button>
@@ -960,10 +980,10 @@ export function OneNoteJournalWorkspace({
             <span>
               {tr(language, {
                 ru: 'Шаблон',
-                en: 'Template',
-                it: 'Modello',
-                es: 'Plantilla',
-                de: 'Vorlage',
+                
+                
+                
+                
               })}
             </span>
             <ChevronDown className="h-3 w-3 opacity-70" />
@@ -986,32 +1006,6 @@ export function OneNoteJournalWorkspace({
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowEvolutionDrawer((v) => !v)}
-          className={`inline-flex items-center gap-1 rounded border px-2 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
-            showEvolutionDrawer
-              ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
-              : 'border-[#D2D0CE] bg-white text-[#323130] hover:bg-[#F3F2F1]'
-          }`}
-        >
-          <Activity className="h-3.5 w-3.5" />
-          <span>
-            {tr(language, {
-              ru: 'Кривая',
-              en: 'Curve',
-              it: 'Curva',
-              es: 'Curva',
-              de: 'Verlauf',
-            })}
-          </span>
-          {evolutionCurvesCount > 0 && (
-            <span className="font-mono text-[11px] opacity-80 tabular-nums">
-              ({evolutionCurvesCount})
-            </span>
-          )}
-        </button>
-
         <span className="h-5 w-px bg-[#E1DFDD] mx-0.5 shrink-0" aria-hidden="true" />
 
         {/* Navigation Pane Toggle & OneNote Paper Rule Style */}
@@ -1029,20 +1023,20 @@ export function OneNoteJournalWorkspace({
           }`}
           title={tr(language, {
             ru: 'Показать или скрыть панели разделов и страниц',
-            en: 'Toggle sections and pages navigation panes',
-            it: 'Mostra/nascondi pannelli',
-            es: 'Mostrar/ocultar paneles',
-            de: 'Navigationsbereich umschalten',
+            
+            
+            
+            
           })}
         >
           <PanelLeft className="h-3.5 w-3.5" />
           <span>
             {tr(language, {
               ru: 'Панели',
-              en: 'Panes',
-              it: 'Pannelli',
-              es: 'Paneles',
-              de: 'Bereiche',
+              
+              
+              
+              
             })}
           </span>
         </button>
@@ -1052,27 +1046,27 @@ export function OneNoteJournalWorkspace({
           role="group"
           aria-label={tr(language, {
             ru: 'Стиль листа',
-            en: 'Paper style',
-            it: 'Stile foglio',
-            es: 'Estilo de hoja',
-            de: 'Papierstil',
+            
+            
+            
+            
           })}
         >
           {(
             [
               {
                 id: 'blank',
-                label: tr(language, { ru: 'Чистый', en: 'Blank', it: 'Bianco', es: 'Liso', de: 'Blanko' }),
+                label: tr(language, { ru: 'Чистый',    }),
                 icon: Square,
               },
               {
                 id: 'ruled',
-                label: tr(language, { ru: 'Линейка', en: 'Ruled', it: 'Righe', es: 'Líneas', de: 'Liniert' }),
+                label: tr(language, { ru: 'Линейка',    }),
                 icon: AlignLeft,
               },
               {
                 id: 'grid',
-                label: tr(language, { ru: 'Клетка', en: 'Grid', it: 'Griglia', es: 'Cuadrícula', de: 'Kariert' }),
+                label: tr(language, { ru: 'Клетка',    }),
                 icon: Grid2x2,
               },
             ] as const
@@ -1106,15 +1100,15 @@ export function OneNoteJournalWorkspace({
           onChange={(e) => setVerdictFilter(e.target.value as 'all' | JournalVerdict)}
           aria-label={tr(language, {
             ru: 'Фильтр вердикта',
-            en: 'Verdict filter',
-            it: 'Filtro verdetto',
-            es: 'Filtro de veredicto',
-            de: 'Urteilsfilter',
+            
+            
+            
+            
           })}
           className="rounded border border-[#D2D0CE] bg-white px-2 py-1 text-xs font-medium text-[#323130] focus:border-[var(--theme-accent)] focus:outline-none max-w-[126px]"
         >
           <option value="all">
-            {tr(language, { ru: 'Все вердикты', en: 'All verdicts', it: 'Tutti', es: 'Todos', de: 'Alle' })}
+            {tr(language, { ru: 'Все вердикты',    })}
           </option>
           {(Object.keys(JOURNAL_VERDICT_LABELS) as JournalVerdict[]).map((v) => (
             <option key={v} value={v}>
@@ -1131,10 +1125,10 @@ export function OneNoteJournalWorkspace({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={tr(language, {
               ru: 'Поиск страниц...',
-              en: 'Search pages...',
-              it: 'Cerca pagine...',
-              es: 'Buscar páginas...',
-              de: 'Seiten suchen...',
+              
+              
+              
+              
             })}
             className="w-full rounded border border-[#D2D0CE] bg-white pl-7 pr-6 py-1 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
           />
@@ -1144,10 +1138,10 @@ export function OneNoteJournalWorkspace({
               onClick={() => setSearchQuery('')}
               aria-label={tr(language, {
                 ru: 'Очистить поиск',
-                en: 'Clear search',
-                it: 'Cancella ricerca',
-                es: 'Limpiar búsqueda',
-                de: 'Suche löschen',
+                
+                
+                
+                
               })}
               className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#787A74] hover:text-[#181917]"
             >
@@ -1164,37 +1158,30 @@ export function OneNoteJournalWorkspace({
           <ArrowUpDown className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
           <span>
             {sortOrder === 'desc'
-              ? tr(language, { ru: 'Новые', en: 'Newest', it: 'Recenti', es: 'Recientes', de: 'Neueste' })
-              : tr(language, { ru: 'Старые', en: 'Oldest', it: 'Meno recenti', es: 'Antiguas', de: 'Älteste' })}
+              ? tr(language, { ru: 'Новые',    })
+              : tr(language, { ru: 'Старые',    })}
           </span>
         </button>
       </RibbonToolbarPortal>
 
-      {/* Collapsible Scent Evolution Comparison Drawer */}
-      {showEvolutionDrawer && effectiveJournal.length > 0 && (
-        <ScentEvolutionVisualizer
-          journal={effectiveJournal}
-          selectedEntryId={activeEntry?.id || null}
-          onSelectEntry={(id) => setSelectedEntryId(id)}
-          onSaveEntryEvolution={handleUpdateEntryEvolution}
-          language={language}
-        />
-      )}
-
       {/* Minimalist Microsoft OneNote 3-Pane Notebook Surface */}
-      <div className="rounded-lg border border-[#E1DFDD] bg-white overflow-hidden">
-        <div className="flex flex-col md:flex-row min-h-[640px]">
+      <div
+        ref={notebookSurfaceRef}
+        style={notebookHeight ? { height: notebookHeight } : undefined}
+        className="flex min-h-0 flex-col overflow-hidden rounded-lg border border-[#E1DFDD] bg-white"
+      >
+        <div className="flex min-h-0 flex-1 flex-col md:flex-row">
           {/* PANE 1: SECTIONS RAIL (Разделы) */}
           {showSectionsPane ? (
             <aside
               aria-label={tr(language, {
                 ru: 'Разделы записной книжки',
-                en: 'Notebook sections',
-                it: 'Sezioni blocco note',
-                es: 'Secciones del bloc',
-                de: 'Notizbuch-Abschnitte',
+                
+                
+                
+                
               })}
-              className="w-full md:w-[196px] shrink-0 bg-[#FAF9F8] border-b md:border-b-0 md:border-r border-[#EDEBE9] flex flex-col"
+              className="w-full md:w-[196px] min-h-0 shrink-0 bg-[#FAF9F8] border-b md:border-b-0 md:border-r border-[#EDEBE9] flex flex-col"
             >
               {/* Notebook Header */}
               <div className="px-3 py-2.5 border-b border-[#EDEBE9] flex items-center justify-between gap-1.5">
@@ -1202,10 +1189,10 @@ export function OneNoteJournalWorkspace({
                   <div className="text-[11px] font-medium text-[#6B6D68] truncate">
                     {tr(language, {
                       ru: 'Записная книжка',
-                      en: 'Notebook',
-                      it: 'Blocco note',
-                      es: 'Bloc de notas',
-                      de: 'Notizbuch',
+                      
+                      
+                      
+                      
                     })}
                   </div>
                   <div className="text-xs font-semibold text-[#181917] truncate">
@@ -1221,17 +1208,17 @@ export function OneNoteJournalWorkspace({
                     onClick={() => setShowSectionsPane(false)}
                     title={tr(language, {
                       ru: 'Свернуть записную книжку',
-                      en: 'Collapse notebook pane',
-                      it: 'Comprimi blocco note',
-                      es: 'Contraer bloc de notas',
-                      de: 'Notizbuch einklappen',
+                      
+                      
+                      
+                      
                     })}
                     aria-label={tr(language, {
                       ru: 'Свернуть записную книжку',
-                      en: 'Collapse notebook pane',
-                      it: 'Comprimi blocco note',
-                      es: 'Contraer bloc de notas',
-                      de: 'Notizbuch einklappen',
+                      
+                      
+                      
+                      
                     })}
                     className="inline-flex h-6 w-6 items-center justify-center rounded text-[#6B6D68] hover:bg-[#EDEBE9] hover:text-[#181917] transition-colors"
                   >
@@ -1259,10 +1246,10 @@ export function OneNoteJournalWorkspace({
                     <span className="truncate">
                       {tr(language, {
                         ru: 'Все страницы',
-                        en: 'All Pages',
-                        it: 'Tutte le pagine',
-                        es: 'Todas las páginas',
-                        de: 'Alle Seiten',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </span>
@@ -1314,10 +1301,10 @@ export function OneNoteJournalWorkspace({
                               className="rounded px-1 py-0.5 text-[10px] font-medium text-[#B91C1C] hover:bg-[#FEF2F2]"
                               title={tr(language, {
                                 ru: 'Подтвердить удаление раздела',
-                                en: 'Confirm delete section',
-                                it: 'Conferma',
-                                es: 'Confirmar',
-                                de: 'Bestätigen',
+                                
+                                
+                                
+                                
                               })}
                             >
                               <Check className="h-3 w-3" />
@@ -1344,10 +1331,10 @@ export function OneNoteJournalWorkspace({
                                 }}
                                 aria-label={tr(language, {
                                   ru: `Удалить раздел ${section.name}`,
-                                  en: `Delete section ${section.name}`,
-                                  it: `Elimina sezione ${section.name}`,
-                                  es: `Eliminar sección ${section.name}`,
-                                  de: `Abschnitt ${section.name} löschen`,
+                                  
+                                  
+                                  
+                                  
                                 })}
                                 className="opacity-0 group-hover:opacity-100 focus:opacity-100 rounded p-0.5 text-[#787A74] hover:text-[#B91C1C] transition-opacity"
                               >
@@ -1379,10 +1366,10 @@ export function OneNoteJournalWorkspace({
                       }}
                       placeholder={tr(language, {
                         ru: 'Название раздела...',
-                        en: 'Section name...',
-                        it: 'Nome sezione...',
-                        es: 'Nombre de sección...',
-                        de: 'Abschnittsname...',
+                        
+                        
+                        
+                        
                       })}
                       className="w-full rounded border border-[#D2D0CE] bg-white px-2 py-1 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
                     />
@@ -1432,10 +1419,10 @@ export function OneNoteJournalWorkspace({
                     <span>
                       {tr(language, {
                         ru: 'Добавить раздел',
-                        en: 'Add Section',
-                        it: 'Aggiungi sezione',
-                        es: 'Añadir sección',
-                        de: 'Abschnitt hinzufügen',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </button>
@@ -1446,10 +1433,10 @@ export function OneNoteJournalWorkspace({
             <aside
               aria-label={tr(language, {
                 ru: 'Записная книжка (свёрнута)',
-                en: 'Notebook (collapsed)',
-                it: 'Blocco note (compresso)',
-                es: 'Bloc de notas (contraído)',
-                de: 'Notizbuch (eingeklappt)',
+                
+                
+                
+                
               })}
               className="w-full md:w-10 shrink-0 bg-[#FAF9F8] border-b md:border-b-0 md:border-r border-[#EDEBE9] flex md:flex-col items-center justify-between md:justify-start px-2.5 py-1.5 md:px-0 md:py-2.5 gap-1.5"
             >
@@ -1459,17 +1446,17 @@ export function OneNoteJournalWorkspace({
                   onClick={() => setShowSectionsPane(true)}
                   title={tr(language, {
                     ru: 'Развернуть записную книжку',
-                    en: 'Expand notebook pane',
-                    it: 'Espandi blocco note',
-                    es: 'Expandir bloc de notas',
-                    de: 'Notizbuch ausklappen',
+                    
+                    
+                    
+                    
                   })}
                   aria-label={tr(language, {
                     ru: 'Развернуть записную книжку',
-                    en: 'Expand notebook pane',
-                    it: 'Espandi blocco note',
-                    es: 'Expandir bloc de notas',
-                    de: 'Notizbuch ausklappen',
+                    
+                    
+                    
+                    
                   })}
                   className="inline-flex h-7 w-7 items-center justify-center rounded text-[#575955] hover:bg-[#EDEBE9] hover:text-[#181917] transition-colors shrink-0"
                 >
@@ -1478,10 +1465,10 @@ export function OneNoteJournalWorkspace({
                 <span className="md:hidden text-xs font-medium text-[#575955] truncate">
                   {tr(language, {
                     ru: 'Записная книжка',
-                    en: 'Notebook',
-                    it: 'Blocco note',
-                    es: 'Bloc de notas',
-                    de: 'Notizbuch',
+                    
+                    
+                    
+                    
                   })}{' '}
                   · {project.code}
                 </span>
@@ -1493,10 +1480,10 @@ export function OneNoteJournalWorkspace({
                   onClick={() => setActiveSectionId('all')}
                   title={`${tr(language, {
                     ru: 'Все страницы',
-                    en: 'All Pages',
-                    it: 'Tutte le pagine',
-                    es: 'Todas las páginas',
-                    de: 'Alle Seiten',
+                    
+                    
+                    
+                    
                   })} (${effectiveJournal.length})`}
                   className={`inline-flex h-7 w-7 items-center justify-center rounded transition-colors ${
                     activeSectionId === 'all'
@@ -1539,12 +1526,12 @@ export function OneNoteJournalWorkspace({
             <aside
               aria-label={tr(language, {
                 ru: 'Список страниц',
-                en: 'Pages list',
-                it: 'Elenco pagine',
-                es: 'Lista de páginas',
-                de: 'Seitenliste',
+                
+                
+                
+                
               })}
-              className="w-full md:w-[238px] shrink-0 bg-[#FAF9F8] md:bg-[#FDFCFB] dark:md:bg-[#222220] border-b md:border-b-0 md:border-r border-[#EDEBE9] flex flex-col"
+              className="w-full md:w-[238px] min-h-0 shrink-0 bg-[#FAF9F8] md:bg-[#FDFCFB] dark:md:bg-[#222220] border-b md:border-b-0 md:border-r border-[#EDEBE9] flex flex-col"
             >
               {/* Pages Column Header */}
               <div className="px-3 py-2.5 border-b border-[#EDEBE9] flex items-center justify-between gap-1.5">
@@ -1560,10 +1547,10 @@ export function OneNoteJournalWorkspace({
                       ? activeSectionObj.name
                       : tr(language, {
                           ru: 'Все страницы',
-                          en: 'All Pages',
-                          it: 'Tutte le pagine',
-                          es: 'Todas las páginas',
-                          de: 'Alle Seiten',
+                          
+                          
+                          
+                          
                         })}
                   </span>
                 </div>
@@ -1576,17 +1563,17 @@ export function OneNoteJournalWorkspace({
                     onClick={() => setShowPagesPane(false)}
                     title={tr(language, {
                       ru: 'Свернуть список страниц',
-                      en: 'Collapse pages list',
-                      it: 'Comprimi elenco pagine',
-                      es: 'Contraer lista de páginas',
-                      de: 'Seitenliste einklappen',
+                      
+                      
+                      
+                      
                     })}
                     aria-label={tr(language, {
                       ru: 'Свернуть список страниц',
-                      en: 'Collapse pages list',
-                      it: 'Comprimi elenco pagine',
-                      es: 'Contraer lista de páginas',
-                      de: 'Seitenliste einklappen',
+                      
+                      
+                      
+                      
                     })}
                     className="inline-flex h-6 w-6 items-center justify-center rounded text-[#6B6D68] hover:bg-[#EDEBE9] hover:text-[#181917] transition-colors"
                   >
@@ -1605,30 +1592,30 @@ export function OneNoteJournalWorkspace({
                           id: 'date',
                           label: tr(language, {
                             ru: 'Даты',
-                            en: 'Dates',
-                            it: 'Date',
-                            es: 'Fechas',
-                            de: 'Daten',
+                            
+                            
+                            
+                            
                           }),
                         },
                         {
                           id: 'tag',
                           label: tr(language, {
                             ru: 'Теги',
-                            en: 'Tags',
-                            it: 'Tag',
-                            es: 'Etiquetas',
-                            de: 'Tags',
+                            
+                            
+                            
+                            
                           }),
                         },
                         {
                           id: 'none',
                           label: tr(language, {
                             ru: 'Список',
-                            en: 'List',
-                            it: 'Lista',
-                            es: 'Lista',
-                            de: 'Liste',
+                            
+                            
+                            
+                            
                           }),
                         },
                       ] as const
@@ -1657,17 +1644,17 @@ export function OneNoteJournalWorkspace({
                         areAllGroupsCollapsed
                           ? tr(language, {
                               ru: 'Развернуть все группы',
-                              en: 'Expand all groups',
-                              it: 'Espandi tutti i gruppi',
-                              es: 'Expandir todos los grupos',
-                              de: 'Alle Gruppen aufklappen',
+                              
+                              
+                              
+                              
                             })
                           : tr(language, {
                               ru: 'Свернуть все группы',
-                              en: 'Collapse all groups',
-                              it: 'Comprimi tutti i gruppi',
-                              es: 'Contraer todos los grupos',
-                              de: 'Alle Gruppen einklappen',
+                              
+                              
+                              
+                              
                             })
                       }
                     >
@@ -1680,17 +1667,17 @@ export function OneNoteJournalWorkspace({
                         {areAllGroupsCollapsed
                           ? tr(language, {
                               ru: 'Разверн.',
-                              en: 'Expand',
-                              it: 'Espandi',
-                              es: 'Abrir',
-                              de: 'Auf',
+                              
+                              
+                              
+                              
                             })
                           : tr(language, {
                               ru: 'Сверн.',
-                              en: 'Collapse',
-                              it: 'Comprimi',
-                              es: 'Cerrar',
-                              de: 'Zu',
+                              
+                              
+                              
+                              
                             })}
                       </span>
                     </button>
@@ -1699,24 +1686,24 @@ export function OneNoteJournalWorkspace({
               )}
 
               {/* Pages Scroll List */}
-              <div className="flex-1 overflow-y-auto max-h-[260px] md:max-h-[540px] divide-y divide-[#EDEBE9]">
+              <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-[#EDEBE9]">
                 {filteredEntries.length === 0 ? (
                   <div className="px-4 py-10 text-center space-y-2">
                     <p className="text-xs text-[#6B6D68]">
                       {effectiveJournal.length === 0
                         ? tr(language, {
                             ru: 'В записной книжке пока нет страниц',
-                            en: 'No pages in this notebook yet',
-                            it: 'Nessuna pagina ancora',
-                            es: 'Aún no hay páginas',
-                            de: 'Noch keine Seiten vorhanden',
+                            
+                            
+                            
+                            
                           })
                         : tr(language, {
                             ru: 'Нет страниц по текущему фильтру',
-                            en: 'No pages match current filter',
-                            it: 'Nessuna pagina trovata',
-                            es: 'Sin páginas para este filtro',
-                            de: 'Keine passenden Seiten',
+                            
+                            
+                            
+                            
                           })}
                     </p>
                     {(searchQuery || verdictFilter !== 'all') && (
@@ -1730,10 +1717,10 @@ export function OneNoteJournalWorkspace({
                       >
                         {tr(language, {
                           ru: 'Сбросить фильтр',
-                          en: 'Clear filters',
-                          it: 'Reimposta filtri',
-                          es: 'Limpiar filtros',
-                          de: 'Filter zurücksetzen',
+                          
+                          
+                          
+                          
                         })}
                       </button>
                     )}
@@ -1772,10 +1759,10 @@ export function OneNoteJournalWorkspace({
                             {entry.trialLabel.trim() ||
                               tr(language, {
                                 ru: 'Без названия',
-                                en: 'Untitled page',
-                                it: 'Senza titolo',
-                                es: 'Sin título',
-                                de: 'Unbenannte Seite',
+                                
+                                
+                                
+                                
                               })}
                           </span>
                           <div className="flex items-center gap-1 shrink-0 pt-0.5">
@@ -1889,10 +1876,10 @@ export function OneNoteJournalWorkspace({
                   <span>
                     {tr(language, {
                       ru: 'Добавить страницу',
-                      en: 'Add Page',
-                      it: 'Aggiungi pagina',
-                      es: 'Añadir página',
-                      de: 'Seite hinzufügen',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </button>
@@ -1902,10 +1889,10 @@ export function OneNoteJournalWorkspace({
             <aside
               aria-label={tr(language, {
                 ru: 'Список страниц (свёрнут)',
-                en: 'Pages list (collapsed)',
-                it: 'Elenco pagine (compresso)',
-                es: 'Lista de páginas (contraída)',
-                de: 'Seitenliste (eingeklappt)',
+                
+                
+                
+                
               })}
               className="w-full md:w-9 shrink-0 bg-[#FAF9F8] md:bg-[#FDFCFB] dark:md:bg-[#222220] border-b md:border-b-0 md:border-r border-[#EDEBE9] flex md:flex-col items-center justify-between md:justify-start px-2.5 py-1.5 md:px-0 md:py-2.5 gap-2"
             >
@@ -1915,17 +1902,17 @@ export function OneNoteJournalWorkspace({
                   onClick={() => setShowPagesPane(true)}
                   title={tr(language, {
                     ru: 'Развернуть список страниц',
-                    en: 'Expand pages list',
-                    it: 'Espandi elenco pagine',
-                    es: 'Expandir lista de páginas',
-                    de: 'Seitenliste ausklappen',
+                    
+                    
+                    
+                    
                   })}
                   aria-label={tr(language, {
                     ru: 'Развернуть список страниц',
-                    en: 'Expand pages list',
-                    it: 'Espandi elenco pagine',
-                    es: 'Expandir lista de páginas',
-                    de: 'Seitenliste ausklappen',
+                    
+                    
+                    
+                    
                   })}
                   className="inline-flex h-7 w-7 items-center justify-center rounded text-[#575955] hover:bg-[#EDEBE9] hover:text-[#181917] transition-colors shrink-0"
                 >
@@ -1936,10 +1923,10 @@ export function OneNoteJournalWorkspace({
                     ? activeSectionObj.name
                     : tr(language, {
                         ru: 'Все страницы',
-                        en: 'All Pages',
-                        it: 'Tutte le pagine',
-                        es: 'Todas las páginas',
-                        de: 'Alle Seiten',
+                        
+                        
+                        
+                        
                       })}
                 </span>
               </div>
@@ -1953,10 +1940,10 @@ export function OneNoteJournalWorkspace({
                       ? activeSectionObj.name
                       : tr(language, {
                           ru: 'Все страницы',
-                          en: 'All Pages',
-                          it: 'Tutte le pagine',
-                          es: 'Todas las páginas',
-                          de: 'Alle Seiten',
+                          
+                          
+                          
+                          
                         })
                   } (${filteredEntries.length})`}
                   className="inline-flex flex-col items-center justify-center gap-0.5 rounded px-1 py-1.5 text-[#6B6D68] hover:bg-[#EDEBE9] hover:text-[#181917] transition-colors"
@@ -1971,17 +1958,17 @@ export function OneNoteJournalWorkspace({
                   onClick={() => handleCreatePage()}
                   title={tr(language, {
                     ru: 'Добавить страницу',
-                    en: 'Add Page',
-                    it: 'Aggiungi pagina',
-                    es: 'Añadir página',
-                    de: 'Seite hinzufügen',
+                    
+                    
+                    
+                    
                   })}
                   aria-label={tr(language, {
                     ru: 'Добавить страницу',
-                    en: 'Add Page',
-                    it: 'Aggiungi pagina',
-                    es: 'Añadir página',
-                    de: 'Seite hinzufügen',
+                    
+                    
+                    
+                    
                   })}
                   className="inline-flex h-7 w-7 items-center justify-center rounded text-[var(--theme-accent)] hover:bg-[var(--theme-accent-soft)] transition-colors"
                 >
@@ -1999,10 +1986,10 @@ export function OneNoteJournalWorkspace({
                   className="inline-flex h-6 w-6 items-center justify-center rounded text-[var(--theme-accent)] hover:bg-[var(--theme-accent-soft)] transition-colors"
                   aria-label={tr(language, {
                     ru: 'Добавить страницу',
-                    en: 'Add Page',
-                    it: 'Aggiungi pagina',
-                    es: 'Añadir página',
-                    de: 'Seite hinzufügen',
+                    
+                    
+                    
+                    
                   })}
                 >
                   <Plus className="h-3.5 w-3.5" />
@@ -2012,26 +1999,26 @@ export function OneNoteJournalWorkspace({
           )}
 
           {/* PANE 3: OPEN ONENOTE PAGE SHEET */}
-          <main className={`flex-1 min-w-0 bg-white flex flex-col ${paperCanvasClass}`}>
+          <main className={`flex-1 min-w-0 min-h-0 bg-white flex flex-col ${paperCanvasClass}`}>
             {!activeEntry ? (
               <div className="flex-1 flex flex-col items-center justify-center px-6 py-16 text-center">
                 <div className="max-w-sm space-y-3">
                   <h3 className="text-lg font-semibold text-[#181917]">
                     {tr(language, {
                       ru: 'Чистый лист записной книжки',
-                      en: 'Blank Notebook Page',
-                      it: 'Pagina vuota del blocco note',
-                      es: 'Página en blanco',
-                      de: 'Leere Notizbuchseite',
+                      
+                      
+                      
+                      
                     })}
                   </h3>
                   <p className="text-xs leading-relaxed text-[#6B6D68]">
                     {tr(language, {
                       ru: 'Создайте страницу для фиксации проб на блоттере и коже, задач по доработке формулы и кривой раскрытия аромата.',
-                      en: 'Create a page to log blotter and skin trials, formula adjustment tasks, and scent evolution curves.',
-                      it: 'Crea una pagina per registrare prove, attività e curve olfattive.',
-                      es: 'Crea una página para registrar pruebas, tareas y curvas olfativas.',
-                      de: 'Erstelle eine Seite für Duftproben, Aufgaben und Verlaufskurven.',
+                      
+                      
+                      
+                      
                     })}
                   </p>
                   <div className="pt-2">
@@ -2044,10 +2031,10 @@ export function OneNoteJournalWorkspace({
                       <span>
                         {tr(language, {
                           ru: 'Создать первую страницу',
-                          en: 'Create First Page',
-                          it: 'Crea prima pagina',
-                          es: 'Crear primera página',
-                          de: 'Erste Seite erstellen',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </button>
@@ -2055,7 +2042,7 @@ export function OneNoteJournalWorkspace({
                 </div>
               </div>
             ) : (
-              <div className="flex-1 flex flex-col px-6 py-5 sm:px-10 sm:py-7">
+              <div className="flex-1 min-h-0 overflow-y-auto flex flex-col px-6 py-5 sm:px-10 sm:py-7">
                 {/* Quiet Page Utility Bar (Breadcrumb + Page Actions) */}
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-4 text-xs text-[#6B6D68]">
                   <div className="flex items-center gap-1.5 min-w-0 tabular-nums">
@@ -2079,10 +2066,10 @@ export function OneNoteJournalWorkspace({
                       }}
                       aria-label={tr(language, {
                         ru: 'Раздел страницы',
-                        en: 'Page section',
-                        it: 'Sezione pagina',
-                        es: 'Sección de página',
-                        de: 'Seitenabschnitt',
+                        
+                        
+                        
+                        
                       })}
                       className="bg-transparent text-xs font-medium text-[#575955] hover:text-[#181917] focus:outline-none cursor-pointer max-w-[160px]"
                     >
@@ -2110,17 +2097,17 @@ export function OneNoteJournalWorkspace({
                         activeEntry.pinned
                           ? tr(language, {
                               ru: 'Открепить страницу',
-                              en: 'Unpin page',
-                              it: 'Rimuovi fissaggio',
-                              es: 'Desfijar página',
-                              de: 'Seite lösen',
+                              
+                              
+                              
+                              
                             })
                           : tr(language, {
                               ru: 'Закрепить страницу сверху',
-                              en: 'Pin page to top',
-                              it: 'Fissa in alto',
-                              es: 'Fijar arriba',
-                              de: 'Oben anheften',
+                              
+                              
+                              
+                              
                             })
                       }
                       className={`rounded p-1.5 transition-colors ${
@@ -2137,10 +2124,10 @@ export function OneNoteJournalWorkspace({
                       onClick={() => handleDuplicateEntry(activeEntry)}
                       title={tr(language, {
                         ru: 'Дублировать страницу',
-                        en: 'Duplicate page',
-                        it: 'Duplica pagina',
-                        es: 'Duplicar página',
-                        de: 'Seite duplizieren',
+                        
+                        
+                        
+                        
                       })}
                       className="rounded p-1.5 text-[#787A74] hover:bg-[#F3F2F1] hover:text-[#181917] transition-colors"
                     >
@@ -2152,10 +2139,10 @@ export function OneNoteJournalWorkspace({
                       onClick={() => handleCopyPageText(activeEntry)}
                       title={tr(language, {
                         ru: 'Скопировать текст страницы',
-                        en: 'Copy page text',
-                        it: 'Copia testo',
-                        es: 'Copiar texto',
-                        de: 'Text kopieren',
+                        
+                        
+                        
+                        
                       })}
                       className="rounded p-1.5 text-[#787A74] hover:bg-[#F3F2F1] hover:text-[#181917] transition-colors"
                     >
@@ -2171,10 +2158,10 @@ export function OneNoteJournalWorkspace({
                         >
                           {tr(language, {
                             ru: 'Удалить',
-                            en: 'Delete',
-                            it: 'Elimina',
-                            es: 'Eliminar',
-                            de: 'Löschen',
+                            
+                            
+                            
+                            
                           })}
                         </button>
                         <button
@@ -2191,10 +2178,10 @@ export function OneNoteJournalWorkspace({
                         onClick={() => setConfirmDeleteEntryId(activeEntry.id)}
                         title={tr(language, {
                           ru: 'Удалить страницу',
-                          en: 'Delete page',
-                          it: 'Elimina pagina',
-                          es: 'Eliminar página',
-                          de: 'Seite löschen',
+                          
+                          
+                          
+                          
                         })}
                         className="rounded p-1.5 text-[#787A74] hover:bg-[#FEF2F2] hover:text-[#B91C1C] transition-colors"
                       >
@@ -2216,10 +2203,10 @@ export function OneNoteJournalWorkspace({
                     }
                     placeholder={tr(language, {
                       ru: 'Заголовок страницы',
-                      en: 'Page title',
-                      it: 'Titolo della pagina',
-                      es: 'Título de la página',
-                      de: 'Seitentitel',
+                      
+                      
+                      
+                      
                     })}
                     className="w-full border-b border-[#E1DFDD] bg-transparent pb-2 text-2xl sm:text-[26px] font-semibold tracking-tight text-[#181917] placeholder:text-[#8B8D87] focus:border-[var(--theme-accent)] focus:outline-none"
                   />
@@ -2243,10 +2230,10 @@ export function OneNoteJournalWorkspace({
                         }
                         aria-label={tr(language, {
                           ru: 'Дата страницы',
-                          en: 'Page date',
-                          it: 'Data pagina',
-                          es: 'Fecha de página',
-                          de: 'Seitendatum',
+                          
+                          
+                          
+                          
                         })}
                         className="w-[18px] opacity-60 hover:opacity-100 bg-transparent text-xs cursor-pointer focus:outline-none"
                       />
@@ -2263,10 +2250,10 @@ export function OneNoteJournalWorkspace({
                       }
                       aria-label={tr(language, {
                         ru: 'Вердикт пробы',
-                        en: 'Trial verdict',
-                        it: 'Esito prova',
-                        es: 'Veredicto',
-                        de: 'Bewertung',
+                        
+                        
+                        
+                        
                       })}
                       className={`bg-transparent text-xs font-medium focus:outline-none cursor-pointer ${getVerdictColorClass(
                         activeEntry.verdict
@@ -2289,10 +2276,10 @@ export function OneNoteJournalWorkspace({
                             onClick={handleAttachCurrentSnapshot}
                             title={tr(language, {
                               ru: 'Обновить срез по текущей формуле',
-                              en: 'Refresh formula snapshot',
-                              it: 'Aggiorna istantanea',
-                              es: 'Actualizar resumen',
-                              de: 'Formelstand aktualisieren',
+                              
+                              
+                              
+                              
                             })}
                             className="rounded p-0.5 text-[#787A74] hover:text-[var(--theme-accent)]"
                           >
@@ -2305,10 +2292,10 @@ export function OneNoteJournalWorkspace({
                             }
                             title={tr(language, {
                               ru: 'Убрать срез формулы',
-                              en: 'Remove formula snapshot',
-                              it: 'Rimuovi istantanea',
-                              es: 'Quitar resumen',
-                              de: 'Formelstand entfernen',
+                              
+                              
+                              
+                              
                             })}
                             className="rounded p-0.5 text-[#787A74] hover:text-[#B91C1C]"
                           >
@@ -2338,10 +2325,10 @@ export function OneNoteJournalWorkspace({
                           className="text-[#787A74] hover:text-[#B91C1C]"
                           aria-label={tr(language, {
                             ru: `Удалить тег ${tag}`,
-                            en: `Remove tag ${tag}`,
-                            it: `Rimuovi tag ${tag}`,
-                            es: `Quitar etiqueta ${tag}`,
-                            de: `Tag ${tag} entfernen`,
+                            
+                            
+                            
+                            
                           })}
                         >
                           <X className="h-2.5 w-2.5" />
@@ -2381,10 +2368,10 @@ export function OneNoteJournalWorkspace({
                             }}
                             placeholder={tr(language, {
                               ru: 'Тег...',
-                              en: 'Tag...',
-                              it: 'Tag...',
-                              es: 'Etiqueta...',
-                              de: 'Tag...',
+                              
+                              
+                              
+                              
                             })}
                             className="w-24 rounded border border-[var(--theme-accent)] bg-white px-1.5 py-0.5 text-[11px] text-[#181917] focus:outline-none"
                           />
@@ -2434,10 +2421,10 @@ export function OneNoteJournalWorkspace({
                         <span>
                           {tr(language, {
                             ru: 'Тег',
-                            en: 'Tag',
-                            it: 'Tag',
-                            es: 'Etiqueta',
-                            de: 'Tag',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                       </button>
@@ -2451,10 +2438,10 @@ export function OneNoteJournalWorkspace({
                         <span>
                           {tr(language, {
                             ru: `Синхронизировано с «Историей правок» (${(project.revisions || []).length} верс.)`,
-                            en: `Synced with Revision History (${(project.revisions || []).length} ver.)`,
-                            it: `Sincronizzato con Cronologia modifiche (${(project.revisions || []).length} ver.)`,
-                            es: `Sincronizado con Historial de cambios (${(project.revisions || []).length} ver.)`,
-                            de: `Synchronisiert mit Änderungsverlauf (${(project.revisions || []).length} Vers.)`,
+                            
+                            
+                            
+                            
                           })}
                         </span>
                       </span>
@@ -2468,10 +2455,10 @@ export function OneNoteJournalWorkspace({
                           <span>
                             {tr(language, {
                               ru: 'Обновить из версий',
-                              en: 'Refresh from versions',
-                              it: 'Aggiorna dalle versioni',
-                              es: 'Actualizar desde versiones',
-                              de: 'Aus Versionen aktualisieren',
+                              
+                              
+                              
+                              
                             })}
                           </span>
                         </button>
@@ -2485,10 +2472,10 @@ export function OneNoteJournalWorkspace({
                             <span>
                               {tr(language, {
                                 ru: 'Открыть «Историю правок»',
-                                en: 'Open Revision History',
-                                it: 'Apri Cronologia modifiche',
-                                es: 'Abrir Historial de cambios',
-                                de: 'Änderungsverlauf öffnen',
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           </button>
@@ -2536,10 +2523,10 @@ export function OneNoteJournalWorkspace({
                           }}
                           placeholder={tr(language, {
                             ru: 'Задача по доработке...',
-                            en: 'Action item...',
-                            it: 'Attività...',
-                            es: 'Tarea pendiente...',
-                            de: 'Aufgabe...',
+                            
+                            
+                            
+                            
                           })}
                           className={`flex-1 bg-transparent text-sm focus:outline-none ${
                             todo.done
@@ -2552,10 +2539,10 @@ export function OneNoteJournalWorkspace({
                           onClick={() => handleDeleteTodo(todo.id)}
                           aria-label={tr(language, {
                             ru: 'Удалить задачу',
-                            en: 'Remove item',
-                            it: 'Rimuovi',
-                            es: 'Eliminar',
-                            de: 'Entfernen',
+                            
+                            
+                            
+                            
                           })}
                           className="opacity-0 group-hover:opacity-100 focus:opacity-100 rounded p-0.5 text-[#787A74] hover:text-[#B91C1C] transition-opacity"
                         >
@@ -2572,10 +2559,10 @@ export function OneNoteJournalWorkspace({
                       <span>
                         {tr(language, {
                           ru: 'Ещё задача',
-                          en: 'Add item',
-                          it: 'Aggiungi voce',
-                          es: 'Añadir tarea',
-                          de: 'Weiterer Punkt',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </button>
@@ -2593,10 +2580,10 @@ export function OneNoteJournalWorkspace({
                     }
                     placeholder={tr(language, {
                       ru: 'Начните печатать наблюдения по пробе, впечатления на блоттере и коже, идеи по балансу аккорда...',
-                      en: 'Start typing trial impressions, blotter & skin notes, accord balance ideas...',
-                      it: 'Inizia a scrivere osservazioni, prove su mouillette e pelle, idee di bilanciamento...',
-                      es: 'Empieza a escribir observaciones de la prueba, secante y piel, ideas de equilibrio...',
-                      de: 'Beginne mit Notizen zur Probe, Riechstreifen- und Hauttests, Akkord-Ideen...',
+                      
+                      
+                      
+                      
                     })}
                     className="w-full min-h-[320px] resize-none bg-transparent text-[15px] leading-[30px] text-[#252423] placeholder:text-[#8B8D87] focus:outline-none"
                   />
@@ -2604,59 +2591,8 @@ export function OneNoteJournalWorkspace({
 
                 {/* Page Footer: Scent Evolution Preview & Quiet Word Count */}
                 <footer className="mt-6 max-w-[74ch] border-t border-[#EDEBE9] pt-4 space-y-3">
-                  {activeEntry.scentEvolution && activeEntry.scentEvolution.length > 0 && (
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-medium text-[#575955]">
-                          {tr(language, {
-                            ru: 'Кривая раскрытия этой пробы',
-                            en: 'Scent evolution curve for this page',
-                            it: 'Curva olfattiva di questa pagina',
-                            es: 'Curva olfativa de esta página',
-                            de: 'Duftverlauf dieser Seite',
-                          })}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setShowEvolutionDrawer(true)}
-                          className="text-xs font-medium text-[var(--theme-accent)] hover:underline"
-                        >
-                          {tr(language, {
-                            ru: 'Открыть редактор и сравнение',
-                            en: 'Edit & compare',
-                            it: 'Modifica e confronta',
-                            es: 'Editar y comparar',
-                            de: 'Bearbeiten & vergleichen',
-                          })}
-                        </button>
-                      </div>
-                      <ScentEvolutionMiniPreview
-                        points={activeEntry.scentEvolution}
-                        language={language}
-                      />
-                    </div>
-                  )}
-
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#787A74] tabular-nums">
                     <div className="flex items-center gap-3">
-                      {(!activeEntry.scentEvolution || activeEntry.scentEvolution.length === 0) && (
-                        <button
-                          type="button"
-                          onClick={() => setShowEvolutionDrawer(true)}
-                          className="inline-flex items-center gap-1 text-[#6B6D68] hover:text-[var(--theme-accent)] transition-colors"
-                        >
-                          <Activity className="h-3 w-3" />
-                          <span>
-                            {tr(language, {
-                              ru: 'Добавить кривую раскрытия',
-                              en: 'Attach scent curve',
-                              it: 'Aggiungi curva olfattiva',
-                              es: 'Añadir curva olfativa',
-                              de: 'Duftverlauf hinzufügen',
-                            })}
-                          </span>
-                        </button>
-                      )}
                       {(!activeEntry.todos || activeEntry.todos.length === 0) && (
                         <button
                           type="button"
@@ -2667,10 +2603,10 @@ export function OneNoteJournalWorkspace({
                           <span>
                             {tr(language, {
                               ru: 'Добавить чек-лист',
-                              en: 'Add checklist',
-                              it: 'Aggiungi lista',
-                              es: 'Añadir lista',
-                              de: 'Checkliste hinzufügen',
+                              
+                              
+                              
+                              
                             })}
                           </span>
                         </button>
@@ -2680,10 +2616,10 @@ export function OneNoteJournalWorkspace({
                     <span>
                       {tr(language, {
                         ru: `Слов: ${activeWordCount}`,
-                        en: `${activeWordCount} words`,
-                        it: `${activeWordCount} parole`,
-                        es: `${activeWordCount} palabras`,
-                        de: `${activeWordCount} Wörter`,
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </div>

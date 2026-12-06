@@ -14,7 +14,6 @@ import {
   Download,
   Droplets,
   Eye,
-  Feather,
   FileCode2,
   FileDown,
   FilePlus2,
@@ -55,7 +54,6 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CONCENTRATION_TARGET_PERCENT,
-  CURRENCY_OPTIONS,
   DEFAULT_BOTTLE_VOLUMES_ML,
   PROJECT_STATUS_LABELS,
   formatUnit,
@@ -69,7 +67,7 @@ import {
   FRATERWORKS_REFERENCE_MATERIALS,
   getLocalizedFacetName,
 } from '../data/fraterworksProfiles';
-import { LANGUAGE_OPTIONS, THEME_COLOR_OPTIONS, UI_TEXT, tr } from '../data/i18n';
+import { THEME_COLOR_OPTIONS, UI_TEXT, tr } from '../data/i18n';
 import type {
   AppCurrency,
   AppLanguage,
@@ -107,7 +105,6 @@ import {
   type DirectoryHandleLike,
 } from '../utils/localFolderSync';
 import { generateId, todayIsoDate, type StudioBackupPayload } from '../utils/storage';
-import { PWAInstallButton } from './PWAInstallButton';
 import { RibbonOverflowBar } from './RibbonOverflowBar';
 import { useRibbonPortalChildren } from './RibbonToolbarPortal';
 import { CartAddPayload, SuggestedComponentsModal } from './SuggestedComponentsModal';
@@ -188,7 +185,6 @@ interface WordRibbonProps {
   onOpenProject?: (projectId: string, tab?: ProjectTab) => void;
   onAcknowledgeMaceration?: (projectId: string, batchId: string) => void;
   onOpenFileHome?: () => void;
-  onOpenScenars?: () => void;
   onOpenBottleSettings?: () => void;
   onOpenQuickSearch: () => void;
   projectEstimatesCount?: number;
@@ -273,7 +269,6 @@ export function WordRibbon({
   onOpenProject,
   onAcknowledgeMaceration,
   onOpenFileHome,
-  onOpenScenars,
   onOpenBottleSettings,
   onOpenQuickSearch,
   projectEstimatesCount = 0,
@@ -394,10 +389,10 @@ export function WordRibbon({
       onToast?.(
         tr(language, {
           ru: `Папка «${handle.name}» подключена и ${LOCAL_WORKSPACE_FILE_NAME} сохранён`,
-          en: `Folder "${handle.name}" connected and ${LOCAL_WORKSPACE_FILE_NAME} saved`,
-          it: `Cartella "${handle.name}" collegata e ${LOCAL_WORKSPACE_FILE_NAME} salvato`,
-          es: `Carpeta "${handle.name}" conectada y ${LOCAL_WORKSPACE_FILE_NAME} guardado`,
-          de: `Ordner „${handle.name}“ verbunden und ${LOCAL_WORKSPACE_FILE_NAME} gespeichert`,
+          
+          
+          
+          
         })
       );
     } catch (err) {
@@ -405,10 +400,10 @@ export function WordRibbon({
         onToast?.(
           tr(language, {
             ru: 'Не удалось выбрать папку — используйте экспорт JSON',
-            en: 'Could not select folder — use JSON export instead',
-            it: 'Impossibile selezionare la cartella — usa JSON',
-            es: 'No se pudo abrir la carpeta — usa JSON',
-            de: 'Ordner konnte nicht gewählt werden — nutze JSON-Export',
+            
+            
+            
+            
           })
         );
       }
@@ -426,10 +421,10 @@ export function WordRibbon({
         onToast?.(
           tr(language, {
             ru: 'Нет прав записи в папку',
-            en: 'Write permission denied for folder',
-            it: 'Permesso di scrittura negato',
-            es: 'Permiso de escritura denegado',
-            de: 'Schreibberechtigung verweigert',
+            
+            
+            
+            
           })
         );
         return;
@@ -439,20 +434,20 @@ export function WordRibbon({
       onToast?.(
         tr(language, {
           ru: `Сохранено в «${workingFolderHandle.name}/${LOCAL_WORKSPACE_FILE_NAME}»`,
-          en: `Saved to "${workingFolderHandle.name}/${LOCAL_WORKSPACE_FILE_NAME}"`,
-          it: `Salvato in "${workingFolderHandle.name}/${LOCAL_WORKSPACE_FILE_NAME}"`,
-          es: `Guardado en "${workingFolderHandle.name}/${LOCAL_WORKSPACE_FILE_NAME}"`,
-          de: `Gespeichert in „${workingFolderHandle.name}/${LOCAL_WORKSPACE_FILE_NAME}“`,
+          
+          
+          
+          
         })
       );
     } catch {
       onToast?.(
         tr(language, {
           ru: 'Ошибка записи в рабочую папку',
-          en: 'Failed to write to working folder',
-          it: 'Errore di scrittura nella cartella',
-          es: 'Error al escribir en la carpeta',
-          de: 'Fehler beim Schreiben in den Ordner',
+          
+          
+          
+          
         })
       );
     } finally {
@@ -469,10 +464,10 @@ export function WordRibbon({
         onToast?.(
           tr(language, {
             ru: 'Нет прав чтения для выбранной папки',
-            en: 'Read permission denied for folder',
-            it: 'Permesso di lettura negato',
-            es: 'Permiso de lectura denegado',
-            de: 'Leseberechtigung verweigert',
+            
+            
+            
+            
           })
         );
         return;
@@ -485,10 +480,10 @@ export function WordRibbon({
       onToast?.(
         tr(language, {
           ru: `Файл ${LOCAL_WORKSPACE_FILE_NAME} не найден в папке «${workingFolderHandle.name}»`,
-          en: `${LOCAL_WORKSPACE_FILE_NAME} not found in "${workingFolderHandle.name}"`,
-          it: `${LOCAL_WORKSPACE_FILE_NAME} non trovato in "${workingFolderHandle.name}"`,
-          es: `${LOCAL_WORKSPACE_FILE_NAME} no encontrado en "${workingFolderHandle.name}"`,
-          de: `${LOCAL_WORKSPACE_FILE_NAME} nicht in „${workingFolderHandle.name}“ gefunden`,
+          
+          
+          
+          
         })
       );
     } finally {
@@ -662,10 +657,10 @@ export function WordRibbon({
     const unit = formatUnit('г', language);
     const varDefaultName = tr(language, {
       ru: `Вариант #${nextVarNum} (${Number(validTarget.toFixed(1))} ${unit})`,
-      en: `Variant #${nextVarNum} (${Number(validTarget.toFixed(1))} ${unit})`,
-      it: `Variante #${nextVarNum} (${Number(validTarget.toFixed(1))} ${unit})`,
-      es: `Variante #${nextVarNum} (${Number(validTarget.toFixed(1))} ${unit})`,
-      de: `Variante #${nextVarNum} (${Number(validTarget.toFixed(1))} ${unit})`,
+      
+      
+      
+      
     });
 
     setScaleTargetKey(initialKey);
@@ -679,10 +674,10 @@ export function WordRibbon({
           ? activeVariant.name
           : tr(language, {
               ru: 'Основная',
-              en: 'Main',
-              it: 'Principale',
-              es: 'Principal',
-              de: 'Hauptformel',
+              
+              
+              
+              
             }),
         validTarget
       )
@@ -708,19 +703,19 @@ export function WordRibbon({
         ? scaleNewVariantName.trim() ||
           tr(language, {
             ru: `Вариант #${(selectedProject.variants || []).length + 1}`,
-            en: `Variant #${(selectedProject.variants || []).length + 1}`,
-            it: `Variante #${(selectedProject.variants || []).length + 1}`,
-            es: `Variante #${(selectedProject.variants || []).length + 1}`,
-            de: `Variante #${(selectedProject.variants || []).length + 1}`,
+            
+            
+            
+            
           })
         : variantObj
           ? variantObj.name
           : tr(language, {
               ru: 'Основная формула',
-              en: 'Main formula',
-              it: 'Formula principale',
-              es: 'Fórmula principal',
-              de: 'Hauptformel',
+              
+              
+              
+              
             });
     const targetWeight = comps.reduce((sum, c) => sum + (Number(c.weightGrams) || 0), 0);
     return { comps, label, targetWeight };
@@ -802,18 +797,18 @@ export function WordRibbon({
     if (onToast) {
       const scaleSummary = tr(language, {
         ru: `${targetLabel} масштабирована к ${Number(target.toFixed(2))} ${unit}`,
-        en: `${targetLabel} scaled to ${Number(target.toFixed(2))} ${unit}`,
-        it: `${targetLabel} scalata a ${Number(target.toFixed(2))} ${unit}`,
-        es: `${targetLabel} escalada a ${Number(target.toFixed(2))} ${unit}`,
-        de: `${targetLabel} auf ${Number(target.toFixed(2))} ${unit} skaliert`,
+        
+        
+        
+        
       });
       if (newBatch) {
         const macSummary = tr(language, {
           ru: ` · Таймер мацерации: «${newBatch.label}» (${days} дн.)`,
-          en: ` · Maceration timer: "${newBatch.label}" (${days}d)`,
-          it: ` · Timer macerazione: «${newBatch.label}» (${days}g)`,
-          es: ` · Temporizador: «${newBatch.label}» (${days}d)`,
-          de: ` · Reife-Timer: „${newBatch.label}“ (${days}T)`,
+          
+          
+          
+          
         });
         onToast(`${scaleSummary}${macSummary}`);
       } else {
@@ -1027,7 +1022,7 @@ export function WordRibbon({
   return (
     <header className="print:hidden relative z-30 shrink-0 select-none bg-[#F3F2F1] border-b border-[#D2D0CE]">
       {/* Word Top Title Bar */}
-      <div className="flex items-center justify-between gap-2 sm:gap-4 bg-[var(--theme-accent)] px-3 py-1.5 text-white transition-colors">
+      <div className="flex min-h-10 items-center justify-between gap-2 sm:gap-4 bg-[var(--theme-accent)] px-3 py-1.5 text-white transition-colors">
         {/* Top File & Quick Access Controls: File, Undo, Redo */}
         <div className="flex items-center gap-1 shrink-0">
           <button
@@ -1106,10 +1101,10 @@ export function WordRibbon({
                   aria-expanded={autoSaveMenuOpen}
                   title={tr(language, {
                     ru: 'Статус автосохранения: кеш браузера и папка на ПК',
-                    en: 'AutoSave status: browser cache & PC folder',
-                    it: 'Stato salvataggio automatico: cache browser e cartella PC',
-                    es: 'Estado de autoguardado: caché del navegador y carpeta en PC',
-                    de: 'Auto-Speichern: Browser-Cache & PC-Ordner',
+                    
+                    
+                    
+                    
                   })}
                   className={`inline-flex items-center gap-1.5 rounded px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap ${
                     hasAnyError
@@ -1130,25 +1125,25 @@ export function WordRibbon({
                       {cacheSaveStatus === 'saving'
                         ? tr(language, {
                             ru: 'Кеш…',
-                            en: 'Cache…',
-                            it: 'Cache…',
-                            es: 'Caché…',
-                            de: 'Cache…',
+                            
+                            
+                            
+                            
                           })
                         : cacheSaveStatus === 'error'
                           ? tr(language, {
                               ru: 'Кеш!',
-                              en: 'Cache!',
-                              it: 'Cache!',
-                              es: 'Caché!',
-                              de: 'Cache!',
+                              
+                              
+                              
+                              
                             })
                           : tr(language, {
                               ru: 'Кеш',
-                              en: 'Cache',
-                              it: 'Cache',
-                              es: 'Caché',
-                              de: 'Cache',
+                              
+                              
+                              
+                              
                             })}
                     </span>
                     {cacheSaveStatus === 'saved' && (
@@ -1181,24 +1176,24 @@ export function WordRibbon({
                         ? pcFolderSaveStatus === 'saving'
                           ? tr(language, {
                               ru: 'ПК…',
-                              en: 'PC…',
-                              it: 'PC…',
-                              es: 'PC…',
-                              de: 'PC…',
+                              
+                              
+                              
+                              
                             })
                           : tr(language, {
                               ru: 'ПК',
-                              en: 'PC',
-                              it: 'PC',
-                              es: 'PC',
-                              de: 'PC',
+                              
+                              
+                              
+                              
                             })
                         : tr(language, {
                             ru: 'ПК: выкл',
-                            en: 'PC: off',
-                            it: 'PC: off',
-                            es: 'PC: off',
-                            de: 'PC: aus',
+                            
+                            
+                            
+                            
                           })}
                     </span>
                     {isPcActive && pcFolderSaveStatus === 'saved' && (
@@ -1221,10 +1216,10 @@ export function WordRibbon({
                       <span className="text-xs font-semibold text-[#181917]">
                         {tr(language, {
                           ru: 'Автосохранение проекта',
-                          en: 'Project AutoSave',
-                          it: 'Salvataggio Automatico',
-                          es: 'Autoguardado del Proyecto',
-                          de: 'Projekt Auto-Speichern',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                       <span className="font-mono text-[10px] text-[#605E5C] tabular-nums">
@@ -1241,10 +1236,10 @@ export function WordRibbon({
                             <span className="text-xs font-semibold text-[#181917] truncate">
                               {tr(language, {
                                 ru: 'Кеш браузера',
-                                en: 'Browser Cache',
-                                it: 'Cache del Browser',
-                                es: 'Caché del Navegador',
-                                de: 'Browser-Cache',
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           </div>
@@ -1254,10 +1249,10 @@ export function WordRibbon({
                               <span>
                                 {tr(language, {
                                   ru: 'Сохранение…',
-                                  en: 'Saving…',
-                                  it: 'Salvataggio…',
-                                  es: 'Guardando…',
-                                  de: 'Speichern…',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </span>
                             </span>
@@ -1267,10 +1262,10 @@ export function WordRibbon({
                               <span>
                                 {tr(language, {
                                   ru: 'Ошибка',
-                                  en: 'Error',
-                                  it: 'Errore',
-                                  es: 'Error',
-                                  de: 'Fehler',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </span>
                             </span>
@@ -1281,17 +1276,17 @@ export function WordRibbon({
                                 {cacheTime
                                   ? `${tr(language, {
                                       ru: 'В',
-                                      en: 'At',
-                                      it: 'Alle',
-                                      es: 'A las',
-                                      de: 'Um',
+                                      
+                                      
+                                      
+                                      
                                     })} ${cacheTime}`
                                   : tr(language, {
                                       ru: 'Сохранено',
-                                      en: 'Saved',
-                                      it: 'Salvato',
-                                      es: 'Guardado',
-                                      de: 'Gespeichert',
+                                      
+                                      
+                                      
+                                      
                                     })}
                               </span>
                             </span>
@@ -1300,10 +1295,10 @@ export function WordRibbon({
                         <p className="text-[11px] text-[#605E5C] leading-snug">
                           {tr(language, {
                             ru: 'Изменения формул, ингредиентов и записей сохраняются автоматически.',
-                            en: 'Formulas, inventory, and notes save automatically on every edit.',
-                            it: 'Formule, scorte e note vengono salvate automaticamente.',
-                            es: 'Fórmulas, inventario y notas se guardan automáticamente.',
-                            de: 'Formeln, Bestand und Notizen werden automatisch gespeichert.',
+                            
+                            
+                            
+                            
                           })}
                         </p>
                         {cacheSaveStatus === 'error' && onRetryCacheSave && (
@@ -1316,10 +1311,10 @@ export function WordRibbon({
                             <span>
                               {tr(language, {
                                 ru: 'Повторить сохранение',
-                                en: 'Retry save',
-                                it: 'Riprova salvataggio',
-                                es: 'Reintentar guardado',
-                                de: 'Erneut speichern',
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           </button>
@@ -1334,10 +1329,10 @@ export function WordRibbon({
                             <span className="text-xs font-semibold text-[#181917] truncate">
                               {tr(language, {
                                 ru: 'Автосохранение на ПК',
-                                en: 'PC Folder AutoSave',
-                                it: 'Salvataggio su PC',
-                                es: 'Autoguardado en PC',
-                                de: 'PC-Ordner Auto-Speichern',
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           </div>
@@ -1353,10 +1348,10 @@ export function WordRibbon({
                               }`}
                               title={tr(language, {
                                 ru: 'Включить или отключить автосохранение в папку на ПК',
-                                en: 'Toggle PC folder auto-save',
-                                it: 'Attiva/disattiva salvataggio su PC',
-                                es: 'Activar/desactivar autoguardado en PC',
-                                de: 'PC-Auto-Speichern umschalten',
+                                
+                                
+                                
+                                
                               })}
                             >
                               <span
@@ -1379,30 +1374,30 @@ export function WordRibbon({
                                   <span className="text-[#605E5C]">
                                     {tr(language, {
                                       ru: 'Пауза',
-                                      en: 'Paused',
-                                      it: 'In pausa',
-                                      es: 'Pausado',
-                                      de: 'Pausiert',
+                                      
+                                      
+                                      
+                                      
                                     })}
                                   </span>
                                 ) : pcFolderSaveStatus === 'saving' ? (
                                   <span className="text-[var(--theme-accent)]">
                                     {tr(language, {
                                       ru: 'Запись…',
-                                      en: 'Writing…',
-                                      it: 'Scrittura…',
-                                      es: 'Escribiendo…',
-                                      de: 'Schreiben…',
+                                      
+                                      
+                                      
+                                      
                                     })}
                                   </span>
                                 ) : pcFolderSaveStatus === 'error' ? (
                                   <span className="font-semibold text-[#B91C1C]">
                                     {tr(language, {
                                       ru: 'Ошибка',
-                                      en: 'Error',
-                                      it: 'Errore',
-                                      es: 'Error',
-                                      de: 'Fehler',
+                                      
+                                      
+                                      
+                                      
                                     })}
                                   </span>
                                 ) : (
@@ -1410,10 +1405,10 @@ export function WordRibbon({
                                     {pcTime ||
                                       tr(language, {
                                         ru: 'Активно',
-                                        en: 'Active',
-                                        it: 'Attivo',
-                                        es: 'Activo',
-                                        de: 'Aktiv',
+                                        
+                                        
+                                        
+                                        
                                       })}
                                   </span>
                                 )}
@@ -1431,10 +1426,10 @@ export function WordRibbon({
                                 <span>
                                   {tr(language, {
                                     ru: 'Сохранить сейчас',
-                                    en: 'Save now',
-                                    it: 'Salva ora',
-                                    es: 'Guardar ahora',
-                                    de: 'Jetzt speichern',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 </span>
                               </button>
@@ -1448,10 +1443,10 @@ export function WordRibbon({
                                 <span>
                                   {tr(language, {
                                     ru: 'Сменить папку',
-                                    en: 'Change folder',
-                                    it: 'Cambia cartella',
-                                    es: 'Cambiar carpeta',
-                                    de: 'Ordner wechseln',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 </span>
                               </button>
@@ -1462,10 +1457,10 @@ export function WordRibbon({
                             <p className="text-[11px] text-[#605E5C] leading-snug">
                               {tr(language, {
                                 ru: 'Подключите папку на диске (или папку Яндекс.Диск / OneDrive / iCloud), чтобы проект автоматически сохранялся на ПК.',
-                                en: 'Connect a local folder on your PC to automatically save every project change to disk.',
-                                it: 'Collega una cartella sul PC per salvare automaticamente ogni modifica su disco.',
-                                es: 'Conecta una carpeta local en tu PC para guardar automáticamente cada cambio en disco.',
-                                de: 'Verbinden Sie einen lokalen PC-Ordner, um Änderungen automatisch auf der Festplatte zu speichern.',
+                                
+                                
+                                
+                                
                               })}
                             </p>
                             <button
@@ -1478,10 +1473,10 @@ export function WordRibbon({
                               <span>
                                 {tr(language, {
                                   ru: 'Выбрать папку на ПК',
-                                  en: 'Select folder on PC',
-                                  it: 'Seleziona cartella su PC',
-                                  es: 'Elegir carpeta en PC',
-                                  de: 'Ordner auf PC wählen',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </span>
                             </button>
@@ -1491,10 +1486,10 @@ export function WordRibbon({
                             <p className="text-[11px] text-[#605E5C] leading-snug">
                               {tr(language, {
                                 ru: 'Прямая запись в папку ПК доступна в Chrome, Edge и Opera. В этом браузере используйте скачивание JSON-копии.',
-                                en: 'Direct PC folder sync is supported in Chrome, Edge, and Opera. Download a JSON copy below.',
-                                it: 'La sincronizzazione diretta su PC è supportata in Chrome, Edge e Opera.',
-                                es: 'La sincronización directa en PC es compatible con Chrome, Edge y Opera.',
-                                de: 'Direkte PC-Ordnersynchronisierung wird in Chrome, Edge und Opera unterstützt.',
+                                
+                                
+                                
+                                
                               })}
                             </p>
                           </div>
@@ -1515,10 +1510,10 @@ export function WordRibbon({
                         <span>
                           {tr(language, {
                             ru: 'Скачать бэкап (.json)',
-                            en: 'Download backup (.json)',
-                            it: 'Scarica backup (.json)',
-                            es: 'Descargar copia (.json)',
-                            de: 'Backup laden (.json)',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                       </button>
@@ -1534,10 +1529,10 @@ export function WordRibbon({
                           <span>
                             {tr(language, {
                               ru: 'Хранилище',
-                              en: 'Storage',
-                              it: 'Archivio',
-                              es: 'Almacenamiento',
-                              de: 'Speicher',
+                              
+                              
+                              
+                              
                             })}
                           </span>
                           <ArrowRight className="h-3 w-3" />
@@ -1550,42 +1545,6 @@ export function WordRibbon({
             );
           })()}
 
-          {onOpenScenars && (
-            <>
-              <span className="mx-0.5 hidden sm:inline-block h-4 w-px bg-white/25" aria-hidden="true" />
-              <div
-                className="inline-flex items-center rounded bg-white/15 p-0.5 shrink-0"
-                role="group"
-                aria-label={tr(language, {
-                  ru: 'Переключение рабочей среды',
-                  en: 'Switch workspace',
-                  it: 'Cambia ambiente',
-                  es: 'Cambiar espacio',
-                  de: 'Arbeitsbereich wechseln',
-                })}
-              >
-                <span className="inline-flex items-center gap-1 rounded bg-white px-2 py-0.5 text-[11px] font-semibold text-[var(--theme-accent)] shadow-xs whitespace-nowrap shrink-0">
-                  <FlaskConical className="h-3 w-3 shrink-0" />
-                  <span className="hidden md:inline max-w-[130px] truncate">{studioTitle}</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={onOpenScenars}
-                  title={tr(language, {
-                    ru: 'Переключиться в Сценариум',
-                    en: 'Switch to Scenarium',
-                    it: 'Passa a Scenarium',
-                    es: 'Cambiar a Scenarium',
-                    de: 'Zu Scenarium wechseln',
-                  })}
-                  className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-white/90 hover:text-white hover:bg-white/15 transition-colors whitespace-nowrap shrink-0"
-                >
-                  <Feather className="h-3 w-3 shrink-0" />
-                  <span>Сценариум</span>
-                </button>
-              </div>
-            </>
-          )}
         </div>
 
         {/* Centered Document Title */}
@@ -1627,27 +1586,27 @@ export function WordRibbon({
               aria-expanded={notificationsOpen}
               aria-label={tr(appSettings.language, {
                 ru: 'Уведомления',
-                en: 'Notifications',
-                it: 'Notifiche',
-                es: 'Notificaciones',
-                de: 'Benachrichtigungen',
+                
+                
+                
+                
               })}
               title={tr(appSettings.language, {
                 ru: 'Уведомления: мацерация партий',
-                en: 'Notifications: batch maceration',
-                it: 'Notifiche: macerazione lotti',
-                es: 'Notificaciones: maceración de lotes',
-                de: 'Benachrichtigungen: Chargen-Reifung',
+                
+                
+                
+                
               })}
             >
               <BellRing className="h-3.5 w-3.5 shrink-0" />
               <span className="hidden lg:inline">
                 {tr(appSettings.language, {
                   ru: 'Уведомления',
-                  en: 'Notifications',
-                  it: 'Notifiche',
-                  es: 'Notificaciones',
-                  de: 'Hinweise',
+                  
+                  
+                  
+                  
                 })}
               </span>
               {totalNotificationsCount > 0 && (
@@ -1666,10 +1625,10 @@ export function WordRibbon({
                   <span className="text-xs font-semibold text-[#181917]">
                     {tr(appSettings.language, {
                       ru: 'Уведомления мастерской',
-                      en: 'Studio Notifications',
-                      it: 'Notifiche dello Studio',
-                      es: 'Notificaciones del Taller',
-                      de: 'Atelier-Benachrichtigungen',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                   {onOpenFileHome && (
@@ -1684,10 +1643,10 @@ export function WordRibbon({
                       <span>
                         {tr(appSettings.language, {
                           ru: 'На Главную',
-                          en: 'Open Home',
-                          it: 'Apri Home',
-                          es: 'Ir a Inicio',
-                          de: 'Zur Startseite',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                       <ArrowRight className="h-3 w-3" />
@@ -1702,10 +1661,10 @@ export function WordRibbon({
                       <span>
                         {tr(appSettings.language, {
                           ru: 'Новых уведомлений нет — все запасы в норме и мацерации под контролем.',
-                          en: 'No active alerts — stock levels and macerations are on track.',
-                          it: 'Nessun avviso attivo — scorte e macerazioni sono nella norma.',
-                          es: 'Sin avisos activos — el stock y las maceraciones están al día.',
-                          de: 'Keine Hinweise — Bestände und Reifungen sind im grünen Bereich.',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </div>
@@ -1719,10 +1678,10 @@ export function WordRibbon({
                               <span>
                                 {tr(appSettings.language, {
                                   ru: `Заканчиваются ингредиенты (${criticalStockItems.length})`,
-                                  en: `Ingredients running low (${criticalStockItems.length})`,
-                                  it: `Ingredienti in esaurimento (${criticalStockItems.length})`,
-                                  es: `Ingredientes agotándose (${criticalStockItems.length})`,
-                                  de: `Rohstoffe werden knapp (${criticalStockItems.length})`,
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </span>
                             </span>
@@ -1737,10 +1696,10 @@ export function WordRibbon({
                               >
                                 {tr(appSettings.language, {
                                   ru: 'Фильтр в базе →',
-                                  en: 'Filter in catalog →',
-                                  it: 'Filtra nel catalogo →',
-                                  es: 'Filtrar en catálogo →',
-                                  de: 'Im Katalog filtern →',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </button>
                             )}
@@ -1777,10 +1736,10 @@ export function WordRibbon({
                           <div className="text-[11px] font-semibold text-[#15803D]">
                             {tr(appSettings.language, {
                               ru: `Мацерация завершена (${readyMacerations.length})`,
-                              en: `Maceration ready (${readyMacerations.length})`,
-                              it: `Macerazione pronta (${readyMacerations.length})`,
-                              es: `Maceración lista (${readyMacerations.length})`,
-                              de: `Reifung abgeschlossen (${readyMacerations.length})`,
+                              
+                              
+                              
+                              
                             })}
                           </div>
                           <div className="space-y-1.5">
@@ -1811,10 +1770,10 @@ export function WordRibbon({
                                         <span>
                                           {tr(appSettings.language, {
                                             ru: 'Мацерация',
-                                            en: 'Maceration',
-                                            it: 'Macerazione',
-                                            es: 'Maceración',
-                                            de: 'Mazeration',
+                                            
+                                            
+                                            
+                                            
                                           })}
                                         </span>
                                       </button>
@@ -1830,10 +1789,10 @@ export function WordRibbon({
                                         <span>
                                           {tr(appSettings.language, {
                                             ru: 'Проба',
-                                            en: 'Trial',
-                                            it: 'Prova',
-                                            es: 'Prueba',
-                                            de: 'Probe',
+                                            
+                                            
+                                            
+                                            
                                           })}
                                         </span>
                                       </button>
@@ -1849,10 +1808,10 @@ export function WordRibbon({
                                       <span>
                                         {tr(appSettings.language, {
                                           ru: 'Проверено',
-                                          en: 'Checked',
-                                          it: 'Verificato',
-                                          es: 'Revisado',
-                                          de: 'Geprüft',
+                                          
+                                          
+                                          
+                                          
                                         })}
                                       </span>
                                     </button>
@@ -1885,9 +1844,6 @@ export function WordRibbon({
               {appSettings.colorMode === 'dark' ? t.lightMode : t.darkMode}
             </span>
           </button>
-          <div className="[&_button]:border-white/25 [&_button]:bg-white/10 [&_button]:text-white [&_button:hover]:bg-white/20 [&_svg]:text-white">
-            <PWAInstallButton language={appSettings.language} />
-          </div>
         </div>
       </div>
 
@@ -1921,10 +1877,10 @@ export function WordRibbon({
               <span>
                 {tr(appSettings.language, {
                   ru: 'Главное',
-                  en: 'Home',
-                  it: 'Principale',
-                  es: 'Principal',
-                  de: 'Start',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -1941,10 +1897,10 @@ export function WordRibbon({
               <span>
                 {tr(appSettings.language, {
                   ru: 'Ингредиенты',
-                  en: 'Ingredients',
-                  it: 'Ingredienti',
-                  es: 'Ingredientes',
-                  de: 'Rohstoffe',
+                  
+                  
+                  
+                  
                 })}
               </span>
               <span className="font-mono text-[10.5px] tabular-nums opacity-65">
@@ -1964,10 +1920,10 @@ export function WordRibbon({
               <span>
                 {tr(appSettings.language, {
                   ru: 'Сборка',
-                  en: 'Compounding',
-                  it: 'Composizione',
-                  es: 'Mezcla',
-                  de: 'Mischen',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -1984,10 +1940,10 @@ export function WordRibbon({
               <span>
                 {tr(appSettings.language, {
                   ru: 'Ольфакторная карта',
-                  en: 'Olfactory Map',
-                  it: 'Mappa Olfattiva',
-                  es: 'Mapa Olfativo',
-                  de: 'Duftpyramide',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -2004,10 +1960,10 @@ export function WordRibbon({
               <span>
                 {tr(appSettings.language, {
                   ru: 'Записи',
-                  en: 'Notes',
-                  it: 'Note',
-                  es: 'Notas',
-                  de: 'Notizen',
+                  
+                  
+                  
+                  
                 })}
               </span>
               <span className="font-mono text-[10.5px] tabular-nums opacity-65">
@@ -2027,10 +1983,10 @@ export function WordRibbon({
               <span>
                 {tr(appSettings.language, {
                   ru: 'Мацерация',
-                  en: 'Maceration',
-                  it: 'Macerazione',
-                  es: 'Maceración',
-                  de: 'Mazeration',
+                  
+                  
+                  
+                  
                 })}
               </span>
               {(selectedProject.macerations || []).length > 0 && (() => {
@@ -2064,10 +2020,10 @@ export function WordRibbon({
               <span>
                 {tr(appSettings.language, {
                   ru: 'Смета проекта',
-                  en: 'Project Budget',
-                  it: 'Budget Progetto',
-                  es: 'Presupuesto',
-                  de: 'Projektbudget',
+                  
+                  
+                  
+                  
                 })}
               </span>
               <span className="font-mono text-[10.5px] tabular-nums opacity-65">
@@ -2087,10 +2043,10 @@ export function WordRibbon({
               <span>
                 {tr(appSettings.language, {
                   ru: 'Разбавление',
-                  en: 'Dilution',
-                  it: 'Diluizione',
-                  es: 'Dilución',
-                  de: 'Verdünnung',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -2107,10 +2063,10 @@ export function WordRibbon({
               <span>
                 {tr(appSettings.language, {
                   ru: 'Управление',
-                  en: 'Management',
-                  it: 'Gestione',
-                  es: 'Gestión',
-                  de: 'Verwaltung',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -2137,10 +2093,10 @@ export function WordRibbon({
           <span>
             {tr(appSettings.language, {
               ru: 'Студия',
-              en: 'Studio',
-              it: 'Studio',
-              es: 'Estudio',
-              de: 'Atelier',
+              
+              
+              
+              
             })}
           </span>
         </button>
@@ -2162,17 +2118,17 @@ export function WordRibbon({
                 appSettings.lastBackupAt
                   ? `${tr(language, {
                       ru: 'Полная резервная копия студии (.json). Последняя:',
-                      en: 'Full studio backup (.json). Last:',
-                      it: 'Backup completo studio (.json). Ultimo:',
-                      es: 'Copia completa del estudio (.json). Última:',
-                      de: 'Vollständiges Atelier-Backup (.json). Zuletzt:',
+                      
+                      
+                      
+                      
                     })} ${appSettings.lastBackupAt}`
                   : tr(language, {
                       ru: 'Скачать полную резервную копию всех данных студии (.json)',
-                      en: 'Export full studio backup (.json)',
-                      it: 'Esporta backup completo studio (.json)',
-                      es: 'Exportar copia completa del estudio (.json)',
-                      de: 'Vollständiges Atelier-Backup exportieren (.json)',
+                      
+                      
+                      
+                      
                     })
               }
             >
@@ -2180,10 +2136,10 @@ export function WordRibbon({
               <span className="mt-0.5 whitespace-nowrap truncate max-w-full">
                 {tr(language, {
                   ru: 'Бэкап (.json)',
-                  en: 'Backup (.json)',
-                  it: 'Backup (.json)',
-                  es: 'Backup (.json)',
-                  de: 'Backup (.json)',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -2194,20 +2150,20 @@ export function WordRibbon({
               className={`${level3BtnClass} hover:bg-[#F3F2F1] text-[#323130]`}
               title={tr(language, {
                 ru: 'Открыть файл проекта или восстановить полную копию студии (.json)',
-                en: 'Open project file or restore full studio backup (.json)',
-                it: 'Apri progetto o ripristina backup completo (.json)',
-                es: 'Abrir proyecto o restaurar copia completa (.json)',
-                de: 'Projekt öffnen oder vollständiges Backup wiederherstellen (.json)',
+                
+                
+                
+                
               })}
             >
               <FolderOpen className="h-4 w-4 text-[var(--theme-accent)]" />
               <span className="mt-0.5 whitespace-nowrap truncate max-w-full">
                 {tr(language, {
                   ru: 'Восстановить',
-                  en: 'Restore (.json)',
-                  it: 'Ripristina',
-                  es: 'Restaurar',
-                  de: 'Öffnen',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -2218,20 +2174,20 @@ export function WordRibbon({
               className={`${level3BtnClass} hover:bg-[#F3F2F1] text-[#323130]`}
               title={tr(language, {
                 ru: 'Импортировать проекты из JSON-файла в текущую студию без удаления данных',
-                en: 'Merge projects from JSON file into current workspace without overwriting',
-                it: 'Importa progetti da JSON nello studio attuale senza sovrascrivere',
-                es: 'Importar proyectos desde JSON al estudio sin borrar datos',
-                de: 'Projekte aus JSON-Datei ins bestehende Atelier importieren',
+                
+                
+                
+                
               })}
             >
               <Upload className="h-4 w-4 text-[var(--theme-accent)]" />
               <span className="mt-0.5 whitespace-nowrap truncate max-w-full">
                 {tr(language, {
                   ru: 'Импорт (.json)',
-                  en: 'Import (.json)',
-                  it: 'Importa (.json)',
-                  es: 'Importar (.json)',
-                  de: 'Import (.json)',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -2245,20 +2201,20 @@ export function WordRibbon({
               className={`${level3BtnClass} hover:bg-[#F3F2F1] text-[#323130]`}
               title={tr(language, {
                 ru: 'Экспорт базы ингредиентов в Excel (.xlsx)',
-                en: 'Export ingredients catalog to Excel (.xlsx)',
-                it: 'Esporta catalogo ingredienti in Excel (.xlsx)',
-                es: 'Exportar catálogo de ingredientes a Excel (.xlsx)',
-                de: 'Rohstoffkatalog als Excel exportieren (.xlsx)',
+                
+                
+                
+                
               })}
             >
               <FileSpreadsheet className="h-4 w-4 text-[#107C41]" />
               <span className="mt-0.5 whitespace-nowrap truncate max-w-full">
                 {tr(language, {
                   ru: 'Сырьё (.xlsx)',
-                  en: 'Stock (.xlsx)',
-                  it: 'Scorte (.xlsx)',
-                  es: 'Stock (.xlsx)',
-                  de: 'Lager (.xlsx)',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -2269,20 +2225,20 @@ export function WordRibbon({
               className={`${level3BtnClass} hover:bg-[#F3F2F1] text-[#323130]`}
               title={tr(language, {
                 ru: 'Экспорт статистики продаж в Excel (.xlsx)',
-                en: 'Export sales statistics to Excel (.xlsx)',
-                it: 'Esporta statistiche vendite in Excel (.xlsx)',
-                es: 'Exportar estadísticas de ventas a Excel (.xlsx)',
-                de: 'Verkaufsstatistik als Excel exportieren (.xlsx)',
+                
+                
+                
+                
               })}
             >
               <FileSpreadsheet className="h-4 w-4 text-[#107C41]" />
               <span className="mt-0.5 whitespace-nowrap truncate max-w-full">
                 {tr(language, {
                   ru: 'Продажи (.xlsx)',
-                  en: 'Sales (.xlsx)',
-                  it: 'Vendite (.xlsx)',
-                  es: 'Ventas (.xlsx)',
-                  de: 'Verkauf (.xlsx)',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -2301,10 +2257,10 @@ export function WordRibbon({
                     ? `${workingFolderHandle.name}/${LOCAL_WORKSPACE_FILE_NAME}`
                     : tr(language, {
                         ru: 'Подключить локальную папку для хранения резервных копий студии',
-                        en: 'Connect local folder for studio workspace backups',
-                        it: 'Collega cartella locale per i backup',
-                        es: 'Conectar carpeta local para copias de seguridad',
-                        de: 'Lokalen Arbeitsordner für Backups verbinden',
+                        
+                        
+                        
+                        
                       })
                 }
               >
@@ -2314,10 +2270,10 @@ export function WordRibbon({
                     ? workingFolderHandle.name
                     : tr(language, {
                         ru: 'Рабочая папка',
-                        en: 'Local folder',
-                        it: 'Cartella locale',
-                        es: 'Carpeta local',
-                        de: 'Arbeitsordner',
+                        
+                        
+                        
+                        
                       })}
                 </span>
               </button>
@@ -2333,17 +2289,17 @@ export function WordRibbon({
                       lastFolderSyncAt
                         ? `${tr(language, {
                             ru: 'Сохранить в папку сейчас · последняя синхр.:',
-                            en: 'Save to folder now · last sync:',
-                            it: 'Salva ora · ultimo:',
-                            es: 'Guardar ahora · última:',
-                            de: 'Jetzt speichern · zuletzt:',
+                            
+                            
+                            
+                            
                           })} ${lastFolderSyncAt}`
                         : tr(language, {
                             ru: 'Сохранить данные в рабочую папку сейчас',
-                            en: 'Save studio data to working folder now',
-                            it: 'Salva nella cartella ora',
-                            es: 'Guardar en la carpeta ahora',
-                            de: 'Jetzt im Ordner speichern',
+                            
+                            
+                            
+                            
                           })
                     }
                   >
@@ -2351,10 +2307,10 @@ export function WordRibbon({
                     <span>
                       {tr(language, {
                         ru: 'Записать',
-                        en: 'Save',
-                        it: 'Salva',
-                        es: 'Guardar',
-                        de: 'Speichern',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </button>
@@ -2365,20 +2321,20 @@ export function WordRibbon({
                     className="inline-flex items-center gap-1 rounded border border-[#D2D0CE] bg-white px-2 py-1 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1] hover:border-[var(--theme-accent)] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
                     title={tr(language, {
                       ru: 'Загрузить данные студии из рабочей папки',
-                      en: 'Load studio data from working folder',
-                      it: 'Carica dati dalla cartella',
-                      es: 'Cargar datos desde la carpeta',
-                      de: 'Daten aus Arbeitsordner laden',
+                      
+                      
+                      
+                      
                     })}
                   >
                     <Download className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
                     <span>
                       {tr(language, {
                         ru: 'Загрузить',
-                        en: 'Load',
-                        it: 'Carica',
-                        es: 'Cargar',
-                        de: 'Laden',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </button>
@@ -2393,10 +2349,10 @@ export function WordRibbon({
                       <span>
                         {tr(language, {
                           ru: 'Авто',
-                          en: 'Auto',
-                          it: 'Auto',
-                          es: 'Auto',
-                          de: 'Auto',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </label>
@@ -2416,55 +2372,13 @@ export function WordRibbon({
                 placeholder={t.brand}
                 aria-label={tr(language, {
                   ru: 'Название студии',
-                  en: 'Studio name',
-                  it: 'Nome studio',
-                  es: 'Nombre del estudio',
-                  de: 'Ateliername',
+                  
+                  
+                  
+                  
                 })}
                 className="w-32 sm:w-40 rounded border border-[#D2D0CE] bg-white px-2 py-1 text-xs font-medium text-[#181917] placeholder:text-[#797775] focus:border-[var(--theme-accent)] focus:outline-none"
               />
-            )}
-
-            {onChangeLanguage && (
-              <UnifiedSelect
-                value={appSettings.language}
-                onChange={(e) => onChangeLanguage(e.target.value as AppLanguage)}
-                aria-label={tr(language, {
-                  ru: 'Язык интерфейса',
-                  en: 'Interface language',
-                  it: 'Lingua interfaccia',
-                  es: 'Idioma de interfaz',
-                  de: 'Sprache',
-                })}
-                className="rounded border border-[#D2D0CE] bg-white px-2 py-1 text-xs font-medium text-[#323130] focus:border-[var(--theme-accent)] focus:outline-none"
-              >
-                {LANGUAGE_OPTIONS.map((opt) => (
-                  <option key={opt.key} value={opt.key}>
-                    {opt.title}
-                  </option>
-                ))}
-              </UnifiedSelect>
-            )}
-
-            {onChangeCurrency && (
-              <UnifiedSelect
-                value={appSettings.currency}
-                onChange={(e) => onChangeCurrency(e.target.value as AppCurrency)}
-                aria-label={tr(language, {
-                  ru: 'Валюта расчётов',
-                  en: 'Currency',
-                  it: 'Valuta',
-                  es: 'Moneda',
-                  de: 'Währung',
-                })}
-                className="rounded border border-[#D2D0CE] bg-white px-2 py-1 text-xs font-medium text-[#323130] focus:border-[var(--theme-accent)] focus:outline-none"
-              >
-                {CURRENCY_OPTIONS.map((opt) => (
-                  <option key={opt.code} value={opt.code}>
-                    {opt.code} ({opt.symbol})
-                  </option>
-                ))}
-              </UnifiedSelect>
             )}
 
             {onChangeThemeColor && (
@@ -2473,10 +2387,10 @@ export function WordRibbon({
                 role="radiogroup"
                 aria-label={tr(language, {
                   ru: 'Цвет темы',
-                  en: 'Theme color',
-                  it: 'Colore tema',
-                  es: 'Color del tema',
-                  de: 'Akzentfarbe',
+                  
+                  
+                  
+                  
                 })}
               >
                 {THEME_COLOR_OPTIONS.map((opt) => {
@@ -2512,10 +2426,10 @@ export function WordRibbon({
                 <span>
                   {tr(language, {
                     ru: 'Данные',
-                    en: 'Data',
-                    it: 'Dati',
-                    es: 'Datos',
-                    de: 'Daten',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </button>
@@ -2531,10 +2445,10 @@ export function WordRibbon({
                 <span>
                   {tr(language, {
                     ru: 'Все настройки',
-                    en: 'All Settings',
-                    it: 'Impostazioni',
-                    es: 'Ajustes',
-                    de: 'Einstellungen',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </button>
@@ -2547,17 +2461,17 @@ export function WordRibbon({
                 className={`${iconOnlyBtnClass} text-[#B91C1C] hover:bg-[#FEF2F2] hover:border-[#FECACA]`}
                 title={tr(language, {
                   ru: 'Сбросить к демонстрационным данным',
-                  en: 'Reset to demo data',
-                  it: 'Ripristina dati demo',
-                  es: 'Restablecer datos demo',
-                  de: 'Auf Demodaten zurücksetzen',
+                  
+                  
+                  
+                  
                 })}
                 aria-label={tr(language, {
                   ru: 'Сбросить демо',
-                  en: 'Reset demo',
-                  it: 'Ripristina demo',
-                  es: 'Restablecer demo',
-                  de: 'Demo zurücksetzen',
+                  
+                  
+                  
+                  
                 })}
               >
                 <RotateCcw className="h-3.5 w-3.5" />
@@ -2706,20 +2620,20 @@ export function WordRibbon({
                 }`}
                 title={tr(appSettings.language, {
                   ru: 'История правок',
-                  en: 'Edit History',
-                  it: 'Cronologia',
-                  es: 'Historial',
-                  de: 'Verlauf',
+                  
+                  
+                  
+                  
                 })}
               >
                 <History className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
                 <span className="hidden lg:inline">
                   {tr(appSettings.language, {
                     ru: 'История правок',
-                    en: 'Edit History',
-                    it: 'Cronologia',
-                    es: 'Historial',
-                    de: 'Verlauf',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </button>
@@ -2737,20 +2651,20 @@ export function WordRibbon({
                 }`}
                 title={tr(appSettings.language, {
                   ru: 'Варианты',
-                  en: 'Variants',
-                  it: 'Varianti',
-                  es: 'Variantes',
-                  de: 'Varianten',
+                  
+                  
+                  
+                  
                 })}
               >
                 <Layers className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
                 <span className="hidden lg:inline">
                   {tr(appSettings.language, {
                     ru: 'Варианты',
-                    en: 'Variants',
-                    it: 'Varianti',
-                    es: 'Variantes',
-                    de: 'Varianten',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </button>
@@ -2804,10 +2718,10 @@ export function WordRibbon({
                             <div className="text-[11px] text-[#605E5C]">
                               {tr(appSettings.language, {
                                 ru: 'Чистый многолистовой документ без интерфейса',
-                                en: 'Clean multi-sheet document without UI chrome',
-                                it: 'Documento multipagina pulito senza interfaccia',
-                                es: 'Documento multipágina limpio sin interfaz',
-                                de: 'Sauberes mehrseitiges PDF-Dokument ohne UI',
+                                
+                                
+                                
+                                
                               })}
                             </div>
                           </div>
@@ -2827,19 +2741,19 @@ export function WordRibbon({
                               <div className="font-medium">
                                 {tr(appSettings.language, {
                                   ru: 'Формула (.jpg)',
-                                  en: 'Formula (.jpg)',
-                                  it: 'Formula (.jpg)',
-                                  es: 'Fórmula (.jpg)',
-                                  de: 'Formel (.jpg)',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </div>
                               <div className="text-[11px] text-[#605E5C]">
                                 {tr(appSettings.language, {
                                   ru: 'Состав, вес, % и ольфакторная карта',
-                                  en: 'Composition, weight, % & olfactory map',
-                                  it: 'Composizione, peso, % e mappa olfattiva',
-                                  es: 'Composición, peso, % y mapa olfativo',
-                                  de: 'Zusammensetzung, Gewicht, % & Duftkarte',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </div>
                             </div>
@@ -2862,10 +2776,10 @@ export function WordRibbon({
                             <div className="text-[11px] text-[#605E5C]">
                               {tr(appSettings.language, {
                                 ru: 'Файл проекта для повторного открытия',
-                                en: 'Portable project file',
-                                it: 'File progetto portatile',
-                                es: 'Archivo de proyecto portable',
-                                de: 'Portierbare Projektdatei',
+                                
+                                
+                                
+                                
                               })}
                             </div>
                           </div>
@@ -2946,19 +2860,19 @@ export function WordRibbon({
                             <div className="font-medium">
                               {tr(appSettings.language, {
                                 ru: 'Восстановить / Открыть (.json)',
-                                en: 'Restore / Open (.json)',
-                                it: 'Ripristina / Apri (.json)',
-                                es: 'Restaurar / Abrir (.json)',
-                                de: 'Öffnen / Wiederherstellen (.json)',
+                                
+                                
+                                
+                                
                               })}
                             </div>
                             <div className="text-[11px] text-[#605E5C]">
                               {tr(appSettings.language, {
                                 ru: 'Загрузить бэкап студии или файл проекта',
-                                en: 'Load studio backup or project file',
-                                it: 'Carica backup studio o file progetto',
-                                es: 'Cargar copia del estudio o proyecto',
-                                de: 'Atelier-Backup oder Projektdatei laden',
+                                
+                                
+                                
+                                
                               })}
                             </div>
                           </div>
@@ -2978,19 +2892,19 @@ export function WordRibbon({
                               <div className="font-medium">
                                 {tr(appSettings.language, {
                                   ru: 'Импорт проектов (.json)',
-                                  en: 'Import Projects (.json)',
-                                  it: 'Importa Progetti (.json)',
-                                  es: 'Importar Proyectos (.json)',
-                                  de: 'Projekte importieren (.json)',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </div>
                               <div className="text-[11px] text-[#605E5C]">
                                 {tr(appSettings.language, {
                                   ru: 'Добавить в студию без удаления данных',
-                                  en: 'Merge into studio without overwriting',
-                                  it: 'Aggiungi allo studio senza sovrascrivere',
-                                  es: 'Añadir al estudio sin borrar datos',
-                                  de: 'Ins Atelier hinzufügen ohne Überschreiben',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </div>
                             </div>
@@ -3008,10 +2922,10 @@ export function WordRibbon({
                     className={`${iconOnlyBtnClass} hover:bg-[#F3F2F1] hover:border-[#E1DFDD] text-[#323130] disabled:opacity-50`}
                     title={tr(appSettings.language, {
                       ru: 'Печать открытой вкладки (как скриншот)',
-                      en: 'Print active tab screenshot',
-                      it: 'Stampa schermata della scheda attiva',
-                      es: 'Imprimir captura de la pestaña activa',
-                      de: 'Screenshot des aktiven Tabs drucken',
+                      
+                      
+                      
+                      
                     })}
                     aria-label={t.print}
                   >
@@ -3038,27 +2952,27 @@ export function WordRibbon({
                     className={`${iconOnlyBtnClass} hover:bg-[#F3F2F1] hover:border-[#E1DFDD] text-[#323130]`}
                     title={tr(appSettings.language, {
                       ru: 'Переименовать проект',
-                      en: 'Rename project',
-                      it: 'Rinomina progetto',
-                      es: 'Renombrar proyecto',
-                      de: 'Projekt umbenennen',
+                      
+                      
+                      
+                      
                     })}
                     aria-label={tr(appSettings.language, {
                       ru: 'Переименовать',
-                      en: 'Rename',
-                      it: 'Rinomina',
-                      es: 'Renombrar',
-                      de: 'Umbenennen',
+                      
+                      
+                      
+                      
                     })}
                   >
                     <Pencil className="h-4 w-4 text-[#605E5C]" />
                     <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-1 -translate-x-1/2 rounded bg-[#181917] px-2 py-0.5 text-[10px] font-medium text-white opacity-0 shadow-sm transition-opacity group-hover:opacity-100 whitespace-nowrap">
                       {tr(appSettings.language, {
                         ru: 'Переименовать',
-                        en: 'Rename',
-                        it: 'Rinomina',
-                        es: 'Renombrar',
-                        de: 'Umbenennen',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </button>
@@ -3113,10 +3027,10 @@ export function WordRibbon({
                         }
                         aria-label={tr(appSettings.language, {
                           ru: 'Код проекта',
-                          en: 'Project code',
-                          it: 'Codice progetto',
-                          es: 'Código del proyecto',
-                          de: 'Projektcode',
+                          
+                          
+                          
+                          
                         })}
                         className="w-16 bg-transparent text-center font-mono text-xs font-semibold text-[#181917] focus:outline-none"
                       />
@@ -3124,10 +3038,10 @@ export function WordRibbon({
                     <span className="mt-0.5 text-[10.5px] leading-tight text-[#605E5C] whitespace-nowrap">
                       {tr(appSettings.language, {
                         ru: 'Код проекта',
-                        en: 'Code',
-                        it: 'Codice',
-                        es: 'Código',
-                        de: 'Code',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </div>
@@ -3149,10 +3063,10 @@ export function WordRibbon({
                         className="px-2 text-xs font-semibold text-[#181917] whitespace-nowrap min-w-[96px] text-left"
                         aria-label={tr(appSettings.language, {
                           ru: 'Статус проекта',
-                          en: 'Project status',
-                          it: 'Stato progetto',
-                          es: 'Estado del proyecto',
-                          de: 'Projektstatus',
+                          
+                          
+                          
+                          
                         })}
                         aria-expanded={statusMenuOpen}
                       >
@@ -3174,10 +3088,10 @@ export function WordRibbon({
                     <span className="mt-0.5 text-[10.5px] leading-tight text-[#605E5C] whitespace-nowrap">
                       {tr(appSettings.language, {
                         ru: 'Статус',
-                        en: 'Status',
-                        it: 'Stato',
-                        es: 'Estado',
-                        de: 'Status',
+                        
+                        
+                        
+                        
                       })}
                     </span>
 
@@ -3232,10 +3146,10 @@ export function WordRibbon({
                         className="px-2 text-xs font-semibold text-[#181917] whitespace-nowrap min-w-[104px] text-left tabular-nums"
                         aria-label={tr(appSettings.language, {
                           ru: 'Целевая концентрация',
-                          en: 'Target concentration',
-                          it: 'Concentrazione target',
-                          es: 'Concentración objetivo',
-                          de: 'Zielkonzentration',
+                          
+                          
+                          
+                          
                         })}
                         aria-expanded={concTypeMenuOpen}
                       >
@@ -3258,10 +3172,10 @@ export function WordRibbon({
                     <span className="mt-0.5 text-[10.5px] leading-tight text-[#605E5C] whitespace-nowrap">
                       {tr(appSettings.language, {
                         ru: 'Концентрация',
-                        en: 'Concentration',
-                        it: 'Concentrazione',
-                        es: 'Concentración',
-                        de: 'Konzentration',
+                        
+                        
+                        
+                        
                       })}
                     </span>
 
@@ -3342,10 +3256,10 @@ export function WordRibbon({
                         }}
                         aria-label={tr(appSettings.language, {
                           ru: 'Расчётный объём флакона',
-                          en: 'Target bottle volume',
-                          it: 'Volume flacone',
-                          es: 'Volumen del frasco',
-                          de: 'Flakonvolumen',
+                          
+                          
+                          
+                          
                         })}
                         className="w-12 bg-transparent px-1 text-center font-mono text-xs font-semibold tabular-nums text-[#181917] focus:outline-none"
                       />
@@ -3362,10 +3276,10 @@ export function WordRibbon({
                         className="flex h-full items-center border-l border-[#E1DFDD] px-1.5 text-[#605E5C] hover:bg-[#F3F2F1] hover:text-[#181917]"
                         title={tr(appSettings.language, {
                           ru: 'Выбрать объём флакона',
-                          en: 'Choose bottle volume',
-                          it: 'Seleziona volume flacone',
-                          es: 'Elegir volumen del frasco',
-                          de: 'Flakonvolumen wählen',
+                          
+                          
+                          
+                          
                         })}
                         aria-expanded={bottleMenuOpen}
                       >
@@ -3375,10 +3289,10 @@ export function WordRibbon({
                     <span className="mt-0.5 text-[10.5px] leading-tight text-[#605E5C] whitespace-nowrap">
                       {tr(appSettings.language, {
                         ru: 'Объём флакона',
-                        en: 'Bottle Vol.',
-                        it: 'Volume Flacone',
-                        es: 'Vol. Frasco',
-                        de: 'Flakonvol.',
+                        
+                        
+                        
+                        
                       })}
                     </span>
 
@@ -3423,10 +3337,10 @@ export function WordRibbon({
                             <span>
                               {tr(appSettings.language, {
                                 ru: 'Настроить флаконы...',
-                                en: 'Configure bottles...',
-                                it: 'Configura flaconi...',
-                                es: 'Configurar frascos...',
-                                de: 'Flakons verwalten...',
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           </button>
@@ -3450,20 +3364,20 @@ export function WordRibbon({
                     className="group relative flex h-7 w-7 items-center justify-center rounded border border-[#E1DFDD] bg-[#FAF9F8] text-[var(--theme-accent)] hover:border-[var(--theme-accent)] hover:bg-[var(--theme-accent-soft)] transition-colors cursor-help shrink-0"
                     aria-label={tr(appSettings.language, {
                       ru: 'Вес парфюмерного концентрата',
-                      en: 'Perfume Concentrate Weight',
-                      it: 'Peso del Concentrato',
-                      es: 'Peso del Concentrado',
-                      de: 'Parfüm-Konzentratgewicht',
+                      
+                      
+                      
+                      
                     })}
                   >
                     <Scale className="h-3.5 w-3.5 shrink-0" />
                     <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-1.5 -translate-x-1/2 rounded border border-white/15 bg-[#181917] px-2 py-1 text-[10.5px] font-medium text-white opacity-0 shadow-md transition-opacity group-hover:opacity-100 whitespace-nowrap">
                       {tr(appSettings.language, {
                         ru: 'Вес парфюмерного концентрата',
-                        en: 'Perfume Concentrate Weight',
-                        it: 'Peso del Concentrato',
-                        es: 'Peso del Concentrado',
-                        de: 'Konzentratgewicht',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </div>
@@ -3499,10 +3413,10 @@ export function WordRibbon({
                       className="w-14 bg-transparent px-1.5 text-center font-mono text-xs font-semibold text-[#181917] focus:outline-none tabular-nums"
                       aria-label={tr(appSettings.language, {
                         ru: 'Вес парфюмерного концентрата',
-                        en: 'Perfume Concentrate Weight',
-                        it: 'Peso del Concentrato',
-                        es: 'Peso del Concentrado',
-                        de: 'Parfüm-Konzentratgewicht',
+                        
+                        
+                        
+                        
                       })}
                     />
                     <span className="pr-1.5 text-[11px] font-medium text-[#605E5C] select-none">
@@ -3514,10 +3428,10 @@ export function WordRibbon({
                       className="flex h-full items-center border-l border-[#E1DFDD] px-1.5 text-[#605E5C] hover:bg-[#F3F2F1] hover:text-[#181917]"
                       title={tr(appSettings.language, {
                         ru: 'Выбрать вес концентрата',
-                        en: 'Choose concentrate weight',
-                        it: 'Seleziona peso concentrato',
-                        es: 'Elegir peso del concentrado',
-                        de: 'Konzentratgewicht wählen',
+                        
+                        
+                        
+                        
                       })}
                       aria-expanded={concMenuOpen}
                     >
@@ -3541,10 +3455,10 @@ export function WordRibbon({
                         <span className="font-medium text-[var(--theme-accent)]">
                           {tr(appSettings.language, {
                             ru: 'Базовый (настройки)',
-                            en: 'Default (Settings)',
-                            it: 'Base (Impostazioni)',
-                            es: 'Base (Ajustes)',
-                            de: 'Standard (Einst.)',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                         <span className="font-mono font-semibold tabular-nums">
@@ -3597,17 +3511,17 @@ export function WordRibbon({
                       className="flex h-full items-center justify-center gap-1 border-r border-[#E1DFDD] px-2.5 text-xs font-semibold text-[var(--theme-accent)] hover:bg-[var(--theme-accent-soft)] transition-colors rounded-l"
                       title={tr(appSettings.language, {
                         ru: 'Добавить ингредиент из библиотеки или склада',
-                        en: 'Add ingredient from library or stock',
-                        it: 'Aggiungi ingrediente dalla libreria o magazzino',
-                        es: 'Añadir ingrediente desde librería o stock',
-                        de: 'Rohstoff aus Bibliothek oder Lager hinzufügen',
+                        
+                        
+                        
+                        
                       })}
                       aria-label={tr(appSettings.language, {
                         ru: 'Добавить ингредиент',
-                        en: 'Add ingredient',
-                        it: 'Aggiungi ingrediente',
-                        es: 'Añadir ingrediente',
-                        de: 'Rohstoff hinzufügen',
+                        
+                        
+                        
+                        
                       })}
                     >
                       <Plus className="h-3.5 w-3.5 shrink-0" />
@@ -3639,17 +3553,17 @@ export function WordRibbon({
                         }}
                         placeholder={tr(appSettings.language, {
                           ru: 'Добавить ингредиент (поиск)...',
-                          en: 'Add ingredient (search)...',
-                          it: 'Aggiungi ingrediente (cerca)...',
-                          es: 'Añadir ingrediente (buscar)...',
-                          de: 'Rohstoff hinzufügen (Suche)...',
+                          
+                          
+                          
+                          
                         })}
                         aria-label={tr(appSettings.language, {
                           ru: 'Поиск и добавление ингредиента',
-                          en: 'Search and add ingredient',
-                          it: 'Cerca e aggiungi ingrediente',
-                          es: 'Buscar y añadir ingrediente',
-                          de: 'Rohstoff suchen und hinzufügen',
+                          
+                          
+                          
+                          
                         })}
                         className="w-52 sm:w-60 bg-transparent px-2.5 py-1 text-xs text-[#181917] placeholder:text-[#797775] focus:outline-none"
                       />
@@ -3679,10 +3593,10 @@ export function WordRibbon({
                         <span className="font-medium text-[#605E5C]">
                           {tr(appSettings.language, {
                             ru: 'Дозировка при добавлении:',
-                            en: 'Default dosage:',
-                            it: 'Dosaggio:',
-                            es: 'Dosis al añadir:',
-                            de: 'Startdosierung:',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                         <div className="flex items-center gap-1.5 tabular-nums">
@@ -3710,10 +3624,10 @@ export function WordRibbon({
                             <div className="bg-[#FAF9F8]/80 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#605E5C]">
                               {tr(appSettings.language, {
                                 ru: 'Склад и каталог мастерской',
-                                en: 'Workshop Stock & Catalog',
-                                it: 'Magazzino e Catalogo',
-                                es: 'Stock y Catálogo',
-                                de: 'Atelier-Lager & Katalog',
+                                
+                                
+                                
+                                
                               })}
                             </div>
                             {quickAddMatches.ingMatches.map((ing) => {
@@ -3769,10 +3683,10 @@ export function WordRibbon({
                             <div className="bg-[#FAF9F8]/80 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#605E5C]">
                               {tr(appSettings.language, {
                                 ru: 'Библиотека эссенций',
-                                en: 'Essence Library',
-                                it: 'Libreria Essenze',
-                                es: 'Librería de Esencias',
-                                de: 'Duftbibliothek',
+                                
+                                
+                                
+                                
                               })}
                             </div>
                             {quickAddMatches.libMatches.map((libItem) => (
@@ -3828,10 +3742,10 @@ export function WordRibbon({
                                       className="rounded p-1 text-[#B45309] hover:bg-[#FFFBEB]"
                                       title={tr(appSettings.language, {
                                         ru: 'Добавить в корзину',
-                                        en: 'Add to cart',
-                                        it: 'Aggiungi al carrello',
-                                        es: 'Añadir al carrito',
-                                        de: 'In den Warenkorb',
+                                        
+                                        
+                                        
+                                        
                                       })}
                                       aria-label={libItem.name}
                                     >
@@ -3867,7 +3781,7 @@ export function WordRibbon({
                                 </button>
                                 <div className="flex items-center gap-1.5 shrink-0">
                                   <span className="font-mono text-[10.5px] font-medium text-[#B45309] tabular-nums">
-                                    {tr(language, { ru: 'Импакт', en: 'Impact', it: 'Impatto', es: 'Impacto', de: 'Impact' })} {fw.odorImpact} · {fw.substantivityHours}{tr(language, { ru: 'ч', en: 'h', it: 'h', es: 'h', de: 'Std.' })}
+                                    {tr(language, { ru: 'Импакт',    })} {fw.odorImpact} · {fw.substantivityHours}{tr(language, { ru: 'ч',    })}
                                   </span>
                                   {onAddToCart && (
                                     <button
@@ -3893,10 +3807,10 @@ export function WordRibbon({
                                       className="rounded p-1 text-[#B45309] hover:bg-[#FFFBEB]"
                                       title={tr(appSettings.language, {
                                         ru: 'Добавить в корзину',
-                                        en: 'Add to cart',
-                                        it: 'Aggiungi al carrello',
-                                        es: 'Añadir al carrito',
-                                        de: 'In den Warenkorb',
+                                        
+                                        
+                                        
+                                        
                                       })}
                                       aria-label={fw.name}
                                     >
@@ -3937,10 +3851,10 @@ export function WordRibbon({
                               <span>
                                 {tr(appSettings.language, {
                                   ru: 'Создать',
-                                  en: 'Create',
-                                  it: 'Crea',
-                                  es: 'Crear',
-                                  de: 'Erstellen',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </span>
                             </button>
@@ -3961,20 +3875,20 @@ export function WordRibbon({
                     className="group relative flex h-7 w-7 items-center justify-center rounded border border-[#E1DFDD] bg-[#FAF9F8] text-[var(--theme-accent)] hover:border-[var(--theme-accent)] hover:bg-[var(--theme-accent-soft)] transition-colors cursor-help shrink-0"
                     aria-label={tr(appSettings.language, {
                       ru: 'Масштабировать всю формулу к целевому весу',
-                      en: 'Scale entire formula to target weight',
-                      it: 'Scala l’intera formula al peso target',
-                      es: 'Escalar toda la fórmula al peso objetivo',
-                      de: 'Gesamte Formel auf Zielgewicht skalieren',
+                      
+                      
+                      
+                      
                     })}
                   >
                     <Scaling className="h-3.5 w-3.5 shrink-0" />
                     <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-1.5 -translate-x-1/2 rounded border border-white/15 bg-[#181917] px-2 py-1 text-[10.5px] font-medium text-white opacity-0 shadow-md transition-opacity group-hover:opacity-100 whitespace-nowrap">
                       {tr(appSettings.language, {
                         ru: 'Масштабировать формулу',
-                        en: 'Scale formula',
-                        it: 'Scala formula',
-                        es: 'Escalar fórmula',
-                        de: 'Formel skalieren',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </div>
@@ -3996,10 +3910,10 @@ export function WordRibbon({
                       className="w-14 bg-transparent px-1.5 text-right font-mono text-xs font-semibold text-[#181917] focus:outline-none tabular-nums disabled:opacity-40"
                       aria-label={tr(appSettings.language, {
                         ru: 'Целевой вес формулы в граммах',
-                        en: 'Target formula weight in grams',
-                        it: 'Peso target formula in grammi',
-                        es: 'Peso objetivo de fórmula en gramos',
-                        de: 'Zielgewicht der Formel in Gramm',
+                        
+                        
+                        
+                        
                       })}
                     />
                     <span className="pr-1.5 text-[11px] font-medium text-[#605E5C] select-none">
@@ -4019,10 +3933,10 @@ export function WordRibbon({
                       }`}
                       title={tr(appSettings.language, {
                         ru: 'Открыть параметры масштабирования: выбор варианта, таймер мацерации и подпись на флакон',
-                        en: 'Open scaling options: parallel variant, maceration timer & bottle label',
-                        it: 'Apri opzioni di scala: variante, timer macerazione ed etichetta flacone',
-                        es: 'Abrir opciones de escalado: variante, temporizador y etiqueta del frasco',
-                        de: 'Skalierungsmenü öffnen: Variante, Reife-Timer & Flakon-Etikett',
+                        
+                        
+                        
+                        
                       })}
                       aria-expanded={scaleMenuOpen}
                     >
@@ -4059,10 +3973,10 @@ export function WordRibbon({
                               <div className="text-xs font-semibold text-[#181917] truncate">
                                 {tr(appSettings.language, {
                                   ru: `Масштабирование к ${Number.isFinite(parsedTarget) && parsedTarget > 0 ? parsedTarget : '—'} ${gUnit}`,
-                                  en: `Scale formula to ${Number.isFinite(parsedTarget) && parsedTarget > 0 ? parsedTarget : '—'} ${gUnit}`,
-                                  it: `Scala formula a ${Number.isFinite(parsedTarget) && parsedTarget > 0 ? parsedTarget : '—'} ${gUnit}`,
-                                  es: `Escalar fórmula a ${Number.isFinite(parsedTarget) && parsedTarget > 0 ? parsedTarget : '—'} ${gUnit}`,
-                                  de: `Auf ${Number.isFinite(parsedTarget) && parsedTarget > 0 ? parsedTarget : '—'} ${gUnit} skalieren`,
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </div>
                               <div className="text-[10.5px] text-[#605E5C] font-mono tabular-nums">
@@ -4070,10 +3984,10 @@ export function WordRibbon({
                                   ? `${Number(sourceWeight.toFixed(2))} ${gUnit} → ${Number.isFinite(parsedTarget) && parsedTarget > 0 ? parsedTarget : '—'} ${gUnit}`
                                   : tr(appSettings.language, {
                                       ru: 'Исходная формула пуста',
-                                      en: 'Source formula is empty',
-                                      it: 'Formula di origine vuota',
-                                      es: 'Fórmula de origen vacía',
-                                      de: 'Quellformel ist leer',
+                                      
+                                      
+                                      
+                                      
                                     })}
                               </div>
                             </div>
@@ -4092,10 +4006,10 @@ export function WordRibbon({
                             <span>
                               {tr(appSettings.language, {
                                 ru: 'Вариант состава для масштабирования',
-                                en: 'Formula variant to scale',
-                                it: 'Variante formula da scalare',
-                                es: 'Variante de fórmula a escalar',
-                                de: 'Zu skalierende Formelvariante',
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           </label>
@@ -4111,10 +4025,10 @@ export function WordRibbon({
                                   ? v.name
                                   : tr(appSettings.language, {
                                       ru: 'Основная',
-                                      en: 'Main',
-                                      it: 'Principale',
-                                      es: 'Principal',
-                                      de: 'Hauptformel',
+                                      
+                                      
+                                      
+                                      
                                     });
                                 const tgt = Number(scaleDraft) || 30;
                                 setScaleMacBottleLabel(buildDefaultBottleLabel(lbl, tgt));
@@ -4139,10 +4053,10 @@ export function WordRibbon({
                             <option value="main">
                               {tr(appSettings.language, {
                                 ru: `Основная формула (${Number(mainWeight.toFixed(2))} ${gUnit})`,
-                                en: `Main Formula (${Number(mainWeight.toFixed(2))} ${gUnit})`,
-                                it: `Formula Principale (${Number(mainWeight.toFixed(2))} ${gUnit})`,
-                                es: `Fórmula Principal (${Number(mainWeight.toFixed(2))} ${gUnit})`,
-                                de: `Hauptformel (${Number(mainWeight.toFixed(2))} ${gUnit})`,
+                                
+                                
+                                
+                                
                               })}
                             </option>
                             {projectVariants.map((v, idx) => {
@@ -4159,10 +4073,10 @@ export function WordRibbon({
                             <option value="new_variant">
                               {tr(appSettings.language, {
                                 ru: '+ Создать новый параллельный вариант',
-                                en: '+ Create new parallel variant',
-                                it: '+ Crea nuova variante parallela',
-                                es: '+ Crear nueva variante paralela',
-                                de: '+ Neue parallele Variante erstellen',
+                                
+                                
+                                
+                                
                               })}
                             </option>
                           </UnifiedSelect>
@@ -4173,10 +4087,10 @@ export function WordRibbon({
                                 <label className="block text-[10.5px] font-medium text-[#605E5C] mb-1">
                                   {tr(appSettings.language, {
                                     ru: 'Название нового параллельного варианта',
-                                    en: 'New parallel variant name',
-                                    it: 'Nome nuova variante parallela',
-                                    es: 'Nombre de la nueva variante paralela',
-                                    de: 'Name der neuen Variante',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 </label>
                                 <input
@@ -4195,10 +4109,10 @@ export function WordRibbon({
                                   }}
                                   placeholder={tr(appSettings.language, {
                                     ru: 'Например: Тест 30 г (мацерация)',
-                                    en: 'e.g. Trial 30 g (maceration)',
-                                    it: 'es. Prova 30 g (macerazione)',
-                                    es: 'ej. Prueba 30 g (maceración)',
-                                    de: 'z.B. Test 30 g (Reifung)',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                   className="w-full rounded border border-[#D2D0CE] bg-white px-2.5 py-1 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
                                 />
@@ -4208,10 +4122,10 @@ export function WordRibbon({
                                   <label className="block text-[10.5px] font-medium text-[#605E5C] mb-1">
                                     {tr(appSettings.language, {
                                       ru: 'Взять пропорции из',
-                                      en: 'Base proportions from',
-                                      it: 'Proporzioni da',
-                                      es: 'Proporciones base de',
-                                      de: 'Basis-Proportionen aus',
+                                      
+                                      
+                                      
+                                      
                                     })}
                                   </label>
                                   <UnifiedSelect
@@ -4222,10 +4136,10 @@ export function WordRibbon({
                                     <option value="main">
                                       {tr(appSettings.language, {
                                         ru: `Основная формула (${Number(mainWeight.toFixed(2))} ${gUnit})`,
-                                        en: `Main Formula (${Number(mainWeight.toFixed(2))} ${gUnit})`,
-                                        it: `Formula Principale (${Number(mainWeight.toFixed(2))} ${gUnit})`,
-                                        es: `Fórmula Principal (${Number(mainWeight.toFixed(2))} ${gUnit})`,
-                                        de: `Hauptformel (${Number(mainWeight.toFixed(2))} ${gUnit})`,
+                                        
+                                        
+                                        
+                                        
                                       })}
                                     </option>
                                     {projectVariants.map((v, idx) => {
@@ -4254,10 +4168,10 @@ export function WordRibbon({
                               <span>
                                 {tr(appSettings.language, {
                                   ru: 'Создать таймер мацерации',
-                                  en: 'Create maceration timer',
-                                  it: 'Crea timer di macerazione',
-                                  es: 'Crear temporizador de maceración',
-                                  de: 'Reife-Timer erstellen',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </span>
                             </span>
@@ -4278,10 +4192,10 @@ export function WordRibbon({
                               <label className="block text-[10.5px] font-medium text-[#605E5C] mb-1">
                                 {tr(appSettings.language, {
                                   ru: 'Подпись на флаконе на мацерацию',
-                                  en: 'Maceration bottle label',
-                                  it: 'Etichetta flacone per macerazione',
-                                  es: 'Etiqueta del frasco para maceración',
-                                  de: 'Flakon-Beschriftung zur Reifung',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </label>
                               <input
@@ -4305,10 +4219,10 @@ export function WordRibbon({
                                 <label className="block text-[10.5px] font-medium text-[#605E5C] mb-1">
                                   {tr(appSettings.language, {
                                     ru: 'Этап',
-                                    en: 'Stage',
-                                    it: 'Fase',
-                                    es: 'Etapa',
-                                    de: 'Phase',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 </label>
                                 <UnifiedSelect
@@ -4322,19 +4236,19 @@ export function WordRibbon({
                                   <option value="perfume">
                                     {tr(appSettings.language, {
                                       ru: 'Готовые духи',
-                                      en: 'Finished perfume',
-                                      it: 'Profumo finito',
-                                      es: 'Perfume acabado',
-                                      de: 'Fertiges Parfüm',
+                                      
+                                      
+                                      
+                                      
                                     })}
                                   </option>
                                   <option value="concentrate">
                                     {tr(appSettings.language, {
                                       ru: 'Концентрат',
-                                      en: 'Concentrate',
-                                      it: 'Concentrato',
-                                      es: 'Concentrado',
-                                      de: 'Konzentrat',
+                                      
+                                      
+                                      
+                                      
                                     })}
                                   </option>
                                 </UnifiedSelect>
@@ -4344,10 +4258,10 @@ export function WordRibbon({
                                 <label className="block text-[10.5px] font-medium text-[#605E5C] mb-1">
                                   {tr(appSettings.language, {
                                     ru: 'Срок (дн.)',
-                                    en: 'Days',
-                                    it: 'Giorni',
-                                    es: 'Días',
-                                    de: 'Tage',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 </label>
                                 <input
@@ -4380,7 +4294,7 @@ export function WordRibbon({
                                       : 'border-[#E1DFDD] bg-white text-[#605E5C] hover:border-[#C8C6C4] hover:text-[#181917]'
                                   }`}
                                 >
-                                  {daysOpt} {tr(appSettings.language, { ru: 'дн.', en: 'd', it: 'g', es: 'd', de: 'T' })}
+                                  {daysOpt} {tr(appSettings.language, { ru: 'дн.',    })}
                                 </button>
                               ))}
                             </div>
@@ -4395,10 +4309,10 @@ export function WordRibbon({
                               }}
                               placeholder={tr(appSettings.language, {
                                 ru: 'Заметка хранения (полка, шкаф, партия)...',
-                                en: 'Storage note (shelf, cabinet, batch)...',
-                                it: 'Nota conservazione (scaffale, armadio)...',
-                                es: 'Nota de almacenamiento (estante, lote)...',
-                                de: 'Lagerhinweis (Regal, Schrank, Charge)...',
+                                
+                                
+                                
+                                
                               })}
                               className="w-full rounded border border-[#D2D0CE] bg-white px-2.5 py-1 text-[11px] text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
                             />
@@ -4414,10 +4328,10 @@ export function WordRibbon({
                           >
                             {tr(appSettings.language, {
                               ru: 'Отмена',
-                              en: 'Cancel',
-                              it: 'Annulla',
-                              es: 'Cancelar',
-                              de: 'Abbrechen',
+                              
+                              
+                              
+                              
                             })}
                           </button>
                           <button
@@ -4431,17 +4345,17 @@ export function WordRibbon({
                               {scaleCreateMaceration
                                 ? tr(appSettings.language, {
                                     ru: 'Масштабировать и таймер',
-                                    en: 'Scale & Start Timer',
-                                    it: 'Scala e Avvia Timer',
-                                    es: 'Escalar y Temporizador',
-                                    de: 'Skalieren & Timer',
+                                    
+                                    
+                                    
+                                    
                                   })
                                 : tr(appSettings.language, {
                                     ru: 'Масштабировать',
-                                    en: 'Scale Formula',
-                                    it: 'Scala Formula',
-                                    es: 'Escalar Fórmula',
-                                    de: 'Skalieren',
+                                    
+                                    
+                                    
+                                    
                                   })}
                             </span>
                           </button>
@@ -4471,28 +4385,20 @@ export function WordRibbon({
                     ru: viewSettings.showFormulaPrices
                       ? 'Скрыть цены в таблице ингредиентов'
                       : 'Показать цены в таблице ингредиентов',
-                    en: viewSettings.showFormulaPrices
-                      ? 'Hide prices in ingredients table'
-                      : 'Show prices in ingredients table',
-                    it: viewSettings.showFormulaPrices
-                      ? 'Nascondi prezzi nella tabella ingredienti'
-                      : 'Mostra prezzi nella tabella ingredienti',
-                    es: viewSettings.showFormulaPrices
-                      ? 'Ocultar precios en la tabla de ingredientes'
-                      : 'Mostrar precios en la tabla de ingredientes',
-                    de: viewSettings.showFormulaPrices
-                      ? 'Preise in der Rohstofftabelle ausblenden'
-                      : 'Preise in der Rohstofftabelle anzeigen',
+                    
+                    
+                    
+                    
                   })}
                 >
                   <Coins className="h-3.5 w-3.5 shrink-0" />
                   <span>
                     {tr(appSettings.language, {
                       ru: 'Цены',
-                      en: 'Prices',
-                      it: 'Prezzi',
-                      es: 'Precios',
-                      de: 'Preise',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                   <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-1 -translate-x-1/2 rounded border border-white/15 bg-[#181917] px-2 py-0.5 text-[10px] font-medium text-white opacity-0 shadow-sm transition-opacity group-hover:opacity-100 whitespace-nowrap">
@@ -4500,18 +4406,10 @@ export function WordRibbon({
                       ru: viewSettings.showFormulaPrices
                         ? 'Отображение цен: вкл. (нажмите, чтобы скрыть)'
                         : 'Отображение цен: выкл. (нажмите, чтобы показать)',
-                      en: viewSettings.showFormulaPrices
-                        ? 'Show prices: ON (click to hide)'
-                        : 'Show prices: OFF (click to show)',
-                      it: viewSettings.showFormulaPrices
-                        ? 'Mostra prezzi: ON (clicca per nascondere)'
-                        : 'Mostra prezzi: OFF (clicca per mostrare)',
-                      es: viewSettings.showFormulaPrices
-                        ? 'Mostrar precios: SÍ (clic para ocultar)'
-                        : 'Mostrar precios: NO (clic para mostrar)',
-                      de: viewSettings.showFormulaPrices
-                        ? 'Preise anzeigen: EIN (klicken zum Ausblenden)'
-                        : 'Preise anzeigen: AUS (klicken zum Anzeigen)',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </button>
@@ -4523,20 +4421,20 @@ export function WordRibbon({
                   className={`${iconOnlyBtnClass} hover:bg-[#F3F2F1] hover:border-[#E1DFDD] text-[#323130]`}
                   aria-label={tr(appSettings.language, {
                     ru: 'Нужные предлагаемые ингредиенты по нотам проекта и наличие на складе',
-                    en: 'Needed suggested ingredients by project notes & stock availability',
-                    it: 'Ingredienti suggeriti dalle note del progetto e disponibilità',
-                    es: 'Ingredientes sugeridos según notas del proyecto y stock',
-                    de: 'Benötigte vorgeschlagene Rohstoffe nach Projektnoten & Lagerbestand',
+                    
+                    
+                    
+                    
                   })}
                 >
                   <Lightbulb className="h-4 w-4 text-[var(--theme-accent)] shrink-0" />
                   <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-1 -translate-x-1/2 rounded border border-white/15 bg-[#181917] px-2 py-0.5 text-[10px] font-medium text-white opacity-0 shadow-sm transition-opacity group-hover:opacity-100 whitespace-nowrap">
                     {tr(appSettings.language, {
                       ru: 'Нужные предлагаемые ингредиенты',
-                      en: 'Suggested ingredients',
-                      it: 'Ingredienti suggeriti',
-                      es: 'Ingredientes sugeridos',
-                      de: 'Empfohlene Rohstoffe',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </button>
@@ -4550,20 +4448,20 @@ export function WordRibbon({
                     className={`${iconOnlyBtnClass} text-[#B91C1C] hover:bg-[#FEF2F2] hover:border-[#FECACA] disabled:opacity-40 disabled:hover:bg-transparent`}
                     aria-label={tr(appSettings.language, {
                       ru: 'Удалить все ингредиенты из формулы',
-                      en: 'Delete all ingredients from formula',
-                      it: 'Elimina tutti gli ingredienti dalla formula',
-                      es: 'Eliminar todos los ingredientes de la fórmula',
-                      de: 'Alle Rohstoffe aus der Formel löschen',
+                      
+                      
+                      
+                      
                     })}
                   >
                     <Trash2 className="h-4 w-4" />
                     <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-1 -translate-x-1/2 rounded border border-white/15 bg-[#991B1B] px-2 py-0.5 text-[10px] font-medium text-white opacity-0 shadow-sm transition-opacity group-hover:opacity-100 whitespace-nowrap">
                       {tr(appSettings.language, {
                         ru: 'Удалить все',
-                        en: 'Delete all',
-                        it: 'Elimina tutto',
-                        es: 'Borrar todo',
-                        de: 'Alle löschen',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </button>
@@ -4585,48 +4483,6 @@ export function WordRibbon({
           language={language}
           trailing={
             <>
-              {onChangeLanguage && (
-                <UnifiedSelect
-                  value={appSettings.language}
-                  onChange={(e) => onChangeLanguage(e.target.value as AppLanguage)}
-                  aria-label={tr(language, {
-                    ru: 'Язык интерфейса',
-                    en: 'Interface language',
-                    it: 'Lingua interfaccia',
-                    es: 'Idioma de interfaz',
-                    de: 'Sprache',
-                  })}
-                  className="rounded border border-[#D2D0CE] bg-white px-2 py-1 text-xs font-medium text-[#323130] focus:border-[var(--theme-accent)] focus:outline-none"
-                >
-                  {LANGUAGE_OPTIONS.map((opt) => (
-                    <option key={opt.key} value={opt.key}>
-                      {opt.title}
-                    </option>
-                  ))}
-                </UnifiedSelect>
-              )}
-
-              {onChangeCurrency && (
-                <UnifiedSelect
-                  value={appSettings.currency}
-                  onChange={(e) => onChangeCurrency(e.target.value as AppCurrency)}
-                  aria-label={tr(language, {
-                    ru: 'Валюта расчётов',
-                    en: 'Currency',
-                    it: 'Valuta',
-                    es: 'Moneda',
-                    de: 'Währung',
-                  })}
-                  className="rounded border border-[#D2D0CE] bg-white px-2 py-1 text-xs font-medium text-[#323130] focus:border-[var(--theme-accent)] focus:outline-none"
-                >
-                  {CURRENCY_OPTIONS.map((opt) => (
-                    <option key={opt.code} value={opt.code}>
-                      {opt.code} ({opt.symbol})
-                    </option>
-                  ))}
-                </UnifiedSelect>
-              )}
-
               <button
                 type="button"
                 onClick={() => setRibbonMode('studio')}
@@ -4636,10 +4492,10 @@ export function WordRibbon({
                 <span>
                   {tr(language, {
                     ru: 'Студия',
-                    en: 'Studio',
-                    it: 'Studio',
-                    es: 'Estudio',
-                    de: 'Atelier',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </button>
@@ -4667,10 +4523,10 @@ export function WordRibbon({
               <span>
                 {tr(language, {
                   ru: 'Экспорт бэкапа (.json)',
-                  en: 'Export Backup (.json)',
-                  it: 'Esporta Backup (.json)',
-                  es: 'Exportar Copia (.json)',
-                  de: 'Backup exportieren (.json)',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -4684,10 +4540,10 @@ export function WordRibbon({
               <span>
                 {tr(language, {
                   ru: 'Восстановить (.json)',
-                  en: 'Restore (.json)',
-                  it: 'Ripristina (.json)',
-                  es: 'Restaurar (.json)',
-                  de: 'Öffnen (.json)',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -4701,10 +4557,10 @@ export function WordRibbon({
               <span>
                 {tr(language, {
                   ru: 'Импорт проектов (.json)',
-                  en: 'Import Projects (.json)',
-                  it: 'Importa Progetti (.json)',
-                  es: 'Importar Proyectos (.json)',
-                  de: 'Projekte importieren (.json)',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -4720,10 +4576,10 @@ export function WordRibbon({
               <span>
                 {tr(language, {
                   ru: 'Сырьё (.xlsx)',
-                  en: 'Stock (.xlsx)',
-                  it: 'Scorte (.xlsx)',
-                  es: 'Stock (.xlsx)',
-                  de: 'Lager (.xlsx)',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -4737,10 +4593,10 @@ export function WordRibbon({
               <span>
                 {tr(language, {
                   ru: 'Продажи (.xlsx)',
-                  en: 'Sales (.xlsx)',
-                  it: 'Vendite (.xlsx)',
-                  es: 'Ventas (.xlsx)',
-                  de: 'Verkauf (.xlsx)',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -4767,10 +4623,10 @@ export function WordRibbon({
                 <h3 className="text-sm font-semibold text-[#181917]">
                   {tr(appSettings.language, {
                     ru: 'Переименовать проект',
-                    en: 'Rename Project',
-                    it: 'Rinomina Progetto',
-                    es: 'Renombrar Proyecto',
-                    de: 'Projekt umbenennen',
+                    
+                    
+                    
+                    
                   })}
                 </h3>
               </div>
@@ -4805,10 +4661,10 @@ export function WordRibbon({
                 <label className="block text-xs font-medium text-[#605E5C] mb-1">
                   {tr(appSettings.language, {
                     ru: 'Название проекта / аромата',
-                    en: 'Project / Fragrance title',
-                    it: 'Nome del progetto / fragranza',
-                    es: 'Nombre del proyecto / fragancia',
-                    de: 'Projekt- / Duftname',
+                    
+                    
+                    
+                    
                   })}
                 </label>
                 <input
@@ -4820,10 +4676,10 @@ export function WordRibbon({
                   className="w-full rounded border border-[#D2D0CE] px-3 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none focus:ring-1 focus:ring-[var(--theme-accent)]"
                   placeholder={tr(appSettings.language, {
                     ru: 'Например, Розовый вечер, Santal 33...',
-                    en: 'e.g., Rose Evening, Santal 33...',
-                    it: 'es. Rose Evening, Santal 33...',
-                    es: 'ej. Noche de Rosas, Santal 33...',
-                    de: 'z.B. Rosenabend, Santal 33...',
+                    
+                    
+                    
+                    
                   })}
                 />
               </div>
@@ -4832,10 +4688,10 @@ export function WordRibbon({
                 <label className="block text-xs font-medium text-[#605E5C] mb-1">
                   {tr(appSettings.language, {
                     ru: 'Код / Артикул',
-                    en: 'Code / Article',
-                    it: 'Codice / Articolo',
-                    es: 'Código / Artículo',
-                    de: 'Code / Artikel',
+                    
+                    
+                    
+                    
                   })}
                 </label>
                 <input
@@ -4855,10 +4711,10 @@ export function WordRibbon({
                 >
                   {tr(appSettings.language, {
                     ru: 'Отмена',
-                    en: 'Cancel',
-                    it: 'Annulla',
-                    es: 'Cancelar',
-                    de: 'Abbrechen',
+                    
+                    
+                    
+                    
                   })}
                 </button>
                 <button
@@ -4868,10 +4724,10 @@ export function WordRibbon({
                 >
                   {tr(appSettings.language, {
                     ru: 'Сохранить',
-                    en: 'Save',
-                    it: 'Salva',
-                    es: 'Guardar',
-                    de: 'Speichern',
+                    
+                    
+                    
+                    
                   })}
                 </button>
               </div>

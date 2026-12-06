@@ -177,10 +177,10 @@ function PdfSheetFrame({
 }) {
   const brand = tr(language, {
     ru: 'Ателье Эссенций',
-    en: 'Atelier Essences',
-    it: 'Atelier Essences',
-    es: 'Atelier Essences',
-    de: 'Atelier Essences',
+    
+    
+    
+    
   });
   const dateText = new Date().toLocaleDateString(getIntlLocale(language), {
     day: '2-digit',
@@ -189,10 +189,10 @@ function PdfSheetFrame({
   });
   const pageLabel = tr(language, {
     ru: `Лист ${pageNumber} из ${totalPages}`,
-    en: `Sheet ${pageNumber} of ${totalPages}`,
-    it: `Foglio ${pageNumber} di ${totalPages}`,
-    es: `Hoja ${pageNumber} de ${totalPages}`,
-    de: `Blatt ${pageNumber} von ${totalPages}`,
+    
+    
+    
+    
   });
 
   return (
@@ -220,10 +220,10 @@ function PdfSheetFrame({
             <div className="text-[10px] uppercase tracking-wider text-[#64748B] leading-[1.4]">
               {tr(language, {
                 ru: 'Дата выпуска',
-                en: 'Issued',
-                it: 'Emesso',
-                es: 'Fecha',
-                de: 'Datum',
+                
+                
+                
+                
               })}
             </div>
             <div className="mt-0.5 font-mono text-[11px] font-semibold text-[#1E293B] leading-[1.3]">
@@ -370,10 +370,10 @@ function OlfactoryPyramidSvg({
       <text x="356" y="75" fontSize="9.5" fill="#64748B">
         {tr(language, {
           ru: 'Первое впечатление · 5–30 минут',
-          en: 'Initial opening · 5–30 min',
-          it: 'Apertura iniziale · 5–30 min',
-          es: 'Salida inicial · 5–30 min',
-          de: 'Erster Eindruck · 5–30 Min.',
+          
+          
+          
+          
         })}
       </text>
 
@@ -389,10 +389,10 @@ function OlfactoryPyramidSvg({
       <text x="356" y="156" fontSize="9.5" fill="#64748B">
         {tr(language, {
           ru: 'Ядро характера аромата · 1–5 часов',
-          en: 'Core character · 1–5 hours',
-          it: 'Nucleo della fragranza · 1–5 ore',
-          es: 'Núcleo del aroma · 1–5 horas',
-          de: 'Charakterkern · 1–5 Std.',
+          
+          
+          
+          
         })}
       </text>
 
@@ -408,10 +408,10 @@ function OlfactoryPyramidSvg({
       <text x="356" y="238" fontSize="9.5" fill="#64748B">
         {tr(language, {
           ru: 'Шлейф, фиксация и глубина · 6–24 ч',
-          en: 'Fixation, trail & depth · 6–24h',
-          it: 'Fissazione e scia · 6–24 ore',
-          es: 'Fijación y estela · 6–24 h',
-          de: 'Fixierung & Fond · 6–24 Std.',
+          
+          
+          
+          
         })}
       </text>
     </svg>
@@ -781,20 +781,20 @@ function SalesMonthlyTrendSvg({
         <text x="14" y="3" fontSize="10" fontWeight="600" fill="#334155">
           {tr(language, {
             ru: 'Выручка',
-            en: 'Revenue',
-            it: 'Ricavi',
-            es: 'Ingresos',
-            de: 'Umsatz',
+            
+            
+            
+            
           })}
         </text>
         <rect x="112" y="-4" width="10" height="8" rx="2" fill="#059669" />
         <text x="126" y="3" fontSize="10" fontWeight="600" fill="#334155">
           {tr(language, {
             ru: 'Валовая прибыль',
-            en: 'Gross Profit',
-            it: 'Utile Lordo',
-            es: 'Beneficio Bruto',
-            de: 'Rohertrag',
+            
+            
+            
+            
           })}
         </text>
       </g>
@@ -893,10 +893,10 @@ function buildProjectSheets(
     id: 'project-passport',
     sectionTitle: tr(language, {
       ru: 'Паспорт проекта и концепция',
-      en: 'Project Passport & Concept',
-      it: 'Passaporto Progetto e Concetto',
-      es: 'Ficha de Proyecto y Concepto',
-      de: 'Projektpass & Konzept',
+      
+      
+      
+      
     }),
     docTitle,
     docSubtitle,
@@ -907,10 +907,10 @@ function buildProjectSheets(
             <div className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
               {tr(language, {
                 ru: 'Масса замеса',
-                en: 'Batch Mass',
-                it: 'Massa Totale',
-                es: 'Masa Total',
-                de: 'Ansatzmasse',
+                
+                
+                
+                
               })}
             </div>
             <div className="mt-1 font-mono text-[17px] font-bold text-[#0F172A] tabular-nums">
@@ -920,10 +920,10 @@ function buildProjectSheets(
               {project.components.length}{' '}
               {tr(language, {
                 ru: 'компонентов',
-                en: 'components',
-                it: 'componenti',
-                es: 'componentes',
-                de: 'Komponenten',
+                
+                
+                
+                
               })}
             </div>
           </div>
@@ -932,10 +932,10 @@ function buildProjectSheets(
             <div className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
               {tr(language, {
                 ru: 'Концентрация',
-                en: 'Concentration',
-                it: 'Concentrazione',
-                es: 'Concentración',
-                de: 'Konzentration',
+                
+                
+                
+                
               })}
             </div>
             <div className="mt-1 font-mono text-[17px] font-bold text-[#185ABD] tabular-nums">
@@ -944,10 +944,10 @@ function buildProjectSheets(
             <div className="mt-0.5 text-[10px] text-[#64748B]">
               {tr(language, {
                 ru: 'Чистых душистых:',
-                en: 'Pure aromatics:',
-                it: 'Aromatici puri:',
-                es: 'Aromáticos puros:',
-                de: 'Reine Duftstoffe:',
+                
+                
+                
+                
               })}{' '}
               {formatGrams(summary.pureAromaticGrams, 2, language)}
             </div>
@@ -957,15 +957,15 @@ function buildProjectSheets(
             <div className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
               {tr(language, {
                 ru: 'Стойкость / Шлейф',
-                en: 'Longevity / Sillage',
-                it: 'Durata / Scia',
-                es: 'Duración / Estela',
-                de: 'Haltbarkeit / Sillage',
+                
+                
+                
+                
               })}
             </div>
             <div className="mt-1 font-mono text-[17px] font-bold text-[#0F172A] tabular-nums">
               {project.olfactoryMap.longevityHours || 6}{' '}
-              {tr(language, { ru: 'ч', en: 'h', it: 'h', es: 'h', de: 'Std' })}
+              {tr(language, { ru: 'ч',    })}
             </div>
             <div className="mt-0.5 text-[10px] text-[#64748B] truncate">
               {getSillageLabel(project.olfactoryMap.sillageLevel, language)}
@@ -976,10 +976,10 @@ function buildProjectSheets(
             <div className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
               {tr(language, {
                 ru: 'Себест. флакона',
-                en: 'Bottle COGS',
-                it: 'Costo Flacone',
-                es: 'Costo Frasco',
-                de: 'Flakonkosten',
+                
+                
+                
+                
               })}
             </div>
             <div className="mt-1 font-mono text-[17px] font-bold text-[#059669] tabular-nums">
@@ -997,40 +997,40 @@ function buildProjectSheets(
           <div className="bg-[#F1F5F9] px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider text-[#1E293B] border-b border-[#CBD5E1]">
             {tr(language, {
               ru: 'Технические параметры композиции',
-              en: 'Technical Composition Parameters',
-              it: 'Parametri Tecnici della Composizione',
-              es: 'Parámetros Técnicos de Composición',
-              de: 'Technische Kompositionsparameter',
+              
+              
+              
+              
             })}
           </div>
           <div className="grid grid-cols-3 divide-x divide-[#E2E8F0] text-xs">
             <div className="p-3 space-y-1.5">
               <div className="flex justify-between gap-2">
-                <span className="text-[#64748B]">{tr(language, { ru: 'Код проекта:', en: 'Code:', it: 'Codice:', es: 'Código:', de: 'Code:' })}</span>
+                <span className="text-[#64748B]">{tr(language, { ru: 'Код проекта:',    })}</span>
                 <span className="font-mono font-semibold text-[#0F172A]">{project.code}</span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-[#64748B]">{tr(language, { ru: 'Статус:', en: 'Status:', it: 'Stato:', es: 'Estado:', de: 'Status:' })}</span>
+                <span className="text-[#64748B]">{tr(language, { ru: 'Статус:',    })}</span>
                 <span className="font-semibold text-[#0F172A]">{getProjectStatusLabel(project.status, language)}</span>
               </div>
             </div>
             <div className="p-3 space-y-1.5">
               <div className="flex justify-between gap-2">
-                <span className="text-[#64748B]">{tr(language, { ru: 'Формат:', en: 'Format:', it: 'Formato:', es: 'Formato:', de: 'Format:' })}</span>
+                <span className="text-[#64748B]">{tr(language, { ru: 'Формат:',    })}</span>
                 <span className="font-semibold text-[#0F172A]">{project.targetConcentration} · {project.targetBottleMl} {formatUnit('мл', language)}</span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-[#64748B]">{tr(language, { ru: 'Создан:', en: 'Created:', it: 'Creato:', es: 'Creado:', de: 'Erstellt:' })}</span>
+                <span className="text-[#64748B]">{tr(language, { ru: 'Создан:',    })}</span>
                 <span className="font-mono text-[#0F172A]">{project.createdAt}</span>
               </div>
             </div>
             <div className="p-3 space-y-1.5">
               <div className="flex justify-between gap-2">
-                <span className="text-[#64748B]">{tr(language, { ru: 'Упаковка / тара:', en: 'Packaging:', it: 'Confezione:', es: 'Envase:', de: 'Verpackung:' })}</span>
+                <span className="text-[#64748B]">{tr(language, { ru: 'Упаковка / тара:',    })}</span>
                 <span className="font-mono font-semibold text-[#0F172A]">{formatCurrencyRub(project.packagingCostPerUnit || 0, language, currency)}</span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-[#64748B]">{tr(language, { ru: 'Обновлён:', en: 'Updated:', it: 'Aggiornato:', es: 'Actualizado:', de: 'Aktualisiert:' })}</span>
+                <span className="text-[#64748B]">{tr(language, { ru: 'Обновлён:',    })}</span>
                 <span className="font-mono text-[#0F172A]">{project.updatedAt}</span>
               </div>
             </div>
@@ -1043,20 +1043,20 @@ function buildProjectSheets(
             <div className="text-[11px] font-bold uppercase tracking-wider text-[#185ABD] mb-1.5">
               {tr(language, {
                 ru: 'Идея и ольфакторный бриф',
-                en: 'Concept & Olfactory Brief',
-                it: 'Concetto e Brief Olfattivo',
-                es: 'Concepto y Brief Olfativo',
-                de: 'Idee & Duftkonzept',
+                
+                
+                
+                
               })}
             </div>
             <p className="text-xs leading-relaxed text-[#1E293B] whitespace-pre-line">
               {project.idea?.trim() ||
                 tr(language, {
                   ru: 'Описание концепции не указано.',
-                  en: 'No concept description provided.',
-                  it: 'Nessuna descrizione del concetto.',
-                  es: 'Sin descripción del concepto.',
-                  de: 'Keine Konzeptbeschreibung vorhanden.',
+                  
+                  
+                  
+                  
                 })}
             </p>
           </div>
@@ -1065,20 +1065,20 @@ function buildProjectSheets(
             <div className="text-[11px] font-bold uppercase tracking-wider text-[#475569] mb-1.5">
               {tr(language, {
                 ru: 'Источники вдохновения и референсы',
-                en: 'Inspiration & References',
-                it: 'Ispirazione e Riferimenti',
-                es: 'Inspiración y Referencias',
-                de: 'Inspiration & Referenzen',
+                
+                
+                
+                
               })}
             </div>
             <p className="text-xs leading-relaxed text-[#334155] whitespace-pre-line">
               {project.inspiration?.trim() ||
                 tr(language, {
                   ru: 'Заметки о вдохновении отсутствуют.',
-                  en: 'No inspiration notes recorded.',
-                  it: 'Nessuna nota di ispirazione registrata.',
-                  es: 'Sin notas de inspiración registradas.',
-                  de: 'Keine Inspirationsnotizen erfasst.',
+                  
+                  
+                  
+                  
                 })}
             </p>
           </div>
@@ -1090,10 +1090,10 @@ function buildProjectSheets(
             <span>
               {tr(language, {
                 ru: 'Партии мацерации и созревания',
-                en: 'Maceration & Maturation Batches',
-                it: 'Lotti di Macerazione',
-                es: 'Lotes de Maceración',
-                de: 'Mazerations-Chargen',
+                
+                
+                
+                
               })}
             </span>
             <span className="font-mono text-[#475569]">{macerations.length}</span>
@@ -1102,21 +1102,21 @@ function buildProjectSheets(
             <div className="p-3.5 text-xs text-[#64748B]">
               {tr(language, {
                 ru: 'Таймеры мацерации для данного проекта пока не запущены.',
-                en: 'No maceration timers started for this project yet.',
-                it: 'Nessun timer di macerazione avviato per questo progetto.',
-                es: 'No hay temporizadores de maceración activos.',
-                de: 'Keine Mazerationstimer gestartet.',
+                
+                
+                
+                
               })}
             </div>
           ) : (
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="bg-[#F8FAFC] border-b border-[#CBD5E1] text-[10px] uppercase tracking-wider text-[#475569]">
-                  <th className="py-2 px-3">{tr(language, { ru: 'Партия', en: 'Batch', it: 'Lotto', es: 'Lote', de: 'Charge' })}</th>
-                  <th className="py-2 px-3">{tr(language, { ru: 'Этап', en: 'Stage', it: 'Fase', es: 'Etapa', de: 'Phase' })}</th>
-                  <th className="py-2 px-3">{tr(language, { ru: 'Старт', en: 'Start', it: 'Inizio', es: 'Inicio', de: 'Start' })}</th>
-                  <th className="py-2 px-3">{tr(language, { ru: 'Готовность', en: 'Ready Date', it: 'Pronto', es: 'Fecha fin', de: 'Bereit am' })}</th>
-                  <th className="py-2 px-3 text-right">{tr(language, { ru: 'Прогресс', en: 'Progress', it: 'Avanzamento', es: 'Progreso', de: 'Fortschritt' })}</th>
+                  <th className="py-2 px-3">{tr(language, { ru: 'Партия',    })}</th>
+                  <th className="py-2 px-3">{tr(language, { ru: 'Этап',    })}</th>
+                  <th className="py-2 px-3">{tr(language, { ru: 'Старт',    })}</th>
+                  <th className="py-2 px-3">{tr(language, { ru: 'Готовность',    })}</th>
+                  <th className="py-2 px-3 text-right">{tr(language, { ru: 'Прогресс',    })}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E2E8F0]">
@@ -1127,14 +1127,14 @@ function buildProjectSheets(
                       <td className="py-2 px-3 font-medium text-[#0F172A]">{batch.label}</td>
                       <td className="py-2 px-3 text-[#475569]">
                         {batch.stage === 'concentrate'
-                          ? tr(language, { ru: 'Концентрат', en: 'Concentrate', it: 'Concentrato', es: 'Concentrado', de: 'Konzentrat' })
-                          : tr(language, { ru: 'Парфюм', en: 'Finished Perfume', it: 'Profumo', es: 'Perfume', de: 'Parfüm' })}
+                          ? tr(language, { ru: 'Концентрат',    })
+                          : tr(language, { ru: 'Парфюм',    })}
                       </td>
                       <td className="py-2 px-3 font-mono text-[#475569]">{batch.startDate}</td>
                       <td className="py-2 px-3 font-mono text-[#0F172A]">{st.endDate}</td>
                       <td className="py-2 px-3 text-right font-mono font-semibold text-[#185ABD]">
                         {st.isComplete
-                          ? tr(language, { ru: 'Готово (100%)', en: 'Ready (100%)', it: 'Pronto (100%)', es: 'Listo (100%)', de: 'Fertig (100%)' })
+                          ? tr(language, { ru: 'Готово (100%)',    })
                           : `${st.progressPercent}% (${st.remainingDays}d)`}
                       </td>
                     </tr>
@@ -1156,10 +1156,10 @@ function buildProjectSheets(
       id: 'formula-empty',
       sectionTitle: tr(language, {
         ru: 'Состав формулы',
-        en: 'Formula Composition',
-        it: 'Composizione Formula',
-        es: 'Composición de Fórmula',
-        de: 'Formelzusammensetzung',
+        
+        
+        
+        
       }),
       docTitle,
       docSubtitle,
@@ -1167,10 +1167,10 @@ function buildProjectSheets(
         <div className="rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-10 text-center text-sm text-[#64748B]">
           {tr(language, {
             ru: 'В формулу пока не добавлено ни одного компонента.',
-            en: 'No components have been added to this formula yet.',
-            it: 'Nessun componente ancora aggiunto alla formula.',
-            es: 'Aún no se han añadido componentes a esta fórmula.',
-            de: 'Dieser Formel wurden noch keine Komponenten hinzugefügt.',
+            
+            
+            
+            
           })}
         </div>
       ),
@@ -1184,17 +1184,17 @@ function buildProjectSheets(
           chunkIdx === 0
             ? tr(language, {
                 ru: 'Состав формулы и весовые пропорции',
-                en: 'Formula Composition & Proportions',
-                it: 'Composizione e Proporzioni della Formula',
-                es: 'Composición y Proporciones de la Fórmula',
-                de: 'Formelzusammensetzung & Anteile',
+                
+                
+                
+                
               })
             : tr(language, {
                 ru: 'Состав формулы (продолжение)',
-                en: 'Formula Composition (Continued)',
-                it: 'Composizione Formula (segue)',
-                es: 'Composición de Fórmula (continuación)',
-                de: 'Formelzusammensetzung (Fortsetzung)',
+                
+                
+                
+                
               }),
         docTitle,
         docSubtitle,
@@ -1204,7 +1204,7 @@ function buildProjectSheets(
               <div className="grid grid-cols-4 gap-2.5 shrink-0">
                 <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2">
                   <div className="text-[10px] uppercase tracking-wider text-[#64748B]">
-                    {tr(language, { ru: 'Всего компонентов', en: 'Total Lines', it: 'Totale Voci', es: 'Total Líneas', de: 'Positionen' })}
+                    {tr(language, { ru: 'Всего компонентов',    })}
                   </div>
                   <div className="font-mono text-sm font-bold text-[#0F172A]">
                     {project.components.length}
@@ -1212,7 +1212,7 @@ function buildProjectSheets(
                 </div>
                 <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2">
                   <div className="text-[10px] uppercase tracking-wider text-[#64748B]">
-                    {tr(language, { ru: 'Ароматич. смесь', en: 'Aromatic Blend', it: 'Miscela Aromatica', es: 'Mezcla Aromática', de: 'Duftmischung' })}
+                    {tr(language, { ru: 'Ароматич. смесь',    })}
                   </div>
                   <div className="font-mono text-sm font-bold text-[#0F172A]">
                     {formatGrams(summary.aromaticMixtureGrams, 2, language)}
@@ -1220,7 +1220,7 @@ function buildProjectSheets(
                 </div>
                 <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2">
                   <div className="text-[10px] uppercase tracking-wider text-[#64748B]">
-                    {tr(language, { ru: 'Растворитель', en: 'Carrier / Solvent', it: 'Solvente', es: 'Disolvente', de: 'Trägerstoff' })}
+                    {tr(language, { ru: 'Растворитель',    })}
                   </div>
                   <div className="font-mono text-sm font-bold text-[#0F172A]">
                     {formatGrams(summary.solventCarrierGrams, 2, language)}
@@ -1228,7 +1228,7 @@ function buildProjectSheets(
                 </div>
                 <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2">
                   <div className="text-[10px] uppercase tracking-wider text-[#64748B]">
-                    {tr(language, { ru: 'Стоимость замеса', en: 'Batch Cost', it: 'Costo Lotto', es: 'Costo Lote', de: 'Ansatzkosten' })}
+                    {tr(language, { ru: 'Стоимость замеса',    })}
                   </div>
                   <div className="font-mono text-sm font-bold text-[#059669]">
                     {formatCurrencyRub(summary.totalFormulaCost, language, currency)}
@@ -1242,14 +1242,14 @@ function buildProjectSheets(
                 <thead>
                   <tr className="bg-[#F1F5F9] border-b border-[#CBD5E1] text-[10px] font-bold uppercase tracking-wider text-[#334155]">
                     <th className="py-2.5 px-2.5 w-8">#</th>
-                    <th className="py-2.5 px-2.5">{tr(language, { ru: 'Компонент', en: 'Component', it: 'Componente', es: 'Componente', de: 'Komponente' })}</th>
-                    <th className="py-2.5 px-2">{tr(language, { ru: 'Ярус', en: 'Tier', it: 'Livello', es: 'Nivel', de: 'Ebene' })}</th>
-                    <th className="py-2.5 px-2">{tr(language, { ru: 'Семейство', en: 'Family', it: 'Famiglia', es: 'Familia', de: 'Familie' })}</th>
-                    <th className="py-2.5 px-2 text-right">{tr(language, { ru: 'Разб.', en: 'Dil.', it: 'Dil.', es: 'Dil.', de: 'Verd.' })}</th>
-                    <th className="py-2.5 px-2 text-right">{tr(language, { ru: 'Масса', en: 'Mass', it: 'Massa', es: 'Masa', de: 'Masse' })}</th>
-                    <th className="py-2.5 px-2 text-right">{tr(language, { ru: '% формулы', en: '% Form.', it: '% Form.', es: '% Fórm.', de: '% Form.' })}</th>
-                    <th className="py-2.5 px-2 text-right">{tr(language, { ru: '% конц.', en: '% Conc.', it: '% Conc.', es: '% Conc.', de: '% Konz.' })}</th>
-                    <th className="py-2.5 px-2.5 text-right">{tr(language, { ru: 'Сумма', en: 'Cost', it: 'Costo', es: 'Costo', de: 'Kosten' })}</th>
+                    <th className="py-2.5 px-2.5">{tr(language, { ru: 'Компонент',    })}</th>
+                    <th className="py-2.5 px-2">{tr(language, { ru: 'Ярус',    })}</th>
+                    <th className="py-2.5 px-2">{tr(language, { ru: 'Семейство',    })}</th>
+                    <th className="py-2.5 px-2 text-right">{tr(language, { ru: 'Разб.',    })}</th>
+                    <th className="py-2.5 px-2 text-right">{tr(language, { ru: 'Масса',    })}</th>
+                    <th className="py-2.5 px-2 text-right">{tr(language, { ru: '% формулы',    })}</th>
+                    <th className="py-2.5 px-2 text-right">{tr(language, { ru: '% конц.',    })}</th>
+                    <th className="py-2.5 px-2.5 text-right">{tr(language, { ru: 'Сумма',    })}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E2E8F0]">
@@ -1360,10 +1360,10 @@ function buildProjectSheets(
     id: 'olfactory-pyramid-and-profile',
     sectionTitle: tr(language, {
       ru: 'Ольфакторная пирамида и профиль аккордов',
-      en: 'Olfactory Pyramid & Accord Profile',
-      it: 'Piramide Olfattiva e Profilo Accordi',
-      es: 'Pirámide Olfativa y Perfil de Acordes',
-      de: 'Duftpyramide & Akkordprofil',
+      
+      
+      
+      
     }),
     docTitle,
     docSubtitle,
@@ -1375,10 +1375,10 @@ function buildProjectSheets(
             <h2 className="text-xs font-bold uppercase tracking-wider text-[#0F172A]">
               {tr(language, {
                 ru: 'Структура ольфакторной пирамиды (по чистой массе ароматических нот)',
-                en: 'Olfactory Pyramid Structure (by Pure Aromatic Mass)',
-                it: 'Struttura Piramide Olfattiva (per massa aromatica pura)',
-                es: 'Estructura Pirámide Olfativa (por masa aromática pura)',
-                de: 'Duftpyramiden-Struktur (nach reiner Duftmasse)',
+                
+                
+                
+                
               })}
             </h2>
             <span className="font-mono text-[11px] font-semibold text-[#185ABD]">
@@ -1405,10 +1405,10 @@ function buildProjectSheets(
             <h2 className="text-xs font-bold uppercase tracking-wider text-[#0F172A]">
               {tr(language, {
                 ru: 'Профиль аккордов и радар ольфакторных семейств',
-                en: 'Accord Profile & Olfactory Family Radar',
-                it: 'Profilo Accordi e Radar Famiglie Olfattive',
-                es: 'Perfil de Acordes y Radar de Familias Olfativas',
-                de: 'Akkordprofil & Duftfamilien-Radar',
+                
+                
+                
+                
               })}
             </h2>
             <div className="flex items-center gap-4 text-[10px] text-[#475569]">
@@ -1416,20 +1416,20 @@ function buildProjectSheets(
                 <span className="inline-block h-2.5 w-2.5 rounded-xs bg-[#185ABD]" />
                 {tr(language, {
                   ru: 'Профиль аккордов (0–10)',
-                  en: 'Accord Profile (0–10)',
-                  it: 'Profilo Accordi (0–10)',
-                  es: 'Perfil Acordes (0–10)',
-                  de: 'Akkordprofil (0–10)',
+                  
+                  
+                  
+                  
                 })}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="inline-block h-2.5 w-2.5 rounded-xs bg-[#D97706]" />
                 {tr(language, {
                   ru: 'Вес в формуле (%)',
-                  en: 'Formula Weight (%)',
-                  it: 'Peso Formula (%)',
-                  es: 'Peso Fórmula (%)',
-                  de: 'Formelanteil (%)',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </div>
@@ -1538,10 +1538,10 @@ function buildProjectSheets(
     id: 'notes-and-evolution',
     sectionTitle: tr(language, {
       ru: 'Ноты композиции и раскрытие во времени',
-      en: 'Composition Notes & Scent Evolution',
-      it: 'Note della Composizione ed Evoluzione',
-      es: 'Notas de Composición y Evolución',
-      de: 'Duftnoten & Duftverlauf',
+      
+      
+      
+      
     }),
     docTitle,
     docSubtitle,
@@ -1577,20 +1577,20 @@ function buildProjectSheets(
           <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#334155] mb-1">
             {tr(language, {
               ru: 'Характер раскрытия и летучесть (Evaporation Notes)',
-              en: 'Drydown Character & Volatility Notes',
-              it: 'Carattere di Evoluzione e Volatilità',
-              es: 'Carácter de Evolución y Volatilidad',
-              de: 'Duftentwicklung & Flüchtigkeitsnotizen',
+              
+              
+              
+              
             })}
           </div>
           <p className="text-xs leading-relaxed text-[#1E293B] whitespace-pre-line">
             {project.olfactoryMap.evaporationNotes?.trim() ||
               tr(language, {
                 ru: 'Заметки о раскрытии аромата по фазам испарения не заполнены.',
-                en: 'No evaporation or drydown notes recorded yet.',
-                it: 'Nessuna nota sull’evoluzione registrata.',
-                es: 'Sin notas de evolución registradas.',
-                de: 'Keine Notizen zum Duftverlauf erfasst.',
+                
+                
+                
+                
               })}
           </p>
         </div>
@@ -1601,19 +1601,19 @@ function buildProjectSheets(
             <h2 className="text-xs font-bold uppercase tracking-wider text-[#0F172A]">
               {tr(language, {
                 ru: 'Кривая раскрытия нот во времени (Scent Evolution)',
-                en: 'Note Intensity Evolution Curve Over Time',
-                it: 'Curva di Evoluzione Olfattiva nel Tempo',
-                es: 'Curva de Evolución Olfativa en el Tiempo',
-                de: 'Duftverlaufs-Kurve über Zeit',
+                
+                
+                
+                
               })}
             </h2>
             <span className="text-[10.5px] text-[#64748B]">
               {tr(language, {
                 ru: 'Интенсивность 0–10',
-                en: 'Intensity 0–10',
-                it: 'Intensità 0–10',
-                es: 'Intensidad 0–10',
-                de: 'Intensität 0–10',
+                
+                
+                
+                
               })}
             </span>
           </div>
@@ -1642,10 +1642,10 @@ function buildProjectSheets(
             <div className="flex-1 flex items-center justify-center rounded border border-dashed border-[#CBD5E1] bg-[#F8FAFC] text-xs text-[#64748B]">
               {tr(language, {
                 ru: 'Данные кривой раскрытия появятся после фиксации контрольных точек в журнале испытаний.',
-                en: 'Evolution curve data will appear once checkpoints are logged in the trials journal.',
-                it: 'I dati della curva appariranno dopo aver registrato i checkpoint nel giornale.',
-                es: 'Los datos de la curva aparecerán al registrar puntos de control en el diario.',
-                de: 'Verlaufsdaten erscheinen nach Erfassung von Messpunkten im Laborjournal.',
+                
+                
+                
+                
               })}
             </div>
           )}
@@ -1664,17 +1664,17 @@ function buildProjectSheets(
         chunkIdx === 0
           ? tr(language, {
               ru: 'Лабораторный журнал испытаний',
-              en: 'Laboratory Trials Journal',
-              it: 'Giornale delle Prove di Laboratorio',
-              es: 'Diario de Pruebas de Laboratorio',
-              de: 'Labor-Versuchsjournal',
+              
+              
+              
+              
             })
           : tr(language, {
               ru: 'Журнал испытаний (продолжение)',
-              en: 'Trials Journal (Continued)',
-              it: 'Giornale Prove (segue)',
-              es: 'Diario de Pruebas (continuación)',
-              de: 'Versuchsjournal (Fortsetzung)',
+              
+              
+              
+              
             }),
       docTitle,
       docSubtitle,
@@ -1731,17 +1731,17 @@ function buildProjectSheets(
         chunkIdx === 0
           ? tr(language, {
               ru: 'История правок и вариации состава',
-              en: 'Formula Revision History & Variations',
-              it: 'Cronologia Revisioni e Varianti Formula',
-              es: 'Historial de Revisiones y Variaciones',
-              de: 'Revisionsverlauf & Formelvariationen',
+              
+              
+              
+              
             })
           : tr(language, {
               ru: 'История правок (продолжение)',
-              en: 'Revision History (Continued)',
-              it: 'Cronologia Revisioni (segue)',
-              es: 'Historial de Revisiones (continuación)',
-              de: 'Revisionsverlauf (Fortsetzung)',
+              
+              
+              
+              
             }),
       docTitle,
       docSubtitle,
@@ -1826,10 +1826,10 @@ function buildProjectSheets(
     id: 'project-economics-budget',
     sectionTitle: tr(language, {
       ru: 'Себестоимость флакона и бюджет проекта',
-      en: 'Unit Economics & Project Budget',
-      it: 'Costi per Flacone e Budget Progetto',
-      es: 'Costos por Frasco y Presupuesto',
-      de: 'Flakonkalkulation & Projektbudget',
+      
+      
+      
+      
     }),
     docTitle,
     docSubtitle,
@@ -1838,7 +1838,7 @@ function buildProjectSheets(
         <div className="grid grid-cols-4 gap-3">
           <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
             <div className="text-[10px] uppercase tracking-wider text-[#64748B]">
-              {tr(language, { ru: 'Жидкость на 1 фл.', en: 'Liquid / Bottle', it: 'Liquido / Flacone', es: 'Líquido / Frasco', de: 'Flüssigkeit / Fl.' })}
+              {tr(language, { ru: 'Жидкость на 1 фл.',    })}
             </div>
             <div className="mt-1 font-mono text-base font-bold text-[#0F172A]">
               {formatCurrencyRub(liquidCostPerBottle, language, currency)}
@@ -1846,7 +1846,7 @@ function buildProjectSheets(
           </div>
           <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
             <div className="text-[10px] uppercase tracking-wider text-[#64748B]">
-              {tr(language, { ru: 'Тара и упаковка', en: 'Bottle & Box', it: 'Flacone e Scatola', es: 'Frasco y Caja', de: 'Flakon & Etikett' })}
+              {tr(language, { ru: 'Тара и упаковка',    })}
             </div>
             <div className="mt-1 font-mono text-base font-bold text-[#0F172A]">
               {formatCurrencyRub(project.packagingCostPerUnit || 0, language, currency)}
@@ -1854,7 +1854,7 @@ function buildProjectSheets(
           </div>
           <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
             <div className="text-[10px] uppercase tracking-wider text-[#64748B]">
-              {tr(language, { ru: 'Итого себест. / шт', en: 'Total COGS / Bottle', it: 'Costo Totale / pz', es: 'Costo Total / ud', de: 'Gesamtkosten / Stk' })}
+              {tr(language, { ru: 'Итого себест. / шт',    })}
             </div>
             <div className="mt-1 font-mono text-base font-bold text-[#185ABD]">
               {formatCurrencyRub(totalUnitCost, language, currency)}
@@ -1862,7 +1862,7 @@ function buildProjectSheets(
           </div>
           <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
             <div className="text-[10px] uppercase tracking-wider text-[#64748B]">
-              {tr(language, { ru: 'Рек. розница (×3.5)', en: 'Retail Target (×3.5)', it: 'Prezzo Cons. (×3.5)', es: 'PVP Rec. (×3.5)', de: 'UVP Ziel (×3.5)' })}
+              {tr(language, { ru: 'Рек. розница (×3.5)',    })}
             </div>
             <div className="mt-1 font-mono text-base font-bold text-[#059669]">
               {formatCurrencyRub(totalUnitCost * 3.5, language, currency)}
@@ -1876,16 +1876,16 @@ function buildProjectSheets(
             <span>
               {tr(language, {
                 ru: 'Смета закупок по проекту',
-                en: 'Project Procurement Estimate',
-                it: 'Preventivo Acquisti del Progetto',
-                es: 'Presupuesto de Compras del Proyecto',
-                de: 'Projekt-Einkaufsbudget',
+                
+                
+                
+                
               })}
             </span>
             <span className="font-mono text-[#0F172A]">
-              {tr(language, { ru: 'План:', en: 'Plan:', it: 'Prev.:', es: 'Plan:', de: 'Plan:' })}{' '}
+              {tr(language, { ru: 'План:',    })}{' '}
               {formatCurrencyRub(totalPlannedBudget, language, currency)} ·{' '}
-              {tr(language, { ru: 'Факт:', en: 'Actual:', it: 'Speso:', es: 'Real:', de: 'Ist:' })}{' '}
+              {tr(language, { ru: 'Факт:',    })}{' '}
               {formatCurrencyRub(totalActualSpent, language, currency)}
             </span>
           </div>
@@ -1893,21 +1893,21 @@ function buildProjectSheets(
             <div className="p-4 text-xs text-[#64748B]">
               {tr(language, {
                 ru: 'Позиции сметы к этому проекту ещё не привязаны.',
-                en: 'No budget estimate items linked to this project yet.',
-                it: 'Nessuna voce di preventivo collegata a questo progetto.',
-                es: 'No hay partidas de presupuesto vinculadas a este proyecto.',
-                de: 'Noch keine Budgetposten mit diesem Projekt verknüpft.',
+                
+                
+                
+                
               })}
             </div>
           ) : (
             <table className="w-full text-left border-collapse text-[11px]">
               <thead>
                 <tr className="bg-[#F8FAFC] border-b border-[#CBD5E1] text-[10px] uppercase tracking-wider text-[#475569]">
-                  <th className="py-2 px-3">{tr(language, { ru: 'Позиция', en: 'Item', it: 'Voce', es: 'Artículo', de: 'Position' })}</th>
-                  <th className="py-2 px-3">{tr(language, { ru: 'Категория', en: 'Category', it: 'Categoria', es: 'Categoría', de: 'Kategorie' })}</th>
-                  <th className="py-2 px-3 text-right">{tr(language, { ru: 'План кол-во', en: 'Planned Qty', it: 'Qtà Prev.', es: 'Cant. Plan', de: 'Planmenge' })}</th>
-                  <th className="py-2 px-3 text-right">{tr(language, { ru: 'Закуплено', en: 'Purchased', it: 'Acquistato', es: 'Comprado', de: 'Eingekauft' })}</th>
-                  <th className="py-2 px-3 text-right">{tr(language, { ru: 'План сумма', en: 'Planned', it: 'Previsto', es: 'Planificado', de: 'Planwert' })}</th>
+                  <th className="py-2 px-3">{tr(language, { ru: 'Позиция',    })}</th>
+                  <th className="py-2 px-3">{tr(language, { ru: 'Категория',    })}</th>
+                  <th className="py-2 px-3 text-right">{tr(language, { ru: 'План кол-во',    })}</th>
+                  <th className="py-2 px-3 text-right">{tr(language, { ru: 'Закуплено',    })}</th>
+                  <th className="py-2 px-3 text-right">{tr(language, { ru: 'План сумма',    })}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E2E8F0]">
@@ -1924,10 +1924,10 @@ function buildProjectSheets(
                         {f.isInStock && f.boughtQty === 0
                           ? tr(language, {
                               ru: 'В наличии',
-                              en: 'In stock',
-                              it: 'In stock',
-                              es: 'En stock',
-                              de: 'Auf Lager',
+                              
+                              
+                              
+                              
                             })
                           : `${f.boughtQty} ${formatUnit(est.unit, language)}`}
                       </td>
@@ -1956,17 +1956,17 @@ function buildProjectsOverviewSheets(
 ): SheetDescriptor[] {
   const sectionTitle = tr(language, {
     ru: 'Портфель проектов',
-    en: 'Projects Portfolio',
-    it: 'Portafoglio Progetti',
-    es: 'Cartera de Proyectos',
-    de: 'Projektportfolio',
+    
+    
+    
+    
   });
   const docTitle = tr(language, {
     ru: 'Реестр парфюмерных проектов мастерской',
-    en: 'Studio Fragrance Projects Registry',
-    it: 'Registro Progetti dell’Atelier',
-    es: 'Registro de Proyectos del Taller',
-    de: 'Atelier-Projektregister',
+    
+    
+    
+    
   });
 
   const chunks = chunkArray(projects, 8);
@@ -1991,10 +1991,10 @@ function buildProjectsOverviewSheets(
     docTitle,
     docSubtitle: `${projects.length} ${tr(language, {
       ru: 'проектов в мастерской',
-      en: 'projects in studio',
-      it: 'progetti in atelier',
-      es: 'proyectos en el taller',
-      de: 'Projekte im Atelier',
+      
+      
+      
+      
     })}`,
     content: (
       <>
@@ -2045,7 +2045,7 @@ function buildProjectsOverviewSheets(
                   </div>
                   <div className="text-[#64748B]">
                     {p.components.length}{' '}
-                    {tr(language, { ru: 'комп.', en: 'comp.', it: 'comp.', es: 'comp.', de: 'Komp.' })}{' '}
+                    {tr(language, { ru: 'комп.',    })}{' '}
                     · {formatCurrencyRub(sum.totalFormulaCost, language, currency)}
                   </div>
                 </div>
@@ -2067,10 +2067,10 @@ function buildIngredientsSheets(
 ): SheetDescriptor[] {
   const docTitle = tr(language, {
     ru: 'Склад душистых веществ и масел',
-    en: 'Aroma Chemicals & Oils Inventory',
-    it: 'Inventario Materie Prime e Oli',
-    es: 'Inventario de Materias Primas',
-    de: 'Rohstoff- & Duftölbestand',
+    
+    
+    
+    
   });
 
   const sheets: SheetDescriptor[] = [];
@@ -2080,10 +2080,10 @@ function buildIngredientsSheets(
       id: `ingredients-list-${idx}`,
       sectionTitle: tr(language, {
         ru: `Каталог сырья (лист ${idx + 1})`,
-        en: `Raw Materials Catalog (Sheet ${idx + 1})`,
-        it: `Catalogo Materie Prime (${idx + 1})`,
-        es: `Catálogo de Materias Primas (${idx + 1})`,
-        de: `Rohstoffkatalog (Blatt ${idx + 1})`,
+        
+        
+        
+        
       }),
       docTitle,
       content: (
@@ -2091,12 +2091,12 @@ function buildIngredientsSheets(
           <table className="w-full text-left border-collapse text-[10.5px]">
             <thead>
               <tr className="bg-[#F1F5F9] border-b border-[#CBD5E1] text-[10px] font-bold uppercase tracking-wider text-[#334155]">
-                <th className="py-2 px-2.5">{tr(language, { ru: 'Название / CAS', en: 'Name / CAS', it: 'Nome / CAS', es: 'Nombre / CAS', de: 'Name / CAS' })}</th>
-                <th className="py-2 px-2">{tr(language, { ru: 'Ярус / Сем.', en: 'Tier / Fam.', it: 'Liv. / Fam.', es: 'Niv. / Fam.', de: 'Eb. / Fam.' })}</th>
-                <th className="py-2 px-2">{tr(language, { ru: 'Тип', en: 'Origin', it: 'Origine', es: 'Origen', de: 'Herkunft' })}</th>
-                <th className="py-2 px-2">{tr(language, { ru: 'Статус', en: 'Status', it: 'Stato', es: 'Estado', de: 'Status' })}</th>
-                <th className="py-2 px-2 text-right">{tr(language, { ru: 'Остаток', en: 'Stock', it: 'Scorta', es: 'Stock', de: 'Bestand' })}</th>
-                <th className="py-2 px-2.5 text-right">{tr(language, { ru: 'Цена / ед.', en: 'Unit Price', it: 'Prezzo / u.', es: 'Precio / u.', de: 'Einzelpreis' })}</th>
+                <th className="py-2 px-2.5">{tr(language, { ru: 'Название / CAS',    })}</th>
+                <th className="py-2 px-2">{tr(language, { ru: 'Ярус / Сем.',    })}</th>
+                <th className="py-2 px-2">{tr(language, { ru: 'Тип',    })}</th>
+                <th className="py-2 px-2">{tr(language, { ru: 'Статус',    })}</th>
+                <th className="py-2 px-2 text-right">{tr(language, { ru: 'Остаток',    })}</th>
+                <th className="py-2 px-2.5 text-right">{tr(language, { ru: 'Цена / ед.',    })}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E8F0]">
@@ -2151,17 +2151,17 @@ function buildBudgetSheets(
 ): SheetDescriptor[] {
   const sectionTitle = tr(language, {
     ru: 'Бюджет и закупки',
-    en: 'Budget & Purchases',
-    it: 'Budget e Acquisti',
-    es: 'Presupuesto y Compras',
-    de: 'Budget & Einkäufe',
+    
+    
+    
+    
   });
   const docTitle = tr(language, {
     ru: 'Сметы проектов и журнал закупок',
-    en: 'Project Estimates & Procurement Ledger',
-    it: 'Preventivi e Registro Acquisti',
-    es: 'Presupuestos y Diario de Compras',
-    de: 'Projektbudgets & Einkaufsjournal',
+    
+    
+    
+    
   });
 
   const projMap = new Map(projects.map((p) => [p.id, `${p.code} ${p.title}`]));
@@ -2181,7 +2181,7 @@ function buildBudgetSheets(
           <div className="grid grid-cols-3 gap-3">
             <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
               <div className="text-[10px] uppercase tracking-wider text-[#64748B]">
-                {tr(language, { ru: 'План по сметам', en: 'Total Planned', it: 'Totale Previsto', es: 'Total Planificado', de: 'Gesamtbudget' })}
+                {tr(language, { ru: 'План по сметам',    })}
               </div>
               <div className="mt-1 font-mono text-xl font-bold text-[#0F172A]">
                 {formatCurrencyRub(totalPlanned, language, currency)}
@@ -2189,7 +2189,7 @@ function buildBudgetSheets(
             </div>
             <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
               <div className="text-[10px] uppercase tracking-wider text-[#64748B]">
-                {tr(language, { ru: 'Фактически закуплено', en: 'Actual Spent', it: 'Totale Speso', es: 'Total Gastado', de: 'Tatsächlich Ausgegeben' })}
+                {tr(language, { ru: 'Фактически закуплено',    })}
               </div>
               <div className="mt-1 font-mono text-xl font-bold text-[#185ABD]">
                 {formatCurrencyRub(totalSpent, language, currency)}
@@ -2197,7 +2197,7 @@ function buildBudgetSheets(
             </div>
             <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
               <div className="text-[10px] uppercase tracking-wider text-[#64748B]">
-                {tr(language, { ru: 'Остаток бюджета', en: 'Remaining Variance', it: 'Residuo', es: 'Saldo Restante', de: 'Restbudget' })}
+                {tr(language, { ru: 'Остаток бюджета',    })}
               </div>
               <div className="mt-1 font-mono text-xl font-bold text-[#059669]">
                 {formatCurrencyRub(totalPlanned - totalSpent, language, currency)}
@@ -2207,15 +2207,15 @@ function buildBudgetSheets(
 
           <div className="rounded-lg border border-[#CBD5E1] overflow-hidden">
             <div className="bg-[#F1F5F9] px-3.5 py-2 border-b border-[#CBD5E1] text-[11px] font-bold uppercase tracking-wider text-[#1E293B]">
-              {tr(language, { ru: 'Смета закупок (план)', en: 'Planned Procurement Items', it: 'Voci di Preventivo', es: 'Partidas Planificadas', de: 'Geplante Beschaffungsposten' })}
+              {tr(language, { ru: 'Смета закупок (план)',    })}
             </div>
             <table className="w-full text-left border-collapse text-[11px]">
               <thead>
                 <tr className="bg-[#F8FAFC] border-b border-[#CBD5E1] text-[10px] uppercase text-[#475569]">
-                  <th className="py-2 px-3">{tr(language, { ru: 'Позиция', en: 'Item', it: 'Voce', es: 'Artículo', de: 'Position' })}</th>
-                  <th className="py-2 px-3">{tr(language, { ru: 'Проект', en: 'Project', it: 'Progetto', es: 'Proyecto', de: 'Projekt' })}</th>
-                  <th className="py-2 px-3 text-right">{tr(language, { ru: 'Кол-во', en: 'Qty', it: 'Qtà', es: 'Cant.', de: 'Menge' })}</th>
-                  <th className="py-2 px-3 text-right">{tr(language, { ru: 'Сумма', en: 'Total', it: 'Totale', es: 'Total', de: 'Summe' })}</th>
+                  <th className="py-2 px-3">{tr(language, { ru: 'Позиция',    })}</th>
+                  <th className="py-2 px-3">{tr(language, { ru: 'Проект',    })}</th>
+                  <th className="py-2 px-3 text-right">{tr(language, { ru: 'Кол-во',    })}</th>
+                  <th className="py-2 px-3 text-right">{tr(language, { ru: 'Сумма',    })}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E2E8F0]">
@@ -2250,10 +2250,10 @@ function buildBudgetSheets(
       id: `purchases-${idx}`,
       sectionTitle: tr(language, {
         ru: `Журнал фактических закупок (${idx + 1})`,
-        en: `Purchase Ledger (${idx + 1})`,
-        it: `Registro Acquisti (${idx + 1})`,
-        es: `Diario de Compras (${idx + 1})`,
-        de: `Einkaufsjournal (${idx + 1})`,
+        
+        
+        
+        
       }),
       docTitle,
       content: (
@@ -2261,11 +2261,11 @@ function buildBudgetSheets(
           <table className="w-full text-left border-collapse text-[11px]">
             <thead>
               <tr className="bg-[#F1F5F9] border-b border-[#CBD5E1] text-[10px] font-bold uppercase text-[#334155]">
-                <th className="py-2 px-3">{tr(language, { ru: 'Дата', en: 'Date', it: 'Data', es: 'Fecha', de: 'Datum' })}</th>
-                <th className="py-2 px-3">{tr(language, { ru: 'Материал', en: 'Material', it: 'Materiale', es: 'Material', de: 'Material' })}</th>
-                <th className="py-2 px-3">{tr(language, { ru: 'Поставщик', en: 'Supplier', it: 'Fornitore', es: 'Proveedor', de: 'Lieferant' })}</th>
-                <th className="py-2 px-3 text-right">{tr(language, { ru: 'Кол-во', en: 'Qty', it: 'Qtà', es: 'Cant.', de: 'Menge' })}</th>
-                <th className="py-2 px-3 text-right">{tr(language, { ru: 'Итого', en: 'Total', it: 'Totale', es: 'Total', de: 'Summe' })}</th>
+                <th className="py-2 px-3">{tr(language, { ru: 'Дата',    })}</th>
+                <th className="py-2 px-3">{tr(language, { ru: 'Материал',    })}</th>
+                <th className="py-2 px-3">{tr(language, { ru: 'Поставщик',    })}</th>
+                <th className="py-2 px-3 text-right">{tr(language, { ru: 'Кол-во',    })}</th>
+                <th className="py-2 px-3 text-right">{tr(language, { ru: 'Итого',    })}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E8F0]">
@@ -2302,17 +2302,17 @@ function buildStatisticsSheets(
 ): SheetDescriptor[] {
   const sectionTitle = tr(language, {
     ru: 'Статистика мастерской',
-    en: 'Studio Statistics',
-    it: 'Statistiche Atelier',
-    es: 'Estadísticas del Taller',
-    de: 'Atelier-Statistik',
+    
+    
+    
+    
   });
   const docTitle = tr(language, {
     ru: 'Аналитический отчёт мастерской',
-    en: 'Studio Analytics Report',
-    it: 'Report Analitico dell’Atelier',
-    es: 'Informe Analítico del Taller',
-    de: 'Atelier-Analysebericht',
+    
+    
+    
+    
   });
 
   const familyCounts = OLFACTORY_FAMILIES.map((f) => ({
@@ -2348,19 +2348,19 @@ function buildStatisticsSheets(
           <div className="grid grid-cols-4 gap-3">
             <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
               <div className="text-[10px] uppercase tracking-wider text-[#64748B]">
-                {tr(language, { ru: 'Проектов', en: 'Projects', it: 'Progetti', es: 'Proyectos', de: 'Projekte' })}
+                {tr(language, { ru: 'Проектов',    })}
               </div>
               <div className="mt-1 font-mono text-xl font-bold text-[#0F172A]">{projects.length}</div>
             </div>
             <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
               <div className="text-[10px] uppercase tracking-wider text-[#64748B]">
-                {tr(language, { ru: 'Ингредиентов', en: 'Materials', it: 'Materie', es: 'Materiales', de: 'Rohstoffe' })}
+                {tr(language, { ru: 'Ингредиентов',    })}
               </div>
               <div className="mt-1 font-mono text-xl font-bold text-[#185ABD]">{ingredients.length}</div>
             </div>
             <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
               <div className="text-[10px] uppercase tracking-wider text-[#64748B]">
-                {tr(language, { ru: 'Записей журнала', en: 'Lab Trials', it: 'Prove Lab', es: 'Pruebas Lab', de: 'Labortests' })}
+                {tr(language, { ru: 'Записей журнала',    })}
               </div>
               <div className="mt-1 font-mono text-xl font-bold text-[#0F172A]">
                 {projects.reduce((s, p) => s + p.journal.length, 0)}
@@ -2368,7 +2368,7 @@ function buildStatisticsSheets(
             </div>
             <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
               <div className="text-[10px] uppercase tracking-wider text-[#64748B]">
-                {tr(language, { ru: 'Затраты на закупки', en: 'Purchases Total', it: 'Totale Acquisti', es: 'Total Compras', de: 'Einkaufsvolumen' })}
+                {tr(language, { ru: 'Затраты на закупки',    })}
               </div>
               <div className="mt-1 font-mono text-lg font-bold text-[#059669]">
                 {formatCurrencyRub(totalSpent, language, currency)}
@@ -2380,10 +2380,10 @@ function buildStatisticsSheets(
             <div className="text-xs font-bold uppercase tracking-wider text-[#0F172A] border-b border-[#E2E8F0] pb-2">
               {tr(language, {
                 ru: 'Распределение базы сырья по ольфакторным семействам',
-                en: 'Raw Material Inventory by Olfactory Family',
-                it: 'Distribuzione Materie Prime per Famiglia',
-                es: 'Distribución de Materias por Familia',
-                de: 'Rohstoffverteilung nach Duftfamilie',
+                
+                
+                
+                
               })}
             </div>
             <div className="grid grid-cols-2 gap-x-6 gap-y-2">
@@ -2403,10 +2403,10 @@ function buildStatisticsSheets(
             <div className="bg-[#F1F5F9] px-3.5 py-2 border-b border-[#CBD5E1] text-[11px] font-bold uppercase tracking-wider text-[#1E293B]">
               {tr(language, {
                 ru: 'Самые востребованные компоненты в формулах',
-                en: 'Most Used Aromatic Components Across Formulas',
-                it: 'Componenti Più Utilizzati nelle Formule',
-                es: 'Componentes Más Usados en Fórmulas',
-                de: 'Meistgenutzte Duftkomponenten',
+                
+                
+                
+                
               })}
             </div>
             <table className="w-full text-left border-collapse text-[11px]">
@@ -2439,17 +2439,17 @@ function buildSalesSheets(
 ): SheetDescriptor[] {
   const sectionTitle = tr(language, {
     ru: 'Статистика продаж',
-    en: 'Sales Statistics',
-    it: 'Statistiche Vendite',
-    es: 'Estadísticas de Ventas',
-    de: 'Verkaufsstatistik',
+    
+    
+    
+    
   });
   const docTitle = tr(language, {
     ru: 'Коммерческий отчёт по продажам',
-    en: 'Commercial Sales & Margin Report',
-    it: 'Report Commerciale Vendite',
-    es: 'Informe Comercial de Ventas',
-    de: 'Umsatz- & Margenbericht',
+    
+    
+    
+    
   });
 
   const totalRevenue = sales.reduce((s, r) => s + (r.totalRevenue || 0), 0);
@@ -2498,7 +2498,7 @@ function buildSalesSheets(
           <div className="grid grid-cols-4 gap-3">
             <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
               <div className="text-[10px] uppercase tracking-wider text-[#64748B]">
-                {tr(language, { ru: 'Общая выручка', en: 'Total Revenue', it: 'Ricavi Totali', es: 'Ingresos Totales', de: 'Gesamtumsatz' })}
+                {tr(language, { ru: 'Общая выручка',    })}
               </div>
               <div className="mt-1 font-mono text-lg font-bold text-[#185ABD]">
                 {formatCurrencyRub(totalRevenue, language, currency)}
@@ -2506,7 +2506,7 @@ function buildSalesSheets(
             </div>
             <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
               <div className="text-[10px] uppercase tracking-wider text-[#64748B]">
-                {tr(language, { ru: 'Валовая прибыль', en: 'Gross Profit', it: 'Utile Lordo', es: 'Beneficio Bruto', de: 'Rohertrag' })}
+                {tr(language, { ru: 'Валовая прибыль',    })}
               </div>
               <div className="mt-1 font-mono text-lg font-bold text-[#059669]">
                 {formatCurrencyRub(grossProfit, language, currency)}
@@ -2514,7 +2514,7 @@ function buildSalesSheets(
             </div>
             <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
               <div className="text-[10px] uppercase tracking-wider text-[#64748B]">
-                {tr(language, { ru: 'Маржинальность', en: 'Gross Margin', it: 'Margine Lordo', es: 'Margen Bruto', de: 'Rohertragsmarge' })}
+                {tr(language, { ru: 'Маржинальность',    })}
               </div>
               <div className="mt-1 font-mono text-lg font-bold text-[#0F172A]">
                 {formatPercent(marginPct, 1)}
@@ -2522,7 +2522,7 @@ function buildSalesSheets(
             </div>
             <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
               <div className="text-[10px] uppercase tracking-wider text-[#64748B]">
-                {tr(language, { ru: 'Продано флаконов', en: 'Bottles Sold', it: 'Flaconi Venduti', es: 'Frascos Vendidos', de: 'Verkaufte Flakons' })}
+                {tr(language, { ru: 'Продано флаконов',    })}
               </div>
               <div className="mt-1 font-mono text-lg font-bold text-[#0F172A]">
                 {totalUnits} {formatUnit('шт', language)}
@@ -2534,10 +2534,10 @@ function buildSalesSheets(
             <div className="text-xs font-bold uppercase tracking-wider text-[#0F172A] border-b border-[#E2E8F0] pb-2 mb-3">
               {tr(language, {
                 ru: 'Динамика выручки и прибыли по месяцам',
-                en: 'Monthly Revenue & Gross Profit Trend',
-                it: 'Andamento Mensile Ricavi e Utili',
-                es: 'Tendencia Mensual de Ingresos y Beneficio',
-                de: 'Monatliche Umsatz- & Ertragsentwicklung',
+                
+                
+                
+                
               })}
             </div>
             {months.length === 0 ? (
@@ -2551,10 +2551,10 @@ function buildSalesSheets(
             <div className="text-xs font-bold uppercase tracking-wider text-[#0F172A]">
               {tr(language, {
                 ru: 'Структура продаж по каналам сбыта',
-                en: 'Revenue Breakdown by Sales Channel',
-                it: 'Ripartizione per Canale di Vendita',
-                es: 'Desglose por Canal de Venta',
-                de: 'Umsatz nach Vertriebskanal',
+                
+                
+                
+                
               })}
             </div>
             <div className="space-y-2">
@@ -2584,10 +2584,10 @@ function buildSalesSheets(
       id: `sales-ledger-${idx}`,
       sectionTitle: tr(language, {
         ru: `Журнал продаж (лист ${idx + 1})`,
-        en: `Sales Ledger (Sheet ${idx + 1})`,
-        it: `Registro Vendite (${idx + 1})`,
-        es: `Diario de Ventas (${idx + 1})`,
-        de: `Verkaufsjournal (Blatt ${idx + 1})`,
+        
+        
+        
+        
       }),
       docTitle,
       content: (
@@ -2595,11 +2595,11 @@ function buildSalesSheets(
           <table className="w-full text-left border-collapse text-[11px]">
             <thead>
               <tr className="bg-[#F1F5F9] border-b border-[#CBD5E1] text-[10px] font-bold uppercase text-[#334155]">
-                <th className="py-2 px-2.5">{tr(language, { ru: 'Дата', en: 'Date', it: 'Data', es: 'Fecha', de: 'Datum' })}</th>
-                <th className="py-2 px-2.5">{tr(language, { ru: 'Позиция', en: 'Fragrance', it: 'Fragranza', es: 'Fragancia', de: 'Duft' })}</th>
-                <th className="py-2 px-2">{tr(language, { ru: 'Канал', en: 'Channel', it: 'Canale', es: 'Canal', de: 'Kanal' })}</th>
-                <th className="py-2 px-2 text-right">{tr(language, { ru: 'Кол-во', en: 'Qty', it: 'Qtà', es: 'Cant.', de: 'Menge' })}</th>
-                <th className="py-2 px-2.5 text-right">{tr(language, { ru: 'Выручка', en: 'Revenue', it: 'Ricavo', es: 'Ingreso', de: 'Umsatz' })}</th>
+                <th className="py-2 px-2.5">{tr(language, { ru: 'Дата',    })}</th>
+                <th className="py-2 px-2.5">{tr(language, { ru: 'Позиция',    })}</th>
+                <th className="py-2 px-2">{tr(language, { ru: 'Канал',    })}</th>
+                <th className="py-2 px-2 text-right">{tr(language, { ru: 'Кол-во',    })}</th>
+                <th className="py-2 px-2.5 text-right">{tr(language, { ru: 'Выручка',    })}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E8F0]">
@@ -2632,17 +2632,17 @@ function buildLibrarySheets(
 ): SheetDescriptor[] {
   const sectionTitle = tr(language, {
     ru: 'Библиотека ингредиентов',
-    en: 'Ingredient Reference Library',
-    it: 'Libreria Ingredienti',
-    es: 'Biblioteca de Ingredientes',
-    de: 'Rohstoff-Bibliothek',
+    
+    
+    
+    
   });
   const docTitle = tr(language, {
     ru: 'Личный справочник парфюмера',
-    en: 'Perfumer Sensory Reference Book',
-    it: 'Archivio Olfattivo Personale',
-    es: 'Archivo Olfativo Personal',
-    de: 'Persönliches Duftstoff-Kompendium',
+    
+    
+    
+    
   });
 
   const chunks = chunkArray(library, 4);
@@ -2688,14 +2688,14 @@ function buildLibrarySheets(
               </div>
               <div className="text-right font-mono text-[11px] shrink-0 space-y-0.5">
                 <div className="font-bold text-[#185ABD]">
-                  {tr(language, { ru: 'Запах:', en: 'Scent:', it: 'Odore:', es: 'Aroma:', de: 'Duft:' })}{' '}
+                  {tr(language, { ru: 'Запах:',    })}{' '}
                   {item.scentRating}/5 ·{' '}
-                  {tr(language, { ru: 'Идеи:', en: 'Ideas:', it: 'Idee:', es: 'Ideas:', de: 'Ideen:' })}{' '}
+                  {tr(language, { ru: 'Идеи:',    })}{' '}
                   {item.futureIdeasRating}/5
                 </div>
                 {item.blotterLongevity && (
                   <div className="text-[#475569]">
-                    {tr(language, { ru: 'На блоттере:', en: 'Blotter:', it: 'Mouillette:', es: 'Secante:', de: 'Riechstreifen:' })}{' '}
+                    {tr(language, { ru: 'На блоттере:',    })}{' '}
                     {item.blotterLongevity}
                   </div>
                 )}
@@ -2705,7 +2705,7 @@ function buildLibrarySheets(
             {item.scentDescription && (
               <div className="text-xs text-[#1E293B]">
                 <span className="font-bold text-[#334155]">
-                  {tr(language, { ru: 'Чем пахнет: ', en: 'Scent profile: ', it: 'Profilo: ', es: 'Aroma: ', de: 'Duftprofil: ' })}
+                  {tr(language, { ru: 'Чем пахнет: ',    })}
                 </span>
                 {item.scentDescription}
               </div>
@@ -2713,7 +2713,7 @@ function buildLibrarySheets(
             {item.properties && (
               <div className="text-[11px] text-[#475569]">
                 <span className="font-semibold text-[#334155]">
-                  {tr(language, { ru: 'Свойства: ', en: 'Properties: ', it: 'Proprietà: ', es: 'Propiedades: ', de: 'Eigenschaften: ' })}
+                  {tr(language, { ru: 'Свойства: ',    })}
                 </span>
                 {item.properties}
               </div>

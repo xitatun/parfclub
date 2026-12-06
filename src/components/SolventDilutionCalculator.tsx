@@ -30,10 +30,10 @@ const SOLVENT_PRESETS: SolventPreset[] = [
     key: 'ethanol96',
     labels: {
       ru: 'Спирт 96%',
-      en: 'Ethanol 96%',
-      it: 'Alcol etilico 96%',
-      es: 'Alcohol 96%',
-      de: 'Ethanol 96%',
+      
+      
+      
+      
     },
     density: 0.805,
     finishDensity: 0.83,
@@ -42,10 +42,10 @@ const SOLVENT_PRESETS: SolventPreset[] = [
     key: 'perfume_base',
     labels: {
       ru: 'Парфюмерная база',
-      en: 'Perfume Base',
-      it: 'Base profumo',
-      es: 'Base de perfume',
-      de: 'Parfümbasis',
+      
+      
+      
+      
     },
     density: 0.84,
     finishDensity: 0.86,
@@ -54,10 +54,10 @@ const SOLVENT_PRESETS: SolventPreset[] = [
     key: 'carrier_oil',
     labels: {
       ru: 'Масло-носитель',
-      en: 'Carrier Oil',
-      it: 'Olio vettore',
-      es: 'Aceite portador',
-      de: 'Trägeröl',
+      
+      
+      
+      
     },
     density: 0.87,
     finishDensity: 0.89,
@@ -66,10 +66,10 @@ const SOLVENT_PRESETS: SolventPreset[] = [
     key: 'dpg',
     labels: {
       ru: 'ДПГ (DPG)',
-      en: 'DPG',
-      it: 'DPG',
-      es: 'DPG',
-      de: 'DPG',
+      
+      
+      
+      
     },
     density: 1.023,
     finishDensity: 1.0,
@@ -78,10 +78,10 @@ const SOLVENT_PRESETS: SolventPreset[] = [
     key: 'custom',
     labels: {
       ru: 'Своя плотность',
-      en: 'Custom Density',
-      it: 'Densità personalizzata',
-      es: 'Densidad propia',
-      de: 'Eigene Dichte',
+      
+      
+      
+      
     },
     density: 0.82,
     finishDensity: 0.85,
@@ -96,32 +96,32 @@ const CONCENTRATION_PRESETS: {
     key: 'Extrait',
     labels: {
       ru: 'Parfum (Extrait)',
-      en: 'Parfum (Extrait)',
-      it: 'Parfum (Extrait)',
-      es: 'Parfum (Extrait)',
-      de: 'Parfum (Extrait)',
+      
+      
+      
+      
     },
   },
   {
     key: 'EDP',
-    labels: { ru: 'EDP', en: 'EDP', it: 'EDP', es: 'EDP', de: 'EDP' },
+    labels: { ru: 'EDP',    },
   },
   {
     key: 'EDT',
-    labels: { ru: 'EDT', en: 'EDT', it: 'EDT', es: 'EDT', de: 'EDT' },
+    labels: { ru: 'EDT',    },
   },
   {
     key: 'Cologne',
-    labels: { ru: 'Cologne', en: 'Cologne', it: 'Colonia', es: 'Colonia', de: 'Cologne' },
+    labels: { ru: 'Cologne',    },
   },
   {
     key: 'Oil',
     labels: {
       ru: 'Масло (Oil)',
-      en: 'Perfume Oil',
-      it: 'Olio profumato',
-      es: 'Aceite (Oil)',
-      de: 'Parfümöl',
+      
+      
+      
+      
     },
   },
 ];
@@ -149,7 +149,7 @@ export function SolventDilutionCalculator({
 }: SolventDilutionCalculatorProps) {
   const gUnit = language === 'ru' ? 'г' : 'g';
   const mlUnit = language === 'ru' ? 'мл' : 'ml';
-  const pcsUnit = tr(language, { ru: 'шт.', en: 'pcs', it: 'pz', es: 'uds', de: 'Stk.' });
+  const pcsUnit = tr(language, { ru: 'шт.',    });
 
   const [selectedProjectId, setSelectedProjectId] = useState<string>(
     lockedProjectId || ''
@@ -383,10 +383,10 @@ export function SolventDilutionCalculator({
     const solventLabel = activeSolventPreset.labels[language];
     const dilutedNotePrefix = tr(language, {
       ru: `Разведение до ${safeTargetPct.toFixed(1)}%`,
-      en: `Diluted to ${safeTargetPct.toFixed(1)}%`,
-      it: `Diluito al ${safeTargetPct.toFixed(1)}%`,
-      es: `Diluido al ${safeTargetPct.toFixed(1)}%`,
-      de: `Verdünnt auf ${safeTargetPct.toFixed(1)}%`,
+      
+      
+      
+      
     });
     let nextComponents: FormulaComponent[];
 
@@ -433,10 +433,10 @@ export function SolventDilutionCalculator({
     onAppliedToast?.(
       tr(language, {
         ru: `В формуле ${activeProject.code} обновлена масса растворителя (${nextSolventGrams} ${gUnit})`,
-        en: `Updated solvent (${nextSolventGrams} ${gUnit}) in "${activeProject.code}"`,
-        it: `Solvente aggiornato (${nextSolventGrams} ${gUnit}) in "${activeProject.code}"`,
-        es: `Disolvente actualizado (${nextSolventGrams} ${gUnit}) en "${activeProject.code}"`,
-        de: `Lösungsmittel (${nextSolventGrams} ${gUnit}) in "${activeProject.code}" aktualisiert`,
+        
+        
+        
+        
       })
     );
   };
@@ -461,10 +461,10 @@ export function SolventDilutionCalculator({
             >
               {tr(language, {
                 ru: 'От концентрата (г)',
-                en: 'From concentrate (g)',
-                it: 'Da concentrato (g)',
-                es: 'Desde concentrado (g)',
-                de: 'Aus Konzentrat (g)',
+                
+                
+                
+                
               })}
             </button>
             <button
@@ -481,10 +481,10 @@ export function SolventDilutionCalculator({
             >
               {tr(language, {
                 ru: 'Под флакон (мл)',
-                en: 'To bottle (ml)',
-                it: 'Per flacone (ml)',
-                es: 'Para frasco (ml)',
-                de: 'Auf Flakon (ml)',
+                
+                
+                
+                
               })}
             </button>
           </div>
@@ -497,10 +497,10 @@ export function SolventDilutionCalculator({
             onChange={(e) => handleSelectSolvent(e.target.value as SolventPresetKey)}
             aria-label={tr(language, {
               ru: 'Основа / растворитель',
-              en: 'Solvent / carrier',
-              it: 'Solvente / base',
-              es: 'Disolvente / base',
-              de: 'Lösungsmittel',
+              
+              
+              
+              
             })}
             className="rounded border border-[#D2D0CE] bg-white px-2 py-1 text-xs font-medium text-[#323130] focus:border-[var(--theme-accent)] focus:outline-none max-w-[165px]"
           >
@@ -517,10 +517,10 @@ export function SolventDilutionCalculator({
             onChange={(e) => handleSelectConcentration(e.target.value as ConcentrationChoice)}
             aria-label={tr(language, {
               ru: 'Целевая концентрация',
-              en: 'Target concentration',
-              it: 'Concentrazione target',
-              es: 'Concentración objetivo',
-              de: 'Zielkonzentration',
+              
+              
+              
+              
             })}
             className="rounded border border-[#D2D0CE] bg-white px-2 py-1 text-xs font-medium text-[#323130] focus:border-[var(--theme-accent)] focus:outline-none max-w-[165px]"
           >
@@ -532,10 +532,10 @@ export function SolventDilutionCalculator({
             <option value="custom">
               {tr(language, {
                 ru: `Своя (${targetPercent}%)`,
-                en: `Custom (${targetPercent}%)`,
-                it: `Personale (${targetPercent}%)`,
-                es: `Propia (${targetPercent}%)`,
-                de: `Eigene (${targetPercent}%)`,
+                
+                
+                
+                
               })}
             </option>
           </UnifiedSelect>
@@ -552,10 +552,10 @@ export function SolventDilutionCalculator({
             <span>
               {tr(language, {
                 ru: 'Сбросить',
-                en: 'Reset',
-                it: 'Ripristina',
-                es: 'Restablecer',
-                de: 'Zurücksetzen',
+                
+                
+                
+                
               })}
             </span>
           </button>
@@ -576,17 +576,17 @@ export function SolventDilutionCalculator({
                 {justApplied
                   ? tr(language, {
                       ru: 'Применено',
-                      en: 'Applied',
-                      it: 'Applicato',
-                      es: 'Aplicado',
-                      de: 'Übernommen',
+                      
+                      
+                      
+                      
                     })
                   : tr(language, {
                       ru: 'Записать в формулу',
-                      en: 'Apply to Formula',
-                      it: 'Applica alla formula',
-                      es: 'Aplicar a fórmula',
-                      de: 'In Formel übernehmen',
+                      
+                      
+                      
+                      
                     })}
               </span>
             </button>
@@ -607,19 +607,19 @@ export function SolventDilutionCalculator({
             >
               {tr(language, {
                 ru: 'Калькулятор разведения и расчёта растворителя',
-                en: 'Solvent & Concentration Dilution Calculator',
-                it: 'Calcolatore di diluizione e solvente',
-                es: 'Calculadora de dilución y disolvente',
-                de: 'Lösungsmittel- & Konzentrationsrechner',
+                
+                
+                
+                
               })}
             </h2>
             <p className="mt-0.5 text-xs text-[#6B6D68]">
               {tr(language, {
                 ru: 'Точный расчёт массы и объёма спирта или масла-носителя для получения нужной концентрации (Parfum, EDP, EDT, Cologne, Oil)',
-                en: 'Calculate exact alcohol or carrier oil weight and volume to reach EDP, EDT, Parfum, Cologne, or Oil concentration',
-                it: 'Calcola peso e volume esatti di alcol o olio vettore per ottenere la concentrazione desiderata (Parfum, EDP, EDT, Colonia, Olio)',
-                es: 'Calcula el peso y volumen exactos de alcohol o aceite portador para lograr EDP, EDT, Parfum, Colonia o Aceite',
-                de: 'Berechne exakte Masse und Volumen von Alkohol oder Trägeröl für die gewünschte Konzentration (Parfum, EDP, EDT, Cologne, Öl)',
+                
+                
+                
+                
               })}
             </p>
           </div>
@@ -633,20 +633,20 @@ export function SolventDilutionCalculator({
                 onChange={(e) => handleSelectProject(e.target.value)}
                 aria-label={tr(language, {
                   ru: 'Загрузить композицию из проекта',
-                  en: 'Load composition from project',
-                  it: 'Carica composizione dal progetto',
-                  es: 'Cargar composición del proyecto',
-                  de: 'Komposition aus Projekt laden',
+                  
+                  
+                  
+                  
                 })}
                 className="rounded-lg border border-[#E4E4E0] bg-white px-3 py-1.5 text-xs font-medium text-[#181917] max-w-[240px]"
               >
                 <option value="">
                   {tr(language, {
                     ru: 'Свободный расчёт (вручную)',
-                    en: 'Manual composition input',
-                    it: 'Inserimento manuale',
-                    es: 'Cálculo manual',
-                    de: 'Manuelle Eingabe',
+                    
+                    
+                    
+                    
                   })}
                 </option>
                 {projects.map((p) => (
@@ -665,10 +665,10 @@ export function SolventDilutionCalculator({
               <span>
                 {tr(language, {
                   ru: 'Сбросить',
-                  en: 'Reset',
-                  it: 'Ripristina',
-                  es: 'Restablecer',
-                  de: 'Zurücksetzen',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -687,17 +687,17 @@ export function SolventDilutionCalculator({
                   {justApplied
                     ? tr(language, {
                         ru: 'Применено в формулу',
-                        en: 'Applied to Formula',
-                        it: 'Applicato alla formula',
-                        es: 'Aplicado a la fórmula',
-                        de: 'In Formel übernommen',
+                        
+                        
+                        
+                        
                       })
                     : tr(language, {
                         ru: 'Записать растворитель в формулу',
-                        en: 'Apply Solvent to Formula',
-                        it: 'Applica solvente alla formula',
-                        es: 'Aplicar disolvente a la fórmula',
-                        de: 'Lösungsmittel in Formel übernehmen',
+                        
+                        
+                        
+                        
                       })}
                 </span>
               </button>
@@ -712,10 +712,10 @@ export function SolventDilutionCalculator({
             <div className="text-xs font-medium text-[#575955]">
               {tr(language, {
                 ru: 'Режим расчёта',
-                en: 'Calculation mode',
-                it: 'Modalità di calcolo',
-                es: 'Modo de cálculo',
-                de: 'Berechnungsmodus',
+                
+                
+                
+                
               })}
             </div>
             <div className="flex flex-wrap items-center gap-1 rounded-lg bg-[#EEEEEC] p-1">
@@ -733,10 +733,10 @@ export function SolventDilutionCalculator({
               >
                 {tr(language, {
                   ru: 'От массы готовой композиции',
-                  en: 'From concentrate mass (g)',
-                  it: 'Da massa del concentrato (g)',
-                  es: 'Desde masa de concentrado (g)',
-                  de: 'Aus Konzentratmasse (g)',
+                  
+                  
+                  
+                  
                 })}
               </button>
               <button
@@ -753,10 +753,10 @@ export function SolventDilutionCalculator({
               >
                 {tr(language, {
                   ru: 'Под целевой объём флакона (мл)',
-                  en: 'To target bottle volume (ml)',
-                  it: 'Per volume flacone target (ml)',
-                  es: 'Para volumen de frasco objetivo (ml)',
-                  de: 'Auf Ziel-Flakonvolumen (ml)',
+                  
+                  
+                  
+                  
                 })}
               </button>
             </div>
@@ -766,10 +766,10 @@ export function SolventDilutionCalculator({
             <div className="text-xs font-medium text-[#575955]">
               {tr(language, {
                 ru: 'Тип растворителя (основа)',
-                en: 'Solvent / carrier type',
-                it: 'Tipo di solvente / base',
-                es: 'Tipo de disolvente / base',
-                de: 'Lösungsmittel / Träger',
+                
+                
+                
+                
               })}
             </div>
             <div className="flex flex-wrap items-center gap-1 rounded-lg bg-[#EEEEEC] p-1">
@@ -799,10 +799,10 @@ export function SolventDilutionCalculator({
               <span className="text-xs font-semibold text-[#181917]">
                 {tr(language, {
                   ru: 'Целевая концентрация композиции',
-                  en: 'Target Concentration',
-                  it: 'Concentrazione desiderata',
-                  es: 'Concentración objetivo',
-                  de: 'Zielkonzentration',
+                  
+                  
+                  
+                  
                 })}
               </span>
               <span className="font-mono text-xs text-[#6B6D68] tabular-nums">
@@ -810,10 +810,10 @@ export function SolventDilutionCalculator({
                   ? `${getConcentrationLabel(concentrationChoice, language)} (${CONCENTRATION_TARGET_PERCENT[concentrationChoice].range})`
                   : tr(language, {
                       ru: 'Пользовательская концентрация',
-                      en: 'Custom strength',
-                      it: 'Concentrazione personalizzata',
-                      es: 'Concentración personalizada',
-                      de: 'Benutzerdefinierte Stärke',
+                      
+                      
+                      
+                      
                     })}
               </span>
             </div>
@@ -848,10 +848,10 @@ export function SolventDilutionCalculator({
               >
                 {tr(language, {
                   ru: 'Своя %',
-                  en: 'Custom %',
-                  it: 'Pers. %',
-                  es: 'Propia %',
-                  de: 'Eigene %',
+                  
+                  
+                  
+                  
                 })}
               </button>
             </div>
@@ -870,10 +870,10 @@ export function SolventDilutionCalculator({
                 }}
                 aria-label={tr(language, {
                   ru: 'Ползунок целевой концентрации',
-                  en: 'Target concentration slider',
-                  it: 'Cursore concentrazione desiderata',
-                  es: 'Control de concentración objetivo',
-                  de: 'Schieberegler Zielkonzentration',
+                  
+                  
+                  
+                  
                 })}
                 className="flex-1 accent-[var(--theme-accent)]"
               />
@@ -893,10 +893,10 @@ export function SolventDilutionCalculator({
                   }}
                   aria-label={tr(language, {
                     ru: 'Целевая концентрация в процентах',
-                    en: 'Target concentration percent',
-                    it: 'Percentuale concentrazione desiderata',
-                    es: 'Porcentaje de concentración objetivo',
-                    de: 'Zielkonzentration in Prozent',
+                    
+                    
+                    
+                    
                   })}
                   className="w-20 rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-1.5 text-right font-mono text-sm font-semibold tabular-nums text-[#181917]"
                 />
@@ -914,10 +914,10 @@ export function SolventDilutionCalculator({
                 >
                   {tr(language, {
                     ru: 'Масса готовой композиции (г)',
-                    en: 'Ready composition mass (g)',
-                    it: 'Massa composizione pronta (g)',
-                    es: 'Masa de composición lista (g)',
-                    de: 'Masse der fertigen Komposition (g)',
+                    
+                    
+                    
+                    
                   })}
                 </label>
                 <div className="flex items-center gap-2">
@@ -963,10 +963,10 @@ export function SolventDilutionCalculator({
                 >
                   {tr(language, {
                     ru: 'Целевой объём флакона (мл)',
-                    en: 'Target finished bottle volume (ml)',
-                    it: 'Volume finale flacone target (ml)',
-                    es: 'Volumen final frasco objetivo (ml)',
-                    de: 'Zielvolumen des fertigen Flakons (ml)',
+                    
+                    
+                    
+                    
                   })}
                 </label>
                 <div className="flex items-center gap-2">
@@ -1014,10 +1014,10 @@ export function SolventDilutionCalculator({
                 >
                   {tr(language, {
                     ru: 'Чистота исходной композиции (%)',
-                    en: 'Starting composition purity (%)',
-                    it: 'Purezza composizione iniziale (%)',
-                    es: 'Pureza de composición inicial (%)',
-                    de: 'Reinheit der Ausgangskomposition (%)',
+                    
+                    
+                    
+                    
                   })}
                 </label>
                 <div className="flex items-center gap-2">
@@ -1042,10 +1042,10 @@ export function SolventDilutionCalculator({
               <p className="text-[11px] text-[#787A74]">
                 {tr(language, {
                   ru: '100% для чистого концентрата; ниже — если база уже частично разведена.',
-                  en: 'Use 100% for neat concentrate, or lower if already pre-diluted.',
-                  it: '100% per concentrato puro; più basso se già pre-diluito.',
-                  es: '100% para concentrado puro; menor si ya está prediluido.',
-                  de: '100% für reines Konzentrat; niedriger bei vorverdünnter Basis.',
+                  
+                  
+                  
+                  
                 })}
               </p>
             </div>
@@ -1057,10 +1057,10 @@ export function SolventDilutionCalculator({
               >
                 {tr(language, {
                   ru: 'Плотность растворителя (г/мл)',
-                  en: 'Solvent density (g/ml)',
-                  it: 'Densità solvente (g/ml)',
-                  es: 'Densidad del disolvente (g/ml)',
-                  de: 'Lösungsmitteldichte (g/ml)',
+                  
+                  
+                  
+                  
                 })}
               </label>
               <div className="flex items-center gap-2">
@@ -1093,10 +1093,10 @@ export function SolventDilutionCalculator({
                   >
                     {tr(language, {
                       ru: 'Плотн. конц.',
-                      en: 'Conc. density',
-                      it: 'Dens. conc.',
-                      es: 'Dens. conc.',
-                      de: 'Konz.-Dichte',
+                      
+                      
+                      
+                      
                     })}
                   </label>
                   <input
@@ -1121,10 +1121,10 @@ export function SolventDilutionCalculator({
                   >
                     {tr(language, {
                       ru: 'Партия (шт.)',
-                      en: 'Batch (pcs)',
-                      it: 'Lotto (pz)',
-                      es: 'Lote (uds)',
-                      de: 'Charge (Stk.)',
+                      
+                      
+                      
+                      
                     })}
                   </label>
                   <input
@@ -1151,10 +1151,10 @@ export function SolventDilutionCalculator({
               <div className="text-xs font-medium text-[#6B6D68]">
                 {tr(language, {
                   ru: 'Необходимо растворителя',
-                  en: 'Required Solvent',
-                  it: 'Solvente necessario',
-                  es: 'Disolvente necesario',
-                  de: 'Benötigtes Lösungsmittel',
+                  
+                  
+                  
+                  
                 })}{' '}
                 ({activeSolventPreset.labels[language]})
               </div>
@@ -1191,10 +1191,10 @@ export function SolventDilutionCalculator({
               <span>
                 {tr(language, {
                   ru: 'Композиция:',
-                  en: 'Composition:',
-                  it: 'Composizione:',
-                  es: 'Composición:',
-                  de: 'Komposition:',
+                  
+                  
+                  
+                  
                 })}{' '}
                 <span className="font-mono font-medium text-[#181917]">
                   {formatPercent(compSharePct, 1)}
@@ -1203,10 +1203,10 @@ export function SolventDilutionCalculator({
               <span>
                 {tr(language, {
                   ru: 'Растворитель:',
-                  en: 'Solvent:',
-                  it: 'Solvente:',
-                  es: 'Disolvente:',
-                  de: 'Lösungsmittel:',
+                  
+                  
+                  
+                  
                 })}{' '}
                 <span className="font-mono font-medium text-[#181917]">
                   {formatPercent(solventSharePct, 1)}
@@ -1220,10 +1220,10 @@ export function SolventDilutionCalculator({
               <dt className="text-[#6B6D68]">
                 {tr(language, {
                   ru: 'Парфюмерная композиция',
-                  en: 'Perfume composition',
-                  it: 'Composizione profumata',
-                  es: 'Composición aromática',
-                  de: 'Parfümkomposition',
+                  
+                  
+                  
+                  
                 })}
               </dt>
               <dd className="font-mono font-semibold tabular-nums text-[#181917]">
@@ -1237,10 +1237,10 @@ export function SolventDilutionCalculator({
               <dt className="text-[#6B6D68]">
                 {tr(language, {
                   ru: 'Чистое ароматическое вещество',
-                  en: 'Pure aromatic substance',
-                  it: 'Sostanza aromatica pura',
-                  es: 'Sustancia aromática pura',
-                  de: 'Reiner Duftstoffanteil',
+                  
+                  
+                  
+                  
                 })}
               </dt>
               <dd className="font-mono font-medium tabular-nums text-[#181917]">
@@ -1251,10 +1251,10 @@ export function SolventDilutionCalculator({
               <dt className="text-[#6B6D68]">
                 {tr(language, {
                   ru: 'Итого готового парфюма',
-                  en: 'Total finished perfume',
-                  it: 'Totale profumo finito',
-                  es: 'Total de perfume terminado',
-                  de: 'Fertiges Parfüm gesamt',
+                  
+                  
+                  
+                  
                 })}
               </dt>
               <dd className="font-mono font-semibold tabular-nums text-[#181917]">
@@ -1268,10 +1268,10 @@ export function SolventDilutionCalculator({
               <dt className="text-[#6B6D68]">
                 {tr(language, {
                   ru: 'Итоговая концентрация (по массе)',
-                  en: 'Achieved concentration (w/w)',
-                  it: 'Concentrazione ottenuta (p/p)',
-                  es: 'Concentración alcanzada (p/p)',
-                  de: 'Erreichte Konzentration (m/m)',
+                  
+                  
+                  
+                  
                 })}
               </dt>
               <dd className="font-mono font-semibold tabular-nums text-[var(--theme-accent)]">
@@ -1285,30 +1285,30 @@ export function SolventDilutionCalculator({
               <div className="text-[11px] font-semibold text-[#181917]">
                 {tr(language, {
                   ru: `Итого на партию (${safeBatchCount} ${pcsUnit}):`,
-                  en: `Batch total for ${safeBatchCount} bottles:`,
-                  it: `Totale lotto per ${safeBatchCount} flaconi:`,
-                  es: `Total del lote para ${safeBatchCount} frascos:`,
-                  de: `Chargensumme für ${safeBatchCount} Flakons:`,
+                  
+                  
+                  
+                  
                 })}
               </div>
               <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs tabular-nums text-[#3F413D]">
                 <span>
-                  {tr(language, { ru: 'Композ.:', en: 'Conc.:', it: 'Comp.:', es: 'Comp.:', de: 'Komp.:' })}{' '}
+                  {tr(language, { ru: 'Композ.:',    })}{' '}
                   {(result.compMass * safeBatchCount).toFixed(1)} {gUnit}
                 </span>
                 <span>
                   {tr(language, {
                     ru: 'Растворитель:',
-                    en: 'Solvent:',
-                    it: 'Solvente:',
-                    es: 'Disolvente:',
-                    de: 'Lösungsmittel:',
+                    
+                    
+                    
+                    
                   })}{' '}
                   {(result.solventMass * safeBatchCount).toFixed(1)} {gUnit} (
                   {(result.solventMl * safeBatchCount).toFixed(1)} {mlUnit})
                 </span>
                 <span>
-                  {tr(language, { ru: 'Выход:', en: 'Total:', it: 'Resa:', es: 'Total:', de: 'Gesamt:' })}{' '}
+                  {tr(language, { ru: 'Выход:',    })}{' '}
                   {(result.totalMl * safeBatchCount).toFixed(0)} {mlUnit}
                 </span>
               </div>
@@ -1322,27 +1322,27 @@ export function SolventDilutionCalculator({
           <h3 className="text-xs font-semibold text-[#181917]">
             {tr(language, {
               ru: 'Сравнение расхода растворителя для разных концентраций (нажмите на строку для выбора)',
-              en: 'Quick comparison across standard concentrations (click a row to select)',
-              it: 'Confronto rapido tra concentrazioni standard (clicca una riga per selezionare)',
-              es: 'Comparación rápida entre concentraciones estándar (haz clic para seleccionar)',
-              de: 'Schnellvergleich gängiger Konzentrationen (Zeile zum Auswählen anklicken)',
+              
+              
+              
+              
             })}
           </h3>
           <span className="text-[11px] text-[#787A74] tabular-nums">
             {mode === 'from_concentrate'
               ? tr(language, {
                   ru: `База: ${concentrateMass} ${gUnit} (${safeSourcePurity}%)`,
-                  en: `Base: ${concentrateMass} ${gUnit} (${safeSourcePurity}%)`,
-                  it: `Base: ${concentrateMass} ${gUnit} (${safeSourcePurity}%)`,
-                  es: `Base: ${concentrateMass} ${gUnit} (${safeSourcePurity}%)`,
-                  de: `Basis: ${concentrateMass} ${gUnit} (${safeSourcePurity}%)`,
+                  
+                  
+                  
+                  
                 })
               : tr(language, {
                   ru: `Целевой флакон: ${targetBottleMl} ${mlUnit}`,
-                  en: `Target bottle: ${targetBottleMl} ${mlUnit}`,
-                  it: `Flacone target: ${targetBottleMl} ${mlUnit}`,
-                  es: `Frasco objetivo: ${targetBottleMl} ${mlUnit}`,
-                  de: `Zielflakon: ${targetBottleMl} ${mlUnit}`,
+                  
+                  
+                  
+                  
                 })}
           </span>
         </div>
@@ -1354,49 +1354,49 @@ export function SolventDilutionCalculator({
                 <th className="py-2 pr-3">
                   {tr(language, {
                     ru: 'Концентрация',
-                    en: 'Concentration',
-                    it: 'Concentrazione',
-                    es: 'Concentración',
-                    de: 'Konzentration',
+                    
+                    
+                    
+                    
                   })}
                 </th>
                 <th className="py-2 px-2 text-right">
-                  {tr(language, { ru: 'Доля', en: 'Strength', it: 'Forza', es: 'Fuerza', de: 'Stärke' })}
+                  {tr(language, { ru: 'Доля',    })}
                 </th>
                 <th className="py-2 px-2 text-right">
                   {tr(language, {
                     ru: 'Композиция',
-                    en: 'Composition',
-                    it: 'Composizione',
-                    es: 'Composición',
-                    de: 'Komposition',
+                    
+                    
+                    
+                    
                   })}
                 </th>
                 <th className="py-2 px-2 text-right">
                   {tr(language, {
                     ru: `Растворитель (${gUnit})`,
-                    en: `Solvent (${gUnit})`,
-                    it: `Solvente (${gUnit})`,
-                    es: `Disolvente (${gUnit})`,
-                    de: `Lösungsmittel (${gUnit})`,
+                    
+                    
+                    
+                    
                   })}
                 </th>
                 <th className="py-2 px-2 text-right">
                   {tr(language, {
                     ru: `Растворитель (${mlUnit})`,
-                    en: `Solvent (${mlUnit})`,
-                    it: `Solvente (${mlUnit})`,
-                    es: `Disolvente (${mlUnit})`,
-                    de: `Lösungsmittel (${mlUnit})`,
+                    
+                    
+                    
+                    
                   })}
                 </th>
                 <th className="py-2 pl-2 text-right">
                   {tr(language, {
                     ru: 'Готовый объём',
-                    en: 'Total Yield',
-                    it: 'Resa totale',
-                    es: 'Rendimiento total',
-                    de: 'Gesamtausbeute',
+                    
+                    
+                    
+                    
                   })}
                 </th>
               </tr>

@@ -492,614 +492,10 @@ const ING_CATALOG_TEXT: Record<AppLanguage, IngredientsCatalogText> = {
     bottleLabelPlaceholder: 'Как подписано на бутылке...',
     openUrlTitle: 'Открыть ссылку в новой вкладке',
   },
-  en: {
-    gUnit: 'g',
-    defaultSolventNote: 'Pure 100%',
-    defaultLongevityLabel: '4–8 h (moderate)',
-    supplierNotSet: 'Not specified',
-    movedFromWishlistNote: 'Moved from wishlist to stock',
-    storePrefix: 'Store',
-    copyManualHint: 'Copy the URL manually from the input field.',
-    clipboardEmptyHint: 'Clipboard is empty — paste the URL with Ctrl+V into the field.',
-    clipboardBlockedHint: 'Browser restricted clipboard access — paste the URL directly with Ctrl+V.',
-    pasteFieldHint: 'Paste the URL into the field using Ctrl+V.',
-    title: 'Ingredients Catalog',
-    subtitle: 'Inventory of stocked materials, wishlist, stores, purchase URLs, IFRA limits, and storage spots.',
-    exportExcelTitle: 'Download ingredients table in Excel (.xlsx)',
-    exportExcelAria: 'Export to Excel (.xlsx)',
-    exportExcelBtn: 'Export Excel (.xlsx)',
-    addToWishlistBtn: 'Add to Wishlist',
-    addToStockBtn: 'Add to Stock',
-    allTab: 'All',
-    filtersTitle: 'Show or hide the filters task pane',
-    filtersBtn: 'Filters',
-    resetBtn: 'Reset',
-    wishlistLabel: 'Wishlist:',
-    searchPlaceholder: 'Name, store, CAS...',
-    emptyTitle: 'No ingredients found',
-    emptySubtitle: 'Try resetting filters or add a new material to the catalog.',
-    resetAllFiltersBtn: 'Reset all filters',
-    colIngredient: 'Ingredient',
-    colFamilyTier: 'Family · Tier',
-    colLongevitySillage: 'Longevity · Sillage',
-    colMaxPct: 'Max %',
-    colUnitPrice: 'Unit price',
-    colStorePurchased: 'Store · Purchased',
-    colStorage: 'Storage',
-    colStatus: 'Status',
-    colActions: 'Actions',
-    dilShort: 'Dil.',
-    leftShort: 'left',
-    belowGrams: (g) => ` · below ${g} g`,
-    sillagePrefix: 'Sillage:',
-    packShort: 'pack',
-    storeNotSet: 'Store not set',
-    notPurchased: 'Not purchased',
-    boughtTitle: 'Mark as purchased and record in purchase journal',
-    boughtBtn: 'Bought',
-    addToEstimateTitle: 'Add to project estimate',
-    addToEstimateAria: (name) => `Add ${name} to estimate`,
-    editTitle: 'Edit',
-    editAria: (name) => `Edit ${name}`,
-    deleteTitle: 'Delete',
-    deleteAria: (name) => `Delete ${name}`,
-    scentProfileLabel: 'Scent profile: ',
-    noDescriptionYet: 'No description added yet.',
-    storeColon: 'Store:',
-    storeNamePlaceholder: 'Store name...',
-    storeForAria: (name) => `Store for ${name}`,
-    urlColon: 'URL:',
-    urlPlaceholder: 'Paste product URL (Ctrl+V)...',
-    urlForAria: (name) => `Purchase URL for ${name}`,
-    pasteUrlTitle: 'Paste URL from clipboard',
-    pasteBtn: 'Paste',
-    copyUrlTitle: 'Copy URL to clipboard',
-    copiedBtn: 'Copied',
-    copyBtn: 'Copy',
-    estModalTitle: 'Add to Project Estimate',
-    estModalIngLabel: 'Ingredient:',
-    estModalProjectLabel: 'Project',
-    estModalReqQty: (unit) => `Required quantity (${unit})`,
-    cancelBtn: 'Cancel',
-    addToEstSubmit: 'Add to Estimate',
-    editIngTitle: 'Edit Ingredient',
-    newIngTitle: 'New Ingredient',
-    closeFormAria: 'Close form',
-    ingNameLabel: 'Ingredient name *',
-    ingNamePlaceholder: 'e.g., Haiti Vetiver EO',
-    statusLabel: 'Status',
-    familyLabel: 'Olfactory family',
-    tierLabel: 'Pyramid tier',
-    originLabel: 'Origin',
-    longevityLabel: 'Longevity',
-    longevityPlaceholder: 'e.g., 12–24 h (high)',
-    sillageLabel: 'Sillage',
-    packSizeLabel: 'Pack size',
-    unitLabel: 'Unit',
-    packPriceLabel: (sym) => `Pack price (${sym})`,
-    dilutionPctLabel: 'Dilution (%)',
-    remainingLabel: (unit) => `Remaining (${unit})`,
-    maxIfraLabel: 'Max % (IFRA)',
-    ifraPlaceholder: 'e.g., 0.4',
-    supplierFieldLabel: 'Store name (supplier)',
-    supplierPlaceholder: 'e.g., AromaLab / PerfumeSupplies',
-    lastPurchaseDateLabel: 'Last purchase date',
-    purchaseUrlLabel: 'Purchase URL',
-    storageLocationLabel: 'Storage location',
-    storagePlaceholder: 'e.g., Fridge +4°C, shelf 2 / Cabinet B1, amber glass',
-    scentNotesLabel: 'Scent description and personal notes (full width)',
-    scentNotesPlaceholder: 'How it unfolds on blotter, best pairings and accords...',
-    saveChangesBtn: 'Save Changes',
-    addIngBtn: 'Add Ingredient',
-    priceMonitorTitle: 'Purchase price fluctuations since last entry',
-    priceMonitorHikes: (count) => `up: ${count}`,
-    priceMonitorDrops: (count) => `down: ${count}`,
-    priceThresholdLabel: 'Threshold:',
-    filterPriceAlertsBtn: (count) => `Fluctuations only (${count})`,
-    showAllItemsBtn: 'Show all',
-    priceUpAlert: (pct) => `+${pct}% vs last`,
-    priceDownAlert: (pct) => `-${pct}% vs last`,
-    prevPriceShort: 'was',
-    priceAlertBannerUp: (pct, prev, curr, meta) =>
-      `Purchase price surged +${pct}% since the last entry (${prev} → ${curr}${meta ? ` · ${meta}` : ''}). Review formula margins or compare suppliers.`,
-    priceAlertBannerDown: (pct, prev, curr, meta) =>
-      `Purchase price dropped −${pct}% since the last entry (${prev} → ${curr}${meta ? ` · ${meta}` : ''}) — improved unit cost efficiency.`,
-    priceHistoryBtn: (count) => `Price history (${count})`,
-    priceHistoryColDate: 'Date',
-    priceHistoryColStore: 'Supplier',
-    priceHistoryColQty: 'Qty',
-    priceHistoryColUnitPrice: 'Unit price',
-    priceHistoryColTotal: 'Total',
-    priceHistoryDirectEditNote: 'Updated directly in catalog card',
-    priceHistoryCatalogNow: 'Current catalog price',
-    tagsBarTitle: 'Categories & Tags',
-    tagsAllBtn: 'All',
-    newTagPlaceholder: 'New category (e.g. retro)...',
-    createTagBtn: 'Create Tag',
-    manageTagsBtn: 'Manage',
-    doneManageTagsBtn: 'Done',
-    deleteTagAria: (tag) => `Delete tag "${tag}"`,
-    tagMatchAny: 'Match any',
-    tagMatchAll: 'Match all',
-    cardTagsBtn: 'Tags',
-    cardTagInputPlaceholder: 'New tag + Enter...',
-    cardTagAssignLabel: 'Assign tags:',
-    modalTagsLabel: 'Custom Categories / Tags',
-    modalTagAddBtn: 'Add',
-    modalTagPlaceholder: 'e.g. retro, synthetic, natural...',
-    starterSuggestionsLabel: 'Quick ideas:',
-    criticalMonitorTitle: 'Critical ingredient stock',
-    criticalMonitorCount: (count) => `below threshold: ${count}`,
-    criticalMonitorAllOk: (grams) => `All stocked ingredients ≥ ${grams} g`,
-    criticalThresholdLabel: 'Threshold:',
-    filterCriticalBtn: (count) => `Critical only (${count})`,
-    showAllStockBtn: 'Show all',
-    detailsBtn: 'Details',
-    hideDetailsBtn: 'Collapse',
-    expandAllBtn: 'Expand all',
-    collapseAllBtn: 'Collapse all',
-    colStockVolume: 'Stock & volume',
-    runningLowBadge: 'Running low',
-    bottleLabelInputLabel: 'Bottle label:',
-    bottleLabelPlaceholder: 'How the bottle is labeled...',
-    openUrlTitle: 'Open link in new tab',
-  },
-  it: {
-    gUnit: 'g',
-    defaultSolventNote: 'Puro 100%',
-    defaultLongevityLabel: '4–8 h (media)',
-    supplierNotSet: 'Non specificato',
-    movedFromWishlistNote: 'Spostato dalla lista desideri al magazzino',
-    storePrefix: 'Negozio',
-    copyManualHint: 'Copia manualmente il link dal campo.',
-    clipboardEmptyHint: 'Appunti vuoti — incolla il link con Ctrl+V nel campo.',
-    clipboardBlockedHint: 'Il browser limita l’accesso agli appunti — incolla il link con Ctrl+V nel campo.',
-    pasteFieldHint: 'Incolla il link nel campo usando Ctrl+V.',
-    title: 'Catalogo ingredienti',
-    subtitle: 'Inventario delle materie prime, lista desideri, fornitori, link d’acquisto, limiti IFRA e conservazione.',
-    exportExcelTitle: 'Scarica la tabella ingredienti in Excel (.xlsx)',
-    exportExcelAria: 'Esporta in Excel (.xlsx)',
-    exportExcelBtn: 'Esporta Excel (.xlsx)',
-    addToWishlistBtn: 'In lista desideri',
-    addToStockBtn: 'Aggiungi a magazzino',
-    allTab: 'Tutti',
-    filtersTitle: 'Mostra o nascondi il pannello filtri',
-    filtersBtn: 'Filtri',
-    resetBtn: 'Ripristina',
-    wishlistLabel: 'Lista desideri:',
-    searchPlaceholder: 'Nome, negozio, CAS...',
-    emptyTitle: 'Nessun ingrediente trovato',
-    emptySubtitle: 'Prova a reimpostare i filtri o aggiungi una nuova materia prima.',
-    resetAllFiltersBtn: 'Ripristina tutti i filtri',
-    colIngredient: 'Ingrediente',
-    colFamilyTier: 'Famiglia · Nota',
-    colLongevitySillage: 'Persistenza · Scia',
-    colMaxPct: 'Max %',
-    colUnitPrice: 'Prezzo / u.',
-    colStorePurchased: 'Negozio · Acquisto',
-    colStorage: 'Posizione',
-    colStatus: 'Stato',
-    colActions: 'Azioni',
-    dilShort: 'Diluiz.',
-    leftShort: 'rim.',
-    belowGrams: (g) => ` · sotto ${g} g`,
-    sillagePrefix: 'Scia:',
-    packShort: 'conf.',
-    storeNotSet: 'Negozio non impostato',
-    notPurchased: 'Non acquistato',
-    boughtTitle: 'Segna come acquistato e registra negli acquisti',
-    boughtBtn: 'Acquistato',
-    addToEstimateTitle: 'Aggiungi al preventivo del progetto',
-    addToEstimateAria: (name) => `Aggiungi ${name} al preventivo`,
-    editTitle: 'Modifica',
-    editAria: (name) => `Modifica ${name}`,
-    deleteTitle: 'Elimina',
-    deleteAria: (name) => `Elimina ${name}`,
-    scentProfileLabel: 'Profilo olfattivo: ',
-    noDescriptionYet: 'Nessuna descrizione inserita.',
-    storeColon: 'Negozio:',
-    storeNamePlaceholder: 'Nome negozio...',
-    storeForAria: (name) => `Negozio per ${name}`,
-    urlColon: 'URL:',
-    urlPlaceholder: 'Incolla URL prodotto (Ctrl+V)...',
-    urlForAria: (name) => `Link d’acquisto per ${name}`,
-    pasteUrlTitle: 'Incolla URL dagli appunti',
-    pasteBtn: 'Incolla',
-    copyUrlTitle: 'Copia URL negli appunti',
-    copiedBtn: 'Copiato',
-    copyBtn: 'Copia',
-    estModalTitle: 'Aggiungi al preventivo',
-    estModalIngLabel: 'Ingrediente:',
-    estModalProjectLabel: 'Progetto',
-    estModalReqQty: (unit) => `Quantità richiesta (${unit})`,
-    cancelBtn: 'Annulla',
-    addToEstSubmit: 'Aggiungi al preventivo',
-    editIngTitle: 'Modifica ingrediente',
-    newIngTitle: 'Nuovo ingrediente',
-    closeFormAria: 'Chiudi modulo',
-    ingNameLabel: 'Nome ingrediente *',
-    ingNamePlaceholder: 'es. OE Vetiver Haiti',
-    statusLabel: 'Stato',
-    familyLabel: 'Famiglia olfattiva',
-    tierLabel: 'Livello piramide',
-    originLabel: 'Origine',
-    longevityLabel: 'Persistenza',
-    longevityPlaceholder: 'es. 12–24 h (alta)',
-    sillageLabel: 'Scia',
-    packSizeLabel: 'Formato',
-    unitLabel: 'Unità',
-    packPriceLabel: (sym) => `Prezzo conf. (${sym})`,
-    dilutionPctLabel: 'Diluizione (%)',
-    remainingLabel: (unit) => `Residuo (${unit})`,
-    maxIfraLabel: 'Max % (IFRA)',
-    ifraPlaceholder: 'es. 0.4',
-    supplierFieldLabel: 'Nome negozio (fornitore)',
-    supplierPlaceholder: 'es. AromaLab / PerfumeSupplies',
-    lastPurchaseDateLabel: 'Data ultimo acquisto',
-    purchaseUrlLabel: 'URL di acquisto',
-    storageLocationLabel: 'Luogo di conservazione',
-    storagePlaceholder: 'es. Frigo +4°C, ripiano 2 / Armadio B1, vetro ambrato',
-    scentNotesLabel: 'Descrizione olfattiva e appunti personali (a tutta larghezza)',
-    scentNotesPlaceholder: 'Evoluzione su mouillette, migliori abbinamenti e accordi...',
-    saveChangesBtn: 'Salva modifiche',
-    addIngBtn: 'Aggiungi ingrediente',
-    priceMonitorTitle: 'Variazioni dei prezzi d’acquisto dall’ultima voce',
-    priceMonitorHikes: (count) => `rialzi: ${count}`,
-    priceMonitorDrops: (count) => `ribassi: ${count}`,
-    priceThresholdLabel: 'Soglia:',
-    filterPriceAlertsBtn: (count) => `Solo variazioni (${count})`,
-    showAllItemsBtn: 'Mostra tutti',
-    priceUpAlert: (pct) => `+${pct}% prec.`,
-    priceDownAlert: (pct) => `-${pct}% prec.`,
-    prevPriceShort: 'era',
-    priceAlertBannerUp: (pct, prev, curr, meta) =>
-      `Prezzo d’acquisto aumentato del +${pct}% dall’ultima voce (${prev} → ${curr}${meta ? ` · ${meta}` : ''}). Verifica i margini o confronta i fornitori.`,
-    priceAlertBannerDown: (pct, prev, curr, meta) =>
-      `Prezzo d’acquisto sceso del −${pct}% dall’ultima voce (${prev} → ${curr}${meta ? ` · ${meta}` : ''}) — maggiore efficienza sul budget.`,
-    priceHistoryBtn: (count) => `Storico prezzi (${count})`,
-    priceHistoryColDate: 'Data',
-    priceHistoryColStore: 'Fornitore',
-    priceHistoryColQty: 'Quantità',
-    priceHistoryColUnitPrice: 'Prezzo / u.',
-    priceHistoryColTotal: 'Totale',
-    priceHistoryDirectEditNote: 'Aggiornato direttamente nel catalogo',
-    priceHistoryCatalogNow: 'Prezzo attuale in catalogo',
-    tagsBarTitle: 'Categorie e Tag',
-    tagsAllBtn: 'Tutti',
-    newTagPlaceholder: 'Nuova categoria (es. retrò)...',
-    createTagBtn: 'Crea Tag',
-    manageTagsBtn: 'Gestisci',
-    doneManageTagsBtn: 'Fatto',
-    deleteTagAria: (tag) => `Elimina tag "${tag}"`,
-    tagMatchAny: 'Almeno uno',
-    tagMatchAll: 'Tutti',
-    cardTagsBtn: 'Tag',
-    cardTagInputPlaceholder: 'Nuovo tag + Invio...',
-    cardTagAssignLabel: 'Assegna tag:',
-    modalTagsLabel: 'Categorie / Tag personalizzati',
-    modalTagAddBtn: 'Aggiungi',
-    modalTagPlaceholder: 'es. retrò, sintetico, naturale...',
-    starterSuggestionsLabel: 'Idee rapide:',
-    criticalMonitorTitle: 'Scorta critica ingredienti',
-    criticalMonitorCount: (count) => `sotto soglia: ${count}`,
-    criticalMonitorAllOk: (grams) => `Tutti gli ingredienti disponibili ≥ ${grams} g`,
-    criticalThresholdLabel: 'Soglia:',
-    filterCriticalBtn: (count) => `Solo scorte critiche (${count})`,
-    showAllStockBtn: 'Mostra tutti',
-    detailsBtn: 'Dettagli',
-    hideDetailsBtn: 'Comprimi',
-    expandAllBtn: 'Espandi tutto',
-    collapseAllBtn: 'Comprimi tutto',
-    colStockVolume: 'Giacenza e volume',
-    runningLowBadge: 'In esaurimento',
-    bottleLabelInputLabel: 'Etichetta flacone:',
-    bottleLabelPlaceholder: 'Firma sul flacone...',
-    openUrlTitle: 'Apri link in una nuova scheda',
-  },
-  es: {
-    gUnit: 'g',
-    defaultSolventNote: 'Puro 100%',
-    defaultLongevityLabel: '4–8 h (media)',
-    supplierNotSet: 'No especificado',
-    movedFromWishlistNote: 'Movido de la lista de deseos al inventario',
-    storePrefix: 'Tienda',
-    copyManualHint: 'Copia manualmente el enlace desde el campo.',
-    clipboardEmptyHint: 'El portapapeles está vacío — pega la URL con Ctrl+V.',
-    clipboardBlockedHint: 'El navegador restringió el acceso al portapapeles — pega la URL con Ctrl+V.',
-    pasteFieldHint: 'Pega la URL en el campo usando Ctrl+V.',
-    title: 'Catálogo de ingredientes',
-    subtitle: 'Inventario de materias primas, lista de deseos, tiendas, enlaces, límites IFRA y almacenamiento.',
-    exportExcelTitle: 'Descargar tabla de ingredientes en Excel (.xlsx)',
-    exportExcelAria: 'Exportar a Excel (.xlsx)',
-    exportExcelBtn: 'Exportar Excel (.xlsx)',
-    addToWishlistBtn: 'A lista de deseos',
-    addToStockBtn: 'Añadir a inventario',
-    allTab: 'Todos',
-    filtersTitle: 'Mostrar u ocultar el panel de filtros',
-    filtersBtn: 'Filtros',
-    resetBtn: 'Restablecer',
-    wishlistLabel: 'Lista de deseos:',
-    searchPlaceholder: 'Nombre, tienda, CAS...',
-    emptyTitle: 'No se encontraron ingredientes',
-    emptySubtitle: 'Prueba a restablecer los filtros o añade un nuevo material.',
-    resetAllFiltersBtn: 'Restablecer todos los filtros',
-    colIngredient: 'Ingrediente',
-    colFamilyTier: 'Familia · Nota',
-    colLongevitySillage: 'Duración · Estela',
-    colMaxPct: 'Máx. %',
-    colUnitPrice: 'Precio / u.',
-    colStorePurchased: 'Tienda · Compra',
-    colStorage: 'Ubicación',
-    colStatus: 'Estado',
-    colActions: 'Acciones',
-    dilShort: 'Diluc.',
-    leftShort: 'rest.',
-    belowGrams: (g) => ` · bajo ${g} g`,
-    sillagePrefix: 'Estela:',
-    packShort: 'env.',
-    storeNotSet: 'Tienda sin definir',
-    notPurchased: 'Sin comprar',
-    boughtTitle: 'Marcar como comprado y registrar en el diario de compras',
-    boughtBtn: 'Comprado',
-    addToEstimateTitle: 'Añadir al presupuesto del proyecto',
-    addToEstimateAria: (name) => `Añadir ${name} al presupuesto`,
-    editTitle: 'Editar',
-    editAria: (name) => `Editar ${name}`,
-    deleteTitle: 'Eliminar',
-    deleteAria: (name) => `Eliminar ${name}`,
-    scentProfileLabel: 'Perfil olfativo: ',
-    noDescriptionYet: 'Aún no hay descripción.',
-    storeColon: 'Tienda:',
-    storeNamePlaceholder: 'Nombre de tienda...',
-    storeForAria: (name) => `Tienda para ${name}`,
-    urlColon: 'URL:',
-    urlPlaceholder: 'Pega la URL del producto (Ctrl+V)...',
-    urlForAria: (name) => `URL de compra para ${name}`,
-    pasteUrlTitle: 'Pegar URL del portapapeles',
-    pasteBtn: 'Pegar',
-    copyUrlTitle: 'Copiar URL al portapapeles',
-    copiedBtn: 'Copiado',
-    copyBtn: 'Copiar',
-    estModalTitle: 'Añadir al presupuesto',
-    estModalIngLabel: 'Ingrediente:',
-    estModalProjectLabel: 'Proyecto',
-    estModalReqQty: (unit) => `Cantidad requerida (${unit})`,
-    cancelBtn: 'Cancelar',
-    addToEstSubmit: 'Añadir al presupuesto',
-    editIngTitle: 'Editar ingrediente',
-    newIngTitle: 'Nuevo ingrediente',
-    closeFormAria: 'Cerrar formulario',
-    ingNameLabel: 'Nombre del ingrediente *',
-    ingNamePlaceholder: 'ej. AE Vetiver Haití',
-    statusLabel: 'Estado',
-    familyLabel: 'Familia olfativa',
-    tierLabel: 'Nivel de pirámide',
-    originLabel: 'Origen',
-    longevityLabel: 'Duración',
-    longevityPlaceholder: 'ej. 12–24 h (alta)',
-    sillageLabel: 'Estela',
-    packSizeLabel: 'Formato',
-    unitLabel: 'Unidad',
-    packPriceLabel: (sym) => `Precio env. (${sym})`,
-    dilutionPctLabel: 'Dilución (%)',
-    remainingLabel: (unit) => `Restante (${unit})`,
-    maxIfraLabel: 'Máx. % (IFRA)',
-    ifraPlaceholder: 'ej. 0.4',
-    supplierFieldLabel: 'Nombre de tienda (proveedor)',
-    supplierPlaceholder: 'ej. AromaLab / PerfumeSupplies',
-    lastPurchaseDateLabel: 'Fecha de última compra',
-    purchaseUrlLabel: 'URL de compra',
-    storageLocationLabel: 'Lugar de almacenamiento',
-    storagePlaceholder: 'ej. Nevera +4°C, estante 2 / Armario B1, vidrio ámbar',
-    scentNotesLabel: 'Descripción olfativa y notas personales (ancho completo)',
-    scentNotesPlaceholder: 'Cómo evoluciona en tira olfativa, mejores combinaciones...',
-    saveChangesBtn: 'Guardar cambios',
-    addIngBtn: 'Añadir ingrediente',
-    priceMonitorTitle: 'Fluctuaciones del precio de compra desde el último registro',
-    priceMonitorHikes: (count) => `subidas: ${count}`,
-    priceMonitorDrops: (count) => `bajadas: ${count}`,
-    priceThresholdLabel: 'Umbral:',
-    filterPriceAlertsBtn: (count) => `Solo fluctuaciones (${count})`,
-    showAllItemsBtn: 'Mostrar todos',
-    priceUpAlert: (pct) => `+${pct}% ant.`,
-    priceDownAlert: (pct) => `-${pct}% ant.`,
-    prevPriceShort: 'antes',
-    priceAlertBannerUp: (pct, prev, curr, meta) =>
-      `El precio de compra subió un +${pct}% desde el último registro (${prev} → ${curr}${meta ? ` · ${meta}` : ''}). Revisa los márgenes o compara proveedores.`,
-    priceAlertBannerDown: (pct, prev, curr, meta) =>
-      `El precio de compra bajó un −${pct}% desde el último registro (${prev} → ${curr}${meta ? ` · ${meta}` : ''}) — mejora la eficiencia del presupuesto.`,
-    priceHistoryBtn: (count) => `Historial de precios (${count})`,
-    priceHistoryColDate: 'Fecha',
-    priceHistoryColStore: 'Proveedor',
-    priceHistoryColQty: 'Cant.',
-    priceHistoryColUnitPrice: 'Precio / u.',
-    priceHistoryColTotal: 'Total',
-    priceHistoryDirectEditNote: 'Actualizado directamente en el catálogo',
-    priceHistoryCatalogNow: 'Precio actual en catálogo',
-    tagsBarTitle: 'Categorías y Etiquetas',
-    tagsAllBtn: 'Todas',
-    newTagPlaceholder: 'Nueva categoría (ej. retro)...',
-    createTagBtn: 'Crear etiqueta',
-    manageTagsBtn: 'Gestionar',
-    doneManageTagsBtn: 'Listo',
-    deleteTagAria: (tag) => `Eliminar etiqueta "${tag}"`,
-    tagMatchAny: 'Cualquiera',
-    tagMatchAll: 'Todas',
-    cardTagsBtn: 'Etiquetas',
-    cardTagInputPlaceholder: 'Nueva etiqueta + Enter...',
-    cardTagAssignLabel: 'Asignar etiquetas:',
-    modalTagsLabel: 'Categorías / Etiquetas personalizadas',
-    modalTagAddBtn: 'Añadir',
-    modalTagPlaceholder: 'ej. retro, sintético, natural...',
-    starterSuggestionsLabel: 'Ideas rápidas:',
-    criticalMonitorTitle: 'Stock crítico de ingredientes',
-    criticalMonitorCount: (count) => `bajo umbral: ${count}`,
-    criticalMonitorAllOk: (grams) => `Todos los ingredientes en stock ≥ ${grams} g`,
-    criticalThresholdLabel: 'Umbral:',
-    filterCriticalBtn: (count) => `Solo críticos (${count})`,
-    showAllStockBtn: 'Mostrar todos',
-    detailsBtn: 'Detalles',
-    hideDetailsBtn: 'Plegar',
-    expandAllBtn: 'Desplegar todo',
-    collapseAllBtn: 'Plegar todo',
-    colStockVolume: 'Stock y volumen',
-    runningLowBadge: 'Agotándose',
-    bottleLabelInputLabel: 'Etiqueta frasco:',
-    bottleLabelPlaceholder: 'Firma en el frasco...',
-    openUrlTitle: 'Abrir enlace en nueva pestaña',
-  },
-  de: {
-    gUnit: 'g',
-    defaultSolventNote: 'Rein 100%',
-    defaultLongevityLabel: '4–8 Std. (mittel)',
-    supplierNotSet: 'Nicht angegeben',
-    movedFromWishlistNote: 'Von der Wunschliste in den Bestand übernommen',
-    storePrefix: 'Shop',
-    copyManualHint: 'Kopieren Sie die URL manuell aus dem Eingabefeld.',
-    clipboardEmptyHint: 'Zwischenablage leer — fügen Sie die URL mit Strg+V ein.',
-    clipboardBlockedHint: 'Browser blockiert die Zwischenablage — fügen Sie die URL direkt mit Strg+V ein.',
-    pasteFieldHint: 'Fügen Sie die URL mit Strg+V in das Feld ein.',
-    title: 'Rohstoffkatalog',
-    subtitle: 'Bestand an Rohstoffen, Wunschliste, Lieferanten, Kauflinks, IFRA-Grenzwerten und Lagerorten.',
-    exportExcelTitle: 'Rohstofftabelle als Excel (.xlsx) herunterladen',
-    exportExcelAria: 'Nach Excel (.xlsx) exportieren',
-    exportExcelBtn: 'Excel-Export (.xlsx)',
-    addToWishlistBtn: 'Auf Wunschliste',
-    addToStockBtn: 'Zum Bestand',
-    allTab: 'Alle',
-    filtersTitle: 'Filterbereich ein- oder ausblenden',
-    filtersBtn: 'Filter',
-    resetBtn: 'Zurücksetzen',
-    wishlistLabel: 'Wunschliste:',
-    searchPlaceholder: 'Name, Shop, CAS...',
-    emptyTitle: 'Keine Rohstoffe gefunden',
-    emptySubtitle: 'Setzen Sie die Filter zurück oder fügen Sie einen neuen Rohstoff hinzu.',
-    resetAllFiltersBtn: 'Alle Filter zurücksetzen',
-    colIngredient: 'Rohstoff',
-    colFamilyTier: 'Familie · Ebene',
-    colLongevitySillage: 'Haltbarkeit · Sillage',
-    colMaxPct: 'Max %',
-    colUnitPrice: 'Preis / Einh.',
-    colStorePurchased: 'Shop · Kaufdatum',
-    colStorage: 'Lagerort',
-    colStatus: 'Status',
-    colActions: 'Aktionen',
-    dilShort: 'Verd.',
-    leftShort: 'übrig',
-    belowGrams: (g) => ` · unter ${g} g`,
-    sillagePrefix: 'Sillage:',
-    packShort: 'Geb.',
-    storeNotSet: 'Shop nicht angegeben',
-    notPurchased: 'Nicht gekauft',
-    boughtTitle: 'Als gekauft markieren und im Einkaufsjournal erfassen',
-    boughtBtn: 'Gekauft',
-    addToEstimateTitle: 'Zum Projektbudget hinzufügen',
-    addToEstimateAria: (name) => `${name} zum Budget hinzufügen`,
-    editTitle: 'Bearbeiten',
-    editAria: (name) => `${name} bearbeiten`,
-    deleteTitle: 'Löschen',
-    deleteAria: (name) => `${name} löschen`,
-    scentProfileLabel: 'Duftprofil: ',
-    noDescriptionYet: 'Noch keine Beschreibung hinzugefügt.',
-    storeColon: 'Shop:',
-    storeNamePlaceholder: 'Shopname...',
-    storeForAria: (name) => `Shop für ${name}`,
-    urlColon: 'URL:',
-    urlPlaceholder: 'Produkt-URL einfügen (Strg+V)...',
-    urlForAria: (name) => `Kauf-URL für ${name}`,
-    pasteUrlTitle: 'URL aus Zwischenablage einfügen',
-    pasteBtn: 'Einfügen',
-    copyUrlTitle: 'URL in Zwischenablage kopieren',
-    copiedBtn: 'Kopiert',
-    copyBtn: 'Kopieren',
-    estModalTitle: 'Zum Projektbudget hinzufügen',
-    estModalIngLabel: 'Rohstoff:',
-    estModalProjectLabel: 'Projekt',
-    estModalReqQty: (unit) => `Benötigte Menge (${unit})`,
-    cancelBtn: 'Abbrechen',
-    addToEstSubmit: 'Zum Budget hinzufügen',
-    editIngTitle: 'Rohstoff bearbeiten',
-    newIngTitle: 'Neuer Rohstoff',
-    closeFormAria: 'Formular schließen',
-    ingNameLabel: 'Rohstoffname *',
-    ingNamePlaceholder: 'z. B. Vetiver Haiti ÄÖ',
-    statusLabel: 'Status',
-    familyLabel: 'Duftfamilie',
-    tierLabel: 'Pyramidenebene',
-    originLabel: 'Herkunft',
-    longevityLabel: 'Haltbarkeit',
-    longevityPlaceholder: 'z. B. 12–24 Std. (hoch)',
-    sillageLabel: 'Sillage',
-    packSizeLabel: 'Gebindegröße',
-    unitLabel: 'Einheit',
-    packPriceLabel: (sym) => `Gebindepreis (${sym})`,
-    dilutionPctLabel: 'Verdünnung (%)',
-    remainingLabel: (unit) => `Restbestand (${unit})`,
-    maxIfraLabel: 'Max % (IFRA)',
-    ifraPlaceholder: 'z. B. 0.4',
-    supplierFieldLabel: 'Shopname (Lieferant)',
-    supplierPlaceholder: 'z. B. AromaLab / PerfumeSupplies',
-    lastPurchaseDateLabel: 'Letztes Kaufdatum',
-    purchaseUrlLabel: 'Kauf-URL',
-    storageLocationLabel: 'Lagerort',
-    storagePlaceholder: 'z. B. Kühlschrank +4°C, Fach 2 / Schrank B1, Braunglas',
-    scentNotesLabel: 'Duftbeschreibung & persönliche Notizen (volle Breite)',
-    scentNotesPlaceholder: 'Verlauf auf dem Riechstreifen, beste Kombinationen...',
-    saveChangesBtn: 'Änderungen speichern',
-    addIngBtn: 'Rohstoff hinzufügen',
-    priceMonitorTitle: 'Einkaufspreis-Schwankungen seit letztem Eintrag',
-    priceMonitorHikes: (count) => `gestiegen: ${count}`,
-    priceMonitorDrops: (count) => `gesunken: ${count}`,
-    priceThresholdLabel: 'Schwelle:',
-    filterPriceAlertsBtn: (count) => `Nur Preisänderungen (${count})`,
-    showAllItemsBtn: 'Alle anzeigen',
-    priceUpAlert: (pct) => `+${pct}% z. letzten`,
-    priceDownAlert: (pct) => `-${pct}% z. letzten`,
-    prevPriceShort: 'zuvor',
-    priceAlertBannerUp: (pct, prev, curr, meta) =>
-      `Einkaufspreis um +${pct}% seit dem letzten Eintrag gestiegen (${prev} → ${curr}${meta ? ` · ${meta}` : ''}). Formelkosten oder Lieferanten prüfen.`,
-    priceAlertBannerDown: (pct, prev, curr, meta) =>
-      `Einkaufspreis um −${pct}% seit dem letzten Eintrag gesunken (${prev} → ${curr}${meta ? ` · ${meta}` : ''}) — günstiger für das Budget.`,
-    priceHistoryBtn: (count) => `Preishistorie (${count})`,
-    priceHistoryColDate: 'Datum',
-    priceHistoryColStore: 'Lieferant',
-    priceHistoryColQty: 'Menge',
-    priceHistoryColUnitPrice: 'Preis / Einh.',
-    priceHistoryColTotal: 'Gesamt',
-    priceHistoryDirectEditNote: 'Direkt im Katalog aktualisiert',
-    priceHistoryCatalogNow: 'Aktueller Katalogpreis',
-    tagsBarTitle: 'Kategorien & Tags',
-    tagsAllBtn: 'Alle',
-    newTagPlaceholder: 'Neue Kategorie (z. B. retro)...',
-    createTagBtn: 'Tag erstellen',
-    manageTagsBtn: 'Verwalten',
-    doneManageTagsBtn: 'Fertig',
-    deleteTagAria: (tag) => `Tag "${tag}" löschen`,
-    tagMatchAny: 'Beliebiges',
-    tagMatchAll: 'Alle',
-    cardTagsBtn: 'Tags',
-    cardTagInputPlaceholder: 'Neues Tag + Enter...',
-    cardTagAssignLabel: 'Tags zuweisen:',
-    modalTagsLabel: 'Benutzerdefinierte Kategorien / Tags',
-    modalTagAddBtn: 'Hinzufügen',
-    modalTagPlaceholder: 'z. B. retro, synthetisch, natürlich...',
-    starterSuggestionsLabel: 'Schnellideen:',
-    criticalMonitorTitle: 'Kritischer Rohstoffbestand',
-    criticalMonitorCount: (count) => `unter Schwellenwert: ${count}`,
-    criticalMonitorAllOk: (grams) => `Alle vorrätigen Rohstoffe ≥ ${grams} g`,
-    criticalThresholdLabel: 'Schwelle:',
-    filterCriticalBtn: (count) => `Nur kritische (${count})`,
-    showAllStockBtn: 'Alle anzeigen',
-    detailsBtn: 'Details',
-    hideDetailsBtn: 'Einklappen',
-    expandAllBtn: 'Alle ausklappen',
-    collapseAllBtn: 'Alle einklappen',
-    colStockVolume: 'Bestand & Menge',
-    runningLowBadge: 'Wird knapp',
-    bottleLabelInputLabel: 'Flaschenetikett:',
-    bottleLabelPlaceholder: 'Flaschenbeschriftung...',
-    openUrlTitle: 'Link in neuem Tab öffnen',
-  },
+  
+  
+  
+  
 };
 
 export function IngredientsCatalog({
@@ -1243,110 +639,110 @@ export function IngredientsCatalog({
         key: 'family',
         label: tr(language, {
           ru: 'Семейство',
-          en: 'Family',
-          it: 'Famiglia',
-          es: 'Familia',
-          de: 'Familie',
+          
+          
+          
+          
         }),
       },
       {
         key: 'tier',
         label: tr(language, {
           ru: 'Нота (пирамида)',
-          en: 'Note tier',
-          it: 'Nota (piramide)',
-          es: 'Nota (pirámide)',
-          de: 'Note (Pyramide)',
+          
+          
+          
+          
         }),
       },
       {
         key: 'dilution',
         label: tr(language, {
           ru: 'Разведение и происхождение',
-          en: 'Dilution & origin',
-          it: 'Diluizione e origine',
-          es: 'Dilución y origen',
-          de: 'Verdünnung & Herkunft',
+          
+          
+          
+          
         }),
       },
       {
         key: 'stock',
         label: tr(language, {
           ru: 'Остаток',
-          en: 'Remaining stock',
-          it: 'Residuo',
-          es: 'Stock restante',
-          de: 'Restbestand',
+          
+          
+          
+          
         }),
       },
       {
         key: 'pack',
         label: tr(language, {
           ru: 'Фасовка',
-          en: 'Pack volume',
-          it: 'Confezione',
-          es: 'Envase',
-          de: 'Gebinde',
+          
+          
+          
+          
         }),
       },
       {
         key: 'price',
         label: tr(language, {
           ru: 'Цена',
-          en: 'Price',
-          it: 'Prezzo',
-          es: 'Precio',
-          de: 'Preis',
+          
+          
+          
+          
         }),
       },
       {
         key: 'supplier',
         label: tr(language, {
           ru: 'Магазин',
-          en: 'Store',
-          it: 'Negozio',
-          es: 'Tienda',
-          de: 'Shop',
+          
+          
+          
+          
         }),
       },
       {
         key: 'storage',
         label: tr(language, {
           ru: 'Хранение',
-          en: 'Storage',
-          it: 'Posizione',
-          es: 'Ubicación',
-          de: 'Lagerort',
+          
+          
+          
+          
         }),
       },
       {
         key: 'ifra',
         label: tr(language, {
           ru: 'Макс. % (IFRA)',
-          en: 'Max % (IFRA)',
-          it: 'Max % (IFRA)',
-          es: 'Máx. % (IFRA)',
-          de: 'Max. % (IFRA)',
+          
+          
+          
+          
         }),
       },
       {
         key: 'status',
         label: tr(language, {
           ru: 'Статус',
-          en: 'Status',
-          it: 'Stato',
-          es: 'Estado',
-          de: 'Status',
+          
+          
+          
+          
         }),
       },
       {
         key: 'tags',
         label: tr(language, {
           ru: 'Теги и подпись',
-          en: 'Tags & bottle label',
-          it: 'Tag ed etichetta',
-          es: 'Etiquetas y rótulo',
-          de: 'Tags & Etikett',
+          
+          
+          
+          
         }),
       },
     ],
@@ -2282,10 +1678,10 @@ export function IngredientsCatalog({
 
   const addIngredientLabel = tr(language, {
     ru: 'Добавить ингредиент',
-    en: 'Add ingredient',
-    it: 'Aggiungi ingrediente',
-    es: 'Añadir ingrediente',
-    de: 'Rohstoff hinzufügen',
+    
+    
+    
+    
   });
 
   return (
@@ -2307,10 +1703,10 @@ export function IngredientsCatalog({
             <span>
               {tr(language, {
                 ru: 'База ингредиентов',
-                en: 'Ingredients Catalog',
-                it: 'Catalogo Ingredienti',
-                es: 'Catálogo de Ingredientes',
-                de: 'Rohstoffkatalog',
+                
+                
+                
+                
               })}
             </span>
             <span className="font-mono text-[11px] opacity-70 tabular-nums">
@@ -2331,10 +1727,10 @@ export function IngredientsCatalog({
             <span>
               {tr(language, {
                 ru: 'Закончилось',
-                en: 'Out of stock',
-                it: 'Esaurito',
-                es: 'Agotado',
-                de: 'Aufgebraucht',
+                
+                
+                
+                
               })}
             </span>
             <span
@@ -2359,10 +1755,10 @@ export function IngredientsCatalog({
             <span>
               {tr(language, {
                 ru: 'Вишлист и дозаказ',
-                en: 'Wishlist & Reorder',
-                it: 'Lista Desideri',
-                es: 'Lista de Deseos',
-                de: 'Wunschliste',
+                
+                
+                
+                
               })}
             </span>
             <span className="font-mono text-[11px] opacity-75 tabular-nums">
@@ -2409,10 +1805,10 @@ export function IngredientsCatalog({
               {catalogSubTab === 'out_of_stock'
                 ? tr(language, {
                     ru: 'Закончилось',
-                    en: 'Out of stock',
-                    it: 'Esaurito',
-                    es: 'Agotado',
-                    de: 'Aufgebraucht',
+                    
+                    
+                    
+                    
                   })
                 : t.title}
             </h1>
@@ -2423,25 +1819,25 @@ export function IngredientsCatalog({
               {catalogSubTab === 'out_of_stock'
                 ? tr(language, {
                     ru: `${displayedCatalogIngredients.length} поз.`,
-                    en: `${displayedCatalogIngredients.length} items`,
-                    it: `${displayedCatalogIngredients.length} voci`,
-                    es: `${displayedCatalogIngredients.length} art.`,
-                    de: `${displayedCatalogIngredients.length} Pos.`,
+                    
+                    
+                    
+                    
                   })
                 : displayedCatalogIngredients.length === catalogBaseCount
                   ? tr(language, {
                       ru: `${catalogBaseCount} поз.`,
-                      en: `${catalogBaseCount} items`,
-                      it: `${catalogBaseCount} voci`,
-                      es: `${catalogBaseCount} art.`,
-                      de: `${catalogBaseCount} Pos.`,
+                      
+                      
+                      
+                      
                     })
                   : tr(language, {
                       ru: `Показано ${displayedCatalogIngredients.length} из ${catalogBaseCount}`,
-                      en: `Showing ${displayedCatalogIngredients.length} of ${catalogBaseCount}`,
-                      it: `Mostrati ${displayedCatalogIngredients.length} su ${catalogBaseCount}`,
-                      es: `Mostrando ${displayedCatalogIngredients.length} de ${catalogBaseCount}`,
-                      de: `${displayedCatalogIngredients.length} von ${catalogBaseCount}`,
+                      
+                      
+                      
+                      
                     })}
             </span>
             {wishlistTotalValue > 0 && (
@@ -2467,27 +1863,27 @@ export function IngredientsCatalog({
                 className="inline-flex h-7 items-center justify-center gap-1.5 rounded border border-[#D2D0CE] bg-white px-2.5 text-xs font-medium text-[#252423] transition-colors hover:bg-[#F3F2F1] whitespace-nowrap"
                 title={tr(language, {
                   ru: 'Проверить актуальные цены и наличие в магазинах базы',
-                  en: 'Check latest prices and stock across enabled supplier stores',
-                  it: 'Verifica prezzi e disponibilità nei negozi abilitati',
-                  es: 'Comprobar precios y stock actuales en tiendas activas',
-                  de: 'Aktuelle Preise und Verfügbarkeit in Shops prüfen',
+                  
+                  
+                  
+                  
                 })}
                 aria-label={tr(language, {
                   ru: 'Обновить цены в магазинах',
-                  en: 'Refresh store prices',
-                  it: 'Aggiorna prezzi negozi',
-                  es: 'Actualizar precios',
-                  de: 'Preise aktualisieren',
+                  
+                  
+                  
+                  
                 })}
               >
                 <RefreshCw className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
                 <span className="hidden @[760px]:inline">
                   {tr(language, {
                     ru: 'Обновить цены',
-                    en: 'Refresh Prices',
-                    it: 'Aggiorna prezzi',
-                    es: 'Actualizar precios',
-                    de: 'Preise prüfen',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </button>
@@ -2550,10 +1946,10 @@ export function IngredientsCatalog({
                   <span className="tabular-nums">
                     {tr(language, {
                       ru: 'Заканчивается',
-                      en: 'Running low',
-                      it: 'In esaurimento',
-                      es: 'Agotándose',
-                      de: 'Wird knapp',
+                      
+                      
+                      
+                      
                     })}{' '}
                     ({runningLowCount})
                   </span>
@@ -2570,10 +1966,10 @@ export function IngredientsCatalog({
                   }`}
                   title={tr(language, {
                     ru: 'Показать или скрыть панель фильтров',
-                    en: 'Show or hide filters panel',
-                    it: 'Mostra o nascondi pannello filtri',
-                    es: 'Mostrar u ocultar el panel de filtros',
-                    de: 'Filterleiste ein- oder ausblenden',
+                    
+                    
+                    
+                    
                   })}
                 >
                   <Filter className="h-3.5 w-3.5 shrink-0" />
@@ -2615,20 +2011,20 @@ export function IngredientsCatalog({
                 }`}
                 title={tr(language, {
                   ru: 'Переключить компактный табличный вид Excel (независимо от рабочего листа)',
-                  en: 'Toggle compact Excel spreadsheet view',
-                  it: 'Attiva/disattiva vista foglio Excel compatta',
-                  es: 'Alternar vista compacta tipo Excel',
-                  de: 'Kompakte Excel-Tabellenansicht umschalten',
+                  
+                  
+                  
+                  
                 })}
               >
                 <Table2 className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
                 <span>
                   {tr(language, {
                     ru: 'Компактный вид',
-                    en: 'Compact View',
-                    it: 'Vista compatta',
-                    es: 'Vista compacta',
-                    de: 'Kompaktansicht',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </button>
@@ -2647,20 +2043,20 @@ export function IngredientsCatalog({
                 }`}
                 title={tr(language, {
                   ru: 'Настроить отображаемые колонки в списке',
-                  en: 'Customize visible columns in list',
-                  it: 'Personalizza colonne visibili',
-                  es: 'Personalizar columnas visibles',
-                  de: 'Sichtbare Spalten anpassen',
+                  
+                  
+                  
+                  
                 })}
               >
                 <Columns3 className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
                 <span>
                   {tr(language, {
                     ru: 'Вид',
-                    en: 'View',
-                    it: 'Vista',
-                    es: 'Vista',
-                    de: 'Ansicht',
+                    
+                    
+                    
+                    
                   })}
                 </span>
                 <span className="font-mono text-[11px] opacity-70 tabular-nums">
@@ -2675,10 +2071,10 @@ export function IngredientsCatalog({
                     <span className="text-xs font-semibold text-[#181917]">
                       {tr(language, {
                         ru: 'Колонки в списке',
-                        en: 'List columns',
-                        it: 'Colonne elenco',
-                        es: 'Columnas de la lista',
-                        de: 'Spalten in der Liste',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                     <div className="flex items-center gap-2 text-[11px]">
@@ -2687,7 +2083,7 @@ export function IngredientsCatalog({
                         onClick={showAllVisibleColumns}
                         className="font-medium text-[var(--theme-accent)] hover:underline"
                       >
-                        {tr(language, { ru: 'Все', en: 'All', it: 'Tutte', es: 'Todas', de: 'Alle' })}
+                        {tr(language, { ru: 'Все',    })}
                       </button>
                       <span className="text-[#C8C6C4]" aria-hidden="true">
                         ·
@@ -2699,10 +2095,10 @@ export function IngredientsCatalog({
                       >
                         {tr(language, {
                           ru: 'Сброс',
-                          en: 'Reset',
-                          it: 'Reset',
-                          es: 'Reset',
-                          de: 'Reset',
+                          
+                          
+                          
+                          
                         })}
                       </button>
                     </div>
@@ -2749,17 +2145,17 @@ export function IngredientsCatalog({
                 className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#787A74] hover:bg-[#F1F1EE] hover:text-[#181917] transition-colors"
                 aria-label={tr(language, {
                   ru: 'Очистить поиск',
-                  en: 'Clear search',
-                  it: 'Cancella ricerca',
-                  es: 'Limpiar búsqueda',
-                  de: 'Suche leeren',
+                  
+                  
+                  
+                  
                 })}
                 title={tr(language, {
                   ru: 'Очистить поиск',
-                  en: 'Clear search',
-                  it: 'Cancella ricerca',
-                  es: 'Limpiar búsqueda',
-                  de: 'Suche leeren',
+                  
+                  
+                  
+                  
                 })}
               >
                 <X className="h-3 w-3" />
@@ -2814,10 +2210,10 @@ export function IngredientsCatalog({
             {catalogSubTab === 'out_of_stock'
               ? tr(language, {
                   ru: 'Нет закончившихся ингредиентов',
-                  en: 'No out-of-stock ingredients',
-                  it: 'Nessun ingrediente esaurito',
-                  es: 'No hay ingredientes agotados',
-                  de: 'Keine aufgebrauchten Rohstoffe',
+                  
+                  
+                  
+                  
                 })
               : t.emptyTitle}
           </p>
@@ -2825,10 +2221,10 @@ export function IngredientsCatalog({
             {catalogSubTab === 'out_of_stock'
               ? tr(language, {
                   ru: 'Все ингредиенты со склада имеют положительный остаток.',
-                  en: 'All stocked ingredients currently have positive remaining amounts.',
-                  it: 'Tutti gli ingredienti in magazzino hanno disponibilità positiva.',
-                  es: 'Todos los ingredientes en inventario tienen stock positivo.',
-                  de: 'Alle Rohstoffe im Lager haben noch Bestand.',
+                  
+                  
+                  
+                  
                 })
               : t.emptySubtitle}
           </p>
@@ -2850,10 +2246,10 @@ export function IngredientsCatalog({
               <span className="font-semibold text-[#181917]">
                 {tr(language, {
                   ru: `Ингредиенты: ${displayedCatalogIngredients.length}`,
-                  en: `Ingredients: ${displayedCatalogIngredients.length}`,
-                  it: `Ingredienti: ${displayedCatalogIngredients.length}`,
-                  es: `Ingredientes: ${displayedCatalogIngredients.length}`,
-                  de: `Rohstoffe: ${displayedCatalogIngredients.length}`,
+                  
+                  
+                  
+                  
                 })}
               </span>
               {catalogSubTab === 'catalog' &&
@@ -2861,10 +2257,10 @@ export function IngredientsCatalog({
                 <span className="text-[11px] text-[#8B8D87]">
                   {tr(language, {
                     ru: `(из ${catalogBaseCount})`,
-                    en: `(of ${catalogBaseCount})`,
-                    it: `(su ${catalogBaseCount})`,
-                    es: `(de ${catalogBaseCount})`,
-                    de: `(von ${catalogBaseCount})`,
+                    
+                    
+                    
+                    
                   })}
                 </span>
               )}
@@ -2906,10 +2302,10 @@ export function IngredientsCatalog({
                 <div className="w-[108px] text-left whitespace-nowrap">
                   {tr(language, {
                     ru: 'Магазин',
-                    en: 'Store',
-                    it: 'Negozio',
-                    es: 'Tienda',
-                    de: 'Shop',
+                    
+                    
+                    
+                    
                   })}
                 </div>
               )}
@@ -3051,10 +2447,10 @@ export function IngredientsCatalog({
                           <span className="text-[#15803D] text-[11px]">
                             {tr(language, {
                               ru: 'Своб.',
-                              en: 'Free',
-                              it: 'Lib.',
-                              es: 'Lib.',
-                              de: 'Frei',
+                              
+                              
+                              
+                              
                             })}
                           </span>
                         ) : (
@@ -3117,10 +2513,10 @@ export function IngredientsCatalog({
                           <div className="text-[10px] font-semibold text-[#B91C1C] whitespace-nowrap">
                             {tr(language, {
                               ru: 'Закончилось (0)',
-                              en: 'Out of stock (0)',
-                              it: 'Esaurito (0)',
-                              es: 'Agotado (0)',
-                              de: 'Leer (0)',
+                              
+                              
+                              
+                              
                             })}
                           </div>
                         ) : visibleColumns.stock && runningLow ? (
@@ -3185,20 +2581,20 @@ export function IngredientsCatalog({
                             className="inline-flex w-full items-center justify-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[10.5px] font-medium text-emerald-700 hover:bg-emerald-100 transition-colors whitespace-nowrap"
                             title={tr(language, {
                               ru: 'Добавить на склад и указать место хранения',
-                              en: 'Add to stock and set storage location',
-                              it: 'Aggiungi a magazzino e indica posizione',
-                              es: 'Añadir a stock e indicar ubicación',
-                              de: 'Ins Lager aufnehmen und Lagerort angeben',
+                              
+                              
+                              
+                              
                             })}
                           >
                             <MapPin className="h-3 w-3 shrink-0" />
                             <span className="truncate">
                               {tr(language, {
                                 ru: 'На склад',
-                                en: 'To stock',
-                                it: 'In magazzino',
-                                es: 'Al stock',
-                                de: 'Ins Lager',
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           </button>
@@ -3226,10 +2622,10 @@ export function IngredientsCatalog({
                           className="rounded-md border border-[#FECACA] bg-[#FEF2F2] p-1.5 text-[#B91C1C] hover:bg-[#FEE2E2] transition-colors"
                           title={tr(language, {
                             ru: 'Закончился — обнулить остаток и перезаказать',
-                            en: 'Out of stock — set remaining to 0 & reorder',
-                            it: 'Esaurito — azzera e riordina',
-                            es: 'Agotado — poner a 0 y reordenar',
-                            de: 'Aufgebraucht — auf 0 setzen & nachbestellen',
+                            
+                            
+                            
+                            
                           })}
                         >
                           <PackageX className="h-3.5 w-3.5" />
@@ -3246,10 +2642,10 @@ export function IngredientsCatalog({
                           className="rounded-md border border-[var(--theme-accent)]/40 bg-[var(--theme-accent-soft)] p-1.5 text-[var(--theme-accent)] hover:opacity-90 transition-colors"
                           title={tr(language, {
                             ru: 'Перезаказать или перенести в вишлист',
-                            en: 'Reorder or move to wishlist',
-                            it: 'Riordina o sposta in wishlist',
-                            es: 'Reordenar o mover a deseos',
-                            de: 'Nachbestellen oder zur Wunschliste',
+                            
+                            
+                            
+                            
                           })}
                         >
                           <RotateCcw className="h-3.5 w-3.5" />
@@ -3266,10 +2662,10 @@ export function IngredientsCatalog({
                           className="rounded-md border border-emerald-300 bg-emerald-50 p-1.5 text-emerald-700 hover:bg-emerald-100 transition-colors"
                           title={tr(language, {
                             ru: 'Добавить на склад и указать место хранения',
-                            en: 'Add to stock and set storage location',
-                            it: 'Aggiungi a magazzino e indica posizione',
-                            es: 'Añadir a stock e indicar ubicación',
-                            de: 'Ins Lager aufnehmen und Lagerort angeben',
+                            
+                            
+                            
+                            
                           })}
                         >
                           <MapPin className="h-3.5 w-3.5" />
@@ -3345,10 +2741,10 @@ export function IngredientsCatalog({
                       <span className="text-[11px] font-medium text-[#605E5C] whitespace-nowrap">
                         {tr(language, {
                           ru: 'Использовался в проекте:',
-                          en: 'Used in project:',
-                          it: 'Usato nel progetto:',
-                          es: 'Usado en proyecto:',
-                          de: 'Verwendet in Projekt:',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                       <ProjectUsagePicker
@@ -3503,10 +2899,10 @@ export function IngredientsCatalog({
                                     className="rounded border border-[#E4E4E0] bg-white px-1.5 py-1 text-[10px] text-[#605E5C] hover:text-[#181917]"
                                     title={tr(language, {
                                       ru: 'Выбрать из списка магазинов',
-                                      en: 'Choose from stores list',
-                                      it: 'Scegli dai negozi',
-                                      es: 'Elegir de tiendas',
-                                      de: 'Aus Shops wählen',
+                                      
+                                      
+                                      
+                                      
                                     })}
                                   >
                                     ×
@@ -3556,10 +2952,10 @@ export function IngredientsCatalog({
                               <option value="__none__">
                                 {tr(language, {
                                   ru: 'Не указывать магазин',
-                                  en: 'Do not specify store',
-                                  it: 'Non specificare negozio',
-                                  es: 'No especificar tienda',
-                                  de: 'Keinen Shop angeben',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </option>
                               {enabledSupplierStores.map((st) => (
@@ -3570,20 +2966,20 @@ export function IngredientsCatalog({
                               <option value="__custom__">
                                 {tr(language, {
                                   ru: 'Другой (вручную)…',
-                                  en: 'Other (custom)…',
-                                  it: 'Altro (manuale)…',
-                                  es: 'Otro (manual)…',
-                                  de: 'Anderer (manuell)…',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </option>
                               {onOpenSuppliersManager && (
                                 <option value="__manage__">
                                   {tr(language, {
                                     ru: 'Управление магазинами…',
-                                    en: 'Manage stores…',
-                                    it: 'Gestisci negozi…',
-                                    es: 'Gestionar tiendas…',
-                                    de: 'Shops verwalten…',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 </option>
                               )}
@@ -3664,17 +3060,17 @@ export function IngredientsCatalog({
                           {ing.status === 'wishlist' || ing.status === 'ordered'
                             ? tr(language, {
                                 ru: 'Хочу использовать в проекте:',
-                                en: 'Planned for project:',
-                                it: 'Previsto per progetto:',
-                                es: 'Para proyecto:',
-                                de: 'Geplant für Projekt:',
+                                
+                                
+                                
+                                
                               })
                             : tr(language, {
                                 ru: 'Использовался в проекте:',
-                                en: 'Used in project:',
-                                it: 'Usato nel progetto:',
-                                es: 'Usado en proyecto:',
-                                de: 'Verwendet in Projekt:',
+                                
+                                
+                                
+                                
                               })}
                         </span>
                         <ProjectUsagePicker
@@ -3898,10 +3294,10 @@ export function IngredientsCatalog({
               <h3 className="text-base font-semibold text-[#181917]">
                 {tr(language, {
                   ru: 'Добавить на склад',
-                  en: 'Add to Stock',
-                  it: 'Aggiungi a magazzino',
-                  es: 'Añadir a stock',
-                  de: 'Ins Lager aufnehmen',
+                  
+                  
+                  
+                  
                 })}
               </h3>
               <button
@@ -3916,10 +3312,10 @@ export function IngredientsCatalog({
               <strong className="text-[#181917]">{stockLocationTarget.name}</strong> —{' '}
               {tr(language, {
                 ru: 'укажите место хранения, где будет размещён флакон на складе.',
-                en: 'specify the storage location where this bottle will be kept.',
-                it: 'indica la posizione di stoccaggio del flacone.',
-                es: 'indica la ubicación de almacenamiento donde se guardará.',
-                de: 'Lagerort angeben, an dem die Flasche aufbewahrt wird.',
+                
+                
+                
+                
               })}
             </p>
             <div>
@@ -3949,10 +3345,10 @@ export function IngredientsCatalog({
               >
                 {tr(language, {
                   ru: 'Добавить на склад',
-                  en: 'Add to stock',
-                  it: 'Aggiungi a magazzino',
-                  es: 'Añadir a stock',
-                  de: 'Ins Lager',
+                  
+                  
+                  
+                  
                 })}
               </button>
             </div>
@@ -4017,10 +3413,10 @@ export function IngredientsCatalog({
                   }}
                   placeholder={tr(language, {
                     ru: 'Быстрый поиск в библиотеке и магазинах (название или CAS)...',
-                    en: 'Quick search library & stores (name or CAS)...',
-                    it: 'Ricerca rapida in libreria e negozi (nome o CAS)...',
-                    es: 'Búsqueda rápida en biblioteca y tiendas (nombre o CAS)...',
-                    de: 'Schnellsuche in Bibliothek & Shops (Name oder CAS)...',
+                    
+                    
+                    
+                    
                   })}
                   className="w-full rounded-lg border border-[#E4E4E0] bg-[#FAF9F8] py-1.5 pl-8 pr-14 text-xs text-[#181917] placeholder:text-[#8B8D87] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
                 />
@@ -4035,17 +3431,17 @@ export function IngredientsCatalog({
                       className="rounded p-0.5 text-[#787A74] hover:bg-[#EAEAE6] hover:text-[#181917] transition-colors"
                       aria-label={tr(language, {
                         ru: 'Очистить поиск',
-                        en: 'Clear search',
-                        it: 'Cancella ricerca',
-                        es: 'Limpiar búsqueda',
-                        de: 'Suche leeren',
+                        
+                        
+                        
+                        
                       })}
                       title={tr(language, {
                         ru: 'Очистить поиск',
-                        en: 'Clear search',
-                        it: 'Cancella ricerca',
-                        es: 'Limpiar búsqueda',
-                        de: 'Suche leeren',
+                        
+                        
+                        
+                        
                       })}
                     >
                       <X className="h-3.5 w-3.5" />
@@ -4137,10 +3533,10 @@ export function IngredientsCatalog({
                         <div className="bg-[#FFFBEB] px-3 py-1.5 text-[11px] text-[#92400E]">
                           {tr(language, {
                             ru: 'В библиотеке не найдено — найдено в магазинах базы (данные и описание подгрузятся автоматически)',
-                            en: 'Not in library — found in store database (details will load automatically)',
-                            it: 'Non in libreria — trovato nei negozi del database',
-                            es: 'No está en la biblioteca — encontrado en tiendas registradas',
-                            de: 'Nicht in der Bibliothek — in hinterlegten Shops gefunden',
+                            
+                            
+                            
+                            
                           })}
                         </div>
                       )}
@@ -4214,10 +3610,10 @@ export function IngredientsCatalog({
                                     <div className="mt-0.5 text-[11px] text-[#8B8D87]">
                                       {tr(language, {
                                         ru: 'Нет в наличии',
-                                        en: 'Out of stock',
-                                        it: 'Esaurito',
-                                        es: 'Agotado',
-                                        de: 'Nicht vorrätig',
+                                        
+                                        
+                                        
+                                        
                                       })}
                                     </div>
                                   ) : null}
@@ -4225,10 +3621,10 @@ export function IngredientsCatalog({
                                 <span className="shrink-0 rounded border border-[#E4E4E0] bg-white px-2 py-0.5 text-[10px] font-medium text-[var(--theme-accent)]">
                                   {tr(language, {
                                     ru: 'Загрузить и выбрать',
-                                    en: 'Load & select',
-                                    it: 'Carica e scegli',
-                                    es: 'Cargar y elegir',
-                                    de: 'Laden & wählen',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 </span>
                               </button>
@@ -4243,10 +3639,10 @@ export function IngredientsCatalog({
                           <div className="px-3 py-2.5 text-xs text-[#787A74]">
                             {tr(language, {
                               ru: 'Ничего не найдено ни в библиотеке, ни в подключённых магазинах.',
-                              en: 'No matches found in library or connected stores.',
-                              it: 'Nessun risultato nella libreria o nei negozi collegati.',
-                              es: 'Sin resultados en biblioteca ni en tiendas conectadas.',
-                              de: 'Keine Treffer in Bibliothek oder verbundenen Shops.',
+                              
+                              
+                              
+                              
                             })}
                           </div>
                         )}
@@ -4274,10 +3670,10 @@ export function IngredientsCatalog({
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6D68]">
                     {tr(language, {
                       ru: 'Основное и классификация',
-                      en: 'Identity & Classification',
-                      it: 'Identità e Classificazione',
-                      es: 'Identidad y Clasificación',
-                      de: 'Basisdaten & Klassifizierung',
+                      
+                      
+                      
+                      
                     })}
                   </div>
 
@@ -4398,10 +3794,10 @@ export function IngredientsCatalog({
                           className="flex items-center justify-between gap-1.5 w-full rounded-lg border border-[#E4E4E0] bg-[#F3F2F1] px-2.5 py-1.5 text-xs text-[#575955] cursor-not-allowed select-none"
                           title={tr(language, {
                             ru: 'Семейство задано в библиотеке ингредиентов и недоступно для изменения',
-                            en: 'Olfactory family is locked to the Library entry',
-                            it: 'La famiglia olfattiva è bloccata dalla libreria',
-                            es: 'La familia olfativa está bloqueada por la biblioteca',
-                            de: 'Duftfamilie ist durch die Bibliothek gesperrt',
+                            
+                            
+                            
+                            
                           })}
                         >
                           <span className="truncate">
@@ -4440,10 +3836,10 @@ export function IngredientsCatalog({
                           className="flex items-center justify-between gap-1.5 w-full rounded-lg border border-[#E4E4E0] bg-[#F3F2F1] px-2.5 py-1.5 text-xs text-[#575955] cursor-not-allowed select-none"
                           title={tr(language, {
                             ru: 'Нота задана в библиотеке ингредиентов и недоступна для изменения',
-                            en: 'Pyramid tier is locked to the Library entry',
-                            it: 'La nota è bloccata dalla libreria',
-                            es: 'La nota está bloqueada por la biblioteca',
-                            de: 'Note ist durch die Bibliothek gesperrt',
+                            
+                            
+                            
+                            
                           })}
                         >
                           <span className="truncate">
@@ -4535,10 +3931,10 @@ export function IngredientsCatalog({
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6D68]">
                     {tr(language, {
                       ru: 'Фасовка, цена, хранение и теги',
-                      en: 'Pack, Pricing, Storage & Tags',
-                      it: 'Confezione, Prezzo, Posizione e Tag',
-                      es: 'Envase, Precio, Ubicación y Etiquetas',
-                      de: 'Gebinde, Preis, Lagerung & Tags',
+                      
+                      
+                      
+                      
                     })}
                   </div>
 
@@ -4691,10 +4087,10 @@ export function IngredientsCatalog({
                     <label className="block text-xs font-medium text-[#575955] mb-1">
                       {tr(language, {
                         ru: 'Как подписано на бутылке',
-                        en: 'Bottle Label / Signature',
-                        it: 'Etichetta sul flacone',
-                        es: 'Firma en el frasco',
-                        de: 'Flaschenbeschriftung',
+                        
+                        
+                        
+                        
                       })}
                     </label>
                     <input
@@ -4703,10 +4099,10 @@ export function IngredientsCatalog({
                       onChange={(e) => setForm({ ...form, bottleLabel: e.target.value })}
                       placeholder={tr(language, {
                         ru: 'Напр.: Бергамот 10% DPG (Флакон №12)...',
-                        en: 'e.g. Bergamot 10% DPG (Bottle #12)...',
-                        it: 'Es.: Bergamotto 10% DPG (Flacone n.12)...',
-                        es: 'Ej.: Bergamota 10% DPG (Frasco n.º 12)...',
-                        de: 'z. B. Bergamotte 10% DPG (Flasche Nr. 12)...',
+                        
+                        
+                        
+                        
                       })}
                       className="w-full rounded-lg border border-[#E4E4E0] px-2.5 py-1.5 text-xs"
                     />
@@ -4717,17 +4113,17 @@ export function IngredientsCatalog({
                       {form.status === 'wishlist' || form.status === 'ordered'
                         ? tr(language, {
                             ru: 'В каком проекте хочу использовать',
-                            en: 'Planned for project',
-                            it: 'Previsto per progetto',
-                            es: 'En qué proyecto usar',
-                            de: 'Geplant für Projekt',
+                            
+                            
+                            
+                            
                           })
                         : tr(language, {
                             ru: 'В каком проекте использовался',
-                            en: 'Used in project',
-                            it: 'Usato nel progetto',
-                            es: 'Usado en proyecto',
-                            de: 'Verwendet in Projekt',
+                            
+                            
+                            
+                            
                           })}
                     </label>
                     <ProjectUsagePicker
@@ -4836,10 +4232,10 @@ export function IngredientsCatalog({
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6D68]">
                       {tr(language, {
                         ru: 'Магазин и ссылка на покупку',
-                        en: 'Store & Purchase Link',
-                        it: 'Negozio e Link Acquisto',
-                        es: 'Tienda y Enlace de Compra',
-                        de: 'Shop & Kauflink',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                     {onOpenSuppliersManager && (
@@ -4853,10 +4249,10 @@ export function IngredientsCatalog({
                       >
                         {tr(language, {
                           ru: 'Управление магазинами',
-                          en: 'Manage stores',
-                          it: 'Gestisci negozi',
-                          es: 'Gestionar tiendas',
-                          de: 'Shops verwalten',
+                          
+                          
+                          
+                          
                         })}
                       </button>
                     )}
@@ -4900,10 +4296,10 @@ export function IngredientsCatalog({
                                   >
                                     {tr(language, {
                                       ru: 'Список',
-                                      en: 'List',
-                                      it: 'Elenco',
-                                      es: 'Lista',
-                                      de: 'Liste',
+                                      
+                                      
+                                      
+                                      
                                     })}
                                   </button>
                                 )}
@@ -4961,19 +4357,19 @@ export function IngredientsCatalog({
                                 <option value="__none__">
                                   {tr(language, {
                                     ru: 'Не указывать магазин',
-                                    en: 'Do not specify store',
-                                    it: 'Non specificare negozio',
-                                    es: 'No especificar tienda',
-                                    de: 'Keinen Shop angeben',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 </option>
                                 <option value="">
                                   {tr(language, {
                                     ru: '— Выберите магазин —',
-                                    en: '— Choose store —',
-                                    it: '— Scegli negozio —',
-                                    es: '— Elegir tienda —',
-                                    de: '— Shop wählen —',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 </option>
                                 {enabledSupplierStores.map((st) => (
@@ -4984,10 +4380,10 @@ export function IngredientsCatalog({
                                 <option value="__custom__">
                                   {tr(language, {
                                     ru: 'Другой (ввести вручную)…',
-                                    en: 'Other (manual)…',
-                                    it: 'Altro (manuale)…',
-                                    es: 'Otro (manual)…',
-                                    de: 'Anderer (manuell)…',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 </option>
                               </UnifiedSelect>
@@ -5012,10 +4408,10 @@ export function IngredientsCatalog({
                                 <span>
                                   {tr(language, {
                                     ru: 'Найти',
-                                    en: 'Search',
-                                    it: 'Cerca',
-                                    es: 'Buscar',
-                                    de: 'Suchen',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 </span>
                               </button>
@@ -5044,10 +4440,10 @@ export function IngredientsCatalog({
                               <span>
                                 {tr(language, {
                                   ru: 'Не указывать магазин',
-                                  en: 'No store',
-                                  it: 'Nessun negozio',
-                                  es: 'Sin tienda',
-                                  de: 'Kein Shop',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </span>
                             </button>
@@ -5154,10 +4550,10 @@ export function IngredientsCatalog({
                         <span className="text-xs font-semibold text-[#181917]">
                           {tr(language, {
                             ru: `Поиск по магазинам базы (${enabledSupplierStores.length})`,
-                            en: `Database stores search (${enabledSupplierStores.length})`,
-                            it: `Ricerca negozi in database (${enabledSupplierStores.length})`,
-                            es: `Búsqueda en tiendas registradas (${enabledSupplierStores.length})`,
-                            de: `Suche in hinterlegten Shops (${enabledSupplierStores.length})`,
+                            
+                            
+                            
+                            
                           })}
                         </span>
                         {storeSearchLoading && (
@@ -5181,10 +4577,10 @@ export function IngredientsCatalog({
                         <span>
                           {tr(language, {
                             ru: 'Обновить',
-                            en: 'Refresh',
-                            it: 'Aggiorna',
-                            es: 'Actualizar',
-                            de: 'Aktualisieren',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                       </button>
@@ -5247,10 +4643,10 @@ export function IngredientsCatalog({
                                     <span>
                                       {tr(language, {
                                         ru: 'Проверка...',
-                                        en: 'Checking...',
-                                        it: 'Verifica...',
-                                        es: 'Comprobando...',
-                                        de: 'Prüfe...',
+                                        
+                                        
+                                        
+                                        
                                       })}
                                     </span>
                                   </span>
@@ -5260,10 +4656,10 @@ export function IngredientsCatalog({
                                     <span>
                                       {tr(language, {
                                         ru: 'Нет соединения с магазином',
-                                        en: 'No connection to store',
-                                        it: 'Nessuna connessione al negozio',
-                                        es: 'Sin conexión con la tienda',
-                                        de: 'Keine Verbindung zum Shop',
+                                        
+                                        
+                                        
+                                        
                                       })}
                                     </span>
                                   </span>
@@ -5271,10 +4667,10 @@ export function IngredientsCatalog({
                                   <span className="text-[11px] text-[#787A74]">
                                     {tr(language, {
                                       ru: 'Товар не найден',
-                                      en: 'Not found',
-                                      it: 'Non trovato',
-                                      es: 'No encontrado',
-                                      de: 'Nicht gefunden',
+                                      
+                                      
+                                      
+                                      
                                     })}
                                   </span>
                                 ) : entry?.status === 'found' && activeProd ? (
@@ -5358,17 +4754,17 @@ export function IngredientsCatalog({
                                       {isLoadingThisProduct
                                         ? tr(language, {
                                             ru: 'Загрузка…',
-                                            en: 'Loading…',
-                                            it: 'Caricamento…',
-                                            es: 'Cargando…',
-                                            de: 'Lädt…',
+                                            
+                                            
+                                            
+                                            
                                           })
                                         : tr(language, {
                                             ru: 'Подгрузить инфо',
-                                            en: 'Load info',
-                                            it: 'Carica info',
-                                            es: 'Cargar info',
-                                            de: 'Infos laden',
+                                            
+                                            
+                                            
+                                            
                                           })}
                                     </span>
                                   </button>
@@ -5384,10 +4780,10 @@ export function IngredientsCatalog({
                                     <span>
                                       {tr(language, {
                                         ru: 'Открыть товар',
-                                        en: 'Open product',
-                                        it: 'Apri prodotto',
-                                        es: 'Abrir producto',
-                                        de: 'Produkt öffnen',
+                                        
+                                        
+                                        
+                                        
                                       })}
                                     </span>
                                     <ExternalLink className="h-3 w-3" />
@@ -5402,10 +4798,10 @@ export function IngredientsCatalog({
                                     <span>
                                       {tr(language, {
                                         ru: 'Открыть поиск',
-                                        en: 'Open search',
-                                        it: 'Apri ricerca',
-                                        es: 'Abrir búsqueda',
-                                        de: 'Suche öffnen',
+                                        
+                                        
+                                        
+                                        
                                       })}
                                     </span>
                                     <ExternalLink className="h-3 w-3" />
@@ -5450,10 +4846,10 @@ export function IngredientsCatalog({
                                   {isChosenStore
                                     ? tr(language, {
                                         ru: 'Выбран',
-                                        en: 'Selected',
-                                        it: 'Selezionato',
-                                        es: 'Seleccionado',
-                                        de: 'Gewählt',
+                                        
+                                        
+                                        
+                                        
                                       })
                                     : entry?.status === 'found' &&
                                         activeProd &&
@@ -5461,17 +4857,17 @@ export function IngredientsCatalog({
                                         displayPacks.length === 0
                                       ? tr(language, {
                                           ru: `Выбрать (${activeProd.minPrice} ${currencySymbol})`,
-                                          en: `Select (${activeProd.minPrice} ${currencySymbol})`,
-                                          it: `Seleziona (${activeProd.minPrice} ${currencySymbol})`,
-                                          es: `Elegir (${activeProd.minPrice} ${currencySymbol})`,
-                                          de: `Wählen (${activeProd.minPrice} ${currencySymbol})`,
+                                          
+                                          
+                                          
+                                          
                                         })
                                       : tr(language, {
                                           ru: 'Выбрать магазин',
-                                          en: 'Select store',
-                                          it: 'Scegli negozio',
-                                          es: 'Elegir tienda',
-                                          de: 'Shop wählen',
+                                          
+                                          
+                                          
+                                          
                                         })}
                                 </button>
                               </div>
@@ -5552,22 +4948,10 @@ export function IngredientsCatalog({
                                           .filter((p) => !p.inStock)
                                           .map((p) => `${p.sizeLabel} ${formatUnit(packUnit, language)}`)
                                           .join(', ')}`,
-                                        en: `Out of stock: ${displayPacks
-                                          .filter((p) => !p.inStock)
-                                          .map((p) => `${p.sizeLabel} ${formatUnit(packUnit, language)}`)
-                                          .join(', ')}`,
-                                        it: `Esaurito: ${displayPacks
-                                          .filter((p) => !p.inStock)
-                                          .map((p) => `${p.sizeLabel} ${formatUnit(packUnit, language)}`)
-                                          .join(', ')}`,
-                                        es: `Agotado: ${displayPacks
-                                          .filter((p) => !p.inStock)
-                                          .map((p) => `${p.sizeLabel} ${formatUnit(packUnit, language)}`)
-                                          .join(', ')}`,
-                                        de: `Nicht vorrätig: ${displayPacks
-                                          .filter((p) => !p.inStock)
-                                          .map((p) => `${p.sizeLabel} ${formatUnit(packUnit, language)}`)
-                                          .join(', ')}`,
+                                        
+                                        
+                                        
+                                        
                                       })}
                                     </span>
                                   )}
@@ -5594,10 +4978,10 @@ export function IngredientsCatalog({
                   {noSupplierSelected
                     ? tr(language, {
                         ru: 'Без магазина',
-                        en: 'No store',
-                        it: 'Nessun negozio',
-                        es: 'Sin tienda',
-                        de: 'Kein Shop',
+                        
+                        
+                        
+                        
                       })
                     : form.supplier?.trim() || t.storeNotSet}
                 </span>
@@ -5641,10 +5025,10 @@ export function IngredientsCatalog({
           onToast?.(
             tr(language, {
               ru: `Обновлены цены у ${updatedItems.length} ингредиентов`,
-              en: `Updated prices for ${updatedItems.length} ingredients`,
-              it: `Prezzi aggiornati per ${updatedItems.length} ingredienti`,
-              es: `Precios actualizados para ${updatedItems.length} ingredientes`,
-              de: `Preise für ${updatedItems.length} Rohstoffe aktualisiert`,
+              
+              
+              
+              
             })
           );
         }}

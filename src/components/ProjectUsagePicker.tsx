@@ -91,34 +91,34 @@ export function ProjectUsagePicker({
     (mode === 'planned'
       ? tr(language, {
           ru: 'Указать проект…',
-          en: 'Select project…',
-          it: 'Seleziona progetto…',
-          es: 'Elegir proyecto…',
-          de: 'Projekt wählen…',
+          
+          
+          
+          
         })
       : tr(language, {
           ru: 'Где использовался…',
-          en: 'Used in project…',
-          it: 'Usato nel progetto…',
-          es: 'Usado en proyecto…',
-          de: 'Verwendet in…',
+          
+          
+          
+          
         }));
 
   const notePlaceholder =
     mode === 'planned'
       ? tr(language, {
           ru: 'Название будущего проекта или заметка…',
-          en: 'Planned project name or note…',
-          it: 'Nome progetto previsto o nota…',
-          es: 'Nombre del proyecto o nota…',
-          de: 'Geplantes Projekt oder Notiz…',
+          
+          
+          
+          
         })
       : tr(language, {
           ru: 'Другой проект или пробник (вручную)…',
-          en: 'Other project or trial (manual)…',
-          it: 'Altro progetto o prova…',
-          es: 'Otro proyecto o prueba…',
-          de: 'Anderes Projekt oder Test…',
+          
+          
+          
+          
         });
 
   useLayoutEffect(() => {
@@ -213,10 +213,10 @@ export function ProjectUsagePicker({
                     isAuto
                       ? tr(language, {
                           ru: 'Добавлено автоматически из формулы проекта',
-                          en: 'Detected automatically from project formula',
-                          it: 'Rilevato automaticamente dalla formula',
-                          es: 'Detectado automáticamente en la fórmula',
-                          de: 'Automatisch aus Formel erkannt',
+                          
+                          
+                          
+                          
                         })
                       : `${p.code} — ${p.title}`
                   }
@@ -262,17 +262,17 @@ export function ProjectUsagePicker({
               {mode === 'planned'
                 ? tr(language, {
                     ru: 'Хочу использовать в проекте',
-                    en: 'Planned for project',
-                    it: 'Previsto per progetto',
-                    es: 'Para proyecto',
-                    de: 'Geplant für Projekt',
+                    
+                    
+                    
+                    
                   })
                 : tr(language, {
                     ru: 'Использовался в проекте',
-                    en: 'Used in project',
-                    it: 'Usato nel progetto',
-                    es: 'Usado en proyecto',
-                    de: 'Verwendet in Projekt',
+                    
+                    
+                    
+                    
                   })}
             </span>
           </div>
@@ -290,10 +290,10 @@ export function ProjectUsagePicker({
             <label className="block text-[11px] font-medium text-[#605E5C] mb-1">
               {tr(language, {
                 ru: 'Свой вариант / заметка',
-                en: 'Custom project / note',
-                it: 'Nota / progetto personalizzato',
-                es: 'Proyecto / nota manual',
-                de: 'Eigenes Projekt / Notiz',
+                
+                
+                
+                
               })}
             </label>
             <input
@@ -318,10 +318,10 @@ export function ProjectUsagePicker({
               <div className="text-[11px] font-medium text-[#605E5C]">
                 {tr(language, {
                   ru: 'Проекты мастерской',
-                  en: 'Studio projects',
-                  it: 'Progetti studio',
-                  es: 'Proyectos del taller',
-                  de: 'Atelier-Projekte',
+                  
+                  
+                  
+                  
                 })}
               </div>
               <div className="max-h-40 overflow-y-auto rounded border border-[#E1DFDD] divide-y divide-[#F3F2F1]">
@@ -356,10 +356,10 @@ export function ProjectUsagePicker({
                         <span className="text-[10px] font-medium text-[#185ABD] shrink-0">
                           {tr(language, {
                             ru: 'в формуле',
-                            en: 'in formula',
-                            it: 'in formula',
-                            es: 'en fórmula',
-                            de: 'in Formel',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                       )}
@@ -379,10 +379,10 @@ export function ProjectUsagePicker({
               >
                 {tr(language, {
                   ru: 'Очистить',
-                  en: 'Clear',
-                  it: 'Pulisci',
-                  es: 'Limpiar',
-                  de: 'Leeren',
+                  
+                  
+                  
+                  
                 })}
               </button>
             ) : (
@@ -395,10 +395,10 @@ export function ProjectUsagePicker({
             >
               {tr(language, {
                 ru: 'Готово',
-                en: 'Done',
-                it: 'Fatto',
-                es: 'Listo',
-                de: 'Fertig',
+                
+                
+                
+                
               })}
             </button>
           </div>

@@ -44,10 +44,10 @@ const SOLVENT_OPTIONS: SolventOption[] = [
     density: 0.805,
     labels: {
       ru: 'Спирт 96% (Ethanol)',
-      en: 'Ethanol 96%',
-      it: 'Alcol etilico 96%',
-      es: 'Alcohol 96%',
-      de: 'Ethanol 96%',
+      
+      
+      
+      
     },
   },
   {
@@ -55,10 +55,10 @@ const SOLVENT_OPTIONS: SolventOption[] = [
     density: 1.023,
     labels: {
       ru: 'ДПГ (DPG)',
-      en: 'DPG (Dipropylene Glycol)',
-      it: 'DPG (Dipropilenglicole)',
-      es: 'DPG (Dipropilenglicol)',
-      de: 'DPG (Dipropylenglycol)',
+      
+      
+      
+      
     },
   },
   {
@@ -66,10 +66,10 @@ const SOLVENT_OPTIONS: SolventOption[] = [
     density: 0.853,
     labels: {
       ru: 'ИПМ (IPM)',
-      en: 'IPM (Isopropyl Myristate)',
-      it: 'IPM (Isopropil Miristato)',
-      es: 'IPM (Miristato de Isopropilo)',
-      de: 'IPM (Isopropylmyristat)',
+      
+      
+      
+      
     },
   },
   {
@@ -77,10 +77,10 @@ const SOLVENT_OPTIONS: SolventOption[] = [
     density: 0.87,
     labels: {
       ru: 'Масло жожоба / ФКМ',
-      en: 'Jojoba / Fractionated Oil',
-      it: 'Olio di Jojoba / Frazionato',
-      es: 'Aceite de Jojoba / MCT',
-      de: 'Jojoba- / Fraktioniertes Öl',
+      
+      
+      
+      
     },
   },
   {
@@ -88,10 +88,10 @@ const SOLVENT_OPTIONS: SolventOption[] = [
     density: 1.118,
     labels: {
       ru: 'Бензилбензоат',
-      en: 'Benzyl Benzoate',
-      it: 'Benzil Benzoato',
-      es: 'Benzoato de Bencilo',
-      de: 'Benzylbenzoat',
+      
+      
+      
+      
     },
   },
   {
@@ -99,10 +99,10 @@ const SOLVENT_OPTIONS: SolventOption[] = [
     density: 0.85,
     labels: {
       ru: 'Свой растворитель',
-      en: 'Custom Solvent',
-      it: 'Solvente personalizzato',
-      es: 'Disolvente propio',
-      de: 'Eigenes Lösungsmittel',
+      
+      
+      
+      
     },
   },
 ];
@@ -324,10 +324,10 @@ export function IngredientDilutionCalculator({
     selectedIngredient?.name ||
     tr(language, {
       ru: 'Ароматическое вещество',
-      en: 'Aromatic Material',
-      it: 'Sostanza aromatica',
-      es: 'Sustancia aromática',
-      de: 'Duftstoff',
+      
+      
+      
+      
     });
 
   const formattedC2 = Number.isInteger(safeC2) ? String(safeC2) : safeC2.toFixed(1);
@@ -358,10 +358,10 @@ export function IngredientDilutionCalculator({
         selectedIngredient?.olfactoryNotes ||
         tr(language, {
           ru: `Разведение ${safeC1}% → ${formattedC2}% в ${activeSolvent.labels[language]}`,
-          en: `Dilution ${safeC1}% → ${formattedC2}% in ${activeSolvent.labels[language]}`,
-          it: `Diluizione ${safeC1}% → ${formattedC2}% in ${activeSolvent.labels[language]}`,
-          es: `Dilución ${safeC1}% → ${formattedC2}% en ${activeSolvent.labels[language]}`,
-          de: `Verdünnung ${safeC1}% → ${formattedC2}% in ${activeSolvent.labels[language]}`,
+          
+          
+          
+          
         }),
       tags: selectedIngredient?.tags,
       createdAt: todayIsoDate(),
@@ -371,10 +371,10 @@ export function IngredientDilutionCalculator({
     onToast?.(
       tr(language, {
         ru: `Разведение «${newIng.name}» сохранено в базу ингредиентов`,
-        en: `Saved "${newIng.name}" to Ingredients Database`,
-        it: `Diluizione "${newIng.name}" salvata nel database`,
-        es: `Dilución "${newIng.name}" guardada en la base`,
-        de: `Verdünnung „${newIng.name}“ in der Rohstoffdatenbank gespeichert`,
+        
+        
+        
+        
       })
     );
   };
@@ -397,10 +397,10 @@ export function IngredientDilutionCalculator({
     onToast?.(
       tr(language, {
         ru: `Разведение «${component.name}» (${component.weightGrams} ${gUnit}) добавлено в формулу ${resolvedProject.code}`,
-        en: `Added "${component.name}" (${component.weightGrams} ${gUnit}) to ${resolvedProject.code}`,
-        it: `"${component.name}" (${component.weightGrams} ${gUnit}) aggiunto a ${resolvedProject.code}`,
-        es: `"${component.name}" (${component.weightGrams} ${gUnit}) añadido a ${resolvedProject.code}`,
-        de: `„${component.name}“ (${component.weightGrams} ${gUnit}) zu ${resolvedProject.code} hinzugefügt`,
+        
+        
+        
+        
       })
     );
   };
@@ -416,19 +416,19 @@ export function IngredientDilutionCalculator({
               <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#181917]">
                 {tr(language, {
                   ru: 'Калькулятор разбавления ингредиентов',
-                  en: 'Ingredient Dilution Calculator',
-                  it: 'Calcolatore di Diluizione Ingredienti',
-                  es: 'Calculadora de Dilución de Ingredientes',
-                  de: 'Rohstoff-Verdünnungsrechner',
+                  
+                  
+                  
+                  
                 })}
               </h2>
               <p className="mt-0.5 text-xs text-[#6B6D68]">
                 {tr(language, {
                   ru: 'Точный расчёт массы чистого/исходного вещества и растворителя для перевода ингредиента в нужную концентрацию (например, 100% → 10% или 1%).',
-                  en: 'Calculate exact pure/starting material and solvent quantities to dilute an aromatic ingredient to any target strength (e.g. 100% → 10% or 1%).',
-                  it: 'Calcola le quantità esatte di sostanza pura e solvente per diluire un ingrediente alla concentrazione desiderata (es. 100% → 10%).',
-                  es: 'Calcula las cantidades exactas de sustancia pura y disolvente para diluir un ingrediente a la concentración deseada (p. ej. 100% → 10%).',
-                  de: 'Berechne exakte Mengen an Reinsubstanz und Lösungsmittel zur Verdünnung eines Rohstoffs auf die gewünschte Stärke (z. B. 100% → 10%).',
+                  
+                  
+                  
+                  
                 })}
               </p>
             </div>
@@ -444,10 +444,10 @@ export function IngredientDilutionCalculator({
               <span>
                 {tr(language, {
                   ru: 'Сбросить',
-                  en: 'Reset',
-                  it: 'Ripristina',
-                  es: 'Restablecer',
-                  de: 'Zurücksetzen',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -460,10 +460,10 @@ export function IngredientDilutionCalculator({
             <div className="text-xs font-medium text-[#575955]">
               {tr(language, {
                 ru: 'Способ расчёта',
-                en: 'Calculation approach',
-                it: 'Metodo di calcolo',
-                es: 'Método de cálculo',
-                de: 'Berechnungsart',
+                
+                
+                
+                
               })}
             </div>
             <div className="flex flex-wrap items-center gap-1 rounded-lg bg-[#EEEEEC] p-1">
@@ -481,10 +481,10 @@ export function IngredientDilutionCalculator({
               >
                 {tr(language, {
                   ru: 'Нужно получить (итого г / мл)',
-                  en: 'Target final batch (g / ml)',
-                  it: 'Quantità finale desiderata (g / ml)',
-                  es: 'Cantidad final deseada (g / ml)',
-                  de: 'Zielmenge Endlösung (g / ml)',
+                  
+                  
+                  
+                  
                 })}
               </button>
               <button
@@ -501,10 +501,10 @@ export function IngredientDilutionCalculator({
               >
                 {tr(language, {
                   ru: 'От имеющейся массы вещества (г)',
-                  en: 'From available substance mass (g)',
-                  it: 'Da massa di sostanza disponibile (g)',
-                  es: 'Desde masa de sustancia disponible (g)',
-                  de: 'Aus vorhandener Substanzmasse (g)',
+                  
+                  
+                  
+                  
                 })}
               </button>
             </div>
@@ -514,10 +514,10 @@ export function IngredientDilutionCalculator({
             <div className="text-xs font-medium text-[#575955]">
               {tr(language, {
                 ru: 'Быстрые сценарии разведения',
-                en: 'Quick dilution presets',
-                it: 'Scenari rapidi di diluizione',
-                es: 'Ajustes rápidos de dilución',
-                de: 'Schnellvorlagen',
+                
+                
+                
+                
               })}
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -561,10 +561,10 @@ export function IngredientDilutionCalculator({
                   >
                     {tr(language, {
                       ru: 'Выбрать из базы ингредиентов (необязательно)',
-                      en: 'Pick from Ingredients Catalog (optional)',
-                      it: 'Scegli dal catalogo ingredienti (opzionale)',
-                      es: 'Elegir del catálogo (opcional)',
-                      de: 'Aus Rohstoffdatenbank wählen (optional)',
+                      
+                      
+                      
+                      
                     })}
                   </label>
                   <UnifiedSelect
@@ -576,10 +576,10 @@ export function IngredientDilutionCalculator({
                     <option value="">
                       {tr(language, {
                         ru: '— Произвольное вещество —',
-                        en: '— Custom substance —',
-                        it: '— Sostanza personalizzata —',
-                        es: '— Sustancia personalizada —',
-                        de: '— Benutzerdefinierte Substanz —',
+                        
+                        
+                        
+                        
                       })}
                     </option>
                     {aromaticIngredients.map((ing) => (
@@ -599,10 +599,10 @@ export function IngredientDilutionCalculator({
                   >
                     {tr(language, {
                       ru: 'Название вещества',
-                      en: 'Substance name',
-                      it: 'Nome della sostanza',
-                      es: 'Nombre de la sustancia',
-                      de: 'Name der Substanz',
+                      
+                      
+                      
+                      
                     })}
                   </label>
                   <input
@@ -615,10 +615,10 @@ export function IngredientDilutionCalculator({
                     }}
                     placeholder={tr(language, {
                       ru: 'Напр.: Амброксан, Роза дамасская...',
-                      en: 'e.g. Ambroxan, Rose Otto...',
-                      it: 'es. Ambroxan, Rosa Damascena...',
-                      es: 'ej. Ambroxan, Rosa Damascena...',
-                      de: 'z. B. Ambroxan, Rose Otto...',
+                      
+                      
+                      
+                      
                     })}
                     className="w-full rounded-lg border border-[#E4E4E0] bg-white px-3 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
                   />
@@ -634,10 +634,10 @@ export function IngredientDilutionCalculator({
                   >
                     {tr(language, {
                       ru: 'Исходная концентрация вещества (C₁ %)',
-                      en: 'Starting concentration (C₁ %)',
-                      it: 'Concentrazione iniziale (C₁ %)',
-                      es: 'Concentración inicial (C₁ %)',
-                      de: 'Ausgangskonzentration (C₁ %)',
+                      
+                      
+                      
+                      
                     })}
                   </label>
                   <div className="flex items-center gap-2">
@@ -690,10 +690,10 @@ export function IngredientDilutionCalculator({
                   >
                     {tr(language, {
                       ru: 'Целевая концентрация (C₂ %)',
-                      en: 'Target concentration (C₂ %)',
-                      it: 'Concentrazione target (C₂ %)',
-                      es: 'Concentración objetivo (C₂ %)',
-                      de: 'Zielkonzentration (C₂ %)',
+                      
+                      
+                      
+                      
                     })}
                   </label>
                   <div className="flex items-center gap-2">
@@ -752,10 +752,10 @@ export function IngredientDilutionCalculator({
                     >
                       {tr(language, {
                         ru: 'Итоговый объём / масса раствора',
-                        en: 'Final diluted solution amount',
-                        it: 'Quantità finale di soluzione',
-                        es: 'Cantidad final de solución',
-                        de: 'Endmenge der Lösung',
+                        
+                        
+                        
+                        
                       })}
                     </label>
                     <div className="inline-flex rounded bg-[#EEEEEC] p-0.5 text-[10px]">
@@ -820,10 +820,10 @@ export function IngredientDilutionCalculator({
                   >
                     {tr(language, {
                       ru: 'Масса исходного вещества (г)',
-                      en: 'Available starting material mass (g)',
-                      it: 'Massa sostanza iniziale (g)',
-                      es: 'Masa de sustancia inicial (g)',
-                      de: 'Masse der Ausgangssubstanz (g)',
+                      
+                      
+                      
+                      
                     })}
                   </label>
                   <div className="flex items-center gap-2">
@@ -872,10 +872,10 @@ export function IngredientDilutionCalculator({
                   >
                     {tr(language, {
                       ru: 'Растворитель',
-                      en: 'Solvent',
-                      it: 'Solvente',
-                      es: 'Disolvente',
-                      de: 'Lösungsmittel',
+                      
+                      
+                      
+                      
                     })}
                   </label>
                   <UnifiedSelect
@@ -900,10 +900,10 @@ export function IngredientDilutionCalculator({
                     >
                       {tr(language, {
                         ru: 'Плотн. раствор.',
-                        en: 'Solv. density',
-                        it: 'Dens. solv.',
-                        es: 'Dens. disolv.',
-                        de: 'Lösungsm.-Dichte',
+                        
+                        
+                        
+                        
                       })}
                     </label>
                     <input
@@ -929,10 +929,10 @@ export function IngredientDilutionCalculator({
                     >
                       {tr(language, {
                         ru: 'Плотн. вещества',
-                        en: 'Subst. density',
-                        it: 'Dens. sost.',
-                        es: 'Dens. sust.',
-                        de: 'Stoffdichte',
+                        
+                        
+                        
+                        
                       })}
                     </label>
                     <input
@@ -963,10 +963,10 @@ export function IngredientDilutionCalculator({
                 >
                   {tr(language, {
                     ru: 'Цена исходного сырья / г',
-                    en: 'Starting material cost / g',
-                    it: 'Costo materia prima / g',
-                    es: 'Costo materia inicial / g',
-                    de: 'Ausgangsmaterial Preis / g',
+                    
+                    
+                    
+                    
                   })}
                 </label>
                 <input
@@ -988,10 +988,10 @@ export function IngredientDilutionCalculator({
                 >
                   {tr(language, {
                     ru: 'Цена растворителя / г',
-                    en: 'Solvent cost / g',
-                    it: 'Costo solvente / g',
-                    es: 'Costo disolvente / g',
-                    de: 'Lösungsmittel Preis / g',
+                    
+                    
+                    
+                    
                   })}
                 </label>
                 <input
@@ -1035,17 +1035,17 @@ export function IngredientDilutionCalculator({
                   {safeC1 === 100
                     ? tr(language, {
                         ru: 'Чистое вещество (100%)',
-                        en: 'Pure substance (100%)',
-                        it: 'Sostanza pura (100%)',
-                        es: 'Sustancia pura (100%)',
-                        de: 'Reinsubstanz (100%)',
+                        
+                        
+                        
+                        
                       })
                     : tr(language, {
                         ru: `Вещество (${safeC1}%)`,
-                        en: `Material (${safeC1}%)`,
-                        it: `Sostanza (${safeC1}%)`,
-                        es: `Sustancia (${safeC1}%)`,
-                        de: `Substanz (${safeC1}%)`,
+                        
+                        
+                        
+                        
                       })}
                 </div>
                 <div className="mt-1.5 font-mono text-2xl font-bold tracking-tight text-[var(--theme-accent)] tabular-nums">
@@ -1092,10 +1092,10 @@ export function IngredientDilutionCalculator({
                 <span>
                   {tr(language, {
                     ru: 'Вещество:',
-                    en: 'Material:',
-                    it: 'Sostanza:',
-                    es: 'Sustancia:',
-                    de: 'Substanz:',
+                    
+                    
+                    
+                    
                   })}{' '}
                   <span className="font-mono font-medium text-[#181917]">
                     {formatPercent(result.sourceSharePct, 1)}
@@ -1104,10 +1104,10 @@ export function IngredientDilutionCalculator({
                 <span>
                   {tr(language, {
                     ru: 'Растворитель:',
-                    en: 'Solvent:',
-                    it: 'Solvente:',
-                    es: 'Disolvente:',
-                    de: 'Lösungsmittel:',
+                    
+                    
+                    
+                    
                   })}{' '}
                   <span className="font-mono font-medium text-[#181917]">
                     {formatPercent(result.solventSharePct, 1)}
@@ -1122,10 +1122,10 @@ export function IngredientDilutionCalculator({
                 <dt className="text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Итоговый вес раствора',
-                    en: 'Total finished solution weight',
-                    it: 'Peso totale soluzione',
-                    es: 'Peso total solución',
-                    de: 'Gesamtgewicht Lösung',
+                    
+                    
+                    
+                    
                   })}
                 </dt>
                 <dd className="font-mono font-semibold text-[#181917] tabular-nums whitespace-nowrap">
@@ -1139,10 +1139,10 @@ export function IngredientDilutionCalculator({
                 <dt className="text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Чистого (100%) вещества внутри',
-                    en: 'Pure 100% active substance',
-                    it: 'Sostanza attiva pura (100%)',
-                    es: 'Sustancia activa pura (100%)',
-                    de: 'Reiner Wirkstoffanteil (100%)',
+                    
+                    
+                    
+                    
                   })}
                 </dt>
                 <dd className="font-mono font-semibold text-[#181917] tabular-nums whitespace-nowrap">
@@ -1153,10 +1153,10 @@ export function IngredientDilutionCalculator({
                 <dt className="text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Себестоимость разведения',
-                    en: 'Diluted batch cost / unit',
-                    it: 'Costo lotto / grammo',
-                    es: 'Costo lote / gramo',
-                    de: 'Ansatzkosten / Gramm',
+                    
+                    
+                    
+                    
                   })}
                 </dt>
                 <dd className="font-mono font-semibold text-[#181917] tabular-nums whitespace-nowrap">
@@ -1184,10 +1184,10 @@ export function IngredientDilutionCalculator({
                   <span className="truncate">
                     {tr(language, {
                       ru: `Сохранить «${formattedC2}%» в базу ингредиентов`,
-                      en: `Save "${formattedC2}%" dilution to Ingredients`,
-                      it: `Salva diluizione "${formattedC2}%" nel database`,
-                      es: `Guardar dilución "${formattedC2}%" en ingredientes`,
-                      de: `„${formattedC2}%“-Verdünnung in Rohstoffe speichern`,
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </button>
@@ -1201,10 +1201,10 @@ export function IngredientDilutionCalculator({
                       onChange={(e) => setTargetProjectId(e.target.value)}
                       aria-label={tr(language, {
                         ru: 'Проект для добавления',
-                        en: 'Target project',
-                        it: 'Progetto di destinazione',
-                        es: 'Proyecto de destino',
-                        de: 'Zielprojekt',
+                        
+                        
+                        
+                        
                       })}
                       className="w-full rounded-lg border border-[#E4E4E0] bg-[#FAF9F8] px-3 py-2 text-xs text-[#181917]"
                     >
@@ -1230,17 +1230,17 @@ export function IngredientDilutionCalculator({
                       {resolvedProject
                         ? tr(language, {
                             ru: `Добавить в формулу (${resolvedProject.code})`,
-                            en: `Add to Formula (${resolvedProject.code})`,
-                            it: `Aggiungi a formula (${resolvedProject.code})`,
-                            es: `Añadir a fórmula (${resolvedProject.code})`,
-                            de: `Zur Formel hinzufügen (${resolvedProject.code})`,
+                            
+                            
+                            
+                            
                           })
                         : tr(language, {
                             ru: 'Добавить в формулу',
-                            en: 'Add to Formula',
-                            it: 'Aggiungi alla formula',
-                            es: 'Añadir a la fórmula',
-                            de: 'Zur Formel hinzufügen',
+                            
+                            
+                            
+                            
                           })}
                     </span>
                   </button>
@@ -1259,20 +1259,20 @@ export function IngredientDilutionCalculator({
             <span>
               {tr(language, {
                 ru: `Таблица стандартных разведений для ${safeC1}% сырья`,
-                en: `Standard Dilution Reference Table (from ${safeC1}%)`,
-                it: `Tabella diluizioni standard (da ${safeC1}%)`,
-                es: `Tabla de diluciones estándar (desde ${safeC1}%)`,
-                de: `Standard-Verdünnungstabelle (ab ${safeC1}%)`,
+                
+                
+                
+                
               })}
             </span>
           </h3>
           <span className="text-[11px] text-[#6B6D68]">
             {tr(language, {
               ru: 'Нажмите строку, чтобы выбрать концентрацию',
-              en: 'Click any row to select concentration',
-              it: 'Clicca su una riga per selezionare',
-              es: 'Haz clic en una fila para elegir',
-              de: 'Zeile anklicken zum Auswählen',
+              
+              
+              
+              
             })}
           </span>
         </div>
@@ -1284,55 +1284,55 @@ export function IngredientDilutionCalculator({
                 <th className="py-2.5 px-3">
                   {tr(language, {
                     ru: 'Целевая конц.',
-                    en: 'Target %',
-                    it: 'Target %',
-                    es: 'Objetivo %',
-                    de: 'Ziel %',
+                    
+                    
+                    
+                    
                   })}
                 </th>
                 <th className="py-2.5 px-3">
                   {tr(language, {
                     ru: 'Пропорция',
-                    en: 'Ratio',
-                    it: 'Rapporto',
-                    es: 'Proporción',
-                    de: 'Verhältnis',
+                    
+                    
+                    
+                    
                   })}
                 </th>
                 <th className="py-2.5 px-3 text-right">
                   {tr(language, {
                     ru: `Вещество (${safeC1}%)`,
-                    en: `Material (${safeC1}%)`,
-                    it: `Sostanza (${safeC1}%)`,
-                    es: `Sustancia (${safeC1}%)`,
-                    de: `Substanz (${safeC1}%)`,
+                    
+                    
+                    
+                    
                   })}
                 </th>
                 <th className="py-2.5 px-3 text-right">
                   {tr(language, {
                     ru: 'Растворитель',
-                    en: 'Solvent',
-                    it: 'Solvente',
-                    es: 'Disolvente',
-                    de: 'Lösungsmittel',
+                    
+                    
+                    
+                    
                   })}
                 </th>
                 <th className="py-2.5 px-3 text-right">
                   {tr(language, {
                     ru: 'Итого раствора',
-                    en: 'Total',
-                    it: 'Totale',
-                    es: 'Total',
-                    de: 'Gesamt',
+                    
+                    
+                    
+                    
                   })}
                 </th>
                 <th className="py-2.5 px-3 text-right">
                   {tr(language, {
                     ru: 'Цена / г',
-                    en: 'Cost / g',
-                    it: 'Costo / g',
-                    es: 'Costo / g',
-                    de: 'Preis / g',
+                    
+                    
+                    
+                    
                   })}
                 </th>
               </tr>

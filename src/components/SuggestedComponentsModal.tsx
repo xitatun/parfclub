@@ -207,15 +207,15 @@ export function SuggestedComponentsModal({
 
   const getSourceLabel = (source: ExtractedNoteGroup['source']) => {
     if (source === 'desired_top') {
-      return tr(language, { ru: 'Верхние ноты', en: 'Top notes', it: 'Testa', es: 'Salida', de: 'Kopfnote' });
+      return tr(language, { ru: 'Верхние ноты',    });
     }
     if (source === 'desired_heart') {
-      return tr(language, { ru: 'Ноты сердца', en: 'Heart notes', it: 'Cuore', es: 'Corazón', de: 'Herznote' });
+      return tr(language, { ru: 'Ноты сердца',    });
     }
     if (source === 'desired_base') {
-      return tr(language, { ru: 'Базовые ноты', en: 'Base notes', it: 'Fondo', es: 'Fondo', de: 'Basisnote' });
+      return tr(language, { ru: 'Базовые ноты',    });
     }
-    return tr(language, { ru: 'Из идеи', en: 'From concept', it: 'Dall’idea', es: 'De la idea', de: 'Aus Idee' });
+    return tr(language, { ru: 'Из идеи',    });
   };
 
   return (
@@ -244,20 +244,20 @@ export function SuggestedComponentsModal({
               >
                 {tr(language, {
                   ru: 'Нужные предлагаемые ингредиенты',
-                  en: 'Needed Suggested Ingredients',
-                  it: 'Ingredienti suggeriti necessari',
-                  es: 'Ingredientes sugeridos necesarios',
-                  de: 'Benötigte vorgeschlagene Rohstoffe',
+                  
+                  
+                  
+                  
                 })}
               </h2>
               <p className="text-[11px] text-[#605E5C] truncate">
                 {project.code} · {project.title} —{' '}
                 {tr(language, {
                   ru: `подбор для концентрата ${formatGrams(effectiveConcGrams, 1, language)}`,
-                  en: `calculated for ${formatGrams(effectiveConcGrams, 1, language)} concentrate`,
-                  it: `calcolato per ${formatGrams(effectiveConcGrams, 1, language)} di concentrato`,
-                  es: `calculado para ${formatGrams(effectiveConcGrams, 1, language)} de concentrado`,
-                  de: `berechnet für ${formatGrams(effectiveConcGrams, 1, language)} Konzentrat`,
+                  
+                  
+                  
+                  
                 })}
               </p>
             </div>
@@ -269,10 +269,10 @@ export function SuggestedComponentsModal({
             className="rounded-lg p-1.5 text-[#797775] hover:bg-[#EDEBE9] hover:text-[#181917] transition-colors shrink-0"
             aria-label={tr(language, {
               ru: 'Закрыть',
-              en: 'Close',
-              it: 'Chiudi',
-              es: 'Cerrar',
-              de: 'Schließen',
+              
+              
+              
+              
             })}
           >
             <X className="h-4 w-4" />
@@ -288,10 +288,10 @@ export function SuggestedComponentsModal({
                 <span>
                   {tr(language, {
                     ru: 'Нота',
-                    en: 'Note',
-                    it: 'Nota',
-                    es: 'Nota',
-                    de: 'Duftnote',
+                    
+                    
+                    
+                    
                   })}
                 </span>
                 <span className="font-mono tabular-nums text-[#787A74]">{noteGroups.length}</span>
@@ -304,10 +304,10 @@ export function SuggestedComponentsModal({
                   onChange={(e) => setCustomNoteQuery(e.target.value)}
                   placeholder={tr(language, {
                     ru: 'Проверить ноту (напр. роза, инжир)...',
-                    en: 'Lookup note (e.g. rose, fig)...',
-                    it: 'Cerca nota (es. rosa, fico)...',
-                    es: 'Buscar nota (ej. rosa, higo)...',
-                    de: 'Note prüfen (z.B. Rose, Feige)...',
+                    
+                    
+                    
+                    
                   })}
                   className="w-full rounded border border-[#D2D0CE] bg-white py-1.5 pl-8 pr-7 text-xs text-[#181917] placeholder:text-[#8A8886] focus:border-[var(--theme-accent)] focus:outline-none"
                 />
@@ -354,10 +354,10 @@ export function SuggestedComponentsModal({
                             · {inStockCount}{' '}
                             {tr(language, {
                               ru: 'на складе',
-                              en: 'in stock',
-                              it: 'in magazzino',
-                              es: 'en stock',
-                              de: 'auf Lager',
+                              
+                              
+                              
+                              
                             })}
                           </span>
                         )}
@@ -381,10 +381,10 @@ export function SuggestedComponentsModal({
                   <p className="text-xs text-[#605E5C] leading-relaxed">
                     {tr(language, {
                       ru: 'В проекте пока не указаны желаемые ноты или ноты в ольфакторной карте (например: бергамот, жасмин, кедр).',
-                      en: 'No desired notes or olfactory map notes are specified in this project yet (e.g. bergamot, jasmine, cedar).',
-                      it: 'Nessuna nota desiderata o nella mappa olfattiva è ancora stata inserita nel progetto.',
-                      es: 'Aún no hay notas deseadas ni notas del mapa olfativo en este proyecto.',
-                      de: 'Es sind noch keine Wunsch-Noten oder Duftkarten-Noten im Projekt eingetragen.',
+                      
+                      
+                      
+                      
                     })}
                   </p>
                   {onOpenProjectTab && (
@@ -399,10 +399,10 @@ export function SuggestedComponentsModal({
                       <span>
                         {tr(language, {
                           ru: 'Заполнить на «Главное»',
-                          en: 'Fill in on Home tab',
-                          it: 'Compila su Principale',
-                          es: 'Completar en Principal',
-                          de: 'Auf Startseite ausfüllen',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </button>
@@ -420,10 +420,10 @@ export function SuggestedComponentsModal({
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-[#605E5C]">
                   {tr(language, {
                     ru: 'Ингредиенты',
-                    en: 'Ingredients',
-                    it: 'Ingredienti',
-                    es: 'Ingredientes',
-                    de: 'Rohstoffe',
+                    
+                    
+                    
+                    
                   })}
                 </span>
                 {activeGroup && (
@@ -449,10 +449,10 @@ export function SuggestedComponentsModal({
                   >
                     {tr(language, {
                       ru: 'Все',
-                      en: 'All',
-                      it: 'Tutti',
-                      es: 'Todos',
-                      de: 'Alle',
+                      
+                      
+                      
+                      
                     })}
                   </button>
                   <button
@@ -466,10 +466,10 @@ export function SuggestedComponentsModal({
                   >
                     {tr(language, {
                       ru: 'На складе',
-                      en: 'In stock',
-                      it: 'In magazzino',
-                      es: 'En stock',
-                      de: 'Auf Lager',
+                      
+                      
+                      
+                      
                     })}
                   </button>
                 </div>
@@ -478,10 +478,10 @@ export function SuggestedComponentsModal({
                     {displayedSuggestions.length}{' '}
                     {tr(language, {
                       ru: 'позиций',
-                      en: 'matches',
-                      it: 'risultati',
-                      es: 'resultados',
-                      de: 'Treffer',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 )}
@@ -515,25 +515,25 @@ export function SuggestedComponentsModal({
                               : item.origin === 'fragrance_oil'
                                 ? tr(language, {
                                     ru: 'Готовая отдушка',
-                                    en: 'Fragrance Oil',
-                                    it: 'Fragranza Pronta',
-                                    es: 'Fragancia Lista',
-                                    de: 'Fertiges Duftöl',
+                                    
+                                    
+                                    
+                                    
                                   })
                                 : item.origin === 'natural'
                                   ? tr(language, {
                                       ru: 'Эфир / Натур.',
-                                      en: 'EO / Natural',
-                                      it: 'OE / Naturale',
-                                      es: 'AE / Natural',
-                                      de: 'ÄÖ / Natur',
+                                      
+                                      
+                                      
+                                      
                                     })
                                   : tr(language, {
                                       ru: 'Молекула',
-                                      en: 'Molecule',
-                                      it: 'Molecola',
-                                      es: 'Molécula',
-                                      de: 'Molekül',
+                                      
+                                      
+                                      
+                                      
                                     })}
                           </span>
                           {item.inciOrCas && (
@@ -559,7 +559,7 @@ export function SuggestedComponentsModal({
                           </span>
                           {item.odorImpact !== undefined && (
                             <span className="font-mono">
-                              · {tr(language, { ru: 'Сила', en: 'Impact', it: 'Imp.', es: 'Imp.', de: 'Kraft' })}{' '}
+                              · {tr(language, { ru: 'Сила',    })}{' '}
                               {item.odorImpact}
                             </span>
                           )}
@@ -574,23 +574,20 @@ export function SuggestedComponentsModal({
                                   item.inStockGrams !== null
                                     ? `На складе ${item.inStockGrams} ${formatUnit(item.stockIngredient?.unit || 'г', language)}`
                                     : 'На складе',
-                                en:
-                                  item.inStockGrams !== null
-                                    ? `In stock ${item.inStockGrams} ${formatUnit(item.stockIngredient?.unit || 'г', language)}`
-                                    : 'In stock',
-                                it: 'In magazzino',
-                                es: 'En stock',
-                                de: 'Auf Lager',
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           ) : (
                             <span className="font-medium text-[#B45309]">
                               {tr(language, {
                                 ru: 'Нет на складе',
-                                en: 'Out of stock',
-                                it: 'Non disponibile',
-                                es: 'Sin stock',
-                                de: 'Nicht auf Lager',
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           )}
@@ -610,10 +607,10 @@ export function SuggestedComponentsModal({
                             }`}
                             title={tr(language, {
                               ru: 'Добавить отсутствующий компонент в корзину (список покупок и смета)',
-                              en: 'Add missing material to cart (shopping list & budget)',
-                              it: 'Aggiungi al carrello (lista acquisti e budget)',
-                              es: 'Añadir al carrito (lista de compra y presupuesto)',
-                              de: 'Fehlenden Rohstoff in den Warenkorb (Einkaufsliste & Budget)',
+                              
+                              
+                              
+                              
                             })}
                           >
                             {addedToCart ? (
@@ -625,17 +622,17 @@ export function SuggestedComponentsModal({
                               {addedToCart
                                 ? tr(language, {
                                     ru: 'В корзине',
-                                    en: 'In cart',
-                                    it: 'Nel carrello',
-                                    es: 'En carrito',
-                                    de: 'Im Korb',
+                                    
+                                    
+                                    
+                                    
                                   })
                                 : tr(language, {
                                     ru: 'В корзину',
-                                    en: 'To cart',
-                                    it: 'Al carrello',
-                                    es: 'Al carrito',
-                                    de: 'In Korb',
+                                    
+                                    
+                                    
+                                    
                                   })}
                             </span>
                           </button>
@@ -659,17 +656,17 @@ export function SuggestedComponentsModal({
                             {alreadyInFormula
                               ? tr(language, {
                                   ru: 'В формуле',
-                                  en: 'In formula',
-                                  it: 'In formula',
-                                  es: 'En fórmula',
-                                  de: 'In Formel',
+                                  
+                                  
+                                  
+                                  
                                 })
                               : tr(language, {
                                   ru: 'В формулу',
-                                  en: 'Add',
-                                  it: 'Aggiungi',
-                                  es: 'Añadir',
-                                  de: 'Hinzufügen',
+                                  
+                                  
+                                  
+                                  
                                 })}
                           </span>
                         </button>
@@ -685,24 +682,24 @@ export function SuggestedComponentsModal({
                       ? stockFilter === 'in_stock' && activeGroup.suggestions.length > 0
                         ? tr(language, {
                             ru: `По ноте «${activeGroup.label}» нет компонентов в наличии на складе. Переключите фильтр на «Все», чтобы увидеть все подходящие ингредиенты.`,
-                            en: `No in-stock ingredients match "${activeGroup.label}". Switch filter to "All" to view all matching materials.`,
-                            it: `Nessun ingrediente in magazzino per "${activeGroup.label}". Passa a "Tutti".`,
-                            es: `No hay ingredientes en stock para "${activeGroup.label}". Cambia a "Todos".`,
-                            de: `Keine Rohstoffe auf Lager für „${activeGroup.label}“. Wechsle auf „Alle“.`,
+                            
+                            
+                            
+                            
                           })
                         : tr(language, {
                             ru: `Для ноты «${activeGroup.label}» пока не найдено точных совпадений — попробуйте уточнить запрос слева.`,
-                            en: `No exact matches found for "${activeGroup.label}" — try refining the note keyword on the left.`,
-                            it: `Nessuna corrispondenza trovata per "${activeGroup.label}".`,
-                            es: `No se encontraron coincidencias para "${activeGroup.label}".`,
-                            de: `Keine direkten Treffer für „${activeGroup.label}“.`,
+                            
+                            
+                            
+                            
                           })
                       : tr(language, {
                           ru: 'Выберите ноту слева или введите название желаемого аккорда.',
-                          en: 'Select a note on the left or enter a scent keyword.',
-                          it: 'Seleziona una nota a sinistra o cerca un accordo.',
-                          es: 'Selecciona una nota a la izquierda o escribe un acorde.',
-                          de: 'Wähle links eine Duftnote oder gib ein Stichwort ein.',
+                          
+                          
+                          
+                          
                         })}
                   </p>
                 </div>

@@ -30,24 +30,24 @@ export const IFRA_CATEGORIES: Record<IfraCategoryCode, IfraCategoryMeta> = {
     code: 'cat4',
     shortLabel: {
       ru: 'Кат. 4 · Парфюмерия',
-      en: 'Cat. 4 · Fine Fragrance',
-      it: 'Cat. 4 · Profumeria',
-      es: 'Cat. 4 · Perfumería',
-      de: 'Kat. 4 · Parfümerie',
+      
+      
+      
+      
     },
     label: {
       ru: 'Категория 4 — Духи, EDP, EDT, Одеколон',
-      en: 'Category 4 — Fine Fragrance (Extrait, EDP, EDT, Cologne)',
-      it: 'Categoria 4 — Profumeria fine (Extrait, EDP, EDT)',
-      es: 'Categoría 4 — Perfumería fina (Extrait, EDP, EDT)',
-      de: 'Kategorie 4 — Feinparfümerie (Extrait, EDP, EDT)',
+      
+      
+      
+      
     },
     description: {
       ru: 'Несмываемая парфюмерия на кожу (базовые стандарты IFRA 51)',
-      en: 'Leave-on hydroalcoholic / oil fine fragrances (baseline IFRA 51st limits)',
-      it: 'Profumi leave-on sulla pelle (limiti base IFRA 51)',
-      es: 'Perfumes leave-on sobre la piel (límites base IFRA 51)',
-      de: 'Leave-on-Parfüms auf der Haut (IFRA-51-Basiswerte)',
+      
+      
+      
+      
     },
     sensitizerMultiplier: 1.0,
     euAllergenThresholdPercent: 0.001,
@@ -57,24 +57,24 @@ export const IFRA_CATEGORIES: Record<IfraCategoryCode, IfraCategoryMeta> = {
     code: 'cat5a',
     shortLabel: {
       ru: 'Кат. 5A · Кремы для тела',
-      en: 'Cat. 5A · Body Lotions',
-      it: 'Cat. 5A · Creme corpo',
-      es: 'Cat. 5A · Lociones corporales',
-      de: 'Kat. 5A · Körperlotionen',
+      
+      
+      
+      
     },
     label: {
       ru: 'Категория 5A — Кремы, лосьоны и масла для тела',
-      en: 'Category 5A — Body Creams, Lotions & Oils',
-      it: 'Categoria 5A — Creme, lozioni e oli corpo',
-      es: 'Categoría 5A — Cremas, lociones y aceites corporales',
-      de: 'Kategorie 5A — Körpercremes, Lotionen & Öle',
+      
+      
+      
+      
     },
     description: {
       ru: 'Более строгие лимиты из-за нанесения на большую площадь кожи (~0.24× от Кат. 4)',
-      en: 'Stricter dermal limits due to large skin surface area (~0.24× Cat. 4)',
-      it: 'Limiti dermici più severi per ampia superficie cutanea (~0.24× Cat. 4)',
-      es: 'Límites dérmicos más estrictos por mayor área de piel (~0.24× Cat. 4)',
-      de: 'Strengere Grenzwerte wegen großer Hautfläche (~0.24× Kat. 4)',
+      
+      
+      
+      
     },
     sensitizerMultiplier: 0.24,
     euAllergenThresholdPercent: 0.001,
@@ -84,24 +84,24 @@ export const IFRA_CATEGORIES: Record<IfraCategoryCode, IfraCategoryMeta> = {
     code: 'cat9',
     shortLabel: {
       ru: 'Кат. 9 · Мыло / Гели',
-      en: 'Cat. 9 · Soap & Wash',
-      it: 'Cat. 9 · Saponi / Detergenti',
-      es: 'Cat. 9 · Jabón / Gel',
-      de: 'Kat. 9 · Seife / Duschgel',
+      
+      
+      
+      
     },
     label: {
       ru: 'Категория 9 — Мыло, гели для душа, шампуни (смываемые)',
-      en: 'Category 9 — Bar Soap, Shower Gel & Rinse-off Products',
-      it: 'Categoria 9 — Saponi, bagnoschiuma e prodotti a risciacquo',
-      es: 'Categoría 9 — Jabones, geles de ducha y productos con aclarado',
-      de: 'Kategorie 9 — Seifen, Duschgele & Rinse-off-Produkte',
+      
+      
+      
+      
     },
     description: {
       ru: 'Смываемые средства: лимиты мягче для фототоксичных и сенсибилизирующих веществ (~0.6×–1.5×)',
-      en: 'Rinse-off skin contact: higher EU allergen threshold (0.01%), no phototoxicity cap',
-      it: 'Prodotti a risciacquo: soglia allergeni UE 0.01%, nessuna fototossicità',
-      es: 'Productos con aclarado: umbral de alérgenos UE 0.01%, sin límite fototóxico',
-      de: 'Abwaschbare Produkte: EU-Allergenschwelle 0.01%, keine Phototoxizität',
+      
+      
+      
+      
     },
     sensitizerMultiplier: 0.65,
     euAllergenThresholdPercent: 0.01,
@@ -111,24 +111,24 @@ export const IFRA_CATEGORIES: Record<IfraCategoryCode, IfraCategoryMeta> = {
     code: 'cat10a',
     shortLabel: {
       ru: 'Кат. 10A · Диффузоры',
-      en: 'Cat. 10A · Reed Diffusers',
-      it: 'Cat. 10A · Diffusori',
-      es: 'Cat. 10A · Difusores',
-      de: 'Kat. 10A · Diffusoren',
+      
+      
+      
+      
     },
     label: {
       ru: 'Категория 10A — Аромадиффузоры с палочками и бытовые спреи',
-      en: 'Category 10A — Reed Diffusers & Household Sprays',
-      it: 'Categoria 10A — Diffusori a bastoncini e spray ambiente',
-      es: 'Categoría 10A — Difusores de varillas y sprays del hogar',
-      de: 'Kategorie 10A — Raumdiffusoren & Haushaltssprays',
+      
+      
+      
+      
     },
     description: {
       ru: 'Минимальный контакт с кожей: лимиты обычно выше (~1.8× от Кат. 4), фототоксичность не ограничивается',
-      en: 'Minimal skin contact: typically higher limits (~1.8× Cat. 4), phototoxicity exempt',
-      it: 'Contatto cutaneo minimo: limiti più ampi (~1.8× Cat. 4), fototossicità esente',
-      es: 'Contacto cutáneo mínimo: límites más altos (~1.8× Cat. 4), sin fototóxico',
-      de: 'Minimaler Hautkontakt: höhere Grenzwerte (~1.8× Kat. 4), keine Phototoxizität',
+      
+      
+      
+      
     },
     sensitizerMultiplier: 1.8,
     euAllergenThresholdPercent: 0.1,
@@ -138,24 +138,24 @@ export const IFRA_CATEGORIES: Record<IfraCategoryCode, IfraCategoryMeta> = {
     code: 'cat12',
     shortLabel: {
       ru: 'Кат. 12 · Свечи / Воздух',
-      en: 'Cat. 12 · Candles / Air',
-      it: 'Cat. 12 · Candele / Aria',
-      es: 'Cat. 12 · Velas / Aire',
-      de: 'Kat. 12 · Kerzen / Raumluft',
+      
+      
+      
+      
     },
     label: {
       ru: 'Категория 12 — Ароматические свечи, саше, автопарфюм',
-      en: 'Category 12 — Candles, Wax Melts & Air Fresheners',
-      it: 'Categoria 12 — Candele profumate e deodoranti ambiente',
-      es: 'Categoría 12 — Velas aromáticas y ambientadores',
-      de: 'Kategorie 12 — Duftkerzen & Lufterfrischer',
+      
+      
+      
+      
     },
     description: {
       ru: 'Без прямого контакта с кожей: дермальные лимиты не применяются (кроме полностью запрещённых веществ)',
-      en: 'No direct skin contact: dermal caps are not restricted (prohibited materials still 0%)',
-      it: 'Nessun contatto cutaneo diretto: limiti dermici non applicabili (vietati restano 0%)',
-      es: 'Sin contacto cutáneo directo: sin límites dérmicos (prohibidos siguen en 0%)',
-      de: 'Kein direkter Hautkontakt: dermale Grenzwerte entfallen (Verbote bleiben 0%)',
+      
+      
+      
+      
     },
     sensitizerMultiplier: Infinity,
     euAllergenThresholdPercent: 0.1,

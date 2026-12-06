@@ -111,7 +111,7 @@ function CostTooltip({
         <div className="font-semibold text-[#181917]">{row.name}</div>
         <div className="flex items-center justify-between gap-4 text-[#6B6D68]">
           <span>
-            {tr(language, { ru: 'План:', en: 'Planned:', it: 'Previsto:', es: 'Plan:', de: 'Plan:' })}
+            {tr(language, { ru: 'План:',    })}
           </span>
           <span className="font-mono font-medium tabular-nums text-[#181917]">
             {formatCurrencyRub(row.planned, language, currency)}
@@ -119,7 +119,7 @@ function CostTooltip({
         </div>
         <div className="flex items-center justify-between gap-4 text-[#6B6D68]">
           <span>
-            {tr(language, { ru: 'Факт:', en: 'Actual:', it: 'Effettivo:', es: 'Real:', de: 'Ist:' })}
+            {tr(language, { ru: 'Факт:',    })}
           </span>
           <span className="font-mono font-semibold tabular-nums text-[var(--theme-accent)]">
             {formatCurrencyRub(row.actual, language, currency)}
@@ -146,7 +146,7 @@ function CostTooltip({
       </div>
       <div className="text-[11px] text-[#787A74] tabular-nums">
         {entry.count}{' '}
-        {tr(language, { ru: 'поз.', en: 'items', it: 'voci', es: 'elem.', de: 'Pos.' })}
+        {tr(language, { ru: 'поз.',    })}
       </div>
     </div>
   );
@@ -322,10 +322,10 @@ export function BudgetCostCharts({
           key: 'other_tail',
           name: tr(language, {
             ru: `Прочее (${rest.length})`,
-            en: `Other (${rest.length})`,
-            it: `Altro (${rest.length})`,
-            es: `Otros (${rest.length})`,
-            de: `Sonstiges (${rest.length})`,
+            
+            
+            
+            
           }),
           amount: restSum,
           count: restCount,
@@ -360,10 +360,10 @@ export function BudgetCostCharts({
             <h2 className="font-serif text-xl font-semibold text-[#181917]">
               {tr(language, {
                 ru: 'Распределение затрат по статьям и компонентам',
-                en: 'Cost Breakdown & Top Spending Drivers',
-                it: 'Ripartizione dei costi per categoria e voce',
-                es: 'Desglose de costos por categoría e ingrediente',
-                de: 'Kostenverteilung nach Kategorien & Komponenten',
+                
+                
+                
+                
               })}
             </h2>
             <p className="mt-0.5 text-xs text-[#6B6D68]">
@@ -371,10 +371,10 @@ export function BudgetCostCharts({
                 <>
                   {tr(language, {
                     ru: 'Больше всего средств уходит на:',
-                    en: 'Largest share:',
-                    it: 'Quota maggiore:',
-                    es: 'Mayor gasto:',
-                    de: 'Größter Kostenanteil:',
+                    
+                    
+                    
+                    
                   })}{' '}
                   <strong className="text-[#181917]">{topDriver.name}</strong> —{' '}
                   <span className="font-mono font-semibold tabular-nums text-[var(--theme-accent)]">
@@ -385,10 +385,10 @@ export function BudgetCostCharts({
               ) : (
                 tr(language, {
                   ru: 'Сравнение плановой сметы и фактических закупок по категориям расходов.',
-                  en: 'Compare planned estimates vs. actual purchases across component categories.',
-                  it: 'Confronta i costi previsti con gli acquisti reali per categoria.',
-                  es: 'Compara el presupuesto planificado con las compras reales por categoría.',
-                  de: 'Vergleiche geplante Budgets mit tatsächlichen Einkäufen nach Kategorien.',
+                  
+                  
+                  
+                  
                 })
               )}
             </p>
@@ -401,20 +401,20 @@ export function BudgetCostCharts({
             onChange={(e) => onChangeProjectFilter(e.target.value)}
             aria-label={tr(language, {
               ru: 'Фильтр графика по проекту',
-              en: 'Filter chart by project',
-              it: 'Filtra grafico per progetto',
-              es: 'Filtrar gráfico por proyecto',
-              de: 'Diagramm nach Projekt filtern',
+              
+              
+              
+              
             })}
             className="rounded-lg border border-[#E4E4E0] bg-[#FAFBF9] px-2.5 py-1.5 text-xs font-medium text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
           >
             <option value="all">
               {tr(language, {
                 ru: 'Все проекты',
-                en: 'All projects',
-                it: 'Tutti i progetti',
-                es: 'Todos los proyectos',
-                de: 'Alle Projekte',
+                
+                
+                
+                
               })}
             </option>
             {projects.map((p) => (
@@ -431,30 +431,30 @@ export function BudgetCostCharts({
                   id: 'actual',
                   label: tr(language, {
                     ru: 'Факт',
-                    en: 'Actual',
-                    it: 'Effettivo',
-                    es: 'Real',
-                    de: 'Ist',
+                    
+                    
+                    
+                    
                   }),
                 },
                 {
                   id: 'planned',
                   label: tr(language, {
                     ru: 'План',
-                    en: 'Planned',
-                    it: 'Previsto',
-                    es: 'Plan',
-                    de: 'Plan',
+                    
+                    
+                    
+                    
                   }),
                 },
                 {
                   id: 'compare',
                   label: tr(language, {
                     ru: 'План / Факт',
-                    en: 'Plan vs Actual',
-                    it: 'Piano / Reale',
-                    es: 'Plan / Real',
-                    de: 'Plan / Ist',
+                    
+                    
+                    
+                    
                   }),
                 },
               ] as const
@@ -487,10 +487,10 @@ export function BudgetCostCharts({
               >
                 {tr(language, {
                   ru: 'По типам',
-                  en: 'By type',
-                  it: 'Per tipo',
-                  es: 'Por tipo',
-                  de: 'Nach Typ',
+                  
+                  
+                  
+                  
                 })}
               </button>
               <button
@@ -504,10 +504,10 @@ export function BudgetCostCharts({
               >
                 {tr(language, {
                   ru: 'По позициям',
-                  en: 'By ingredient',
-                  it: 'Per ingrediente',
-                  es: 'Por ingrediente',
-                  de: 'Nach Rohstoff',
+                  
+                  
+                  
+                  
                 })}
               </button>
             </div>
@@ -520,10 +520,10 @@ export function BudgetCostCharts({
           <div className="rounded-lg border border-dashed border-[#D2D0CE] bg-[#FAF9F8] p-8 text-center text-xs text-[#787A74]">
             {tr(language, {
               ru: 'Нет данных сметы или закупок для выбранного проекта.',
-              en: 'No estimate or purchase data for the selected project.',
-              it: 'Nessun dato di preventivo o acquisto per il progetto selezionato.',
-              es: 'Sin datos de presupuesto o compras para el proyecto seleccionado.',
-              de: 'Keine Budget- oder Einkaufsdaten für das ausgewählte Projekt.',
+              
+              
+              
+              
             })}
           </div>
         ) : (
@@ -550,14 +550,14 @@ export function BudgetCostCharts({
                   />
                   <Bar
                     dataKey="planned"
-                    name={tr(language, { ru: 'План', en: 'Planned', it: 'Previsto', es: 'Plan', de: 'Plan' })}
+                    name={tr(language, { ru: 'План',    })}
                     fill="#94A3B8"
                     radius={[4, 4, 0, 0]}
                     maxBarSize={36}
                   />
                   <Bar
                     dataKey="actual"
-                    name={tr(language, { ru: 'Факт', en: 'Actual', it: 'Effettivo', es: 'Real', de: 'Ist' })}
+                    name={tr(language, { ru: 'Факт',    })}
                     fill="var(--theme-accent)"
                     radius={[4, 4, 0, 0]}
                     maxBarSize={36}
@@ -570,20 +570,20 @@ export function BudgetCostCharts({
                 <span className="h-2.5 w-2.5 rounded-xs bg-[#94A3B8]" />
                 {tr(language, {
                   ru: 'План по смете',
-                  en: 'Planned Estimate',
-                  it: 'Preventivo pianificato',
-                  es: 'Presupuesto planificado',
-                  de: 'Geplantes Budget',
+                  
+                  
+                  
+                  
                 })}
               </span>
               <span className="inline-flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-xs bg-[var(--theme-accent)]" />
                 {tr(language, {
                   ru: 'Фактические закупки',
-                  en: 'Actual Purchases',
-                  it: 'Acquisti effettivi',
-                  es: 'Compras reales',
-                  de: 'Tatsächliche Einkäufe',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </div>
@@ -594,17 +594,17 @@ export function BudgetCostCharts({
           {sourceMode === 'actual'
             ? tr(language, {
                 ru: 'По выбранному фильтру пока нет фактических закупок.',
-                en: 'No purchase records yet for this selection.',
-                it: 'Nessun acquisto registrato per questa selezione.',
-                es: 'Aún no hay compras registradas para esta selección.',
-                de: 'Noch keine Einkäufe für diese Auswahl.',
+                
+                
+                
+                
               })
             : tr(language, {
                 ru: 'По выбранному фильтру пока нет позиций в смете.',
-                en: 'No planned estimate items yet for this selection.',
-                it: 'Nessuna voce di preventivo per questa selezione.',
-                es: 'Aún no hay partidas de presupuesto para esta selección.',
-                de: 'Noch keine Budgetpositionen für diese Auswahl.',
+                
+                
+                
+                
               })}
         </div>
       ) : (
@@ -641,17 +641,17 @@ export function BudgetCostCharts({
                   {sourceMode === 'actual'
                     ? tr(language, {
                         ru: 'Всего затрат',
-                        en: 'Total spent',
-                        it: 'Totale speso',
-                        es: 'Total gastado',
-                        de: 'Gesamtausgaben',
+                        
+                        
+                        
+                        
                       })
                     : tr(language, {
                         ru: 'Всего план',
-                        en: 'Total plan',
-                        it: 'Totale piano',
-                        es: 'Total plan',
-                        de: 'Gesamtplan',
+                        
+                        
+                        
+                        
                       })}
                 </span>
                 <span className="mt-0.5 font-mono text-sm font-bold tabular-nums text-[#181917]">

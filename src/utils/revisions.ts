@@ -187,51 +187,51 @@ export function buildRevisionHistoryJournalContent(
 ): string {
   if (!revisions || revisions.length === 0) return '';
 
-  const gUnit = tr(language, { ru: 'г', en: 'g', it: 'g', es: 'g', de: 'g' });
-  const mlUnit = tr(language, { ru: 'мл', en: 'ml', it: 'ml', es: 'ml', de: 'ml' });
-  const compUnit = tr(language, { ru: 'комп.', en: 'comp.', it: 'comp.', es: 'comp.', de: 'Komp.' });
+  const gUnit = tr(language, { ru: 'г',    });
+  const mlUnit = tr(language, { ru: 'мл',    });
+  const compUnit = tr(language, { ru: 'комп.',    });
   const baselineLabel = tr(language, {
     ru: 'База',
-    en: 'Baseline',
-    it: 'Base',
-    es: 'Base',
-    de: 'Basis',
+    
+    
+    
+    
   });
   const formulaLabel = tr(language, {
     ru: 'Состав',
-    en: 'Formula',
-    it: 'Formula',
-    es: 'Fórmula',
-    de: 'Formel',
+    
+    
+    
+    
   });
   const noteLabel = tr(language, {
     ru: 'Комментарий',
-    en: 'Notes',
-    it: 'Note',
-    es: 'Notas',
-    de: 'Notiz',
+    
+    
+    
+    
   });
   const changesVsLabel = (ver: string) =>
     tr(language, {
       ru: `Изменения относительно ${ver}`,
-      en: `Changes vs ${ver}`,
-      it: `Modifiche rispetto a ${ver}`,
-      es: `Cambios respecto a ${ver}`,
-      de: `Änderungen vs. ${ver}`,
+      
+      
+      
+      
     });
   const noDiffLabel = tr(language, {
     ru: 'Без изменений состава',
-    en: 'No composition changes',
-    it: 'Nessuna modifica alla composizione',
-    es: 'Sin cambios en la composición',
-    de: 'Keine Änderungen der Zusammensetzung',
+    
+    
+    
+    
   });
   const dilShort = tr(language, {
     ru: 'разв.',
-    en: 'dil.',
-    it: 'dil.',
-    es: 'dil.',
-    de: 'Verd.',
+    
+    
+    
+    
   });
 
   const blocks = revisions.map((rev, idx) => {
@@ -299,10 +299,10 @@ export function buildRevisionHistoryJournalEntry(
   const pctStr = formatPercent(latestSum.pureConcentrationPercent, 1);
   const verCountLabel = tr(language, {
     ru: `${revisions.length} верс.`,
-    en: `${revisions.length} ver.`,
-    it: `${revisions.length} ver.`,
-    es: `${revisions.length} ver.`,
-    de: `${revisions.length} Vers.`,
+    
+    
+    
+    
   });
   const snapshotSummary = `${latest.versionCode} · ${weightStr} · ${pctStr} · ${verCountLabel}`;
   const content = buildRevisionHistoryJournalContent(revisions, language);
@@ -323,10 +323,10 @@ export function buildRevisionHistoryJournalEntry(
     date: latest.date || today,
     trialLabel: tr(language, {
       ru: 'История правок формулы',
-      en: 'Formula Revision History',
-      it: 'Cronologia modifiche formula',
-      es: 'Historial de cambios de fórmula',
-      de: 'Änderungsverlauf der Formel',
+      
+      
+      
+      
     }),
     verdict: 'promising',
     sectionId: 'adjustments',

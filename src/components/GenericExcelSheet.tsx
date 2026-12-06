@@ -11,6 +11,7 @@ import {
 import type { ReactNode } from 'react';
 import { useMemo, useRef, useState } from 'react';
 import * as XLSX from 'xlsx';
+import { saveWorkbookFile } from '../utils/fileExport';
 import { tr } from '../data/i18n';
 import type { AppLanguage } from '../types/perfume';
 import { todayIsoDate } from '../utils/storage';
@@ -73,10 +74,10 @@ export function ExcelViewModeToggle({
 }: ExcelViewModeToggleProps) {
   const fallbackStandard = tr(language, {
     ru: 'Обычный',
-    en: 'Standard',
-    it: 'Standard',
-    es: 'Normal',
-    de: 'Standard',
+    
+    
+    
+    
   });
   return (
     <div
@@ -112,10 +113,10 @@ export function ExcelViewModeToggle({
         <span>
           {tr(language, {
             ru: 'Таблица (Excel)',
-            en: 'Spreadsheet',
-            it: 'Foglio Excel',
-            es: 'Hoja Excel',
-            de: 'Tabelle (Excel)',
+            
+            
+            
+            
           })}
         </span>
       </button>
@@ -240,10 +241,10 @@ export function GenericExcelSheet<T>({
       onToast?.(
         tr(language, {
           ru: 'Таблица скопирована — вставьте в Excel через Ctrl+V',
-          en: 'Sheet copied — paste into Excel with Ctrl+V',
-          it: 'Tabella copiata — incolla in Excel (Ctrl+V)',
-          es: 'Tabla copiada — pega en Excel (Ctrl+V)',
-          de: 'Tabelle kopiert — in Excel einfügen (Strg+V)',
+          
+          
+          
+          
         })
       );
     }
@@ -258,7 +259,7 @@ export function GenericExcelSheet<T>({
       aoa.push(
         columns.map((c, idx) =>
           idx === 0
-            ? c.footerValue ?? tr(language, { ru: 'ИТОГО', en: 'TOTAL', it: 'TOTALE', es: 'TOTAL', de: 'SUMME' })
+            ? c.footerValue ?? tr(language, { ru: 'ИТОГО',    })
             : c.footerValue ?? ''
         )
       );
@@ -267,7 +268,7 @@ export function GenericExcelSheet<T>({
     ws['!cols'] = columns.map((c) => ({ wch: c.exportWidth ?? 16 }));
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, sheetName.slice(0, 31));
-    XLSX.writeFile(wb, `${filePrefix}-${todayIsoDate()}.xlsx`);
+    void saveWorkbookFile(wb, `${filePrefix}-${todayIsoDate()}.xlsx`);
   };
 
   const activeRow = sortedRows[activeCell.row];
@@ -314,8 +315,8 @@ export function GenericExcelSheet<T>({
             )}
             <span className="hidden sm:inline">
               {copied
-                ? tr(language, { ru: 'Скопировано', en: 'Copied', it: 'Copiato', es: 'Copiado', de: 'Kopiert' })
-                : tr(language, { ru: 'Копировать', en: 'Copy TSV', it: 'Copia', es: 'Copiar', de: 'Kopieren' })}
+                ? tr(language, { ru: 'Скопировано',    })
+                : tr(language, { ru: 'Копировать',    })}
             </span>
           </button>
           <button
@@ -402,10 +403,10 @@ export function GenericExcelSheet<T>({
                   {emptyText ||
                     tr(language, {
                       ru: 'Нет данных для отображения в таблице.',
-                      en: 'No records to display.',
-                      it: 'Nessun dato da visualizzare.',
-                      es: 'No hay datos para mostrar.',
-                      de: 'Keine Einträge vorhanden.',
+                      
+                      
+                      
+                      
                     })}
                 </td>
               </tr>
@@ -493,10 +494,10 @@ export function GenericExcelSheet<T>({
                       : idx === 0
                         ? tr(language, {
                             ru: `Итого: ${sortedRows.length}`,
-                            en: `Total: ${sortedRows.length}`,
-                            it: `Totale: ${sortedRows.length}`,
-                            es: `Total: ${sortedRows.length}`,
-                            de: `Gesamt: ${sortedRows.length}`,
+                            
+                            
+                            
+                            
                           })
                         : ''}
                   </td>

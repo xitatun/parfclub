@@ -707,7 +707,7 @@ export function loadSeedStudioSnapshot(language: AppLanguage = 'ru'): {
   return getSeedSnapshotForLanguage(language);
 }
 
-const ALL_LANGUAGES: AppLanguage[] = ['ru', 'en', 'it', 'es', 'de'];
+const ALL_LANGUAGES: AppLanguage[] = ['ru'];
 
 export function localizeSeedSnapshot(
   current: {
@@ -722,10 +722,10 @@ export function localizeSeedSnapshot(
 ) {
   const snapshots: Record<AppLanguage, ReturnType<typeof getSeedSnapshotForLanguage>> = {
     ru: getSeedSnapshotForLanguage('ru'),
-    en: getSeedSnapshotForLanguage('en'),
-    it: getSeedSnapshotForLanguage('it'),
-    es: getSeedSnapshotForLanguage('es'),
-    de: getSeedSnapshotForLanguage('de'),
+    
+    
+    
+    
   };
   const dstSnap = snapshots[targetLang];
 
@@ -1178,13 +1178,13 @@ export function buildProjectWordHtml(
 ): string {
   const gUnit = lang === 'ru' ? 'г' : 'g';
   const mlUnit = lang === 'ru' ? 'мл' : 'ml';
-  const hUnit = tr(lang, { ru: 'ч', en: 'h', it: 'h', es: 'h', de: 'Std' });
+  const hUnit = tr(lang, { ru: 'ч',    });
   const notSpecified = tr(lang, {
     ru: 'Не указаны',
-    en: 'Not specified',
-    it: 'Non specificate',
-    es: 'No especificadas',
-    de: 'Nicht angegeben',
+    
+    
+    
+    
   });
   const summary = calculateFormulaSummary(project.components);
   const projectEstimates = estimates.filter((e) => e.projectId === project.id);
@@ -1235,10 +1235,10 @@ export function buildProjectWordHtml(
         .join('')
     : `<p>${tr(lang, {
         ru: 'Записей пока нет.',
-        en: 'No entries yet.',
-        it: 'Nessuna nota ancora.',
-        es: 'Aún no hay entradas.',
-        de: 'Noch keine Einträge.',
+        
+        
+        
+        
       })}</p>`;
 
   const estimateRows = projectEstimates
@@ -1283,51 +1283,51 @@ export function buildProjectWordHtml(
 </head>
 <body>
   <h1>${escapeHtml(project.code)} · ${escapeHtml(project.title)}</h1>
-  <p>${tr(lang, { ru: 'Статус', en: 'Status', it: 'Stato', es: 'Estado', de: 'Status' })}: <b>${escapeHtml(getProjectStatusLabel(project.status, lang))}</b> · ${tr(lang, { ru: 'Концентрация', en: 'Concentration', it: 'Concentrazione', es: 'Concentración', de: 'Konzentration' })}: <b>${escapeHtml(project.targetConcentration)}</b> · ${tr(lang, { ru: 'Флакон', en: 'Bottle', it: 'Flacone', es: 'Frasco', de: 'Flakon' })}: <b>${project.targetBottleMl} ${mlUnit}</b> · ${tr(lang, { ru: 'Дата обновления', en: 'Updated', it: 'Aggiornato', es: 'Actualizado', de: 'Aktualisiert' })}: ${escapeHtml(project.updatedAt)}</p>
+  <p>${tr(lang, { ru: 'Статус',    })}: <b>${escapeHtml(getProjectStatusLabel(project.status, lang))}</b> · ${tr(lang, { ru: 'Концентрация',    })}: <b>${escapeHtml(project.targetConcentration)}</b> · ${tr(lang, { ru: 'Флакон',    })}: <b>${project.targetBottleMl} ${mlUnit}</b> · ${tr(lang, { ru: 'Дата обновления',    })}: ${escapeHtml(project.updatedAt)}</p>
 
-  <h2>${tr(lang, { ru: 'Идея и вдохновение', en: 'Idea & Inspiration', it: 'Idea e ispirazione', es: 'Idea e inspiración', de: 'Idee & Inspiration' })}</h2>
+  <h2>${tr(lang, { ru: 'Идея и вдохновение',    })}</h2>
   <p>${escapeHtml(project.idea || notSpecified)}</p>
-  ${project.inspiration ? `<p><i>${tr(lang, { ru: 'Вдохновение', en: 'Inspiration', it: 'Ispirazione', es: 'Inspiración', de: 'Inspiration' })}: ${escapeHtml(project.inspiration)}</i></p>` : ''}
+  ${project.inspiration ? `<p><i>${tr(lang, { ru: 'Вдохновение',    })}: ${escapeHtml(project.inspiration)}</i></p>` : ''}
 
-  <h2>${tr(lang, { ru: 'Формула', en: 'Formula', it: 'Formula', es: 'Fórmula', de: 'Formel' })} (${formatGrams(summary.totalWeightGrams, 2, lang)} · ${tr(lang, { ru: 'конц.', en: 'conc.', it: 'conc.', es: 'conc.', de: 'Konz.' })} ${formatPercent(summary.pureConcentrationPercent, 1)} · ${tr(lang, { ru: 'стоимость', en: 'cost', it: 'costo', es: 'costo', de: 'Kosten' })} ${escapeHtml(formatCurrencyDecimal(summary.totalFormulaCost, lang, currency))})</h2>
+  <h2>${tr(lang, { ru: 'Формула',    })} (${formatGrams(summary.totalWeightGrams, 2, lang)} · ${tr(lang, { ru: 'конц.',    })} ${formatPercent(summary.pureConcentrationPercent, 1)} · ${tr(lang, { ru: 'стоимость',    })} ${escapeHtml(formatCurrencyDecimal(summary.totalFormulaCost, lang, currency))})</h2>
   <table>
     <thead>
       <tr>
-        <th>${tr(lang, { ru: 'Компонент', en: 'Component', it: 'Componente', es: 'Componente', de: 'Komponente' })}</th>
-        <th>${tr(lang, { ru: 'Уровень', en: 'Tier', it: 'Livello', es: 'Nivel', de: 'Ebene' })}</th>
-        <th style="text-align:right">${tr(lang, { ru: 'Развед.', en: 'Dilut.', it: 'Diluiz.', es: 'Diluc.', de: 'Verdünn.' })}</th>
-        <th style="text-align:right">${tr(lang, { ru: 'Масса', en: 'Mass', it: 'Massa', es: 'Masa', de: 'Masse' })}</th>
-        <th style="text-align:right">${tr(lang, { ru: '% формулы', en: '% formula', it: '% formula', es: '% fórmula', de: '% Formel' })}</th>
-        <th style="text-align:right">${tr(lang, { ru: '% конц.', en: '% conc.', it: '% conc.', es: '% conc.', de: '% Konz.' })}</th>
-        <th style="text-align:right">${tr(lang, { ru: 'Стоим.', en: 'Cost', it: 'Costo', es: 'Costo', de: 'Kosten' })}</th>
+        <th>${tr(lang, { ru: 'Компонент',    })}</th>
+        <th>${tr(lang, { ru: 'Уровень',    })}</th>
+        <th style="text-align:right">${tr(lang, { ru: 'Развед.',    })}</th>
+        <th style="text-align:right">${tr(lang, { ru: 'Масса',    })}</th>
+        <th style="text-align:right">${tr(lang, { ru: '% формулы',    })}</th>
+        <th style="text-align:right">${tr(lang, { ru: '% конц.',    })}</th>
+        <th style="text-align:right">${tr(lang, { ru: 'Стоим.',    })}</th>
       </tr>
     </thead>
-    <tbody>${componentRows || `<tr><td colspan="7">${tr(lang, { ru: 'Компоненты не добавлены', en: 'No components added', it: 'Nessun componente aggiunto', es: 'Sin componentes añadidos', de: 'Keine Komponenten hinzugefügt' })}</td></tr>`}</tbody>
+    <tbody>${componentRows || `<tr><td colspan="7">${tr(lang, { ru: 'Компоненты не добавлены',    })}</td></tr>`}</tbody>
   </table>
 
-  <h2>${tr(lang, { ru: 'Ольфакторная карта', en: 'Olfactory Map', it: 'Mappa olfattiva', es: 'Mapa olfativo', de: 'Duftkarte' })}</h2>
-  ${renderTierNotes(tr(lang, { ru: 'Верхние ноты', en: 'Top Notes', it: 'Note di Testa', es: 'Notas de Salida', de: 'Kopfnoten' }), project.olfactoryMap.topNotes)}
-  ${renderTierNotes(tr(lang, { ru: 'Ноты сердца', en: 'Heart Notes', it: 'Note di Cuore', es: 'Notas de Corazón', de: 'Herznoten' }), project.olfactoryMap.heartNotes)}
-  ${renderTierNotes(tr(lang, { ru: 'Базовые ноты', en: 'Base Notes', it: 'Note di Fondo', es: 'Notas de Fondo', de: 'Basisnoten' }), project.olfactoryMap.baseNotes)}
-  <p><b>${tr(lang, { ru: 'Стойкость', en: 'Longevity', it: 'Persistenza', es: 'Duración', de: 'Haltbarkeit' })}:</b> ${project.olfactoryMap.longevityHours} ${hUnit} · <b>${tr(lang, { ru: 'Шлейф', en: 'Sillage', it: 'Scia', es: 'Estela', de: 'Sillage' })}:</b> ${escapeHtml(getSillageLabel(project.olfactoryMap.sillageLevel, lang))}</p>
-  ${profileList ? `<p><b>${tr(lang, { ru: 'Профиль', en: 'Profile', it: 'Profilo', es: 'Perfil', de: 'Profil' })}:</b> ${escapeHtml(profileList)}</p>` : ''}
+  <h2>${tr(lang, { ru: 'Ольфакторная карта',    })}</h2>
+  ${renderTierNotes(tr(lang, { ru: 'Верхние ноты',    }), project.olfactoryMap.topNotes)}
+  ${renderTierNotes(tr(lang, { ru: 'Ноты сердца',    }), project.olfactoryMap.heartNotes)}
+  ${renderTierNotes(tr(lang, { ru: 'Базовые ноты',    }), project.olfactoryMap.baseNotes)}
+  <p><b>${tr(lang, { ru: 'Стойкость',    })}:</b> ${project.olfactoryMap.longevityHours} ${hUnit} · <b>${tr(lang, { ru: 'Шлейф',    })}:</b> ${escapeHtml(getSillageLabel(project.olfactoryMap.sillageLevel, lang))}</p>
+  ${profileList ? `<p><b>${tr(lang, { ru: 'Профиль',    })}:</b> ${escapeHtml(profileList)}</p>` : ''}
   ${project.olfactoryMap.evaporationNotes ? `<p>${escapeHtml(project.olfactoryMap.evaporationNotes)}</p>` : ''}
 
-  <h2>${tr(lang, { ru: 'Записи и пробы', en: 'Trials & Notes', it: 'Prove e note', es: 'Pruebas y notas', de: 'Tests & Notizen' })}</h2>
+  <h2>${tr(lang, { ru: 'Записи и пробы',    })}</h2>
   ${journalRows}
 
-  <h2>${tr(lang, { ru: 'Смета проекта', en: 'Project Budget', it: 'Preventivo progetto', es: 'Presupuesto del proyecto', de: 'Projektbudget' })}</h2>
+  <h2>${tr(lang, { ru: 'Смета проекта',    })}</h2>
   <table>
     <thead>
       <tr>
-        <th>${tr(lang, { ru: 'Позиция', en: 'Item', it: 'Voce', es: 'Concepto', de: 'Position' })}</th>
-        <th>${tr(lang, { ru: 'Категория', en: 'Category', it: 'Categoria', es: 'Categoría', de: 'Kategorie' })}</th>
-        <th style="text-align:right">${tr(lang, { ru: 'Требуется', en: 'Required', it: 'Richiesto', es: 'Requerido', de: 'Benötigt' })}</th>
-        <th style="text-align:right">${tr(lang, { ru: 'План', en: 'Planned', it: 'Previsto', es: 'Planificado', de: 'Geplant' })}</th>
-        <th style="text-align:right">${tr(lang, { ru: 'Факт', en: 'Actual', it: 'Effettivo', es: 'Real', de: 'Tatsächlich' })}</th>
+        <th>${tr(lang, { ru: 'Позиция',    })}</th>
+        <th>${tr(lang, { ru: 'Категория',    })}</th>
+        <th style="text-align:right">${tr(lang, { ru: 'Требуется',    })}</th>
+        <th style="text-align:right">${tr(lang, { ru: 'План',    })}</th>
+        <th style="text-align:right">${tr(lang, { ru: 'Факт',    })}</th>
       </tr>
     </thead>
-    <tbody>${estimateRows || `<tr><td colspan="5">${tr(lang, { ru: 'Позиций в смете нет', en: 'No budget items', it: 'Nessuna voce di budget', es: 'Sin partidas presupuestarias', de: 'Keine Budgetpositionen' })}</td></tr>`}</tbody>
+    <tbody>${estimateRows || `<tr><td colspan="5">${tr(lang, { ru: 'Позиций в смете нет',    })}</td></tr>`}</tbody>
   </table>
 </body>
 </html>`;

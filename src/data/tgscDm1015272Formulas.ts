@@ -56072,10 +56072,10 @@ export const TGSC_DM1015272_FORMULAS: StarterFormulaSpec[] = RAW_DM1015272_ENTRI
       id: entry.id,
       title: {
         ru: entry.tr,
-        en: entry.te,
-        it: titleIt,
-        es: titleEs,
-        de: titleDe,
+        
+        
+        
+        
       },
       source: "TGSC",
       sourceDetail: entry.sd,
@@ -56088,17 +56088,17 @@ export const TGSC_DM1015272_FORMULAS: StarterFormulaSpec[] = RAW_DM1015272_ENTRI
       sillageLevel: "moderate",
       description: {
         ru: entry.dr,
-        en: entry.de,
-        it: `Formula dimostrativa dall’archivio TGSC (dm1015272 · Hedione): «${titleIt}». Materiali principali della struttura: ${topMaterials}.`,
-        es: `Fórmula demostrativa del archivo TGSC (dm1015272 · Hedione): «${titleEs}». Materiales principales de la estructura: ${topMaterials}.`,
-        de: `Demonstrationsformel aus dem TGSC-Archiv (dm1015272 · Hedione): „${titleDe}“. Hauptbestandteile der Struktur: ${topMaterials}.`,
+        
+        
+        
+        
       },
       studyTip: {
         ru: "Пропорции нормализованы к 1000 частям по оригинальной таблице TGSC (dm1015272). Носители вроде DIPG/DPG учтены с 0% душистого вещества.",
-        en: "Normalized to 1000 parts from TGSC demo archive (dm1015272). Carriers such as DIPG/DPG are treated as 0% pure aromatic oil.",
-        it: "Proporzioni normalizzate a 1000 parti dall’archivio TGSC (dm1015272). I solventi come DIPG/DPG sono calcolati allo 0% di sostanza aromatica.",
-        es: "Proporciones normalizadas a 1000 partes del archivo TGSC (dm1015272). Los solventes como DIPG/DPG se calculan con 0% de sustancia aromática.",
-        de: "Auf 1000 Teile normiert aus dem TGSC-Demoarchiv (dm1015272). Lösungsmittel wie DIPG/DPG werden mit 0% Duftstoffanteil berechnet.",
+        
+        
+        
+        
       },
       profile: { ...EMPTY_PROFILE, ...entry.pr },
       components: entry.it.map(([name, parts, tierKey, family, dilutionPercent]): StarterFormulaComponentSpec => {
@@ -56145,10 +56145,10 @@ export const TGSC_DM1015272_FORMULAS: StarterFormulaSpec[] = RAW_DM1015272_ENTRI
           costPerGram: isStandaloneDpgCarrier ? 5 : 45,
           note: {
             ru: noteRu,
-            en: noteEn,
-            it: noteIt,
-            es: noteEs,
-            de: noteDe,
+            
+            
+            
+            
           },
         };
       }),

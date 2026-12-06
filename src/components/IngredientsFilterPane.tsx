@@ -144,17 +144,17 @@ export function IngredientsFilterPane({
   const toggleLabel = open
     ? tr(language, {
         ru: 'Свернуть фильтры',
-        en: 'Collapse filters',
-        it: 'Comprimi filtri',
-        es: 'Contraer filtros',
-        de: 'Filter einklappen',
+        
+        
+        
+        
       })
     : tr(language, {
         ru: 'Открыть фильтры',
-        en: 'Open filters',
-        it: 'Apri filtri',
-        es: 'Abrir filtros',
-        de: 'Filter öffnen',
+        
+        
+        
+        
       });
 
   return (
@@ -181,10 +181,10 @@ export function IngredientsFilterPane({
             <span className="text-xs font-semibold text-[#181917] whitespace-nowrap">
               {tr(language, {
                 ru: 'Фильтры сырья',
-                en: 'Material Filters',
-                it: 'Filtri materie prime',
-                es: 'Filtros de materias primas',
-                de: 'Rohstofffilter',
+                
+                
+                
+                
               })}
             </span>
             {activeFiltersCount > 0 && (
@@ -198,13 +198,13 @@ export function IngredientsFilterPane({
             <span className="text-[11px] text-[#605E5C] tabular-nums truncate">
               {tr(language, {
                 ru: 'Показано',
-                en: 'Showing',
-                it: 'Mostrati',
-                es: 'Mostrando',
-                de: 'Angezeigt',
+                
+                
+                
+                
               })}{' '}
               <strong className="text-[#181917]">{filteredCount}</strong>{' '}
-              {tr(language, { ru: 'из', en: 'of', it: 'su', es: 'de', de: 'von' })} {totalCount}
+              {tr(language, { ru: 'из',    })} {totalCount}
             </span>
           </button>
 
@@ -219,10 +219,10 @@ export function IngredientsFilterPane({
                 <span>
                   {tr(language, {
                     ru: 'Сбросить',
-                    en: 'Reset',
-                    it: 'Ripristina',
-                    es: 'Restablecer',
-                    de: 'Zurücksetzen',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </button>
@@ -238,17 +238,17 @@ export function IngredientsFilterPane({
                 {open
                   ? tr(language, {
                       ru: 'Свернуть',
-                      en: 'Hide',
-                      it: 'Nascondi',
-                      es: 'Ocultar',
-                      de: 'Einklappen',
+                      
+                      
+                      
+                      
                     })
                   : tr(language, {
                       ru: 'Открыть',
-                      en: 'Open',
-                      it: 'Apri',
-                      es: 'Abrir',
-                      de: 'Öffnen',
+                      
+                      
+                      
+                      
                     })}
               </span>
               <ChevronIcon className="h-3.5 w-3.5" />
@@ -288,10 +288,10 @@ export function IngredientsFilterPane({
                       {key === 'all'
                         ? tr(language, {
                             ru: 'Все позиции',
-                            en: 'All items',
-                            it: 'Tutte le voci',
-                            es: 'Todos los artículos',
-                            de: 'Alle Positionen',
+                            
+                            
+                            
+                            
                           })
                         : getIngredientStatusLabel(key, language)}
                     </span>
@@ -313,10 +313,10 @@ export function IngredientsFilterPane({
                   <span>
                     {tr(language, {
                       ru: 'Только с лимитом IFRA',
-                      en: 'With IFRA limit only',
-                      it: 'Solo con limite IFRA',
-                      es: 'Solo con límite IFRA',
-                      de: 'Nur mit IFRA-Limit',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </label>
@@ -337,10 +337,10 @@ export function IngredientsFilterPane({
                   <span>
                     {tr(language, {
                       ru: 'Заканчивается',
-                      en: 'Running low',
-                      it: 'In esaurimento',
-                      es: 'Agotándose',
-                      de: 'Wird knapp',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </label>
@@ -361,10 +361,10 @@ export function IngredientsFilterPane({
                   <span>
                     {tr(language, {
                       ru: 'Закончилось (0)',
-                      en: 'Out of stock (0)',
-                      it: 'Esaurito (0)',
-                      es: 'Agotado (0)',
-                      de: 'Leer (0)',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </label>
@@ -377,10 +377,10 @@ export function IngredientsFilterPane({
                     onChange={(e) => onChangeFilters({ searchQuery: e.target.value })}
                     placeholder={tr(language, {
                       ru: 'Название, CAS, полка...',
-                      en: 'Name, CAS, shelf...',
-                      it: 'Nome, CAS, scaffale...',
-                      es: 'Nombre, CAS, estante...',
-                      de: 'Name, CAS, Regal...',
+                      
+                      
+                      
+                      
                     })}
                     className="w-full rounded border border-[#D2D0CE] bg-[#FAF9F8] py-1.5 pl-8 pr-7 text-xs text-[#252423] placeholder:text-[#797775] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
                   />
@@ -391,17 +391,17 @@ export function IngredientsFilterPane({
                       className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#797775] hover:bg-[#EDEBE9] hover:text-[#252423] transition-colors"
                       aria-label={tr(language, {
                         ru: 'Очистить поиск',
-                        en: 'Clear search',
-                        it: 'Cancella ricerca',
-                        es: 'Limpiar búsqueda',
-                        de: 'Suche leeren',
+                        
+                        
+                        
+                        
                       })}
                       title={tr(language, {
                         ru: 'Очистить поиск',
-                        en: 'Clear search',
-                        it: 'Cancella ricerca',
-                        es: 'Limpiar búsqueda',
-                        de: 'Suche leeren',
+                        
+                        
+                        
+                        
                       })}
                     >
                       <X className="h-3.5 w-3.5" />
@@ -417,10 +417,10 @@ export function IngredientsFilterPane({
                 <label className="block text-[11px] font-semibold text-[#605E5C] mb-1">
                   {tr(language, {
                     ru: 'Категория аромата',
-                    en: 'Olfactory family',
-                    it: 'Famiglia olfattiva',
-                    es: 'Familia olfativa',
-                    de: 'Duftfamilie',
+                    
+                    
+                    
+                    
                   })}
                 </label>
                 <UnifiedSelect
@@ -433,10 +433,10 @@ export function IngredientsFilterPane({
                   <option value="all">
                     {tr(language, {
                       ru: 'Все категории',
-                      en: 'All families',
-                      it: 'Tutte le famiglie',
-                      es: 'Todas las familias',
-                      de: 'Alle Familien',
+                      
+                      
+                      
+                      
                     })}
                   </option>
                   {OLFACTORY_FAMILIES.map((f) => (
@@ -451,10 +451,10 @@ export function IngredientsFilterPane({
                 <label className="block text-[11px] font-semibold text-[#605E5C] mb-1">
                   {tr(language, {
                     ru: 'Уровень пирамиды',
-                    en: 'Pyramid tier',
-                    it: 'Livello piramide',
-                    es: 'Nivel de pirámide',
-                    de: 'Pyramidenebene',
+                    
+                    
+                    
+                    
                   })}
                 </label>
                 <UnifiedSelect
@@ -465,10 +465,10 @@ export function IngredientsFilterPane({
                   <option value="all">
                     {tr(language, {
                       ru: 'Любой уровень',
-                      en: 'Any tier',
-                      it: 'Qualsiasi livello',
-                      es: 'Cualquier nivel',
-                      de: 'Jede Ebene',
+                      
+                      
+                      
+                      
                     })}
                   </option>
                   {(['top', 'heart', 'base', 'solvent'] as NoteTier[]).map((t) => (
@@ -483,10 +483,10 @@ export function IngredientsFilterPane({
                 <label className="block text-[11px] font-semibold text-[#605E5C] mb-1">
                   {tr(language, {
                     ru: 'Происхождение',
-                    en: 'Origin',
-                    it: 'Origine',
-                    es: 'Origen',
-                    de: 'Herkunft',
+                    
+                    
+                    
+                    
                   })}
                 </label>
                 <UnifiedSelect
@@ -499,10 +499,10 @@ export function IngredientsFilterPane({
                   <option value="all">
                     {tr(language, {
                       ru: 'Любое сырьё',
-                      en: 'Any origin',
-                      it: 'Qualsiasi origine',
-                      es: 'Cualquier origen',
-                      de: 'Jede Herkunft',
+                      
+                      
+                      
+                      
                     })}
                   </option>
                   {(['natural', 'synthetic', 'base', 'solvent', 'fragrance_oil'] as IngredientOrigin[]).map((o) => (
@@ -517,10 +517,10 @@ export function IngredientsFilterPane({
                 <label className="block text-[11px] font-semibold text-[#605E5C] mb-1">
                   {tr(language, {
                     ru: 'Шлейф',
-                    en: 'Sillage',
-                    it: 'Scia',
-                    es: 'Estela',
-                    de: 'Sillage',
+                    
+                    
+                    
+                    
                   })}
                 </label>
                 <UnifiedSelect
@@ -533,10 +533,10 @@ export function IngredientsFilterPane({
                   <option value="all">
                     {tr(language, {
                       ru: 'Любой шлейф',
-                      en: 'Any sillage',
-                      it: 'Qualsiasi scia',
-                      es: 'Cualquier estela',
-                      de: 'Jede Sillage',
+                      
+                      
+                      
+                      
                     })}
                   </option>
                   {(['intimate', 'moderate', 'strong'] as SillageLevel[]).map((s) => (
@@ -552,10 +552,10 @@ export function IngredientsFilterPane({
                   <label className="block text-[11px] font-semibold text-[#605E5C] truncate">
                     {tr(language, {
                       ru: 'Магазин',
-                      en: 'Store',
-                      it: 'Negozio',
-                      es: 'Tienda',
-                      de: 'Shop',
+                      
+                      
+                      
+                      
                     })}
                   </label>
                   {onManageSuppliers && (
@@ -566,10 +566,10 @@ export function IngredientsFilterPane({
                     >
                       {tr(language, {
                         ru: 'Управлять',
-                        en: 'Manage',
-                        it: 'Gestisci',
-                        es: 'Gestionar',
-                        de: 'Verwalten',
+                        
+                        
+                        
+                        
                       })}
                     </button>
                   )}
@@ -582,10 +582,10 @@ export function IngredientsFilterPane({
                   <option value="all">
                     {tr(language, {
                       ru: 'Все магазины',
-                      en: 'All stores',
-                      it: 'Tutti i negozi',
-                      es: 'Todas las tiendas',
-                      de: 'Alle Shops',
+                      
+                      
+                      
+                      
                     })}
                   </option>
                   {uniqueSuppliers.map((sup) => (
@@ -600,10 +600,10 @@ export function IngredientsFilterPane({
                 <label className="block text-[11px] font-semibold text-[#605E5C] mb-1">
                   {tr(language, {
                     ru: 'Ссылка на товар',
-                    en: 'Product link',
-                    it: 'Link prodotto',
-                    es: 'Enlace del producto',
-                    de: 'Produktlink',
+                    
+                    
+                    
+                    
                   })}
                 </label>
                 <UnifiedSelect
@@ -616,28 +616,28 @@ export function IngredientsFilterPane({
                   <option value="all">
                     {tr(language, {
                       ru: 'Любые позиции',
-                      en: 'Any items',
-                      it: 'Tutte le voci',
-                      es: 'Cualquier artículo',
-                      de: 'Alle Positionen',
+                      
+                      
+                      
+                      
                     })}
                   </option>
                   <option value="with_url">
                     {tr(language, {
                       ru: 'Только со ссылкой',
-                      en: 'With link only',
-                      it: 'Solo con link',
-                      es: 'Solo con enlace',
-                      de: 'Nur mit Link',
+                      
+                      
+                      
+                      
                     })}
                   </option>
                   <option value="without_url">
                     {tr(language, {
                       ru: 'Без ссылки',
-                      en: 'Without link',
-                      it: 'Senza link',
-                      es: 'Sin enlace',
-                      de: 'Ohne Link',
+                      
+                      
+                      
+                      
                     })}
                   </option>
                 </UnifiedSelect>
@@ -647,10 +647,10 @@ export function IngredientsFilterPane({
                 <label className="block text-[11px] font-semibold text-[#605E5C] mb-1">
                   {tr(language, {
                     ru: 'Сортировка',
-                    en: 'Sort',
-                    it: 'Ordina',
-                    es: 'Ordenar',
-                    de: 'Sortieren',
+                    
+                    
+                    
+                    
                   })}
                 </label>
                 <UnifiedSelect
@@ -661,46 +661,46 @@ export function IngredientsFilterPane({
                   <option value="default">
                     {tr(language, {
                       ru: 'По умолчанию',
-                      en: 'Default',
-                      it: 'Predefinito',
-                      es: 'Predeterminado',
-                      de: 'Standard',
+                      
+                      
+                      
+                      
                     })}
                   </option>
                   <option value="name_asc">
                     {tr(language, {
                       ru: 'По названию (А–Я)',
-                      en: 'Name (A–Z)',
-                      it: 'Nome (A–Z)',
-                      es: 'Nombre (A–Z)',
-                      de: 'Name (A–Z)',
+                      
+                      
+                      
+                      
                     })}
                   </option>
                   <option value="unit_price_asc">
                     {tr(language, {
                       ru: 'Сначала дешевле (за ед.)',
-                      en: 'Lowest unit price',
-                      it: 'Prezzo unitario crescente',
-                      es: 'Menor precio por unidad',
-                      de: 'Günstigste pro Einheit',
+                      
+                      
+                      
+                      
                     })}
                   </option>
                   <option value="unit_price_desc">
                     {tr(language, {
                       ru: 'Сначала дороже (за ед.)',
-                      en: 'Highest unit price',
-                      it: 'Prezzo unitario decrescente',
-                      es: 'Mayor precio por unidad',
-                      de: 'Teuerste pro Einheit',
+                      
+                      
+                      
+                      
                     })}
                   </option>
                   <option value="total_price_desc">
                     {tr(language, {
                       ru: 'Дорогие упаковки сверху',
-                      en: 'Most expensive packs first',
-                      it: 'Confezioni più costose prima',
-                      es: 'Envases más caros primero',
-                      de: 'Teuerste Gebinde zuerst',
+                      
+                      
+                      
+                      
                     })}
                   </option>
                 </UnifiedSelect>
@@ -717,10 +717,10 @@ export function IngredientsFilterPane({
                       <span>
                         {tr(language, {
                           ru: 'Категории и теги:',
-                          en: 'Categories & Tags:',
-                          it: 'Categorie e tag:',
-                          es: 'Categorías y etiquetas:',
-                          de: 'Kategorien & Tags:',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </span>
@@ -734,7 +734,7 @@ export function IngredientsFilterPane({
                           : 'border-[#E4E4E0] bg-white text-[#575955] hover:bg-[#F3F2F1]'
                       }`}
                     >
-                      {tr(language, { ru: 'Все', en: 'All', it: 'Tutti', es: 'Todas', de: 'Alle' })}
+                      {tr(language, { ru: 'Все',    })}
                     </button>
 
                     {availableTags.map((tag) => {
@@ -785,10 +785,10 @@ export function IngredientsFilterPane({
                         >
                           {tr(language, {
                             ru: 'Любой',
-                            en: 'Any',
-                            it: 'Almeno 1',
-                            es: 'Cualquiera',
-                            de: 'Mind. 1',
+                            
+                            
+                            
+                            
                           })}
                         </button>
                         <button
@@ -802,10 +802,10 @@ export function IngredientsFilterPane({
                         >
                           {tr(language, {
                             ru: 'Все',
-                            en: 'All',
-                            it: 'Tutti',
-                            es: 'Todas',
-                            de: 'Alle',
+                            
+                            
+                            
+                            
                           })}
                         </button>
                       </div>
@@ -820,8 +820,8 @@ export function IngredientsFilterPane({
                         }`}
                       >
                         {manageTagsMode
-                          ? tr(language, { ru: 'Готово', en: 'Done', it: 'Fatto', es: 'Listo', de: 'Fertig' })
-                          : tr(language, { ru: 'Удалить', en: 'Manage', it: 'Gestisci', es: 'Gestionar', de: 'Verwalten' })}
+                          ? tr(language, { ru: 'Готово',    })
+                          : tr(language, { ru: 'Удалить',    })}
                       </button>
                     )}
                   </div>
@@ -834,10 +834,10 @@ export function IngredientsFilterPane({
                         onChange={(e) => setNewTagInput(e.target.value)}
                         placeholder={tr(language, {
                           ru: 'Новый тег...',
-                          en: 'New tag...',
-                          it: 'Nuovo tag...',
-                          es: 'Nueva etiqueta...',
-                          de: 'Neues Tag...',
+                          
+                          
+                          
+                          
                         })}
                         className="w-36 rounded border border-[#D2D0CE] bg-[#FAF9F8] px-2 py-1 text-xs text-[#252423] placeholder:text-[#797775] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
                       />
@@ -847,10 +847,10 @@ export function IngredientsFilterPane({
                         className="inline-flex items-center justify-center rounded border border-[#D2D0CE] bg-white p-1.5 text-[#323130] hover:bg-[#F3F2F1] disabled:opacity-40"
                         aria-label={tr(language, {
                           ru: 'Создать тег',
-                          en: 'Create tag',
-                          it: 'Crea tag',
-                          es: 'Crear etiqueta',
-                          de: 'Tag erstellen',
+                          
+                          
+                          
+                          
                         })}
                       >
                         <Plus className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
@@ -864,10 +864,10 @@ export function IngredientsFilterPane({
                     <span className="text-[11px] text-[#797775]">
                       {tr(language, {
                         ru: 'Быстрые идеи:',
-                        en: 'Quick ideas:',
-                        it: 'Idee rapide:',
-                        es: 'Ideas rápidas:',
-                        de: 'Schnellideen:',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                     {unusedStarterTags.map((preset) => (

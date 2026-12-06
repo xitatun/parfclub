@@ -16,7 +16,6 @@ import {
   ChevronsDownUp,
   ChevronsUpDown,
   Clock,
-  Coins,
   Copy,
   DatabaseBackup,
   ExternalLink,
@@ -29,7 +28,6 @@ import {
   FlaskConical,
   FolderKanban,
   FolderOpen,
-  Globe,
   GraduationCap,
   Home,
   Image as ImageIcon,
@@ -55,13 +53,12 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  CURRENCY_OPTIONS,
   DEFAULT_BOTTLE_VOLUMES_ML,
   formatUnit,
   getJournalVerdictLabel,
   getProjectStatusLabel,
 } from '../data/constants';
-import { detectSystemLanguage, LANGUAGE_OPTIONS, THEME_COLOR_OPTIONS, tr } from '../data/i18n';
+import { THEME_COLOR_OPTIONS, tr } from '../data/i18n';
 import {
   buildSupplierSearchUrl,
   DEFAULT_SUPPLIER_STORES,
@@ -107,7 +104,6 @@ import { IngredientDilutionCalculator } from './IngredientDilutionCalculator';
 import { IngredientLibrary } from './IngredientLibrary';
 import { IngredientUsageMap } from './IngredientUsageMap';
 import { JeanCarlesMethodGuide } from './JeanCarlesMethodGuide';
-import { OfflineStatusCard } from './PWAInstallButton';
 import { SalesStatistics } from './SalesStatistics';
 import { StarterFormulasCatalog } from './StarterFormulasCatalog';
 import { StudioStatistics } from './StudioStatistics';
@@ -156,6 +152,14 @@ interface WordFileBackstageProps {
   onChangeAutoFillRfShopUrl?: (enabled: boolean) => void;
   enableOtherTools?: boolean;
   onChangeEnableOtherTools?: (enabled: boolean) => void;
+  enableScenarium?: boolean;
+  onChangeEnableScenarium?: (enabled: boolean) => void;
+  enableDiary?: boolean;
+  onChangeEnableDiary?: (enabled: boolean) => void;
+  enableDoska?: boolean;
+  onChangeEnableDoska?: (enabled: boolean) => void;
+  showStartupScreen?: boolean;
+  onChangeShowStartupScreen?: (enabled: boolean) => void;
   onOpenStartupLauncher?: () => void;
   supplierStores?: SupplierStore[];
   onChangeSupplierStores?: (stores: SupplierStore[]) => void;
@@ -246,6 +250,8 @@ interface WordFileBackstageProps {
   onChangeWorkingFolderHandle?: (handle: DirectoryHandleLike | null) => void;
   lastFolderSyncAt?: string | null;
   onOpenScenars?: () => void;
+  onOpenDiary?: () => void;
+  onOpenDoska?: () => void;
 }
 
 const BACKSTAGE_TEXT: Record<
@@ -515,543 +521,10 @@ const BACKSTAGE_TEXT: Record<
     activeBadge: 'Активно',
     componentsShort: 'комп.',
   },
-  en: {
-    back: 'Back to Workspace',
-    brand: 'Atelier Essences',
-    tabHome: 'Home',
-    tabLibrary: 'Library',
-    tabStatistics: 'Statistics',
-    tabSales: 'Sales Statistics',
-    tabManage: 'File Management',
-    tabBackup: 'Backup & Data',
-    tabSettings: 'App Settings',
-    homeTitle: 'Studio Home',
-    homeSubtitle:
-      'Maceration completion alerts for concentrates and finished perfumes, plus quick access to projects, ingredients, trial notes, and budgets.',
-    returnToProject: 'Resume project',
-    macerationTitle: 'Studio Notifications',
-    macerationSubtitle: 'Track concentrate and perfume aging plus critical raw material stock alerts.',
-    addTimerBtn: 'Start Timer',
-    noReadyMacerations:
-      'No unacknowledged completed macerations right now. Active timers are listed below.',
-    readyToday: 'Maceration finished today',
-    readyDaysAgo: 'Finished {n} d ago',
-    stageConcentrate: 'Concentrate',
-    stagePerfume: 'Finished Perfume',
-    logTrialBtn: 'Record Trial',
-    markCheckedBtn: 'Mark Checked',
-    activeMacerationsLabel: 'Currently macerating',
-    daysLeftShort: '{n} d left',
-    quickAccessTitle: 'Quick Access',
-    qaProjects: 'Projects',
-    qaIngredients: 'Ingredients',
-    qaNotes: 'My Notes',
-    qaBudget: 'Budget & Orders',
-    inStockShort: 'in stock',
-    wishlistShort: 'to buy',
-    maceratingShort: 'macerating',
-    actualShort: 'spent',
-    recentProjectsTitle: 'Studio Projects',
-    allProjectsLink: 'All Projects',
-    noProjectsYet: 'No projects yet. Create your first project above.',
-    recentNotesTitle: 'Recent Trial Notes',
-    noNotesYet: 'No trial notes yet. Open any project to log your first observation.',
-    timerProjectLabel: 'Project',
-    timerStageLabel: 'Material Stage',
-    timerNameLabel: 'Batch label',
-    timerStartLabel: 'Start date',
-    timerDaysLabel: 'Duration (days)',
-    timerStartBtn: 'Add Timer',
-    manageTitle: 'File Management & Export',
-    manageSubtitle: 'Create, open, save perfume documents, and export studio spreadsheets.',
-    createOpenGroup: 'Documents & Projects',
-    newProject: 'Create New Project',
-    newProjectDesc: 'Start a fresh fragrance sheet with formula, map, and budget',
-    openJson: 'Open Project',
-    openJsonDesc: 'Load a single project file (.json) or full studio backup',
-    activeProjectGroup: 'Active Open Project',
-    noActiveProject:
-      'No project selected. Open any project from Home or All Projects to export PDF, Word (.doc), or JSON.',
-    saveJson: 'Save Project (.json)',
-    saveJsonDesc: 'Portable project file including budget items',
-    exportPdf: 'Export PDF Dossier (.pdf)',
-    exportPdfDesc: 'Clean multi-sheet PDF dossier without app interface',
-    exportDoc: 'Export Word Document (.doc)',
-    exportDocDesc: 'Compatible document for editing in Microsoft Word',
-    duplicateProject: 'Duplicate Project',
-    deleteProject: 'Delete Project',
-    studioExportsGroup: 'Studio Exports & Print',
-    exportExcel: 'Ingredients in Excel (.xlsx)',
-    exportExcelDesc: 'Complete raw materials table with prices, stores, and links',
-    exportSalesExcel: 'Sales Statistics in Excel (.xlsx)',
-    exportSalesExcelDesc: 'Sales journal, summary analytics, and import guide',
-    printDoc: 'Print Active Tab Screenshot',
-    printDocDesc: 'Print a faithful screenshot of the currently open view',
-    backupTitle: 'Backup & Studio Data',
-    backupSubtitle:
-      'All studio data is stored locally in your browser and works offline. Save a full backup regularly.',
-    statProjects: 'Projects',
-    statIngredients: 'Ingredients',
-    statEstimates: 'Estimate Lines',
-    statPurchases: 'Purchase Logs',
-    lastBackupLabel: 'Last backup created:',
-    neverBackedUp: 'not created yet',
-    createBackupBtn: 'Create Full Studio Backup (.json)',
-    createBackupDesc:
-      'Exports all projects, formulas, olfactory maps, ingredients, budgets, and purchases into one file.',
-    restoreBackupBtn: 'Restore Data from File (.json)',
-    restoreBackupDesc: 'Load a previously saved studio backup or project file.',
-    resetTitle: 'Reset to Demo Data',
-    resetDesc: 'Replaces current local changes with the initial sample projects and raw materials.',
-    resetBtn: 'Reset to Demo Data',
-    settingsTitle: 'Application Settings',
-    settingsSubtitle: 'Customize the interface language, currency, and Word-style ribbon theme.',
-    languageLabel: 'Interface Language',
-    languageDesc: 'Updates the Ribbon, Navigation Pane, File Backstage, and section headings.',
-    currencyLabel: 'Display Currency',
-    currencyDesc: 'Sets the currency symbol and price formatting across formulas, materials, budgets, and exports.',
-    themeLabel: 'Theme Accent Color',
-    themeDesc: 'Updates the top title bar, active tabs, and primary action buttons.',
-    appearanceLabel: 'Appearance Mode (Light / Dark)',
-    appearanceDesc: 'Switches the desk canvas, document sheets, and panes between Light and Dark mode.',
-    lightTitle: 'Light Mode',
-    lightDesc: 'Classic crisp white document sheet and light ribbon',
-    darkTitle: 'Dark Mode',
-    darkDesc: 'Low-glare charcoal surfaces for comfortable night work',
-    homeSectionsLabel: 'Home Page Sections',
-    homeSectionsDesc:
-      'Choose which blocks are visible on the File → Home dashboard.',
-    homeSectionsShowAll: 'Show all sections',
-    homeSectionsConfigureBtn: 'Customize sections',
-    homeSectionsEmptyTitle: 'All Home sections are hidden',
-    homeSectionsEmptyDesc:
-      'Enable sections in Settings to show notifications, running-low ingredients, quick access, projects, or notes.',
-    hsMacerationTitle: 'Notifications (Maceration & Stock)',
-    hsMacerationDesc: 'Maturation alerts, active timers, and critical ingredient stock warnings',
-    hsQuickAccessTitle: 'Quick Access Cards',
-    hsQuickAccessDesc: 'Direct navigation tiles to Projects, Ingredients, Notes, and Budget',
-    hsProjectsTitle: 'Studio Projects List',
-    hsProjectsDesc: 'Recent projects feed for quick formula access',
-    hsNotesTitle: 'Recent Trial Notes',
-    hsNotesDesc: 'Latest lab trials and observations across all projects',
-    hsLowStockTitle: 'Ingredients Running Low',
-    hsLowStockDesc: 'Stocked materials nearing depletion so you can reorder on time',
-    lowStockTitle: 'Ingredients Running Low',
-    lowStockSubtitle: 'In-stock raw materials with the lowest remaining balance — click to inspect in catalog.',
-    lowStockEmpty: 'All stocked ingredients have healthy inventory levels.',
-    openInCatalogBtn: 'Open in Catalog',
-    allCriticalLink: 'All Ingredients',
-    criticalNotifTitle: 'Critical Raw Material Stock',
-    criticalNotifNone: 'No critical stock alerts — all stocked materials are above threshold.',
-    criticalBadge: 'Critical',
-    runningLowBadge: 'Running low',
-    printScreenshotBtn: 'Print',
-    saveScreenshotPdfBtn: 'PDF',
-    activeBadge: 'Active',
-    componentsShort: 'comp.',
-  },
-  it: {
-    back: 'Torna all’area di lavoro',
-    brand: 'Atelier Essences',
-    tabHome: 'Home',
-    tabLibrary: 'Libreria',
-    tabStatistics: 'Statistiche',
-    tabSales: 'Statistiche Vendite',
-    tabManage: 'Gestione File',
-    tabBackup: 'Backup e Dati',
-    tabSettings: 'Impostazioni',
-    homeTitle: 'Home dello Studio',
-    homeSubtitle:
-      'Avvisi di fine macerazione per concentrati e profumi finiti, oltre all’accesso rapido a progetti, ingredienti, note di prova e budget.',
-    returnToProject: 'Torna al progetto',
-    macerationTitle: 'Notifiche dello Studio',
-    macerationSubtitle: 'Monitoraggio della macerazione e avvisi sulle scorte critiche di materie prime.',
-    addTimerBtn: 'Avvia Timer',
-    noReadyMacerations:
-      'Nessuna macerazione completata da verificare al momento. I timer attivi sono elencati sotto.',
-    readyToday: 'Macerazione completata oggi',
-    readyDaysAgo: 'Completata {n} g fa',
-    stageConcentrate: 'Concentrato',
-    stagePerfume: 'Profumo finito',
-    logTrialBtn: 'Registra Prova',
-    markCheckedBtn: 'Segna verificato',
-    activeMacerationsLabel: 'Macerazione in corso',
-    daysLeftShort: 'mancano {n} g',
-    quickAccessTitle: 'Accesso Rapido',
-    qaProjects: 'Progetti',
-    qaIngredients: 'Ingredienti',
-    qaNotes: 'Le mie note',
-    qaBudget: 'Preventivo e Acquisti',
-    inStockShort: 'disponibili',
-    wishlistShort: 'da acquistare',
-    maceratingShort: 'in macerazione',
-    actualShort: 'speso',
-    recentProjectsTitle: 'Progetti dello Studio',
-    allProjectsLink: 'Tutti i Progetti',
-    noProjectsYet: 'Nessun progetto presente. Crea il primo progetto qui sopra.',
-    recentNotesTitle: 'Note di Prova Recenti',
-    noNotesYet: 'Nessuna nota di prova. Apri un progetto per registrare la prima osservazione.',
-    timerProjectLabel: 'Progetto',
-    timerStageLabel: 'Fase materiale',
-    timerNameLabel: 'Etichetta lotto',
-    timerStartLabel: 'Data di inizio',
-    timerDaysLabel: 'Durata (giorni)',
-    timerStartBtn: 'Aggiungi Timer',
-    manageTitle: 'Gestione File ed Esportazione',
-    manageSubtitle: 'Crea, apri, salva documenti di profumeria ed esporta le tabelle dello studio.',
-    createOpenGroup: 'Documenti e Progetti',
-    newProject: 'Crea Nuovo Progetto',
-    newProjectDesc: 'Nuova scheda fragranza con formula, mappa olfattiva e preventivo',
-    openJson: 'Apri progetto',
-    openJsonDesc: 'Carica un singolo progetto (.json) o il backup completo dello studio',
-    activeProjectGroup: 'Progetto Attivo Aperto',
-    noActiveProject:
-      'Nessun progetto selezionato. Apri un progetto da Home o Tutti i Progetti per esportarlo in PDF, Word (.doc) o JSON.',
-    saveJson: 'Salva Progetto (.json)',
-    saveJsonDesc: 'File locale del progetto con preventivo incluso',
-    exportPdf: 'Esporta in PDF (.pdf)',
-    exportPdfDesc: 'Documento PDF multipagina pulito senza interfaccia',
-    exportDoc: 'Documento Word (.doc)',
-    exportDocDesc: 'File compatibile per la modifica in Microsoft Word',
-    duplicateProject: 'Duplica Progetto',
-    deleteProject: 'Elimina Progetto',
-    studioExportsGroup: 'Esportazioni Studio e Stampa',
-    exportExcel: 'Ingredienti in Excel (.xlsx)',
-    exportExcelDesc: 'Tabella completa delle materie prime con prezzi, negozi e link',
-    exportSalesExcel: 'Statistiche Vendite in Excel (.xlsx)',
-    exportSalesExcelDesc: 'Registro vendite, analisi riepilogativa e guida all’importazione',
-    printDoc: 'Stampa Schermata Corrente',
-    printDocDesc: 'Stampa la schermata esatta della vista attualmente aperta',
-    backupTitle: 'Backup e Dati dello Studio',
-    backupSubtitle:
-      'Tutti i dati dello studio sono salvati localmente nel browser e disponibili offline. Salva regolarmente un backup completo.',
-    statProjects: 'Progetti',
-    statIngredients: 'Ingredienti',
-    statEstimates: 'Voci di preventivo',
-    statPurchases: 'Registri acquisti',
-    lastBackupLabel: 'Ultimo backup creato:',
-    neverBackedUp: 'non ancora creato in questa sessione',
-    createBackupBtn: 'Crea Backup Completo (.json)',
-    createBackupDesc:
-      'Esporta tutti i progetti, formule, mappe olfattive, ingredienti, preventivi e acquisti in un unico file.',
-    restoreBackupBtn: 'Ripristina Dati da File (.json)',
-    restoreBackupDesc: 'Carica un backup dello studio o un file progetto salvato in precedenza.',
-    resetTitle: 'Ripristina Dati Demo',
-    resetDesc: 'Sostituisce le modifiche locali correnti con i progetti e le materie prime iniziali.',
-    resetBtn: 'Ripristina Dati Demo',
-    settingsTitle: 'Impostazioni Applicazione',
-    settingsSubtitle: 'Personalizza lingua dell’interfaccia, valuta e tema cromatico stile Word.',
-    languageLabel: 'Lingua dell’Interfaccia',
-    languageDesc: 'Aggiorna barra multifunzione, pannello di navigazione, menu File e intestazioni.',
-    currencyLabel: 'Valuta di Visualizzazione',
-    currencyDesc: 'Imposta simbolo e formato dei prezzi in formule, materie prime, preventivi e report.',
-    themeLabel: 'Colore Accento Tema',
-    themeDesc: 'Modifica il colore della barra superiore, delle schede attive e dei pulsanti principali.',
-    appearanceLabel: 'Modalità Aspetto (Chiaro / Scuro)',
-    appearanceDesc: 'Alterna lo sfondo della scrivania, dei fogli e dei pannelli tra tema Chiaro e Scuro.',
-    lightTitle: 'Tema Chiaro',
-    lightDesc: 'Classico foglio bianco nitido e barra chiara',
-    darkTitle: 'Tema Scuro',
-    darkDesc: 'Superfici grafite antiriflesso per lavorare di sera',
-    homeSectionsLabel: 'Sezioni della Pagina Home',
-    homeSectionsDesc: 'Scegli quali blocchi mostrare nella dashboard File → Home.',
-    homeSectionsShowAll: 'Mostra tutte le sezioni',
-    homeSectionsConfigureBtn: 'Personalizza sezioni',
-    homeSectionsEmptyTitle: 'Tutte le sezioni Home sono nascoste',
-    homeSectionsEmptyDesc:
-      'Attiva le sezioni nelle Impostazioni per vedere notifiche, ingredienti in esaurimento, accesso rapido, progetti e note.',
-    hsMacerationTitle: 'Notifiche (Macerazione e Scorte)',
-    hsMacerationDesc: 'Avvisi di fine maturazione, timer attivi e scorte critiche di materie prime',
-    hsQuickAccessTitle: 'Accesso Rapido',
-    hsQuickAccessDesc: 'Riquadri diretti verso Progetti, Ingredienti, Note e Preventivi',
-    hsProjectsTitle: 'Elenco Progetti dello Studio',
-    hsProjectsDesc: 'Progetti recenti per aprire subito la formula',
-    hsNotesTitle: 'Note di Prova Recenti',
-    hsNotesDesc: 'Ultime prove di laboratorio e osservazioni di tutti i progetti',
-    hsLowStockTitle: 'Ingredienti in Esaurimento',
-    hsLowStockDesc: 'Materie prime disponibili con residuo basso per riordinarle in tempo',
-    lowStockTitle: 'Ingredienti in Esaurimento',
-    lowStockSubtitle: 'Materie prime in magazzino con residuo minimo — clicca per aprire nel catalogo.',
-    lowStockEmpty: 'Tutti gli ingredienti disponibili hanno una scorta sufficiente.',
-    openInCatalogBtn: 'Apri nel catalogo',
-    allCriticalLink: 'Catalogo completo',
-    criticalNotifTitle: 'Scorta Critica Materie Prime',
-    criticalNotifNone: 'Nessuna scorta critica — tutti gli ingredienti superano la soglia impostata.',
-    criticalBadge: 'Critico',
-    runningLowBadge: 'In esaurimento',
-    printScreenshotBtn: 'Stampa',
-    saveScreenshotPdfBtn: 'PDF',
-    activeBadge: 'Attivo',
-    componentsShort: 'comp.',
-  },
-  es: {
-    back: 'Volver al espacio de trabajo',
-    brand: 'Atelier Essences',
-    tabHome: 'Inicio',
-    tabLibrary: 'Biblioteca',
-    tabStatistics: 'Estadísticas',
-    tabSales: 'Estadísticas de Ventas',
-    tabManage: 'Gestión de Archivos',
-    tabBackup: 'Copia de Seguridad',
-    tabSettings: 'Ajustes',
-    homeTitle: 'Inicio del Taller',
-    homeSubtitle:
-      'Avisos de fin de maceración para concentrados y perfumes terminados, además de acceso rápido a proyectos, ingredientes, notas y presupuestos.',
-    returnToProject: 'Volver al proyecto',
-    macerationTitle: 'Notificaciones del Taller',
-    macerationSubtitle: 'Control de maduración y alertas de stock crítico de materias primas.',
-    addTimerBtn: 'Iniciar Temporizador',
-    noReadyMacerations:
-      'No hay maceraciones completadas pendientes de revisar. Los temporizadores activos figuran abajo.',
-    readyToday: 'Maceración finalizada hoy',
-    readyDaysAgo: 'Finalizada hace {n} d',
-    stageConcentrate: 'Concentrado',
-    stagePerfume: 'Perfume terminado',
-    logTrialBtn: 'Registrar Prueba',
-    markCheckedBtn: 'Marcar revisado',
-    activeMacerationsLabel: 'Macerando ahora',
-    daysLeftShort: 'quedan {n} d',
-    quickAccessTitle: 'Acceso Rápido',
-    qaProjects: 'Proyectos',
-    qaIngredients: 'Ingredientes',
-    qaNotes: 'Mis Notas',
-    qaBudget: 'Presupuesto y Pedidos',
-    inStockShort: 'en stock',
-    wishlistShort: 'por comprar',
-    maceratingShort: 'en maceración',
-    actualShort: 'gastado',
-    recentProjectsTitle: 'Proyectos del Taller',
-    allProjectsLink: 'Todos los Proyectos',
-    noProjectsYet: 'Aún no hay proyectos. Crea tu primer proyecto arriba.',
-    recentNotesTitle: 'Notas de Prueba Recientes',
-    noNotesYet: 'Aún no hay notas de prueba. Abre cualquier proyecto para registrar una observación.',
-    timerProjectLabel: 'Proyecto',
-    timerStageLabel: 'Etapa del material',
-    timerNameLabel: 'Etiqueta de lote',
-    timerStartLabel: 'Fecha de inicio',
-    timerDaysLabel: 'Duración (días)',
-    timerStartBtn: 'Añadir Temporizador',
-    manageTitle: 'Gestión de Archivos y Exportación',
-    manageSubtitle: 'Crea, abre, guarda documentos de perfumería y exporta hojas del taller.',
-    createOpenGroup: 'Documentos y Proyectos',
-    newProject: 'Crear Nuevo Proyecto',
-    newProjectDesc: 'Nueva ficha de fragancia con fórmula, mapa olfativo y presupuesto',
-    openJson: 'Abrir proyecto',
-    openJsonDesc: 'Cargar un proyecto individual (.json) o la copia completa del taller',
-    activeProjectGroup: 'Proyecto Activo Abierto',
-    noActiveProject:
-      'No hay ningún proyecto seleccionado. Abre un proyecto desde Inicio o Todos los Proyectos para exportarlo a PDF, Word (.doc) o JSON.',
-    saveJson: 'Guardar Proyecto (.json)',
-    saveJsonDesc: 'Archivo portátil del proyecto con presupuesto incluido',
-    exportPdf: 'Exportar a PDF (.pdf)',
-    exportPdfDesc: 'Documento PDF multipágina limpio sin interfaz',
-    exportDoc: 'Documento Word (.doc)',
-    exportDocDesc: 'Archivo compatible para editar en Microsoft Word',
-    duplicateProject: 'Duplicar Proyecto',
-    deleteProject: 'Eliminar Proyecto',
-    studioExportsGroup: 'Exportaciones del Taller e Impresión',
-    exportExcel: 'Ingredientes en Excel (.xlsx)',
-    exportExcelDesc: 'Tabla completa de materias primas con precios, tiendas y enlaces',
-    exportSalesExcel: 'Estadísticas de Ventas en Excel (.xlsx)',
-    exportSalesExcelDesc: 'Registro de ventas, analítica resumida y guía de importación',
-    printDoc: 'Imprimir Pestaña Actual',
-    printDocDesc: 'Imprime una captura exacta de la vista abierta',
-    backupTitle: 'Copia de Seguridad y Datos',
-    backupSubtitle:
-      'Todos los datos del taller se guardan localmente en el navegador y funcionan sin conexión. Guarda una copia completa con frecuencia.',
-    statProjects: 'Proyectos',
-    statIngredients: 'Ingredientes',
-    statEstimates: 'Líneas de presupuesto',
-    statPurchases: 'Registros de compra',
-    lastBackupLabel: 'Última copia creada:',
-    neverBackedUp: 'aún no creada en esta sesión',
-    createBackupBtn: 'Crear Copia Completa (.json)',
-    createBackupDesc:
-      'Exporta todos los proyectos, fórmulas, mapas olfativos, ingredientes, presupuestos y compras en un solo archivo.',
-    restoreBackupBtn: 'Restaurar Datos desde Archivo (.json)',
-    restoreBackupDesc: 'Cargar una copia de seguridad del taller o un archivo de proyecto guardado.',
-    resetTitle: 'Restablecer Datos de Demo',
-    resetDesc: 'Reemplaza los cambios locales actuales con los proyectos e ingredientes de ejemplo iniciales.',
-    resetBtn: 'Restablecer Datos Demo',
-    settingsTitle: 'Ajustes de la Aplicación',
-    settingsSubtitle: 'Personaliza el idioma de la interfaz, la moneda y el tema estilo Word.',
-    languageLabel: 'Idioma de la Interfaz',
-    languageDesc: 'Actualiza la cinta superior, navegación, panel Archivo y encabezados principales.',
-    currencyLabel: 'Moneda de Visualización',
-    currencyDesc: 'Define el símbolo y formato de precios en fórmulas, materias primas, presupuestos e informes.',
-    themeLabel: 'Color de Acento del Tema',
-    themeDesc: 'Cambia el color de la barra superior, pestañas activas y botones principales.',
-    appearanceLabel: 'Modo de Apariencia (Claro / Oscuro)',
-    appearanceDesc: 'Alterna el fondo del escritorio, hojas y paneles entre modo Claro y Oscuro.',
-    lightTitle: 'Modo Claro',
-    lightDesc: 'Hoja blanca clásica nítida y cinta clara',
-    darkTitle: 'Modo Oscuro',
-    darkDesc: 'Superficies grafito antirreflejo para trabajar de noche',
-    homeSectionsLabel: 'Secciones de la Página Inicio',
-    homeSectionsDesc: 'Elige qué bloques son visibles en el panel Archivo → Inicio.',
-    homeSectionsShowAll: 'Mostrar todas las secciones',
-    homeSectionsConfigureBtn: 'Configurar secciones',
-    homeSectionsEmptyTitle: 'Todas las secciones de Inicio están ocultas',
-    homeSectionsEmptyDesc:
-      'Activa secciones en Ajustes para mostrar avisos, ingredientes por agotarse, acceso rápido, proyectos y notas.',
-    hsMacerationTitle: 'Notificaciones (Maceración y Stock)',
-    hsMacerationDesc: 'Avisos de maduración, temporizadores activos y alertas de stock crítico',
-    hsQuickAccessTitle: 'Acceso Rápido',
-    hsQuickAccessDesc: 'Tarjetas directas a Proyectos, Ingredientes, Notas y Presupuestos',
-    hsProjectsTitle: 'Lista de Proyectos del Taller',
-    hsProjectsDesc: 'Proyectos recientes para abrir fórmulas al instante',
-    hsNotesTitle: 'Notas de Prueba Recientes',
-    hsNotesDesc: 'Últimas pruebas de laboratorio y observaciones de todos los proyectos',
-    hsLowStockTitle: 'Ingredientes por Agotarse',
-    hsLowStockDesc: 'Materias primas en stock con poco remanente para reponer a tiempo',
-    lowStockTitle: 'Ingredientes por Agotarse',
-    lowStockSubtitle: 'Materias primas disponibles con menor saldo — haz clic para abrir en el catálogo.',
-    lowStockEmpty: 'Todos los ingredientes en stock tienen reservas suficientes.',
-    openInCatalogBtn: 'Abrir en catálogo',
-    allCriticalLink: 'Todo el catálogo',
-    criticalNotifTitle: 'Stock Crítico de Materias Primas',
-    criticalNotifNone: 'Sin alertas críticas — todas las existencias superan el umbral.',
-    criticalBadge: 'Crítico',
-    runningLowBadge: 'Por agotarse',
-    printScreenshotBtn: 'Imprimir',
-    saveScreenshotPdfBtn: 'PDF',
-    activeBadge: 'Activo',
-    componentsShort: 'comp.',
-  },
-  de: {
-    back: 'Zurück zum Arbeitsbereich',
-    brand: 'Atelier Essences',
-    tabHome: 'Startseite',
-    tabLibrary: 'Bibliothek',
-    tabStatistics: 'Statistik',
-    tabSales: 'Verkaufsstatistik',
-    tabManage: 'Dateiverwaltung',
-    tabBackup: 'Sicherung & Daten',
-    tabSettings: 'Einstellungen',
-    homeTitle: 'Atelier-Startseite',
-    homeSubtitle:
-      'Mazerations-Benachrichtigungen für Konzentrate und fertige Parfüms sowie Schnellzugriff auf Projekte, Rohstoffe, Notizen und Budget.',
-    returnToProject: 'Zurück zum Projekt',
-    macerationTitle: 'Atelier-Benachrichtigungen',
-    macerationSubtitle: 'Reifungskontrolle und Hinweise bei kritischem Rohstoffbestand.',
-    addTimerBtn: 'Timer starten',
-    noReadyMacerations:
-      'Derzeit keine ungeprüften abgeschlossenen Mazerationen. Laufende Timer stehen unten.',
-    readyToday: 'Mazeration heute abgeschlossen',
-    readyDaysAgo: 'Vor {n} Tagen abgeschlossen',
-    stageConcentrate: 'Konzentrat',
-    stagePerfume: 'Fertiges Parfüm',
-    logTrialBtn: 'Probe erfassen',
-    markCheckedBtn: 'Als geprüft markieren',
-    activeMacerationsLabel: 'Aktive Mazerationen',
-    daysLeftShort: 'noch {n} T.',
-    quickAccessTitle: 'Schnellzugriff',
-    qaProjects: 'Projekte',
-    qaIngredients: 'Rohstoffe',
-    qaNotes: 'Meine Notizen',
-    qaBudget: 'Budget & Einkäufe',
-    inStockShort: 'auf Lager',
-    wishlistShort: 'zu kaufen',
-    maceratingShort: 'in Mazeration',
-    actualShort: 'ausgegeben',
-    recentProjectsTitle: 'Atelier-Projekte',
-    allProjectsLink: 'Alle Projekte',
-    noProjectsYet: 'Noch keine Projekte. Erstellen Sie oben Ihr erstes Projekt.',
-    recentNotesTitle: 'Aktuelle Testnotizen',
-    noNotesYet: 'Noch keine Testnotizen. Öffnen Sie ein Projekt für Ihre erste Beobachtung.',
-    timerProjectLabel: 'Projekt',
-    timerStageLabel: 'Reifungsphase',
-    timerNameLabel: 'Charge / Bezeichnung',
-    timerStartLabel: 'Startdatum',
-    timerDaysLabel: 'Dauer (Tage)',
-    timerStartBtn: 'Timer hinzufügen',
-    manageTitle: 'Dateiverwaltung & Export',
-    manageSubtitle: 'Parfümdokumente erstellen, öffnen, speichern und Atelier-Tabellen exportieren.',
-    createOpenGroup: 'Dokumente & Projekte',
-    newProject: 'Neues Projekt erstellen',
-    newProjectDesc: 'Neues Duftblatt mit Rezeptur, Duftpyramide und Budget',
-    openJson: 'Projekt öffnen',
-    openJsonDesc: 'Einzelnes Projekt (.json) oder vollständige Atelier-Sicherung laden',
-    activeProjectGroup: 'Aktuell geöffnetes Projekt',
-    noActiveProject:
-      'Kein Projekt ausgewählt. Öffnen Sie ein Projekt über Startseite oder Alle Projekte für den Export als PDF, Word (.doc) oder JSON.',
-    saveJson: 'Projekt speichern (.json)',
-    saveJsonDesc: 'Portable Projektdatei inklusive Budgetpositionen',
-    exportPdf: 'Als PDF speichern (.pdf)',
-    exportPdfDesc: 'Sauberes mehrseitiges PDF-Dokument ohne Oberfläche',
-    exportDoc: 'Word-Dokument (.doc)',
-    exportDocDesc: 'Kompatible Datei zur Bearbeitung in Microsoft Word',
-    duplicateProject: 'Projekt duplizieren',
-    deleteProject: 'Projekt löschen',
-    studioExportsGroup: 'Atelier-Exporte & Druck',
-    exportExcel: 'Rohstoffe in Excel (.xlsx)',
-    exportExcelDesc: 'Vollständige Rohstofftabelle mit Preisen, Shops und Links',
-    exportSalesExcel: 'Verkaufsstatistik in Excel (.xlsx)',
-    exportSalesExcelDesc: 'Verkaufsjournal, Auswertung und Importanleitung',
-    printDoc: 'Aktiven Tab drucken',
-    printDocDesc: 'Druckt einen exakten Screenshot der geöffneten Ansicht',
-    backupTitle: 'Sicherung & Atelierdaten',
-    backupSubtitle:
-      'Alle Daten werden lokal im Browser gespeichert und funktionieren offline. Sichern Sie regelmäßig eine vollständige Kopie.',
-    statProjects: 'Projekte',
-    statIngredients: 'Rohstoffe',
-    statEstimates: 'Budgetposten',
-    statPurchases: 'Einkaufsbelege',
-    lastBackupLabel: 'Letzte Sicherung erstellt:',
-    neverBackedUp: 'in dieser Sitzung noch nicht erstellt',
-    createBackupBtn: 'Vollständige Sicherung erstellen (.json)',
-    createBackupDesc:
-      'Exportiert alle Projekte, Rezepturen, Duftpyramiden, Rohstoffe, Budgets und Einkäufe in eine Datei.',
-    restoreBackupBtn: 'Daten aus Datei wiederherstellen (.json)',
-    restoreBackupDesc: 'Zuvor gespeicherte Atelier-Sicherung oder Projektdatei laden.',
-    resetTitle: 'Auf Demodaten zurücksetzen',
-    resetDesc: 'Ersetzt aktuelle lokale Änderungen durch die anfänglichen Beispielprojekte und Rohstoffe.',
-    resetBtn: 'Demodaten wiederherstellen',
-    settingsTitle: 'Anwendungseinstellungen',
-    settingsSubtitle: 'Oberflächensprache, Währung und Akzentfarbe im Word-Stil anpassen.',
-    languageLabel: 'Oberflächensprache',
-    languageDesc: 'Gilt für Menüband, Navigation, Datei-Ansicht und Hauptüberschriften.',
-    currencyLabel: 'Anzeigewährung',
-    currencyDesc: 'Legt Währungssymbol und Zahlenformat in Rezepturen, Rohstoffen, Budgets und Berichten fest.',
-    themeLabel: 'Akzentfarbe des Designs',
-    themeDesc: 'Ändert die Farbe von Titelleiste, aktiven Tabs und primären Aktionsschaltflächen.',
-    appearanceLabel: 'Erscheinungsbild (Hell / Dunkel)',
-    appearanceDesc: 'Schaltet Arbeitsfläche, Dokumentblätter und Leisten zwischen Hell- und Dunkelmodus um.',
-    lightTitle: 'Helles Design',
-    lightDesc: 'Klassisches weißes Dokumentblatt und helles Menüband',
-    darkTitle: 'Dunkles Design',
-    darkDesc: 'Blendfreie Graphitoberflächen für angenehmes Arbeiten am Abend',
-    homeSectionsLabel: 'Bereiche auf der Startseite',
-    homeSectionsDesc: 'Wählen Sie aus, welche Blöcke unter Datei → Startseite angezeigt werden.',
-    homeSectionsShowAll: 'Alle Bereiche anzeigen',
-    homeSectionsConfigureBtn: 'Bereiche anpassen',
-    homeSectionsEmptyTitle: 'Alle Startseiten-Bereiche sind ausgeblendet',
-    homeSectionsEmptyDesc:
-      'Aktivieren Sie Bereiche in den Einstellungen für Hinweise, knappe Rohstoffe, Schnellzugriff, Projekte und Notizen.',
-    hsMacerationTitle: 'Benachrichtigungen (Reifung & Bestand)',
-    hsMacerationDesc: 'Reifungshinweise, aktive Timer und Warnungen bei kritischem Rohstoffbestand',
-    hsQuickAccessTitle: 'Schnellzugriff',
-    hsQuickAccessDesc: 'Direkte Kacheln zu Projekten, Rohstoffen, Notizen und Budget',
-    hsProjectsTitle: 'Atelier-Projektliste',
-    hsProjectsDesc: 'Aktuelle Projekte für den schnellen Zugriff auf Rezepturen',
-    hsNotesTitle: 'Aktuelle Testnotizen',
-    hsNotesDesc: 'Neueste Laborproben und Beobachtungen aus allen Projekten',
-    hsLowStockTitle: 'Rohstoffe mit niedrigem Bestand',
-    hsLowStockDesc: 'Vorrätige Materialien mit geringer Restmenge zum rechtzeitigen Nachbestellen',
-    lowStockTitle: 'Rohstoffe, die bald ausgehen',
-    lowStockSubtitle: 'Vorrätige Rohstoffe mit dem geringsten Restbestand — klicken zum Öffnen im Katalog.',
-    lowStockEmpty: 'Alle vorrätigen Rohstoffe haben ausreichende Bestände.',
-    openInCatalogBtn: 'Im Katalog öffnen',
-    allCriticalLink: 'Gesamter Katalog',
-    criticalNotifTitle: 'Kritischer Rohstoffbestand',
-    criticalNotifNone: 'Keine kritischen Bestände — alle Materialien liegen über dem Schwellenwert.',
-    criticalBadge: 'Kritisch',
-    runningLowBadge: 'Wird knapp',
-    printScreenshotBtn: 'Drucken',
-    saveScreenshotPdfBtn: 'PDF',
-    activeBadge: 'Aktiv',
-    componentsShort: 'Komp.',
-  },
+  
+  
+  
+  
 };
 
 export function WordFileBackstage({
@@ -1130,6 +603,14 @@ export function WordFileBackstage({
   onChangeAutoFillRfShopUrl,
   enableOtherTools = false,
   onChangeEnableOtherTools,
+  enableScenarium = false,
+  onChangeEnableScenarium,
+  enableDiary = false,
+  onChangeEnableDiary,
+  enableDoska = false,
+  onChangeEnableDoska,
+  showStartupScreen = true,
+  onChangeShowStartupScreen,
   onOpenStartupLauncher,
   supplierStores = DEFAULT_SUPPLIER_STORES,
   onChangeSupplierStores,
@@ -1146,6 +627,8 @@ export function WordFileBackstage({
   onChangeWorkingFolderHandle,
   lastFolderSyncAt = null,
   onOpenScenars,
+  onOpenDiary,
+  onOpenDoska,
   onAddIngredient,
   onBulkUpdateIngredients,
   onDeleteIngredient,
@@ -1471,17 +954,17 @@ export function WordFileBackstage({
       timerStage === 'concentrate'
         ? tr(language, {
             ru: 'Мацерация концентрата',
-            en: 'Concentrate maturation',
-            it: 'Maturazione del concentrato',
-            es: 'Maduración del concentrado',
-            de: 'Konzentrat-Reifung',
+            
+            
+            
+            
           })
         : tr(language, {
             ru: `Мацерация духов (${targetProj.targetConcentration})`,
-            en: `${targetProj.targetConcentration} bottle maceration`,
-            it: `Macerazione profumo (${targetProj.targetConcentration})`,
-            es: `Maceración de perfume (${targetProj.targetConcentration})`,
-            de: `Parfüm-Mazeration (${targetProj.targetConcentration})`,
+            
+            
+            
+            
           });
 
     onAddMaceration(targetProj.id, {
@@ -1554,10 +1037,10 @@ export function WordFileBackstage({
               <span className="truncate">
                 {tr(language, {
                   ru: 'Поиск ингредиентов',
-                  en: 'Search Ingredients',
-                  it: 'Cerca Ingredienti',
-                  es: 'Buscar Ingredientes',
-                  de: 'Rohstoffe suchen',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </span>
@@ -1569,10 +1052,10 @@ export function WordFileBackstage({
             <span>
               {tr(language, {
                 ru: 'Категории меню',
-                en: 'Menu categories',
-                it: 'Categorie menu',
-                es: 'Categorías del menú',
-                de: 'Menükategorien',
+                
+                
+                
+                
               })}
             </span>
             <button
@@ -1583,17 +1066,17 @@ export function WordFileBackstage({
                 allNavGroupsCollapsed
                   ? tr(language, {
                       ru: 'Развернуть все категории',
-                      en: 'Expand all categories',
-                      it: 'Espandi tutte le categorie',
-                      es: 'Expandir todas las categorías',
-                      de: 'Alle Kategorien aufklappen',
+                      
+                      
+                      
+                      
                     })
                   : tr(language, {
                       ru: 'Свернуть все категории',
-                      en: 'Collapse all categories',
-                      it: 'Comprimi tutte le categorie',
-                      es: 'Contraer todas las categorías',
-                      de: 'Alle Kategorien einklappen',
+                      
+                      
+                      
+                      
                     })
               }
             >
@@ -1606,17 +1089,17 @@ export function WordFileBackstage({
                 {allNavGroupsCollapsed
                   ? tr(language, {
                       ru: 'Развернуть',
-                      en: 'Expand',
-                      it: 'Espandi',
-                      es: 'Expandir',
-                      de: 'Alle auf',
+                      
+                      
+                      
+                      
                     })
                   : tr(language, {
                       ru: 'Свернуть',
-                      en: 'Collapse',
-                      it: 'Comprimi',
-                      es: 'Contraer',
-                      de: 'Alle zu',
+                      
+                      
+                      
+                      
                     })}
               </span>
             </button>
@@ -1627,10 +1110,10 @@ export function WordFileBackstage({
         <nav
           aria-label={tr(language, {
             ru: 'Навигация мастерской',
-            en: 'Studio navigation',
-            it: 'Navigazione studio',
-            es: 'Navegación del taller',
-            de: 'Atelier-Navigation',
+            
+            
+            
+            
           })}
           className="backstage-nav-scroll flex-1 min-h-0 overflow-y-auto overflow-x-auto md:overflow-x-hidden overscroll-contain p-2 flex md:flex-col gap-1"
         >
@@ -1693,10 +1176,10 @@ export function WordFileBackstage({
                   'studio',
                   tr(language, {
                     ru: 'Мастерская',
-                    en: 'Studio',
-                    it: 'Studio',
-                    es: 'Taller',
-                    de: 'Atelier',
+                    
+                    
+                    
+                    
                   }),
                   4,
                   true,
@@ -1745,10 +1228,10 @@ export function WordFileBackstage({
                       <span className="truncate">
                         {tr(language, {
                           ru: 'Мацерации',
-                          en: 'Macerations',
-                          it: 'Macerazioni',
-                          es: 'Maceraciones',
-                          de: 'Mazerationen',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </span>
@@ -1775,10 +1258,10 @@ export function WordFileBackstage({
                       <span className="truncate">
                         {tr(language, {
                           ru: 'Все записи',
-                          en: 'All Notes',
-                          it: 'Tutte le note',
-                          es: 'Todas las notas',
-                          de: 'Alle Notizen',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </span>
@@ -1795,10 +1278,10 @@ export function WordFileBackstage({
                   'knowledge',
                   tr(language, {
                     ru: 'База и рецепты',
-                    en: 'Knowledge & Formulas',
-                    it: 'Archivio e Formule',
-                    es: 'Base y Fórmulas',
-                    de: 'Wissen & Formeln',
+                    
+                    
+                    
+                    
                   }),
                   4
                 )}
@@ -1829,10 +1312,10 @@ export function WordFileBackstage({
                       <span className="truncate">
                         {tr(language, {
                           ru: 'Готовые формулы',
-                          en: 'Starter Formulas',
-                          it: 'Formule Pronte',
-                          es: 'Fórmulas Listas',
-                          de: 'Fertige Formeln',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </span>
@@ -1851,10 +1334,10 @@ export function WordFileBackstage({
                       <span className="truncate">
                         {tr(language, {
                           ru: 'Карта ингредиентов',
-                          en: 'Ingredient Map',
-                          it: 'Mappa Ingredienti',
-                          es: 'Mapa Ingredientes',
-                          de: 'Rohstoff-Karte',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </span>
@@ -1870,10 +1353,10 @@ export function WordFileBackstage({
                       <span className="truncate">
                         {tr(language, {
                           ru: 'Литература',
-                          en: 'Literature',
-                          it: 'Letteratura',
-                          es: 'Literatura',
-                          de: 'Literatur',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </span>
@@ -1885,10 +1368,10 @@ export function WordFileBackstage({
                   'tools',
                   tr(language, {
                     ru: 'Инструменты и учёт',
-                    en: 'Tools & Accounting',
-                    it: 'Strumenti e Conti',
-                    es: 'Herramientas y Costos',
-                    de: 'Werkzeuge & Kosten',
+                    
+                    
+                    
+                    
                   }),
                   4
                 )}
@@ -1903,10 +1386,10 @@ export function WordFileBackstage({
                       <span className="truncate">
                         {tr(language, {
                           ru: 'Калькулятор разбавления',
-                          en: 'Dilution Calculator',
-                          it: 'Calcolatore Diluizione',
-                          es: 'Calculadora de Dilución',
-                          de: 'Verdünnungsrechner',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </span>
@@ -1956,10 +1439,10 @@ export function WordFileBackstage({
                   'system',
                   tr(language, {
                     ru: 'Данные и система',
-                    en: 'Data & System',
-                    it: 'Dati e Sistema',
-                    es: 'Datos y Sistema',
-                    de: 'Daten & System',
+                    
+                    
+                    
+                    
                   }),
                   3
                 )}
@@ -1998,16 +1481,42 @@ export function WordFileBackstage({
                   </button>
                 </div>
 
-                {onOpenScenars && (
-                  <button
-                    type="button"
-                    onClick={onOpenScenars}
-                    className="md:hidden shrink-0 inline-flex items-center gap-1.5 rounded-md border border-white/25 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 text-xs font-medium text-white transition-colors"
-                  >
-                    <Feather className="h-3.5 w-3.5 shrink-0 opacity-90" />
-                    <span>Сценариум</span>
-                    <ArrowLeftRight className="h-3 w-3 shrink-0 opacity-80" />
-                  </button>
+                {(onOpenScenars || onOpenDiary || onOpenDoska) && (
+                  <div className="md:hidden flex items-center gap-1.5 shrink-0">
+                    {onOpenScenars && (
+                      <button
+                        type="button"
+                        onClick={onOpenScenars}
+                        className="shrink-0 inline-flex items-center gap-1.5 rounded-md border border-white/25 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 text-xs font-medium text-white transition-colors"
+                      >
+                        <Feather className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                        <span>Сценариум</span>
+                        <ArrowLeftRight className="h-3 w-3 shrink-0 opacity-80" />
+                      </button>
+                    )}
+                    {onOpenDiary && (
+                      <button
+                        type="button"
+                        onClick={onOpenDiary}
+                        className="shrink-0 inline-flex items-center gap-1.5 rounded-md border border-white/25 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 text-xs font-medium text-white transition-colors"
+                      >
+                        <BookOpen className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                        <span>Дневник</span>
+                        <ArrowLeftRight className="h-3 w-3 shrink-0 opacity-80" />
+                      </button>
+                    )}
+                    {onOpenDoska && (
+                      <button
+                        type="button"
+                        onClick={onOpenDoska}
+                        className="shrink-0 inline-flex items-center gap-1.5 rounded-md border border-white/25 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 text-xs font-medium text-white transition-colors"
+                      >
+                        <LayoutGrid className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                        <span>Доска</span>
+                        <ArrowLeftRight className="h-3 w-3 shrink-0 opacity-80" />
+                      </button>
+                    )}
+                  </div>
                 )}
               </>
             );
@@ -2016,26 +1525,54 @@ export function WordFileBackstage({
 
         {/* Pinned Workspace Switcher & Studio Footer */}
         <div className="hidden md:flex shrink-0 flex-col border-t border-white/15">
-          {onOpenScenars && (
-            <div className="px-2.5 pt-2 pb-1.5">
-              <button
-                type="button"
-                onClick={onOpenScenars}
-                title={tr(language, {
-                  ru: 'Переключиться в проект «Сценариум»',
-                  en: 'Switch to Scenarium screenplay studio',
-                  it: 'Passa a Scenarium',
-                  es: 'Cambiar a Scenarium',
-                  de: 'Zu Scenarium wechseln',
-                })}
-                className="w-full flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-medium bg-white/12 hover:bg-white/22 text-white transition-colors"
-              >
-                <span className="flex items-center gap-2 min-w-0">
-                  <Feather className="h-3.5 w-3.5 shrink-0 opacity-90" />
-                  <span className="truncate">Сценариум</span>
-                </span>
-                <ArrowLeftRight className="h-3.5 w-3.5 shrink-0 opacity-80" />
-              </button>
+          {(onOpenScenars || onOpenDiary || onOpenDoska) && (
+            <div className="px-2.5 pt-2 pb-1.5 space-y-1">
+              {onOpenScenars && (
+                <button
+                  type="button"
+                  onClick={onOpenScenars}
+                  title={tr(language, {
+                    ru: 'Переключиться в проект «Сценариум»',
+                  })}
+                  className="w-full flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-medium bg-white/12 hover:bg-white/22 text-white transition-colors"
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <Feather className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                    <span className="truncate">Сценариум</span>
+                  </span>
+                  <ArrowLeftRight className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                </button>
+              )}
+              {onOpenDiary && (
+                <button
+                  type="button"
+                  onClick={onOpenDiary}
+                  title={tr(language, {
+                    ru: 'Переключиться в «Дневник»',
+                  })}
+                  className="w-full flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-medium bg-white/12 hover:bg-white/22 text-white transition-colors"
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <BookOpen className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                    <span className="truncate">Дневник</span>
+                  </span>
+                  <ArrowLeftRight className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                </button>
+              )}
+              {onOpenDoska && (
+                <button
+                  type="button"
+                  onClick={onOpenDoska}
+                  title="Переключиться в «Доску»"
+                  className="w-full flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-medium bg-white/12 hover:bg-white/22 text-white transition-colors"
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <LayoutGrid className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                    <span className="truncate">Доска</span>
+                  </span>
+                  <ArrowLeftRight className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                </button>
+              )}
             </div>
           )}
           <div className="flex items-center justify-between gap-2 px-4 py-2 border-t border-white/10 text-[11px] text-white/75">
@@ -2089,10 +1626,10 @@ export function WordFileBackstage({
                           <span className="font-semibold text-[#15803D]">
                             {tr(language, {
                               ru: `Готово к пробе: ${readyAlerts.length}`,
-                              en: `Ready to test: ${readyAlerts.length}`,
-                              it: `Pronte al test: ${readyAlerts.length}`,
-                              es: `Listas para probar: ${readyAlerts.length}`,
-                              de: `Testbereit: ${readyAlerts.length}`,
+                              
+                              
+                              
+                              
                             })}
                           </span>
                         </>
@@ -2103,10 +1640,10 @@ export function WordFileBackstage({
                           <span className="font-semibold text-[#B45309]">
                             {tr(language, {
                               ru: `Заканчивается сырья: ${runningLowIngredients.length}`,
-                              en: `Low stock: ${runningLowIngredients.length}`,
-                              it: `Scorta bassa: ${runningLowIngredients.length}`,
-                              es: `Stock bajo: ${runningLowIngredients.length}`,
-                              de: `Knapp: ${runningLowIngredients.length}`,
+                              
+                              
+                              
+                              
                             })}
                           </span>
                         </>
@@ -2201,7 +1738,7 @@ export function WordFileBackstage({
                         </span>
                         <span className="text-[11px] font-medium text-[#605E5C] tabular-nums truncate">
                           {studioMetrics.formulatingProjects}{' '}
-                          {tr(language, { ru: 'в работе', en: 'active', it: 'attivi', es: 'activos', de: 'aktiv' })}
+                          {tr(language, { ru: 'в работе',    })}
                         </span>
                       </div>
                       <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[#605E5C] tabular-nums truncate">
@@ -2211,7 +1748,7 @@ export function WordFileBackstage({
                         <span aria-hidden="true">·</span>
                         <span>
                           {studioMetrics.completedProjects}{' '}
-                          {tr(language, { ru: 'заверш.', en: 'done', it: 'finiti', es: 'listos', de: 'fertig' })}
+                          {tr(language, { ru: 'заверш.',    })}
                         </span>
                       </div>
                     </button>
@@ -2239,7 +1776,7 @@ export function WordFileBackstage({
                       <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[#605E5C] tabular-nums truncate">
                         <span className={runningLowIngredients.length > 0 ? 'font-medium text-[#B45309]' : ''}>
                           {runningLowIngredients.length}{' '}
-                          {tr(language, { ru: 'мало', en: 'low', it: 'bassi', es: 'bajos', de: 'knapp' })}
+                          {tr(language, { ru: 'мало',    })}
                         </span>
                         <span aria-hidden="true">·</span>
                         <span>
@@ -2248,7 +1785,7 @@ export function WordFileBackstage({
                         <span aria-hidden="true">·</span>
                         <span>
                           {ingredients.length}{' '}
-                          {tr(language, { ru: 'всего', en: 'total', it: 'tot.', es: 'total', de: 'ges.' })}
+                          {tr(language, { ru: 'всего',    })}
                         </span>
                       </div>
                     </button>
@@ -2264,10 +1801,10 @@ export function WordFileBackstage({
                           <span className="truncate">
                             {tr(language, {
                               ru: 'Мацерация и пробы',
-                              en: 'Maceration & Trials',
-                              it: 'Macerazione e Prove',
-                              es: 'Maceración y Pruebas',
-                              de: 'Reifung & Proben',
+                              
+                              
+                              
+                              
                             })}
                           </span>
                         </span>
@@ -2285,25 +1822,25 @@ export function WordFileBackstage({
                           {readyAlerts.length > 0
                             ? tr(language, {
                                 ru: `${readyAlerts.length} готово`,
-                                en: `${readyAlerts.length} ready`,
-                                it: `${readyAlerts.length} pronte`,
-                                es: `${readyAlerts.length} listas`,
-                                de: `${readyAlerts.length} bereit`,
+                                
+                                
+                                
+                                
                               })
                             : activeTimers[0]
                               ? t.daysLeftShort.replace('{n}', String(activeTimers[0].status.remainingDays))
-                              : tr(language, { ru: 'нет активных', en: 'none active', it: 'nessun attivo', es: 'sin activos', de: 'keine aktiv' })}
+                              : tr(language, { ru: 'нет активных',    })}
                         </span>
                       </div>
                       <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[#605E5C] tabular-nums truncate">
                         <span>
                           {activeTimers.length}{' '}
-                          {tr(language, { ru: 'таймеров', en: 'timers', it: 'timer', es: 'timers', de: 'Timer' })}
+                          {tr(language, { ru: 'таймеров',    })}
                         </span>
                         <span aria-hidden="true">·</span>
                         <span>
                           {recentNotes.length}{' '}
-                          {tr(language, { ru: 'записей проб', en: 'trial logs', it: 'prove', es: 'notas', de: 'Proben' })}
+                          {tr(language, { ru: 'записей проб',    })}
                         </span>
                       </div>
                     </button>
@@ -2319,10 +1856,10 @@ export function WordFileBackstage({
                           <span className="truncate">
                             {tr(language, {
                               ru: 'Финансы и продажи',
-                              en: 'Budget & Sales',
-                              it: 'Finanze e Vendite',
-                              es: 'Finanzas y Ventas',
-                              de: 'Budget & Verkauf',
+                              
+                              
+                              
+                              
                             })}
                           </span>
                         </span>
@@ -2336,7 +1873,7 @@ export function WordFileBackstage({
                       </div>
                       <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[#605E5C] tabular-nums truncate">
                         <span>
-                          {tr(language, { ru: 'Смета', en: 'Plan', it: 'Piano', es: 'Plan', de: 'Plan' })}{' '}
+                          {tr(language, { ru: 'Смета',    })}{' '}
                           {formatCurrencyRub(studioMetrics.plannedBudget, language, currency)}
                         </span>
                         {studioMetrics.totalSalesRevenue > 0 && (
@@ -2443,7 +1980,7 @@ export function WordFileBackstage({
                                           <span aria-hidden="true">·</span>
                                           <span className="font-mono">
                                             {proj.targetBottleMl}{' '}
-                                            {tr(language, { ru: 'мл', en: 'ml', it: 'ml', es: 'ml', de: 'ml' })}
+                                            {tr(language, { ru: 'мл',    })}
                                           </span>
                                           <span aria-hidden="true">·</span>
                                           <span className="font-mono">
@@ -2512,18 +2049,18 @@ export function WordFileBackstage({
                                             className="rounded border border-[#E1DFDD] bg-white px-2 py-0.5 text-[11px] font-medium text-[#323130] hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)] whitespace-nowrap"
                                             title={tr(language, {
                                               ru: 'Открыть состав формулы',
-                                              en: 'Open formula composition',
-                                              it: 'Apri composizione formula',
-                                              es: 'Abrir composición',
-                                              de: 'Formel öffnen',
+                                              
+                                              
+                                              
+                                              
                                             })}
                                           >
                                             {tr(language, {
                                               ru: 'Формула',
-                                              en: 'Formula',
-                                              it: 'Formula',
-                                              es: 'Fórmula',
-                                              de: 'Formel',
+                                              
+                                              
+                                              
+                                              
                                             })}
                                           </button>
                                           <button
@@ -2535,18 +2072,18 @@ export function WordFileBackstage({
                                             className="rounded border border-[#E1DFDD] bg-white px-2 py-0.5 text-[11px] font-medium text-[#605E5C] hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)] whitespace-nowrap"
                                             title={tr(language, {
                                               ru: 'Открыть журнал проб',
-                                              en: 'Open trial journal',
-                                              it: 'Apri diario prove',
-                                              es: 'Abrir diario',
-                                              de: 'Probenjournal öffnen',
+                                              
+                                              
+                                              
+                                              
                                             })}
                                           >
                                             {tr(language, {
                                               ru: 'Журнал',
-                                              en: 'Journal',
-                                              it: 'Diario',
-                                              es: 'Diario',
-                                              de: 'Journal',
+                                              
+                                              
+                                              
+                                              
                                             })}
                                           </button>
                                         </div>
@@ -2574,17 +2111,17 @@ export function WordFileBackstage({
                                 <h2 className="text-sm font-semibold text-[#181917] truncate">
                                   {tr(language, {
                                     ru: 'Мацерация и таймеры',
-                                    en: 'Maceration & Timers',
-                                    it: 'Macerazione e Timer',
-                                    es: 'Maceración y Temporizadores',
-                                    de: 'Mazeration & Timer',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 </h2>
                                 <span className="text-xs text-[#605E5C] tabular-nums whitespace-nowrap">
                                   · {readyAlerts.length}{' '}
-                                  {tr(language, { ru: 'готово', en: 'ready', it: 'pronte', es: 'listas', de: 'bereit' })}{' '}
+                                  {tr(language, { ru: 'готово',    })}{' '}
                                   · {activeTimers.length}{' '}
-                                  {tr(language, { ru: 'активно', en: 'active', it: 'attivi', es: 'activos', de: 'aktiv' })}
+                                  {tr(language, { ru: 'активно',    })}
                                 </span>
                               </div>
                               <div className="flex items-center gap-2 shrink-0">
@@ -2606,10 +2143,10 @@ export function WordFileBackstage({
                                   <span>
                                     {tr(language, {
                                       ru: 'Все мацерации',
-                                      en: 'All timers',
-                                      it: 'Tutte',
-                                      es: 'Todas',
-                                      de: 'Alle Timer',
+                                      
+                                      
+                                      
+                                      
                                     })}
                                   </span>
                                   <ArrowRight className="h-3 w-3" />
@@ -2664,17 +2201,17 @@ export function WordFileBackstage({
                                       timerStage === 'concentrate'
                                         ? tr(language, {
                                             ru: 'Напр.: Концентрат №1',
-                                            en: 'e.g., Neat base #1',
-                                            it: 'Es.: Base pura n. 1',
-                                            es: 'Ej.: Base pura n.º 1',
-                                            de: 'Z. B.: Konzentrat Nr. 1',
+                                            
+                                            
+                                            
+                                            
                                           })
                                         : tr(language, {
                                             ru: 'Напр.: Духи 30 мл',
-                                            en: 'e.g., EDP bottle 30 ml',
-                                            it: 'Es.: Flacone EDP 30 ml',
-                                            es: 'Ej.: Frasco EDP 30 ml',
-                                            de: 'Z. B.: EDP Flakon 30 ml',
+                                            
+                                            
+                                            
+                                            
                                           })
                                     }
                                     className="w-full rounded-md border border-[#E1DFDD] bg-white px-2.5 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
@@ -2709,7 +2246,7 @@ export function WordFileBackstage({
                                     type="submit"
                                     className="flex-1 rounded-md bg-[var(--theme-accent)] px-2.5 py-1.5 text-xs font-medium text-white hover:bg-[var(--theme-accent-hover)] whitespace-nowrap"
                                   >
-                                    {tr(language, { ru: 'Старт', en: 'Start', it: 'Avvia', es: 'Iniciar', de: 'Start' })}
+                                    {tr(language, { ru: 'Старт',    })}
                                   </button>
                                 </div>
                               </form>
@@ -2738,7 +2275,7 @@ export function WordFileBackstage({
                                           <span aria-hidden="true">·</span>
                                           <span className="font-mono tabular-nums">
                                             {batch.startDate} → {status.endDate} ({status.totalDays}{' '}
-                                            {tr(language, { ru: 'дн.', en: 'd', it: 'g', es: 'd', de: 'T.' })})
+                                            {tr(language, { ru: 'дн.',    })})
                                           </span>
                                         </div>
                                         <div className="mt-0.5 text-xs font-semibold text-[#181917] truncate">
@@ -2815,10 +2352,10 @@ export function WordFileBackstage({
                                           className="rounded p-1 text-[#797775] hover:bg-[#FEF2F2] hover:text-[#B91C1C] shrink-0"
                                           aria-label={tr(language, {
                                             ru: 'Удалить таймер',
-                                            en: 'Delete timer',
-                                            it: 'Elimina timer',
-                                            es: 'Eliminar temporizador',
-                                            de: 'Timer löschen',
+                                            
+                                            
+                                            
+                                            
                                           })}
                                         >
                                           <Trash2 className="h-3 w-3" />
@@ -2831,7 +2368,7 @@ export function WordFileBackstage({
                                           </span>
                                           <span>
                                             {status.elapsedDays}/{status.totalDays}{' '}
-                                            {tr(language, { ru: 'дн.', en: 'd', it: 'g', es: 'd', de: 'T.' })}
+                                            {tr(language, { ru: 'дн.',    })}
                                           </span>
                                         </div>
                                         <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EAE8E6]">
@@ -2975,10 +2512,10 @@ export function WordFileBackstage({
                                   <span>
                                     {tr(language, {
                                       ru: `В списке покупок: ${studioMetrics.wishlistCount}`,
-                                      en: `Wishlist items: ${studioMetrics.wishlistCount}`,
-                                      it: `Da acquistare: ${studioMetrics.wishlistCount}`,
-                                      es: `Lista de compra: ${studioMetrics.wishlistCount}`,
-                                      de: `Auf Einkaufsliste: ${studioMetrics.wishlistCount}`,
+                                      
+                                      
+                                      
+                                      
                                     })}
                                   </span>
                                   <button
@@ -3123,10 +2660,10 @@ export function WordFileBackstage({
                       onToast?.(
                         tr(language, {
                           ru: `Ингредиент добавлен в формулу ${proj.code}`,
-                          en: `Ingredient added to ${proj.code}`,
-                          it: `Ingrediente aggiunto a ${proj.code}`,
-                          es: `Ingrediente añadido a ${proj.code}`,
-                          de: `Rohstoff zu ${proj.code} hinzugefügt`,
+                          
+                          
+                          
+                          
                         })
                       );
                     }
@@ -3136,10 +2673,10 @@ export function WordFileBackstage({
                     onToast?.(
                       tr(language, {
                         ru: 'Разведённый ингредиент сохранён в базу',
-                        en: 'Diluted ingredient saved to catalog',
-                        it: 'Ingrediente diluito salvato',
-                        es: 'Ingrediente diluido guardado',
-                        de: 'Verdünnter Rohstoff gespeichert',
+                        
+                        
+                        
+                        
                       })
                     );
                   }}
@@ -3197,10 +2734,10 @@ export function WordFileBackstage({
                   onToast?.(
                     tr(language, {
                       ru: `«${libItem.name}» добавлен в формулу ${targetProj.code}`,
-                      en: `Added "${libItem.name}" to ${targetProj.code}`,
-                      it: `Aggiunto "${libItem.name}" a ${targetProj.code}`,
-                      es: `Añadido "${libItem.name}" a ${targetProj.code}`,
-                      de: `"${libItem.name}" zu ${targetProj.code} hinzugefügt`,
+                      
+                      
+                      
+                      
                     })
                   );
                 }}
@@ -3363,19 +2900,19 @@ export function WordFileBackstage({
                     <h1 className="text-2xl sm:text-3xl font-bold text-[#181917]">
                       {tr(language, {
                         ru: 'Управление мацерациями',
-                        en: 'Maceration Management',
-                        it: 'Gestione Macerazioni',
-                        es: 'Gestión de Maceraciones',
-                        de: 'Mazerationsverwaltung',
+                        
+                        
+                        
+                        
                       })}
                     </h1>
                     <p className="mt-1 text-sm text-[#605E5C]">
                       {tr(language, {
                         ru: 'Единый реестр всех партий концентрата и готовых духов на созревании по всем проектам мастерской.',
-                        en: 'Studio-wide registry of all concentrate and finished perfume maceration batches across projects.',
-                        it: 'Registro completo di tutti i lotti in macerazione per tutti i progetti dello studio.',
-                        es: 'Registro global de todos los lotes en maceración en los proyectos del taller.',
-                        de: 'Atelierweite Übersicht aller Konzentrat- und Parfüm-Reifungschargen über alle Projekte.',
+                        
+                        
+                        
+                        
                       })}
                     </p>
                   </div>
@@ -3394,10 +2931,10 @@ export function WordFileBackstage({
                           onToast?.(
                             tr(language, {
                               ru: `Экспортировано событий в календарь (.ics): ${allMacerations.length}`,
-                              en: `Exported ${allMacerations.length} calendar events (.ics)`,
-                              it: `Esportati ${allMacerations.length} eventi (.ics)`,
-                              es: `Exportados ${allMacerations.length} eventos (.ics)`,
-                              de: `${allMacerations.length} Kalendertermine exportiert (.ics)`,
+                              
+                              
+                              
+                              
                             })
                           );
                         }}
@@ -3407,10 +2944,10 @@ export function WordFileBackstage({
                         <span>
                           {tr(language, {
                             ru: 'Все в календарь (.ics)',
-                            en: 'Export all (.ics)',
-                            it: 'Esporta calendario (.ics)',
-                            es: 'Exportar todo (.ics)',
-                            de: 'Alle in Kalender (.ics)',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                       </button>
@@ -3434,10 +2971,10 @@ export function WordFileBackstage({
                     <div className="text-xs text-[#605E5C]">
                       {tr(language, {
                         ru: 'Всего партий',
-                        en: 'Total batches',
-                        it: 'Lotti totali',
-                        es: 'Lotes totales',
-                        de: 'Chargen gesamt',
+                        
+                        
+                        
+                        
                       })}
                     </div>
                     <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#181917]">
@@ -3448,10 +2985,10 @@ export function WordFileBackstage({
                     <div className="text-xs text-[#605E5C]">
                       {tr(language, {
                         ru: 'Идёт мацерация',
-                        en: 'Active timers',
-                        it: 'Timer attivi',
-                        es: 'Activos',
-                        de: 'Aktiv',
+                        
+                        
+                        
+                        
                       })}
                     </div>
                     <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[var(--theme-accent)]">
@@ -3468,10 +3005,10 @@ export function WordFileBackstage({
                     <div className="text-xs text-[#605E5C]">
                       {tr(language, {
                         ru: 'Готовы к проверке',
-                        en: 'Ready to check',
-                        it: 'Pronti per verifica',
-                        es: 'Listos para revisar',
-                        de: 'Bereit zur Prüfung',
+                        
+                        
+                        
+                        
                       })}
                     </div>
                     <div
@@ -3486,10 +3023,10 @@ export function WordFileBackstage({
                     <div className="text-xs text-[#605E5C]">
                       {tr(language, {
                         ru: 'Проверено',
-                        en: 'Checked',
-                        it: 'Verificati',
-                        es: 'Revisados',
-                        de: 'Geprüft',
+                        
+                        
+                        
+                        
                       })}
                     </div>
                     <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#181917]">
@@ -3508,10 +3045,10 @@ export function WordFileBackstage({
                       <h2 className="text-sm font-semibold text-[#181917]">
                         {tr(language, {
                           ru: 'Новый таймер мацерации',
-                          en: 'New Maceration Timer',
-                          it: 'Nuovo Timer Macerazione',
-                          es: 'Nuevo Temporizador de Maceración',
-                          de: 'Neuer Mazerationstimer',
+                          
+                          
+                          
+                          
                         })}
                       </h2>
                       <button
@@ -3521,10 +3058,10 @@ export function WordFileBackstage({
                       >
                         {tr(language, {
                           ru: 'Скрыть',
-                          en: 'Hide',
-                          it: 'Nascondi',
-                          es: 'Ocultar',
-                          de: 'Ausblenden',
+                          
+                          
+                          
+                          
                         })}
                       </button>
                     </div>
@@ -3562,10 +3099,10 @@ export function WordFileBackstage({
                         <label className="block text-[11px] text-[#605E5C] mb-1">
                           {tr(language, {
                             ru: 'Подпись на флаконе / партия',
-                            en: 'Bottle label / batch',
-                            it: 'Etichetta flacone',
-                            es: 'Etiqueta del frasco',
-                            de: 'Flakon-Beschriftung',
+                            
+                            
+                            
+                            
                           })}
                         </label>
                         <input
@@ -3576,17 +3113,17 @@ export function WordFileBackstage({
                             timerStage === 'concentrate'
                               ? tr(language, {
                                   ru: 'Напр.: Концентрат №1 (2.7 г)',
-                                  en: 'e.g., Concentrate #1',
-                                  it: 'es. Concentrato #1',
-                                  es: 'ej. Concentrado #1',
-                                  de: 'z. B. Konzentrat Nr. 1',
+                                  
+                                  
+                                  
+                                  
                                 })
                               : tr(language, {
                                   ru: 'Напр.: Духи 30 г (тест)',
-                                  en: 'e.g., EDP 30 g bottle',
-                                  it: 'es. EDP 30 g flacone',
-                                  es: 'ej. EDP 30 g frasco',
-                                  de: 'z. B. EDP 30 g Flakon',
+                                  
+                                  
+                                  
+                                  
                                 })
                           }
                           className="w-full rounded-lg border border-[#E1DFDD] bg-white px-3 py-2 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
@@ -3630,7 +3167,7 @@ export function WordFileBackstage({
                                 : 'border-[#E1DFDD] bg-[#FAF9F8] text-[#605E5C] hover:text-[#181917]'
                             }`}
                           >
-                            {daysOpt} {tr(language, { ru: 'дн.', en: 'd', it: 'g', es: 'd', de: 'T' })}
+                            {daysOpt} {tr(language, { ru: 'дн.',    })}
                           </button>
                         ))}
                       </div>
@@ -3640,10 +3177,10 @@ export function WordFileBackstage({
                         onChange={(e) => setTimerNotes(e.target.value)}
                         placeholder={tr(language, {
                           ru: 'Заметка хранения (полка, температура, партия)...',
-                          en: 'Storage note (shelf, temperature, batch)...',
-                          it: 'Nota conservazione...',
-                          es: 'Nota de almacenamiento...',
-                          de: 'Lagerhinweis...',
+                          
+                          
+                          
+                          
                         })}
                         className="flex-1 min-w-0 rounded-lg border border-[#E1DFDD] bg-white px-3 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
                       />
@@ -3664,10 +3201,10 @@ export function WordFileBackstage({
                     <div className="flex flex-wrap gap-1 rounded-lg bg-[#F3F2F1] p-1">
                       {(
                         [
-                          ['all', tr(language, { ru: 'Все', en: 'All', it: 'Tutti', es: 'Todos', de: 'Alle' })],
-                          ['ready', tr(language, { ru: 'Готовые', en: 'Ready', it: 'Pronti', es: 'Listos', de: 'Fertig' })],
-                          ['active', tr(language, { ru: 'Активные', en: 'Active', it: 'Attivi', es: 'Activos', de: 'Aktiv' })],
-                          ['acknowledged', tr(language, { ru: 'Проверенные', en: 'Checked', it: 'Verificati', es: 'Revisados', de: 'Geprüft' })],
+                          ['all', tr(language, { ru: 'Все',    })],
+                          ['ready', tr(language, { ru: 'Готовые',    })],
+                          ['active', tr(language, { ru: 'Активные',    })],
+                          ['acknowledged', tr(language, { ru: 'Проверенные',    })],
                         ] as const
                       ).map(([key, label]) => (
                         <button
@@ -3692,10 +3229,10 @@ export function WordFileBackstage({
                           onChange={(e) => setMacSearchQuery(e.target.value)}
                           placeholder={tr(language, {
                             ru: 'Поиск по подписи, проекту...',
-                            en: 'Search label or project...',
-                            it: 'Cerca etichetta o progetto...',
-                            es: 'Buscar etiqueta o proyecto...',
-                            de: 'Etikett oder Projekt suchen...',
+                            
+                            
+                            
+                            
                           })}
                           className="w-full rounded-lg border border-[#E1DFDD] bg-white pl-8 pr-3 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
                         />
@@ -3709,10 +3246,10 @@ export function WordFileBackstage({
                         <option value="all">
                           {tr(language, {
                             ru: 'Все проекты',
-                            en: 'All projects',
-                            it: 'Tutti i progetti',
-                            es: 'Todos los proyectos',
-                            de: 'Alle Projekte',
+                            
+                            
+                            
+                            
                           })}
                         </option>
                         {projects.map((p) => (
@@ -3730,10 +3267,10 @@ export function WordFileBackstage({
                         <option value="all">
                           {tr(language, {
                             ru: 'Все этапы',
-                            en: 'All stages',
-                            it: 'Tutte le fasi',
-                            es: 'Todas las etapas',
-                            de: 'Alle Phasen',
+                            
+                            
+                            
+                            
                           })}
                         </option>
                         <option value="concentrate">{t.stageConcentrate}</option>
@@ -3747,17 +3284,17 @@ export function WordFileBackstage({
                       {allMacerations.length === 0
                         ? tr(language, {
                             ru: 'В мастерской пока нет активных или завершённых таймеров мацерации.',
-                            en: 'No maceration timers across the studio yet.',
-                            it: 'Nessun timer di macerazione nello studio.',
-                            es: 'Aún no hay temporizadores de maceración en el taller.',
-                            de: 'Noch keine Mazerationstimer im Atelier vorhanden.',
+                            
+                            
+                            
+                            
                           })
                         : tr(language, {
                             ru: 'По выбранным фильтрам ничего не найдено.',
-                            en: 'No maceration batches match the current filters.',
-                            it: 'Nessun lotto trovato per i filtri selezionati.',
-                            es: 'No se encontraron lotes con los filtros actuales.',
-                            de: 'Keine Chargen für die aktuellen Filter gefunden.',
+                            
+                            
+                            
+                            
                           })}
                     </div>
                   ) : macViewMode === 'compact' ? (
@@ -3766,25 +3303,25 @@ export function WordFileBackstage({
                         <thead>
                           <tr className="border-b border-[#E1DFDD] bg-[#FAF9F8] text-[11px] font-semibold text-[#605E5C]">
                             <th className="py-2 pl-3 pr-3 min-w-[160px]">
-                              {tr(language, { ru: 'Проект', en: 'Project', it: 'Progetto', es: 'Proyecto', de: 'Projekt' })}
+                              {tr(language, { ru: 'Проект',    })}
                             </th>
                             <th className="py-2 px-3 min-w-[180px]">
-                              {tr(language, { ru: 'Партия / Флакон', en: 'Batch / Label', it: 'Lotto', es: 'Lote', de: 'Charge' })}
+                              {tr(language, { ru: 'Партия / Флакон',    })}
                             </th>
                             <th className="py-2 px-3 min-w-[110px]">
-                              {tr(language, { ru: 'Этап', en: 'Stage', it: 'Fase', es: 'Etapa', de: 'Phase' })}
+                              {tr(language, { ru: 'Этап',    })}
                             </th>
                             <th className="py-2 px-3 min-w-[156px]">
-                              {tr(language, { ru: 'Старт → Готово', en: 'Start → Ready', it: 'Inizio → Fine', es: 'Inicio → Fin', de: 'Start → Fertig' })}
+                              {tr(language, { ru: 'Старт → Готово',    })}
                             </th>
                             <th className="py-2 px-3 min-w-[130px]">
-                              {tr(language, { ru: 'Прогресс', en: 'Progress', it: 'Avanzamento', es: 'Progreso', de: 'Fortschritt' })}
+                              {tr(language, { ru: 'Прогресс',    })}
                             </th>
                             <th className="py-2 px-3 min-w-[120px]">
-                              {tr(language, { ru: 'Статус', en: 'Status', it: 'Stato', es: 'Estado', de: 'Status' })}
+                              {tr(language, { ru: 'Статус',    })}
                             </th>
                             <th className="py-2 pl-3 pr-3 text-right min-w-[190px]">
-                              {tr(language, { ru: 'Действия', en: 'Actions', it: 'Azioni', es: 'Acciones', de: 'Aktionen' })}
+                              {tr(language, { ru: 'Действия',    })}
                             </th>
                           </tr>
                         </thead>
@@ -3794,7 +3331,7 @@ export function WordFileBackstage({
                             const isReadyAlert = status.isComplete && !batch.acknowledged;
                             const stageLabel =
                               batch.stage === 'concentrate' ? t.stageConcentrate : t.stagePerfume;
-                            const daysUnit = tr(language, { ru: 'дн.', en: 'd', it: 'g', es: 'd', de: 'T' });
+                            const daysUnit = tr(language, { ru: 'дн.',    });
                             return (
                               <tr
                                 key={itemKey}
@@ -3853,12 +3390,12 @@ export function WordFileBackstage({
                                     <span className="inline-flex items-center gap-1 font-semibold text-[#15803D]">
                                       <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                                       <span>
-                                        {tr(language, { ru: 'Готово', en: 'Ready', it: 'Pronto', es: 'Listo', de: 'Fertig' })}
+                                        {tr(language, { ru: 'Готово',    })}
                                       </span>
                                     </span>
                                   ) : batch.acknowledged ? (
                                     <span className="text-[#605E5C]">
-                                      {tr(language, { ru: 'Проверено', en: 'Checked', it: 'Verificato', es: 'Revisado', de: 'Geprüft' })}
+                                      {tr(language, { ru: 'Проверено',    })}
                                     </span>
                                   ) : (
                                     <span className="inline-flex items-center gap-1 font-mono text-[11px] tabular-nums text-[var(--theme-accent)] font-medium">
@@ -3900,10 +3437,10 @@ export function WordFileBackstage({
                                         onToast?.(
                                           tr(language, {
                                             ru: `Скачан файл календаря (.ics) для «${batch.label}»`,
-                                            en: `Downloaded calendar reminder (.ics) for "${batch.label}"`,
-                                            it: `Promemoria calendario (.ics) scaricato per "${batch.label}"`,
-                                            es: `Evento de calendario (.ics) descargado para "${batch.label}"`,
-                                            de: `Kalenderdatei (.ics) für „${batch.label}“ heruntergeladen`,
+                                            
+                                            
+                                            
+                                            
                                           })
                                         );
                                       }}
@@ -3935,7 +3472,7 @@ export function WordFileBackstage({
                                         setEditMacNotes(batch.notes || '');
                                       }}
                                       className="rounded border border-[#D2D0CE] bg-white p-1 text-[#605E5C] hover:bg-[#F3F2F1] hover:text-[#181917]"
-                                      title={tr(language, { ru: 'Редактировать', en: 'Edit', it: 'Modifica', es: 'Editar', de: 'Bearbeiten' })}
+                                      title={tr(language, { ru: 'Редактировать',    })}
                                     >
                                       <Pencil className="h-3.5 w-3.5" />
                                     </button>
@@ -3943,7 +3480,7 @@ export function WordFileBackstage({
                                       type="button"
                                       onClick={() => onDeleteMaceration(proj.id, batch.id)}
                                       className="rounded p-1 text-[#797775] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
-                                      title={tr(language, { ru: 'Удалить', en: 'Delete', it: 'Elimina', es: 'Eliminar', de: 'Löschen' })}
+                                      title={tr(language, { ru: 'Удалить',    })}
                                     >
                                       <Trash2 className="h-3.5 w-3.5" />
                                     </button>
@@ -3962,7 +3499,7 @@ export function WordFileBackstage({
                         const isReadyAlert = status.isComplete && !batch.acknowledged;
                         const stageLabel =
                           batch.stage === 'concentrate' ? t.stageConcentrate : t.stagePerfume;
-                        const daysUnit = tr(language, { ru: 'дн.', en: 'd', it: 'g', es: 'd', de: 'T' });
+                        const daysUnit = tr(language, { ru: 'дн.',    });
                         const isEditing = editingMacKey === itemKey;
 
                         if (isEditing) {
@@ -4026,10 +3563,10 @@ export function WordFileBackstage({
                                 <label className="block text-[10.5px] text-[#605E5C] mb-0.5">
                                   {tr(language, {
                                     ru: 'Подпись на флаконе',
-                                    en: 'Bottle label',
-                                    it: 'Etichetta flacone',
-                                    es: 'Etiqueta del frasco',
-                                    de: 'Flakon-Etikett',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 </label>
                                 <input
@@ -4055,10 +3592,10 @@ export function WordFileBackstage({
                                   <label className="block text-[10.5px] text-[#605E5C] mb-0.5">
                                     {tr(language, {
                                       ru: 'Заметка',
-                                      en: 'Notes',
-                                      it: 'Note',
-                                      es: 'Notas',
-                                      de: 'Notiz',
+                                      
+                                      
+                                      
+                                      
                                     })}
                                   </label>
                                   <input
@@ -4077,10 +3614,10 @@ export function WordFileBackstage({
                                 >
                                   {tr(language, {
                                     ru: 'Отмена',
-                                    en: 'Cancel',
-                                    it: 'Annulla',
-                                    es: 'Cancelar',
-                                    de: 'Abbrechen',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 </button>
                                 <button
@@ -4091,10 +3628,10 @@ export function WordFileBackstage({
                                   <span>
                                     {tr(language, {
                                       ru: 'Сохранить',
-                                      en: 'Save',
-                                      it: 'Salva',
-                                      es: 'Guardar',
-                                      de: 'Speichern',
+                                      
+                                      
+                                      
+                                      
                                     })}
                                   </span>
                                 </button>
@@ -4153,10 +3690,10 @@ export function WordFileBackstage({
                                   className="rounded p-1 text-[#797775] hover:bg-white hover:text-[#181917]"
                                   aria-label={tr(language, {
                                     ru: 'Редактировать таймер',
-                                    en: 'Edit timer',
-                                    it: 'Modifica timer',
-                                    es: 'Editar temporizador',
-                                    de: 'Timer bearbeiten',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 >
                                   <Pencil className="h-3.5 w-3.5" />
@@ -4167,10 +3704,10 @@ export function WordFileBackstage({
                                   className="rounded p-1 text-[#797775] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
                                   aria-label={tr(language, {
                                     ru: 'Удалить таймер',
-                                    en: 'Delete timer',
-                                    it: 'Elimina timer',
-                                    es: 'Eliminar temporizador',
-                                    de: 'Timer löschen',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
@@ -4200,10 +3737,10 @@ export function WordFileBackstage({
                                     : status.isComplete
                                       ? tr(language, {
                                           ru: 'Проверено · завершена',
-                                          en: 'Checked · completed',
-                                          it: 'Verificato · completato',
-                                          es: 'Revisado · completado',
-                                          de: 'Geprüft · abgeschlossen',
+                                          
+                                          
+                                          
+                                          
                                         })
                                       : `${t.daysLeftShort.replace('{n}', String(status.remainingDays))} (${status.elapsedDays}/${status.totalDays} ${daysUnit})`}
                                 </span>
@@ -4234,10 +3771,10 @@ export function WordFileBackstage({
                                 <span>
                                   {tr(language, {
                                     ru: 'В проект',
-                                    en: 'Open',
-                                    it: 'Apri',
-                                    es: 'Abrir',
-                                    de: 'Öffnen',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 </span>
                               </button>
@@ -4248,20 +3785,20 @@ export function WordFileBackstage({
                                   onToast?.(
                                     tr(language, {
                                       ru: `Скачан файл календаря (.ics) для «${batch.label}»`,
-                                      en: `Downloaded calendar reminder (.ics) for "${batch.label}"`,
-                                      it: `Promemoria calendario (.ics) scaricato per "${batch.label}"`,
-                                      es: `Evento de calendario (.ics) descargado para "${batch.label}"`,
-                                      de: `Kalenderdatei (.ics) für „${batch.label}“ heruntergeladen`,
+                                      
+                                      
+                                      
+                                      
                                     })
                                   );
                                 }}
                                 className="inline-flex items-center gap-1 rounded-md border border-[#D2D0CE] bg-white px-2.5 py-1 text-xs font-medium text-[#181917] hover:bg-[#F3F2F1]"
                                 title={tr(language, {
                                   ru: 'Добавить напоминание о готовности в Google / Apple / Outlook Календарь',
-                                  en: 'Add readiness reminder to Google / Apple / Outlook Calendar',
-                                  it: 'Aggiungi promemoria al calendario (.ics)',
-                                  es: 'Añadir recordatorio al calendario (.ics)',
-                                  de: 'Erinnerung in Kalender exportieren (.ics)',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               >
                                 <CalendarPlus className="h-3 w-3 text-[var(--theme-accent)]" />
@@ -4315,10 +3852,10 @@ export function WordFileBackstage({
                                   <span>
                                     {tr(language, {
                                       ru: 'Возобновить',
-                                      en: 'Reopen',
-                                      it: 'Riapri',
-                                      es: 'Reabrir',
-                                      de: 'Wieder öffnen',
+                                      
+                                      
+                                      
+                                      
                                     })}
                                   </span>
                                 </button>
@@ -4335,10 +3872,10 @@ export function WordFileBackstage({
                     <span className="text-[11px] text-[#605E5C] tabular-nums">
                       {tr(language, {
                         ru: `Показано партий: ${filteredAllMacerations.length} из ${allMacerations.length}`,
-                        en: `Showing ${filteredAllMacerations.length} of ${allMacerations.length} batches`,
-                        it: `Mostrati ${filteredAllMacerations.length} di ${allMacerations.length} lotti`,
-                        es: `Mostrando ${filteredAllMacerations.length} de ${allMacerations.length} lotes`,
-                        de: `${filteredAllMacerations.length} von ${allMacerations.length} Chargen`,
+                        
+                        
+                        
+                        
                       })}
                     </span>
                     <div className="inline-flex items-center gap-1 rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] p-0.5">
@@ -4355,10 +3892,10 @@ export function WordFileBackstage({
                         <span>
                           {tr(language, {
                             ru: 'Компактная таблица',
-                            en: 'Compact Table',
-                            it: 'Tabella compatta',
-                            es: 'Tabla compacta',
-                            de: 'Kompakttabelle',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                       </button>
@@ -4375,10 +3912,10 @@ export function WordFileBackstage({
                         <span>
                           {tr(language, {
                             ru: 'Карточки',
-                            en: 'Cards',
-                            it: 'Schede',
-                            es: 'Tarjetas',
-                            de: 'Karten',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                       </button>
@@ -4446,19 +3983,19 @@ export function WordFileBackstage({
                       <div className="text-sm font-semibold text-[#181917]">
                         {tr(language, {
                           ru: 'Импорт (.json)',
-                          en: 'Import (.json)',
-                          it: 'Importa (.json)',
-                          es: 'Importar (.json)',
-                          de: 'Import (.json)',
+                          
+                          
+                          
+                          
                         })}
                       </div>
                       <div className="mt-0.5 text-xs text-[#605E5C]">
                         {tr(language, {
                           ru: 'Добавить проекты из JSON-файла в текущую студию без удаления данных',
-                          en: 'Merge projects from a JSON file into the current workspace',
-                          it: 'Aggiungi progetti da un file JSON senza sovrascrivere i dati',
-                          es: 'Añadir proyectos desde un archivo JSON sin borrar datos',
-                          de: 'Projekte aus JSON-Datei ins bestehende Studio importieren',
+                          
+                          
+                          
+                          
                         })}
                       </div>
                     </div>
@@ -4545,19 +4082,19 @@ export function WordFileBackstage({
                             <div className="text-xs font-semibold text-[#181917]">
                               {tr(language, {
                                 ru: 'Формула (.jpg)',
-                                en: 'Formula (.jpg)',
-                                it: 'Formula (.jpg)',
-                                es: 'Fórmula (.jpg)',
-                                de: 'Formel (.jpg)',
+                                
+                                
+                                
+                                
                               })}
                             </div>
                             <div className="mt-0.5 text-[11px] text-[#605E5C]">
                               {tr(language, {
                                 ru: 'Состав, вес, % и ольфакторная карта',
-                                en: 'Composition, weight, % & olfactory map',
-                                it: 'Composizione, peso, % e mappa',
-                                es: 'Composición, peso, % y mapa',
-                                de: 'Formel, Gewicht, % & Duftkarte',
+                                
+                                
+                                
+                                
                               })}
                             </div>
                           </div>
@@ -4786,9 +4323,6 @@ export function WordFileBackstage({
                 </div>
               </div>
 
-              {/* Offline Readiness & Local Cache Status */}
-              <OfflineStatusCard language={language} />
-
               {/* Reset Demo Data */}
               <div className="rounded-xl border border-[#FECACA] bg-white p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
@@ -4826,19 +4360,19 @@ export function WordFileBackstage({
                     <h2 className="text-base font-semibold text-[#181917]">
                       {tr(language, {
                         ru: 'Название мастерской',
-                        en: 'Workshop / Studio Name',
-                        it: 'Nome del laboratorio',
-                        es: 'Nombre del taller',
-                        de: 'Name der Werkstatt / des Ateliers',
+                        
+                        
+                        
+                        
                       })}
                     </h2>
                     <p className="mt-0.5 text-xs text-[#605E5C]">
                       {tr(language, {
                         ru: 'Отображается в заголовке программы, боковой панели раздела «Файл» и при экспорте.',
-                        en: 'Displayed in the app header, File sidebar, and exported documents.',
-                        it: 'Mostrato nell’intestazione dell’app, nella barra laterale File e nei documenti esportati.',
-                        es: 'Se muestra en el encabezado de la aplicación, en la barra lateral Archivo y al exportar.',
-                        de: 'Wird in der Kopfzeile, in der Datei-Seitenleiste und beim Export angezeigt.',
+                        
+                        
+                        
+                        
                       })}
                     </p>
                   </div>
@@ -4862,10 +4396,10 @@ export function WordFileBackstage({
                       <span>
                         {tr(language, {
                           ru: 'По умолчанию',
-                          en: 'Reset default',
-                          it: 'Predefinito',
-                          es: 'Por defecto',
-                          de: 'Standard',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </button>
@@ -4882,19 +4416,15 @@ export function WordFileBackstage({
                       <h2 className="text-base font-semibold text-[#181917]">
                         {tr(language, {
                           ru: 'Активировать другие инструменты',
-                          en: 'Activate Other Tools',
-                          it: 'Attiva altri strumenti',
-                          es: 'Activar otras herramientas',
-                          de: 'Weitere Werkzeuge aktivieren',
+                          
+                          
+                          
+                          
                         })}
                       </h2>
                       <p className="mt-0.5 text-xs text-[#605E5C]">
                         {tr(language, {
-                          ru: 'Включает окно выбора проекта при запуске программы («Парфюм» или «Сценарий») и кнопку перехода в редактор «Сценариум».',
-                          en: 'Enables the startup workspace selector (Perfumery or Screenplay) and quick access to the Scenarium editor.',
-                          it: 'Abilita la finestra iniziale di scelta del progetto (Profumeria o Sceneggiatura) e l’accesso a Scenarium.',
-                          es: 'Activa el selector de proyecto al inicio (Perfumería o Guion) y el acceso al editor Scenarium.',
-                          de: 'Aktiviert das Startfenster zur Projektauswahl (Parfümerie oder Drehbuch) sowie den Wechsel zu Scenarium.',
+                          ru: 'Включает дополнительные модули («Сценариум», «Дневник», «Доска») и стартовое окно выбора при запуске программы.',
                         })}
                       </p>
                     </div>
@@ -4915,17 +4445,9 @@ export function WordFileBackstage({
                       {enableOtherTools
                         ? tr(language, {
                             ru: 'Включено',
-                            en: 'Enabled',
-                            it: 'Attivo',
-                            es: 'Activado',
-                            de: 'Aktiviert',
                           })
                         : tr(language, {
                             ru: 'Выключено',
-                            en: 'Disabled',
-                            it: 'Disattivo',
-                            es: 'Desactivado',
-                            de: 'Deaktiviert',
                           })}
                     </span>
                     <span
@@ -4940,15 +4462,169 @@ export function WordFileBackstage({
                   </button>
                 </div>
 
-                {enableOtherTools && (
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-lg border border-[#EAEAE6] bg-[#FAF9F8] px-3.5 py-2.5">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <Feather className="h-4 w-4 text-[var(--theme-accent)] shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-[#181917]">
+                        Активировать «Сценариум»
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-[#605E5C]">
+                        Включает редактор сценариев, карточки сцен, персонажей, граф ветвлений и кнопку перехода в меню «Файл».
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={enableScenarium}
+                    onClick={() => onChangeEnableScenarium?.(!enableScenarium)}
+                    className={`inline-flex items-center gap-2.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors shrink-0 ${
+                      enableScenarium
+                        ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                        : 'border-[#E1DFDD] bg-white text-[#605E5C] hover:bg-[#FAF9F8]'
+                    }`}
+                  >
+                    <span>
+                      {enableScenarium
+                        ? tr(language, { ru: 'Включено' })
+                        : tr(language, { ru: 'Выключено' })}
+                    </span>
+                    <span
+                      className={`inline-flex h-5 w-9 items-center rounded-full p-0.5 transition-colors shrink-0 ${
+                        enableScenarium
+                          ? 'bg-[var(--theme-accent)] justify-end'
+                          : 'bg-[#D2D0CE] justify-start'
+                      }`}
+                    >
+                      <span className="h-4 w-4 rounded-full bg-white shadow-xs" />
+                    </span>
+                  </button>
+                </div>
+
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-lg border border-[#EAEAE6] bg-[#FAF9F8] px-3.5 py-2.5">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <BookOpen className="h-4 w-4 text-[var(--theme-accent)] shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-[#181917]">
+                        Активировать «Дневник»
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-[#605E5C]">
+                        Включает модуль «Дневник» (записные книжки, задачи To Do, доску и поиск) на стартовом экране и в меню «Файл».
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={enableDiary}
+                    onClick={() => onChangeEnableDiary?.(!enableDiary)}
+                    className={`inline-flex items-center gap-2.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors shrink-0 ${
+                      enableDiary
+                        ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                        : 'border-[#E1DFDD] bg-white text-[#605E5C] hover:bg-[#FAF9F8]'
+                    }`}
+                  >
+                    <span>
+                      {enableDiary
+                        ? tr(language, { ru: 'Включено' })
+                        : tr(language, { ru: 'Выключено' })}
+                    </span>
+                    <span
+                      className={`inline-flex h-5 w-9 items-center rounded-full p-0.5 transition-colors shrink-0 ${
+                        enableDiary
+                          ? 'bg-[var(--theme-accent)] justify-end'
+                          : 'bg-[#D2D0CE] justify-start'
+                      }`}
+                    >
+                      <span className="h-4 w-4 rounded-full bg-white shadow-xs" />
+                    </span>
+                  </button>
+                </div>
+
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-lg border border-[#EAEAE6] bg-[#FAF9F8] px-3.5 py-2.5">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <LayoutGrid className="h-4 w-4 text-[var(--theme-accent)] shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-[#181917]">
+                        Активировать «Доску»
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-[#605E5C]">
+                        Включает встроенный офисный пакет «Доска» (Word, Excel, PowerPoint) на стартовом экране и в меню «Файл».
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={enableDoska}
+                    onClick={() => onChangeEnableDoska?.(!enableDoska)}
+                    className={`inline-flex items-center gap-2.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors shrink-0 ${
+                      enableDoska
+                        ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                        : 'border-[#E1DFDD] bg-white text-[#605E5C] hover:bg-[#FAF9F8]'
+                    }`}
+                  >
+                    <span>
+                      {enableDoska
+                        ? tr(language, { ru: 'Включено' })
+                        : tr(language, { ru: 'Выключено' })}
+                    </span>
+                    <span
+                      className={`inline-flex h-5 w-9 items-center rounded-full p-0.5 transition-colors shrink-0 ${
+                        enableDoska
+                          ? 'bg-[var(--theme-accent)] justify-end'
+                          : 'bg-[#D2D0CE] justify-start'
+                      }`}
+                    >
+                      <span className="h-4 w-4 rounded-full bg-white shadow-xs" />
+                    </span>
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#EAEAE6] bg-[#FAF9F8] px-3.5 py-2.5 text-xs">
+                  <span className="text-[#605E5C]">
+                    {tr(language, {
+                      ru: 'Показывать стартовый экран при запуске приложения.',
+                    })}
+                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={showStartupScreen}
+                    onClick={() => onChangeShowStartupScreen?.(!showStartupScreen)}
+                    className={`inline-flex items-center gap-2.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors shrink-0 ${
+                      showStartupScreen
+                        ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                        : 'border-[#E1DFDD] bg-[#FAF9F8] text-[#605E5C] hover:bg-white'
+                    }`}
+                  >
+                    <span>
+                      {showStartupScreen
+                        ? tr(language, {
+                            ru: 'Включено',
+                          })
+                        : tr(language, {
+                            ru: 'Выключено',
+                          })}
+                    </span>
+                    <span
+                      className={`inline-flex h-5 w-9 items-center rounded-full p-0.5 transition-colors shrink-0 ${
+                        showStartupScreen
+                          ? 'bg-[var(--theme-accent)] justify-end'
+                          : 'bg-[#D2D0CE] justify-start'
+                      }`}
+                    >
+                      <span className="h-4 w-4 rounded-full bg-white shadow-xs" />
+                    </span>
+                  </button>
+                </div>
+
+                {(enableScenarium || enableDiary || enableDoska) && (
                   <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#EAEAE6] bg-[#FAF9F8] px-3.5 py-2.5 text-xs">
                     <span className="text-[#605E5C]">
                       {tr(language, {
-                        ru: 'Приветственное окно выбора проекта будет появляться при каждом запуске.',
-                        en: 'The welcome workspace selector will appear on every startup.',
-                        it: 'La finestra di scelta del progetto apparirà ad ogni avvio.',
-                        es: 'La ventana de elección de proyecto aparecerá en cada inicio.',
-                        de: 'Das Auswahlfenster erscheint nun bei jedem Programmstart.',
+                        ru: 'Приветственное окно выбора модулей и быстрый переход к активированным инструментам.',
                       })}
                     </span>
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -4961,15 +4637,11 @@ export function WordFileBackstage({
                           <span>
                             {tr(language, {
                               ru: 'Открыть стартовое меню',
-                              en: 'Open startup menu',
-                              it: 'Apri menu iniziale',
-                              es: 'Abrir menú inicial',
-                              de: 'Startmenü öffnen',
                             })}
                           </span>
                         </button>
                       )}
-                      {onOpenScenars && (
+                      {enableScenarium && onOpenScenars && (
                         <button
                           type="button"
                           onClick={onOpenScenars}
@@ -4979,12 +4651,28 @@ export function WordFileBackstage({
                           <span>
                             {tr(language, {
                               ru: 'Перейти в Сценариум',
-                              en: 'Open Scenarium',
-                              it: 'Apri Scenarium',
-                              es: 'Abrir Scenarium',
-                              de: 'Scenarium öffnen',
                             })}
                           </span>
+                        </button>
+                      )}
+                      {enableDiary && onOpenDiary && (
+                        <button
+                          type="button"
+                          onClick={onOpenDiary}
+                          className="inline-flex items-center gap-1.5 rounded-md bg-[var(--theme-accent)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--theme-accent-hover)] transition-colors whitespace-nowrap shrink-0"
+                        >
+                          <BookOpen className="h-3.5 w-3.5 shrink-0" />
+                          <span>Перейти в Дневник</span>
+                        </button>
+                      )}
+                      {enableDoska && onOpenDoska && (
+                        <button
+                          type="button"
+                          onClick={onOpenDoska}
+                          className="inline-flex items-center gap-1.5 rounded-md bg-[var(--theme-accent)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--theme-accent-hover)] transition-colors whitespace-nowrap shrink-0"
+                        >
+                          <LayoutGrid className="h-3.5 w-3.5 shrink-0" />
+                          <span>Перейти в Доску</span>
                         </button>
                       )}
                     </div>
@@ -5000,19 +4688,19 @@ export function WordFileBackstage({
                     <h2 className="text-base font-semibold text-[#181917]">
                       {tr(language, {
                         ru: 'Базовый вес парфюмерного концентрата',
-                        en: 'Default Perfume Concentrate Weight',
-                        it: 'Peso base del concentrato',
-                        es: 'Peso base del concentrado',
-                        de: 'Basisgewicht des Parfümkonzentrats',
+                        
+                        
+                        
+                        
                       })}
                     </h2>
                     <p className="mt-0.5 text-xs text-[#605E5C]">
                       {tr(language, {
                         ru: 'Используется по умолчанию при создании новых формул для расчёта граммов компонентов по их процентному соотношению в концентрате.',
-                        en: 'Used as the starting batch target for new formulas to compute ingredient grams from concentrate percentages.',
-                        it: 'Usato come peso predefinito per le nuove formule per calcolare i grammi dalle percentuali nel concentrato.',
-                        es: 'Se usa como peso inicial en nuevas fórmulas para calcular los gramos según el porcentaje en el concentrado.',
-                        de: 'Wird als Standard-Startgewicht neuer Formeln genutzt, um Grammwerte aus Prozentanteilen im Konzentrat zu berechnen.',
+                        
+                        
+                        
+                        
                       })}
                     </p>
                   </div>
@@ -5035,10 +4723,10 @@ export function WordFileBackstage({
                       className="w-20 bg-transparent text-right font-mono text-sm font-semibold text-[#181917] focus:outline-none tabular-nums"
                       aria-label={tr(language, {
                         ru: 'Базовый вес парфюмерного концентрата (г)',
-                        en: 'Default perfume concentrate weight (g)',
-                        it: 'Peso base del concentrato (g)',
-                        es: 'Peso base del concentrado (g)',
-                        de: 'Basisgewicht des Parfümkonzentrats (g)',
+                        
+                        
+                        
+                        
                       })}
                     />
                     <span className="text-xs font-medium text-[#605E5C]">
@@ -5077,19 +4765,19 @@ export function WordFileBackstage({
                       <h2 className="text-base font-semibold text-[#181917]">
                         {tr(language, {
                           ru: 'Настройка флаконов (объёмы, мл)',
-                          en: 'Bottle Sizes (ml)',
-                          it: 'Configurazione Flaconi (ml)',
-                          es: 'Configuración de Frascos (ml)',
-                          de: 'Flakon-Größen (ml)',
+                          
+                          
+                          
+                          
                         })}
                       </h2>
                       <p className="mt-0.5 text-xs text-[#605E5C]">
                         {tr(language, {
                           ru: 'Список стандартных объёмов флаконов, из которого выбирается объём проекта на ленте инструментов.',
-                          en: 'Standard bottle volumes available in the Ribbon bottle volume dropdown for projects.',
-                          it: 'Elenco dei volumi standard dei flaconi selezionabili dalla barra multifunzione.',
-                          es: 'Lista de volúmenes estándar de frascos disponibles en el selector de la cinta.',
-                          de: 'Liste der Standard-Flakonvolumina für die Auswahl im Menüband.',
+                          
+                          
+                          
+                          
                         })}
                       </p>
                     </div>
@@ -5104,10 +4792,10 @@ export function WordFileBackstage({
                     <span>
                       {tr(language, {
                         ru: 'По умолчанию',
-                        en: 'Reset default',
-                        it: 'Predefinito',
-                        es: 'Por defecto',
-                        de: 'Standard',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </button>
@@ -5162,10 +4850,10 @@ export function WordFileBackstage({
                       }}
                       placeholder={tr(language, {
                         ru: 'Напр., 75',
-                        en: 'e.g. 75',
-                        it: 'es. 75',
-                        es: 'ej. 75',
-                        de: 'z. B. 75',
+                        
+                        
+                        
+                        
                       })}
                       className="w-24 bg-transparent font-mono text-xs text-[#181917] placeholder:text-[#8B8D87] focus:outline-none tabular-nums"
                     />
@@ -5189,72 +4877,13 @@ export function WordFileBackstage({
                     <span>
                       {tr(language, {
                         ru: 'Добавить флакон',
-                        en: 'Add bottle',
-                        it: 'Aggiungi flacone',
-                        es: 'Añadir frasco',
-                        de: 'Flakon hinzufügen',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </button>
-                </div>
-              </section>
-
-              {/* Language Switcher */}
-              <section className="rounded-xl border border-[#E1DFDD] bg-white p-6 space-y-4">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="flex items-start gap-3">
-                    <Globe className="h-5 w-5 text-[var(--theme-accent)] shrink-0 mt-0.5" />
-                    <div>
-                      <h2 className="text-base font-semibold text-[#181917]">{t.languageLabel}</h2>
-                      <p className="mt-0.5 text-xs text-[#605E5C]">{t.languageDesc}</p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onChangeLanguage(detectSystemLanguage())}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] px-3 py-1.5 text-xs font-medium text-[#323130] hover:bg-white hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)] transition-colors whitespace-nowrap shrink-0"
-                  >
-                    <Globe className="h-3.5 w-3.5" />
-                    <span>
-                      {tr(language, {
-                        ru: `Определить по системе (${detectSystemLanguage().toUpperCase()})`,
-                        en: `Auto-detect system (${detectSystemLanguage().toUpperCase()})`,
-                        it: `Rileva dal sistema (${detectSystemLanguage().toUpperCase()})`,
-                        es: `Detectar del sistema (${detectSystemLanguage().toUpperCase()})`,
-                        de: `Systemsprache erkennen (${detectSystemLanguage().toUpperCase()})`,
-                      })}
-                    </span>
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {LANGUAGE_OPTIONS.map((item) => {
-                    const active = language === item.key;
-                    return (
-                      <button
-                        key={item.key}
-                        type="button"
-                        onClick={() => onChangeLanguage(item.key)}
-                        className={`flex items-center justify-between rounded-xl border p-4 text-left transition-colors ${
-                          active
-                            ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)]'
-                            : 'border-[#E1DFDD] bg-[#FAF9F8] hover:bg-white'
-                        }`}
-                      >
-                        <div>
-                          <div className="text-sm font-semibold text-[#181917]">{item.title}</div>
-                          <div className="mt-0.5 text-xs text-[#605E5C]">
-                            {item.sub[language]}
-                          </div>
-                        </div>
-                        {active && (
-                          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[var(--theme-accent)] text-white shrink-0">
-                            <Check className="h-3.5 w-3.5" />
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
                 </div>
               </section>
 
@@ -5271,19 +4900,19 @@ export function WordFileBackstage({
                           <h2 className="text-base font-semibold text-[#181917]">
                             {tr(language, {
                               ru: 'Автоматически добавлять ссылку на материал (магазин в РФ)',
-                              en: 'Auto-fill material purchase link (Russian store)',
-                              it: 'Inserisci automaticamente il link di acquisto (negozio RU)',
-                              es: 'Autocompletar enlace de compra (tienda RU)',
-                              de: 'Kauflink automatisch ergänzen (RU-Shop)',
+                              
+                              
+                              
+                              
                             })}
                           </h2>
                           <p className="mt-0.5 text-xs text-[#605E5C]">
                             {tr(language, {
                               ru: `Если включено, материалы без собственной ссылки автоматически получают ссылку для заказа из выбранного магазина по умолчанию (${defaultStore.name}).`,
-                              en: `When enabled, materials without a custom purchase URL automatically get a search link from the selected default store (${defaultStore.name}).`,
-                              it: `Se attivo, i materiali senza URL personalizzato ricevono automaticamente il link dal negozio predefinito (${defaultStore.name}).`,
-                              es: `Si está activo, los materiales sin enlace personalizado obtienen el enlace de la tienda predeterminada (${defaultStore.name}).`,
-                              de: `Wenn aktiv, erhalten Rohstoffe ohne eigenen Link automatisch einen Suchlink zum Standard-Shop (${defaultStore.name}).`,
+                              
+                              
+                              
+                              
                             })}
                           </p>
                         </div>
@@ -5304,17 +4933,17 @@ export function WordFileBackstage({
                           {autoFillRfShopUrl
                             ? tr(language, {
                                 ru: 'Включено',
-                                en: 'Enabled',
-                                it: 'Attivo',
-                                es: 'Activado',
-                                de: 'Aktiviert',
+                                
+                                
+                                
+                                
                               })
                             : tr(language, {
                                 ru: 'Выключено',
-                                en: 'Disabled',
-                                it: 'Disattivo',
-                                es: 'Desactivado',
-                                de: 'Deaktiviert',
+                                
+                                
+                                
+                                
                               })}
                         </span>
                         <span
@@ -5334,10 +4963,10 @@ export function WordFileBackstage({
                         <span className="text-[#605E5C]">
                           {tr(language, {
                             ru: 'Магазин по умолчанию:',
-                            en: 'Default store:',
-                            it: 'Negozio predefinito:',
-                            es: 'Tienda predeterminada:',
-                            de: 'Standard-Shop:',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                         {enabledStores.length > 0 && onChangeSupplierStores && (
@@ -5390,52 +5019,6 @@ export function WordFileBackstage({
                   </section>
                 );
               })()}
-
-              {/* Currency Switcher */}
-              <section className="rounded-xl border border-[#E1DFDD] bg-white p-6 space-y-4">
-                <div className="flex items-start gap-3">
-                  <Coins className="h-5 w-5 text-[var(--theme-accent)] shrink-0 mt-0.5" />
-                  <div>
-                    <h2 className="text-base font-semibold text-[#181917]">{t.currencyLabel}</h2>
-                    <p className="mt-0.5 text-xs text-[#605E5C]">{t.currencyDesc}</p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {CURRENCY_OPTIONS.map((opt) => {
-                    const active = currency === opt.code;
-                    return (
-                      <button
-                        key={opt.code}
-                        type="button"
-                        onClick={() => onChangeCurrency(opt.code)}
-                        className={`flex items-center justify-between gap-3 rounded-xl border p-3.5 text-left transition-colors ${
-                          active
-                            ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)]'
-                            : 'border-[#E1DFDD] bg-[#FAF9F8] hover:bg-white'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E1DFDD] bg-white font-mono text-sm font-bold text-[var(--theme-accent)] shrink-0">
-                            {opt.symbol}
-                          </span>
-                          <div className="min-w-0">
-                            <div className="truncate text-xs font-semibold text-[#181917]">
-                              {opt.labels[language]}
-                            </div>
-                            <div className="font-mono text-[11px] text-[#605E5C]">{opt.code}</div>
-                          </div>
-                        </div>
-                        {active && (
-                          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--theme-accent)] text-white shrink-0">
-                            <Check className="h-3 w-3" />
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
 
               {/* Appearance Mode (Light / Dark) */}
               <section className="rounded-xl border border-[#E1DFDD] bg-white p-6 space-y-4">
@@ -5671,9 +5254,6 @@ export function WordFileBackstage({
                 </div>
               </section>
 
-              {/* Offline Mode & Cache Management */}
-              <OfflineStatusCard language={language} />
-
               {/* Project Authors & Credits (Bottom of Settings) */}
               <section className="rounded-xl border border-[#E1DFDD] bg-white p-6 space-y-4">
                 <div className="flex items-start justify-between gap-4 border-b border-[#EDEBE9] pb-4">
@@ -5685,19 +5265,19 @@ export function WordFileBackstage({
                       <h2 className="font-serif text-lg font-semibold text-[#181917]">
                         {tr(language, {
                           ru: 'Авторы проекта',
-                          en: 'Project Authors',
-                          it: 'Autori del progetto',
-                          es: 'Autores del proyecto',
-                          de: 'Projektautoren',
+                          
+                          
+                          
+                          
                         })}
                       </h2>
                       <p className="mt-0.5 text-xs text-[#605E5C]">
                         {tr(language, {
                           ru: 'Лабораторная среда создания ароматов, аналитики формул и учёта сырья Atelier Essences',
-                          en: 'Atelier Essences laboratory environment for fragrance formulation, olfactory analytics, and raw material management',
-                          it: 'Ambiente di laboratorio Atelier Essences per formulazione profumi, analisi olfattiva e gestione materie prime',
-                          es: 'Entorno de laboratorio Atelier Essences para formulación de fragancias, analítica olfativa y gestión de materias primas',
-                          de: 'Atelier Essences Laborumgebung für Parfümformulierung, Duftanalytik und Rohstoffverwaltung',
+                          
+                          
+                          
+                          
                         })}
                       </p>
                     </div>
@@ -5714,29 +5294,29 @@ export function WordFileBackstage({
                         <span className="text-xs font-semibold text-[#181917]">
                           {tr(language, {
                             ru: 'Цвентух',
-                            en: 'Tsventukh',
-                            it: 'Tsventukh',
-                            es: 'Tsventukh',
-                            de: 'Tsventukh',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                         <span className="rounded border border-[var(--theme-accent)]/30 bg-[var(--theme-accent-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--theme-accent)]">
                           {tr(language, {
                             ru: 'Основатель и автор идеи',
-                            en: 'Founder & Creator',
-                            it: 'Fondatore e Ideatore',
-                            es: 'Fundador y Creador',
-                            de: 'Gründer & Ideengeber',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                       </div>
                       <p className="mt-1.5 text-[11px] leading-relaxed text-[#605E5C]">
                         {tr(language, {
                           ru: 'Идея, парфюмерная методология, структура лабораторного воркспейса, формулы и направление развития проекта.',
-                          en: 'Concept, perfumery methodology, laboratory workspace structure, formulas, and product vision.',
-                          it: 'Concetto, metodologia profumiera, struttura dello spazio di lavoro, formule e direzione del progetto.',
-                          es: 'Concepto, metodología perfumista, estructura del espacio de laboratorio, fórmulas y visión del proyecto.',
-                          de: 'Konzept, Parfümerie-Methodik, Labor-Workspace-Struktur, Formeln und Produktvision.',
+                          
+                          
+                          
+                          
                         })}
                       </p>
                     </div>
@@ -5752,29 +5332,29 @@ export function WordFileBackstage({
                         <span className="text-xs font-semibold text-[#181917]">
                           {tr(language, {
                             ru: 'Цифровой инженер-архитектор Atelier Essences',
-                            en: 'Atelier Essences Lead Systems Architect',
-                            it: 'Architetto di Sistema Atelier Essences',
-                            es: 'Arquitecto de Sistemas Atelier Essences',
-                            de: 'Atelier Essences Systemarchitekt',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                         <span className="rounded border border-[#D2D0CE] bg-white px-2 py-0.5 text-[10px] font-medium text-[#323130]">
                           {tr(language, {
                             ru: 'Соавтор и разработка',
-                            en: 'Co-Author & Engineering',
-                            it: 'Co-autore e Ingegneria',
-                            es: 'Coautor e Ingeniería',
-                            de: 'Mitautor & Engineering',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                       </div>
                       <p className="mt-1.5 text-[11px] leading-relaxed text-[#605E5C]">
                         {tr(language, {
                           ru: 'Проектирование интерфейса, алгоритмы ольфакторных паспортов и субстантивности, расчёт IFRA 51, тепловая карта дозировок и оптимизация архитектуры.',
-                          en: 'Interface architecture, olfactory passport & substantivity algorithms, IFRA 51 compliance engine, dosage heatmap, and system optimization.',
-                          it: 'Architettura interfaccia, algoritmi passaporti olfattivi e sostantività, motore IFRA 51, mappa termica dosaggi e ottimizzazione.',
-                          es: 'Arquitectura de interfaz, algoritmos de pasaportes olfativos y sustantividad, motor IFRA 51, mapa de calor de dosis y optimización.',
-                          de: 'Interface-Architektur, Duftpass- & Substantivitäts-Algorithmen, IFRA-51-Prüfung, Dosierungs-Heatmap und Systemoptimierung.',
+                          
+                          
+                          
+                          
                         })}
                       </p>
                     </div>

@@ -9,20 +9,20 @@ import {
   DatabaseBackup,
   Download,
   Eye,
-  Feather,
   FilePlus2,
   Files,
   FileText,
-  FlaskConical,
   FolderOpen,
   FolderSync,
   GitBranch,
   HardDrive,
+  Image as ImageIcon,
   ListTree,
   Minus,
   Moon,
   Play,
   Plus,
+  Redo2,
   RefreshCw,
   RotateCcw,
   Ruler,
@@ -31,6 +31,7 @@ import {
   Settings,
   SlidersHorizontal,
   Sun,
+  Undo2,
   Users,
 } from 'lucide-react';
 import { AutoSaveStatus } from '../hooks/useScenarioStore';
@@ -50,6 +51,7 @@ interface TopBarProps {
   scenesCount: number;
   charactersCount: number;
   variablesCount: number;
+  mediaCount: number;
   issues: DiagnosticIssue[];
   docSettings: DocumentSettings;
   saveStatus: AutoSaveStatus;
@@ -57,13 +59,16 @@ interface TopBarProps {
   folderName: string | null;
   folderStatus: FolderConnectionStatus;
   onToggleDarkMode: () => void;
-  onReturnToStudio: () => void;
   onTabChange: (tab: WorkspaceTab) => void;
   onOpenHub: (section?: HubSection) => void;
   onOpenExport: () => void;
   onOpenSearch: () => void;
   onAddScene: () => void;
   onSelectScene: (sceneId: string) => void;
+  canUndo: boolean;
+  canRedo: boolean;
+  onUndo: () => void;
+  onRedo: () => void;
   onSaveNow: () => void;
   onUpdateDocSettings: (patch: Partial<DocumentSettings>) => void;
   onResetDocSettings: () => void;
@@ -78,6 +83,7 @@ export function TopBar({
   scenesCount,
   charactersCount,
   variablesCount,
+  mediaCount,
   issues,
   docSettings,
   saveStatus,
@@ -85,13 +91,16 @@ export function TopBar({
   folderName,
   folderStatus,
   onToggleDarkMode,
-  onReturnToStudio,
   onTabChange,
   onOpenHub,
   onOpenExport,
   onOpenSearch,
   onAddScene,
   onSelectScene,
+  canUndo,
+  canRedo,
+  onUndo,
+  onRedo,
   onSaveNow,
   onUpdateDocSettings,
   onResetDocSettings,
@@ -101,7 +110,6 @@ export function TopBar({
   const issuesRef = useRef<HTMLDivElement>(null);
   const portalChildren = useScenarsRibbonChildren();
 
-  const studioLabel = studioName?.trim() || 'Мастерская';
   const activeRibbonTab = ribbonMode === 'view' ? 'view' : ribbonMode === 'studio' ? 'studio' : activeTab;
 
   useEffect(() => {
@@ -146,7 +154,7 @@ export function TopBar({
   return (
     <header className="relative z-30 shrink-0 select-none bg-[#F3F2F1] border-b border-[#D2D0CE]">
       {/* Level 1: Parfclub Word Top Title Bar */}
-      <div className="flex items-center justify-between gap-2 sm:gap-4 bg-[var(--theme-accent)] px-3 py-1.5 text-white transition-colors">
+      <div className="flex min-h-10 items-center justify-between gap-2 sm:gap-4 bg-[var(--theme-accent)] px-3 py-1.5 text-white transition-colors">
         {/* Left: File Backstage, New Scene, Live Save Indicator, Workspace Switcher */}
         <div className="flex items-center gap-1 shrink-0 min-w-0">
           <button
@@ -170,6 +178,29 @@ export function TopBar({
           >
             <FilePlus2 className="h-3.5 w-3.5 shrink-0" />
             <span className="hidden sm:inline">Новая сцена</span>
+          </button>
+
+          <span className="mx-0.5 hidden sm:inline-block h-4 w-px bg-white/25" aria-hidden="true" />
+
+          <button
+            type="button"
+            onClick={onUndo}
+            disabled={!canUndo}
+            title="Отменить (Ctrl+Z)"
+            aria-label="Отменить"
+            className="inline-flex items-center justify-center rounded p-1.5 text-white transition-colors hover:bg-white/15 disabled:opacity-40 disabled:hover:bg-transparent shrink-0"
+          >
+            <Undo2 className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={onRedo}
+            disabled={!canRedo}
+            title="Повторить (Ctrl+Y)"
+            aria-label="Повторить"
+            className="inline-flex items-center justify-center rounded p-1.5 text-white transition-colors hover:bg-white/15 disabled:opacity-40 disabled:hover:bg-transparent shrink-0"
+          >
+            <Redo2 className="h-4 w-4" />
           </button>
 
           <span className="mx-0.5 hidden sm:inline-block h-4 w-px bg-white/25" aria-hidden="true" />
@@ -229,38 +260,15 @@ export function TopBar({
               )}
             </span>
           </button>
-
-          <span className="mx-0.5 hidden sm:inline-block h-4 w-px bg-white/25" aria-hidden="true" />
-
-          {/* Unified Workspace Switcher Bridge */}
-          <div
-            className="inline-flex items-center rounded bg-white/15 p-0.5 shrink-0"
-            role="group"
-            aria-label="Переключение рабочей среды"
-          >
-            <button
-              type="button"
-              onClick={onReturnToStudio}
-              title={`Переключиться обратно в «${studioLabel}»`}
-              className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-white/90 hover:text-white hover:bg-white/15 transition-colors whitespace-nowrap shrink-0"
-            >
-              <FlaskConical className="h-3 w-3 shrink-0" />
-              <span className="hidden md:inline max-w-[130px] truncate">{studioLabel}</span>
-            </button>
-            <span className="inline-flex items-center gap-1 rounded bg-white px-2 py-0.5 text-[11px] font-semibold text-[var(--theme-accent)] shadow-xs whitespace-nowrap shrink-0">
-              <Feather className="h-3 w-3 shrink-0" />
-              <span>Сценариум</span>
-            </span>
-          </div>
         </div>
 
         {/* Center: Document Title */}
         <div className="min-w-0 flex-1 text-center">
           <span
-            title={`${projectTitle || 'Без названия'} — Сценариум`}
+            title={`${projectTitle || 'Без названия'} — ${studioName?.trim() ? `${studioName.trim()} · Сценариум` : 'Сценариум'}`}
             className="hidden lg:block truncate text-xs font-medium text-white/95"
           >
-            {projectTitle || 'Без названия'} — Сценариум
+            {projectTitle || 'Без названия'} — {studioName?.trim() ? `${studioName.trim()} · Сценариум` : 'Сценариум'}
           </span>
         </div>
 
@@ -275,7 +283,7 @@ export function TopBar({
           >
             <Search className="h-3.5 w-3.5 shrink-0" />
             <span className="hidden md:inline">Поиск</span>
-            <kbd className="hidden xl:inline rounded bg-white/15 px-1.5 py-0.5 font-mono text-[10px] text-white/95">
+            <kbd className="hidden sm:inline rounded bg-white/15 px-1.5 py-0.5 font-mono text-[10px] text-white/95">
               Ctrl+K
             </kbd>
           </button>
@@ -447,6 +455,19 @@ export function TopBar({
           <span className="font-mono text-[10.5px] tabular-nums opacity-65">
             {variablesCount}
           </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setRibbonMode('context');
+            onTabChange('media');
+          }}
+          className={tabBtnClass(activeRibbonTab === 'media')}
+        >
+          <ImageIcon className="h-3.5 w-3.5 shrink-0 opacity-80" />
+          <span>Медиа</span>
+          <span className="font-mono text-[10.5px] tabular-nums opacity-65">{mediaCount}</span>
         </button>
 
         <button

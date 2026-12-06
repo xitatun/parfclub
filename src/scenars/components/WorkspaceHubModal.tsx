@@ -28,6 +28,7 @@ import {
   HardDrive,
   History,
   Home,
+  LayoutGrid,
   Moon,
   Play,
   RefreshCw,
@@ -93,6 +94,8 @@ interface WorkspaceHubModalProps {
   saveError: string | null;
   studioName?: string;
   onReturnToStudio?: () => void;
+  onOpenDiary?: () => void;
+  onOpenDoska?: () => void;
   folder: WorkspaceFolderViewProps;
   onClose: () => void;
   onSelectProject: (projectId: string) => void;
@@ -164,6 +167,8 @@ export function WorkspaceHubModal({
   saveError,
   studioName,
   onReturnToStudio,
+  onOpenDiary,
+  onOpenDoska,
   folder,
   onClose,
   onSelectProject,
@@ -545,35 +550,91 @@ export function WorkspaceHubModal({
             </button>
           </div>
 
-          {onReturnToStudio && (
-            <button
-              type="button"
-              onClick={onReturnToStudio}
-              className="md:hidden shrink-0 inline-flex items-center gap-1.5 rounded-md border border-white/25 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 text-xs font-medium text-white transition-colors"
-            >
-              <FlaskConical className="h-3.5 w-3.5 shrink-0 opacity-90" />
-              <span>{studioLabel}</span>
-              <ArrowLeftRight className="h-3 w-3 shrink-0 opacity-80" />
-            </button>
+          {(onReturnToStudio || onOpenDiary || onOpenDoska) && (
+            <div className="md:hidden flex items-center gap-1.5 shrink-0">
+              {onReturnToStudio && (
+                <button
+                  type="button"
+                  onClick={onReturnToStudio}
+                  className="shrink-0 inline-flex items-center gap-1.5 rounded-md border border-white/25 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 text-xs font-medium text-white transition-colors"
+                >
+                  <FlaskConical className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                  <span>{studioLabel}</span>
+                  <ArrowLeftRight className="h-3 w-3 shrink-0 opacity-80" />
+                </button>
+              )}
+              {onOpenDiary && (
+                <button
+                  type="button"
+                  onClick={onOpenDiary}
+                  className="shrink-0 inline-flex items-center gap-1.5 rounded-md border border-white/25 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 text-xs font-medium text-white transition-colors"
+                >
+                  <BookOpen className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                  <span>Дневник</span>
+                  <ArrowLeftRight className="h-3 w-3 shrink-0 opacity-80" />
+                </button>
+              )}
+              {onOpenDoska && (
+                <button
+                  type="button"
+                  onClick={onOpenDoska}
+                  className="shrink-0 inline-flex items-center gap-1.5 rounded-md border border-white/25 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 text-xs font-medium text-white transition-colors"
+                >
+                  <LayoutGrid className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                  <span>Доска</span>
+                  <ArrowLeftRight className="h-3 w-3 shrink-0 opacity-80" />
+                </button>
+              )}
+            </div>
           )}
         </nav>
 
         {/* Pinned Workspace Switcher & Footer */}
         <div className="hidden md:flex shrink-0 flex-col border-t border-white/15">
-          {onReturnToStudio && (
-            <div className="px-2.5 pt-2 pb-1.5">
-              <button
-                type="button"
-                onClick={onReturnToStudio}
-                title={`Переключиться обратно в «${studioLabel}»`}
-                className="w-full flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-medium bg-white/12 hover:bg-white/22 text-white transition-colors"
-              >
-                <span className="flex items-center gap-2 min-w-0">
-                  <FlaskConical className="h-3.5 w-3.5 shrink-0 opacity-90" />
-                  <span className="truncate">{studioLabel}</span>
-                </span>
-                <ArrowLeftRight className="h-3.5 w-3.5 shrink-0 opacity-80" />
-              </button>
+          {(onReturnToStudio || onOpenDiary || onOpenDoska) && (
+            <div className="px-2.5 pt-2 pb-1.5 space-y-1">
+              {onReturnToStudio && (
+                <button
+                  type="button"
+                  onClick={onReturnToStudio}
+                  title={`Переключиться обратно в «${studioLabel}»`}
+                  className="w-full flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-medium bg-white/12 hover:bg-white/22 text-white transition-colors"
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <FlaskConical className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                    <span className="truncate">{studioLabel}</span>
+                  </span>
+                  <ArrowLeftRight className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                </button>
+              )}
+              {onOpenDiary && (
+                <button
+                  type="button"
+                  onClick={onOpenDiary}
+                  title="Переключиться в «Дневник»"
+                  className="w-full flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-medium bg-white/12 hover:bg-white/22 text-white transition-colors"
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <BookOpen className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                    <span className="truncate">Дневник</span>
+                  </span>
+                  <ArrowLeftRight className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                </button>
+              )}
+              {onOpenDoska && (
+                <button
+                  type="button"
+                  onClick={onOpenDoska}
+                  title="Переключиться в «Доску»"
+                  className="w-full flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-medium bg-white/12 hover:bg-white/22 text-white transition-colors"
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <LayoutGrid className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                    <span className="truncate">Доска</span>
+                  </span>
+                  <ArrowLeftRight className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                </button>
+              )}
             </div>
           )}
           <div className="flex items-center justify-between gap-2 px-4 py-2 border-t border-white/10 text-[11px] text-white/75">
@@ -1314,8 +1375,7 @@ export function WorkspaceHubModal({
                           <Copy className="w-3.5 h-3.5" />
                         </button>
 
-                        {projects.length > 1 &&
-                          (confirmDeleteId === proj.id ? (
+                        {confirmDeleteId === proj.id ? (
                             <div className="flex items-center gap-1.5 pl-1">
                               <button
                                 type="button"
@@ -1345,7 +1405,7 @@ export function WorkspaceHubModal({
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
-                          ))}
+                        )}
                       </div>
                     </div>
                   );

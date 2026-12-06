@@ -280,27 +280,27 @@ export function WishlistTabView({
           ing.supplier ||
           tr(language, {
             ru: 'Не указан',
-            en: 'Not set',
-            it: 'Non indicato',
-            es: 'No indicado',
-            de: 'Nicht angegeben',
+            
+            
+            
+            
           }),
         notes: tr(language, {
           ru: 'Перенесено из вишлиста/заказа на склад',
-          en: 'Moved from wishlist/order to stock',
-          it: 'Spostato in magazzino',
-          es: 'Movido al inventario',
-          de: 'Ins Lager übernommen',
+          
+          
+          
+          
         }),
       });
     }
     onToast?.(
       tr(language, {
         ru: `«${ing.name}» добавлен на склад`,
-        en: `"${ing.name}" added to stock`,
-        it: `"${ing.name}" aggiunto al magazzino`,
-        es: `"${ing.name}" añadido al inventario`,
-        de: `„${ing.name}“ ins Lager aufgenommen`,
+        
+        
+        
+        
       })
     );
   };
@@ -395,10 +395,10 @@ export function WishlistTabView({
             <h1 className="text-base font-bold tracking-tight text-[#181917] whitespace-nowrap">
               {tr(language, {
                 ru: 'Вишлист и дозаказ',
-                en: 'Wishlist & Reorder',
-                it: 'Lista Desideri e Riordino',
-                es: 'Lista de Deseos y Reposición',
-                de: 'Wunschliste & Nachbestellung',
+                
+                
+                
+                
               })}
             </h1>
             <span className="text-[#C8C6C4]" aria-hidden="true">
@@ -407,10 +407,10 @@ export function WishlistTabView({
             <span className="text-xs text-[#605E5C] tabular-nums whitespace-nowrap">
               {tr(language, {
                 ru: `Позиций: ${activeList.length}`,
-                en: `Items: ${activeList.length}`,
-                it: `Voci: ${activeList.length}`,
-                es: `Artículos: ${activeList.length}`,
-                de: `Positionen: ${activeList.length}`,
+                
+                
+                
+                
               })}
             </span>
           </div>
@@ -425,10 +425,10 @@ export function WishlistTabView({
                 <span>
                   {tr(language, {
                     ru: 'К базе сырья',
-                    en: 'Catalog',
-                    it: 'Catalogo',
-                    es: 'Catálogo',
-                    de: 'Rohstoffe',
+                    
+                    
+                    
+                    
                   })}
                 </span>
                 <ArrowRight className="h-3 w-3" />
@@ -443,10 +443,10 @@ export function WishlistTabView({
                 <span>
                   {tr(language, {
                     ru: 'Смета закупок',
-                    en: 'Budget',
-                    it: 'Budget',
-                    es: 'Presupuesto',
-                    de: 'Budget',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </button>
@@ -461,10 +461,10 @@ export function WishlistTabView({
                 <span className="hidden sm:inline">
                   {tr(language, {
                     ru: 'Обновить цены',
-                    en: 'Refresh Prices',
-                    it: 'Aggiorna prezzi',
-                    es: 'Actualizar precios',
-                    de: 'Preise prüfen',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </button>
@@ -492,10 +492,10 @@ export function WishlistTabView({
               <span>
                 {tr(language, {
                   ru: 'Добавить в вишлист',
-                  en: 'Add to wishlist',
-                  it: 'Aggiungi ai desideri',
-                  es: 'Añadir a deseos',
-                  de: 'Zur Wunschliste',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -514,10 +514,10 @@ export function WishlistTabView({
             <div className="text-[11px] font-medium text-[#605E5C]">
               {tr(language, {
                 ru: 'В вишлисте',
-                en: 'Wishlist',
-                it: 'Lista desideri',
-                es: 'Lista de deseos',
-                de: 'Wunschliste',
+                
+                
+                
+                
               })}
             </div>
             <div className="mt-0.5 flex items-baseline justify-between gap-2">
@@ -540,10 +540,10 @@ export function WishlistTabView({
             <div className="text-[11px] font-medium text-[#B91C1C]">
               {tr(language, {
                 ru: 'Закончилось (0 на складе)',
-                en: 'Out of stock (0)',
-                it: 'Esauriti (0)',
-                es: 'Agotados (0)',
-                de: 'Aufgebraucht (0)',
+                
+                
+                
+                
               })}
             </div>
             <div className="mt-0.5 flex items-baseline justify-between gap-2">
@@ -570,10 +570,10 @@ export function WishlistTabView({
             <div className="text-[11px] font-medium text-[#B45309]">
               {tr(language, {
                 ru: 'Заказано (в пути)',
-                en: 'Ordered (in transit)',
-                it: 'Ordinati',
-                es: 'Pedidos',
-                de: 'Bestellt',
+                
+                
+                
+                
               })}
             </div>
             <div className="mt-0.5 flex items-baseline justify-between gap-2">
@@ -596,10 +596,10 @@ export function WishlistTabView({
             <div className="text-[11px] font-medium text-[#605E5C]">
               {tr(language, {
                 ru: 'Все позиции',
-                en: 'All items',
-                it: 'Tutti gli articoli',
-                es: 'Todos los artículos',
-                de: 'Alle Positionen',
+                
+                
+                
+                
               })}
             </div>
             <div className="mt-0.5 flex items-baseline justify-between gap-2">
@@ -627,10 +627,10 @@ export function WishlistTabView({
                   key: 'out_of_stock' as WishlistSubTab,
                   label: tr(language, {
                     ru: 'Закончилось',
-                    en: 'Out of stock',
-                    it: 'Esaurito',
-                    es: 'Agotado',
-                    de: 'Aufgebraucht',
+                    
+                    
+                    
+                    
                   }),
                   count: outOfStockItems.length,
                   danger: outOfStockItems.length > 0,
@@ -644,10 +644,10 @@ export function WishlistTabView({
                   key: 'all' as WishlistSubTab,
                   label: tr(language, {
                     ru: 'Все позиции',
-                    en: 'All items',
-                    it: 'Tutti',
-                    es: 'Todos',
-                    de: 'Alle',
+                    
+                    
+                    
+                    
                   }),
                   count: allProcurementItems.length,
                 },
@@ -685,20 +685,20 @@ export function WishlistTabView({
               }`}
               title={tr(language, {
                 ru: 'Переключить компактный табличный вид Excel',
-                en: 'Toggle compact Excel spreadsheet view',
-                it: 'Attiva/disattiva vista foglio Excel compatta',
-                es: 'Alternar vista compacta tipo Excel',
-                de: 'Kompakte Excel-Tabellenansicht umschalten',
+                
+                
+                
+                
               })}
             >
               <Table2 className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
               <span>
                 {tr(language, {
                   ru: 'Компактный вид',
-                  en: 'Compact View',
-                  it: 'Vista compatta',
-                  es: 'Vista compacta',
-                  de: 'Kompaktansicht',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -712,10 +712,10 @@ export function WishlistTabView({
                 <option value="all">
                   {tr(language, {
                     ru: 'Все магазины',
-                    en: 'All stores',
-                    it: 'Tutti i negozi',
-                    es: 'Todas las tiendas',
-                    de: 'Alle Shops',
+                    
+                    
+                    
+                    
                   })}
                 </option>
                 {supplierOptions.map((s) => (
@@ -734,10 +734,10 @@ export function WishlistTabView({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={tr(language, {
                   ru: 'Поиск в вишлисте…',
-                  en: 'Search wishlist…',
-                  it: 'Cerca…',
-                  es: 'Buscar…',
-                  de: 'Suchen…',
+                  
+                  
+                  
+                  
                 })}
                 className="h-7 w-full rounded border border-[#D2D0CE] bg-white pl-8 pr-7 text-xs text-[#181917] placeholder:text-[#8B8D87] focus:border-[var(--theme-accent)] focus:outline-none"
               />
@@ -764,10 +764,10 @@ export function WishlistTabView({
               <span className="text-xs font-semibold text-[#181917]">
                 {tr(language, {
                   ru: 'Быстро добавить позицию в Вишлист',
-                  en: 'Quick Add to Wishlist',
-                  it: 'Aggiungi rapidamente ai desideri',
-                  es: 'Añadir rápido a la lista de deseos',
-                  de: 'Schnell zur Wunschliste hinzufügen',
+                  
+                  
+                  
+                  
                 })}
               </span>
               <button
@@ -781,7 +781,7 @@ export function WishlistTabView({
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
               <div className="lg:col-span-3">
                 <label className="block text-[11px] font-medium text-[#605E5C] mb-1">
-                  {tr(language, { ru: 'Название *', en: 'Name *', it: 'Nome *', es: 'Nombre *', de: 'Name *' })}
+                  {tr(language, { ru: 'Название *',    })}
                 </label>
                 <input
                   type="text"
@@ -805,7 +805,7 @@ export function WishlistTabView({
               </div>
               <div className="lg:col-span-2">
                 <label className="block text-[11px] font-medium text-[#605E5C] mb-1">
-                  {tr(language, { ru: 'Семейство', en: 'Family', it: 'Famiglia', es: 'Familia', de: 'Familie' })}
+                  {tr(language, { ru: 'Семейство',    })}
                 </label>
                 <UnifiedSelect
                   value={newFamily}
@@ -821,7 +821,7 @@ export function WishlistTabView({
               </div>
               <div className="lg:col-span-1">
                 <label className="block text-[11px] font-medium text-[#605E5C] mb-1">
-                  {tr(language, { ru: 'Нота', en: 'Tier', it: 'Nota', es: 'Nota', de: 'Note' })}
+                  {tr(language, { ru: 'Нота',    })}
                 </label>
                 <UnifiedSelect
                   value={newTier}
@@ -838,7 +838,7 @@ export function WishlistTabView({
               <div className="lg:col-span-2 grid grid-cols-2 gap-1.5">
                 <div>
                   <label className="block text-[11px] font-medium text-[#605E5C] mb-1">
-                    {tr(language, { ru: 'Объём', en: 'Qty', it: 'Q.tà', es: 'Cant.', de: 'Menge' })}
+                    {tr(language, { ru: 'Объём',    })}
                   </label>
                   <NumericDraftInput
                     min={0.1}
@@ -850,7 +850,7 @@ export function WishlistTabView({
                 </div>
                 <div>
                   <label className="block text-[11px] font-medium text-[#605E5C] mb-1">
-                    {tr(language, { ru: 'Ед.', en: 'Unit', it: 'U.', es: 'Un.', de: 'Einh.' })}
+                    {tr(language, { ru: 'Ед.',    })}
                   </label>
                   <UnifiedSelect
                     value={newUnit}
@@ -869,10 +869,10 @@ export function WishlistTabView({
                 <label className="block text-[11px] font-medium text-[#605E5C] mb-1">
                   {tr(language, {
                     ru: `Цена (${currencySymbol})`,
-                    en: `Price (${currencySymbol})`,
-                    it: `Prezzo (${currencySymbol})`,
-                    es: `Precio (${currencySymbol})`,
-                    de: `Preis (${currencySymbol})`,
+                    
+                    
+                    
+                    
                   })}
                 </label>
                 <NumericDraftInput
@@ -889,7 +889,7 @@ export function WishlistTabView({
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
               <div className="sm:col-span-4">
                 <label className="block text-[11px] font-medium text-[#605E5C] mb-1">
-                  {tr(language, { ru: 'Магазин', en: 'Store', it: 'Negozio', es: 'Tienda', de: 'Shop' })}
+                  {tr(language, { ru: 'Магазин',    })}
                 </label>
                 <input
                   type="text"
@@ -901,7 +901,7 @@ export function WishlistTabView({
               </div>
               <div className="sm:col-span-6">
                 <label className="block text-[11px] font-medium text-[#605E5C] mb-1">
-                  {tr(language, { ru: 'Ссылка на товар', en: 'Product URL', it: 'URL prodotto', es: 'URL producto', de: 'Produkt-URL' })}
+                  {tr(language, { ru: 'Ссылка на товар',    })}
                 </label>
                 <input
                   type="url"
@@ -916,7 +916,7 @@ export function WishlistTabView({
                   type="submit"
                   className="w-full rounded bg-[var(--theme-accent)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--theme-accent-hover)]"
                 >
-                  {tr(language, { ru: 'Сохранить', en: 'Save', it: 'Salva', es: 'Guardar', de: 'Speichern' })}
+                  {tr(language, { ru: 'Сохранить',    })}
                 </button>
               </div>
             </div>
@@ -925,10 +925,10 @@ export function WishlistTabView({
               <label className="block text-[11px] font-medium text-[#605E5C] mb-1">
                 {tr(language, {
                   ru: 'В каком проекте хочу использовать',
-                  en: 'Planned for project',
-                  it: 'Per quale progetto',
-                  es: 'En qué proyecto usar',
-                  de: 'Geplant für Projekt',
+                  
+                  
+                  
+                  
                 })}
               </label>
               <ProjectUsagePicker
@@ -962,34 +962,34 @@ export function WishlistTabView({
             {subTab === 'wishlist'
               ? tr(language, {
                   ru: 'В вишлисте «Хочу купить» пока нет позиций',
-                  en: 'Your wishlist is empty',
-                  it: 'La lista desideri è vuota',
-                  es: 'Tu lista de deseos está vacía',
-                  de: 'Die Wunschliste ist leer',
+                  
+                  
+                  
+                  
                 })
               : tr(language, {
                   ru: 'В этом списке пока нет позиций',
-                  en: 'No items in this view yet',
-                  it: 'Nessuna voce in questa vista',
-                  es: 'Aún no hay artículos en esta lista',
-                  de: 'Noch keine Einträge in dieser Ansicht',
+                  
+                  
+                  
+                  
                 })}
           </p>
           <p className="text-xs text-[#605E5C] max-w-md mx-auto">
             {subTab === 'wishlist'
               ? tr(language, {
                   ru: 'Добавьте нужный ингредиент кнопкой «Добавить в вишлист» или выберите статус «Хочу купить» в каталоге.',
-                  en: 'Add an ingredient using «Add to wishlist» above or set its status to Wishlist in the catalog.',
-                  it: 'Aggiungi un ingrediente con il pulsante sopra o imposta lo stato «Da acquistare».',
-                  es: 'Añade un ingrediente con el botón de arriba o cambia su estado a Lista de deseos.',
-                  de: 'Fügen Sie oben einen Rohstoff hinzu oder setzen Sie den Status auf Wunschliste.',
+                  
+                  
+                  
+                  
                 })
               : tr(language, {
                   ru: 'Добавьте нужный ингредиент в вишлист кнопкой выше или нажмите «Закончился» на любом сырье со склада, чтобы быстро перезаказать его.',
-                  en: 'Add a material to your wishlist above or click "Out of stock" on any inventory item to reorder it cleanly.',
-                  it: 'Aggiungi un ingrediente alla lista desideri sopra o clicca "Esaurito" su una materia prima per riordinarla.',
-                  es: 'Añade un ingrediente arriba o haz clic en "Agotado" en cualquier materia prima para reponerla.',
-                  de: 'Fügen Sie oben einen Rohstoff hinzu oder klicken Sie im Lager auf „Aufgebraucht“, um ihn nachzubestellen.',
+                  
+                  
+                  
+                  
                 })}
           </p>
         </div>
@@ -1035,28 +1035,28 @@ export function WishlistTabView({
               <thead>
                 <tr className="border-b border-[#D2D0CE] bg-[#FAF9F8] text-left text-[11px] font-semibold text-[#605E5C]">
                   <th className="px-3.5 py-2.5">
-                    {tr(language, { ru: 'Ингредиент', en: 'Ingredient', it: 'Ingrediente', es: 'Ingrediente', de: 'Rohstoff' })}
+                    {tr(language, { ru: 'Ингредиент',    })}
                   </th>
                   <th className="px-3 py-2.5 w-32">
-                    {tr(language, { ru: 'Статус', en: 'Status', it: 'Stato', es: 'Estado', de: 'Status' })}
+                    {tr(language, { ru: 'Статус',    })}
                   </th>
                   <th className="px-3 py-2.5 w-56">
                     {tr(language, {
                       ru: 'В проекте',
-                      en: 'For project',
-                      it: 'Per progetto',
-                      es: 'Para proyecto',
-                      de: 'Für Projekt',
+                      
+                      
+                      
+                      
                     })}
                   </th>
                   <th className="px-3 py-2.5 w-36 text-right">
-                    {tr(language, { ru: 'Фасовка и цена', en: 'Pack & Price', it: 'Formato e Prezzo', es: 'Envase y Precio', de: 'Gebinde & Preis' })}
+                    {tr(language, { ru: 'Фасовка и цена',    })}
                   </th>
                   <th className="px-3 py-2.5 w-52">
-                    {tr(language, { ru: 'Магазин и ссылка', en: 'Store & Link', it: 'Negozio e Link', es: 'Tienda y Enlace', de: 'Shop & Link' })}
+                    {tr(language, { ru: 'Магазин и ссылка',    })}
                   </th>
                   <th className="px-3.5 py-2.5 text-right w-64">
-                    {tr(language, { ru: 'Действия', en: 'Actions', it: 'Azioni', es: 'Acciones', de: 'Aktionen' })}
+                    {tr(language, { ru: 'Действия',    })}
                   </th>
                 </tr>
               </thead>
@@ -1093,10 +1093,10 @@ export function WishlistTabView({
                             <span>
                               {tr(language, {
                                 ru: 'Закончилось (0)',
-                                en: 'Out (0)',
-                                it: 'Esaurito (0)',
-                                es: 'Agotado (0)',
-                                de: 'Leer (0)',
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           </span>
@@ -1179,10 +1179,10 @@ export function WishlistTabView({
                               <span>
                                 {tr(language, {
                                   ru: 'Сайт',
-                                  en: 'Open',
-                                  it: 'Apri',
-                                  es: 'Abrir',
-                                  de: 'Link',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </span>
                             </a>
@@ -1202,10 +1202,10 @@ export function WishlistTabView({
                               <span>
                                 {tr(language, {
                                   ru: isDepleted ? 'Перезаказать' : 'Заказать',
-                                  en: isDepleted ? 'Reorder' : 'Order',
-                                  it: 'Riordina',
-                                  es: 'Pedir',
-                                  de: 'Bestellen',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </span>
                             </button>
@@ -1224,10 +1224,10 @@ export function WishlistTabView({
                               <span>
                                 {tr(language, {
                                   ru: 'На склад',
-                                  en: 'To stock',
-                                  it: 'In magazzino',
-                                  es: 'Al stock',
-                                  de: 'Ins Lager',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </span>
                             </button>
@@ -1240,20 +1240,20 @@ export function WishlistTabView({
                               className="inline-flex items-center gap-1 rounded border border-emerald-300 bg-[#ECFDF5] px-2 py-1 text-[11px] font-medium text-[#15803D] hover:bg-emerald-100 transition-colors"
                               title={tr(language, {
                                 ru: 'Отметить купленным и перенести на склад',
-                                en: 'Mark purchased and move to stock',
-                                it: 'Segna acquistato',
-                                es: 'Marcar comprado',
-                                de: 'Als gekauft ins Lager',
+                                
+                                
+                                
+                                
                               })}
                             >
                               <Check className="h-3 w-3 shrink-0" />
                               <span>
                                 {tr(language, {
                                   ru: 'Куплено',
-                                  en: 'Bought',
-                                  it: 'Preso',
-                                  es: 'Comprado',
-                                  de: 'Gekauft',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </span>
                             </button>
@@ -1274,10 +1274,10 @@ export function WishlistTabView({
                               className="rounded border border-[#D2D0CE] bg-white p-1 text-[#575955] hover:bg-[#F3F2F1] hover:text-[#181917]"
                               title={tr(language, {
                                 ru: 'Добавить в смету проекта',
-                                en: 'Add to project estimate',
-                                it: 'Aggiungi al budget',
-                                es: 'Añadir al presupuesto',
-                                de: 'Zum Budget hinzufügen',
+                                
+                                
+                                
+                                
                               })}
                             >
                               <ShoppingCart className="h-3.5 w-3.5" />
@@ -1290,10 +1290,10 @@ export function WishlistTabView({
                             className="rounded border border-[#D2D0CE] bg-white p-1 text-[#787A74] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
                             title={tr(language, {
                               ru: 'Удалить из базы',
-                              en: 'Delete from catalog',
-                              it: 'Elimina',
-                              es: 'Eliminar',
-                              de: 'Löschen',
+                              
+                              
+                              
+                              
                             })}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -1344,10 +1344,10 @@ export function WishlistTabView({
               <h3 className="text-base font-semibold text-[#181917]">
                 {tr(language, {
                   ru: 'Принять на склад',
-                  en: 'Receive to Stock',
-                  it: 'Ricevi in Magazzino',
-                  es: 'Recibir en Stock',
-                  de: 'Ins Lager aufnehmen',
+                  
+                  
+                  
+                  
                 })}
               </h3>
               <button
@@ -1366,10 +1366,10 @@ export function WishlistTabView({
               <label className="block text-xs font-medium text-[#575955] mb-1">
                 {tr(language, {
                   ru: 'Место хранения',
-                  en: 'Storage location',
-                  it: 'Posizione',
-                  es: 'Ubicación',
-                  de: 'Lagerort',
+                  
+                  
+                  
+                  
                 })}
               </label>
               <input
@@ -1379,10 +1379,10 @@ export function WishlistTabView({
                 onChange={(e) => setStockLocationDraft(e.target.value)}
                 placeholder={tr(language, {
                   ru: 'Шкаф А · Полка 1',
-                  en: 'Shelf A1',
-                  it: 'Scaffale A1',
-                  es: 'Estante A1',
-                  de: 'Regal A1',
+                  
+                  
+                  
+                  
                 })}
                 className="w-full rounded-lg border border-[#D2D0CE] px-3 py-2 text-sm text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
               />
@@ -1393,7 +1393,7 @@ export function WishlistTabView({
                 onClick={() => setStockTarget(null)}
                 className="rounded-lg border border-[#D2D0CE] px-4 py-2 text-xs font-medium text-[#181917]"
               >
-                {tr(language, { ru: 'Отмена', en: 'Cancel', it: 'Annulla', es: 'Cancelar', de: 'Abbrechen' })}
+                {tr(language, { ru: 'Отмена',    })}
               </button>
               <button
                 type="submit"
@@ -1401,10 +1401,10 @@ export function WishlistTabView({
               >
                 {tr(language, {
                   ru: 'Добавить на склад',
-                  en: 'Add to stock',
-                  it: 'Aggiungi a magazzino',
-                  es: 'Añadir al stock',
-                  de: 'Ins Lager',
+                  
+                  
+                  
+                  
                 })}
               </button>
             </div>
@@ -1429,10 +1429,10 @@ export function WishlistTabView({
               <h3 className="text-base font-semibold text-[#181917]">
                 {tr(language, {
                   ru: 'Добавить в смету проекта',
-                  en: 'Add to Project Estimate',
-                  it: 'Aggiungi al Budget Progetto',
-                  es: 'Añadir al Presupuesto',
-                  de: 'Zum Projektbudget hinzufügen',
+                  
+                  
+                  
+                  
                 })}
               </h3>
               <button
@@ -1448,7 +1448,7 @@ export function WishlistTabView({
             </p>
             <div>
               <label className="block text-xs font-medium text-[#575955] mb-1">
-                {tr(language, { ru: 'Проект', en: 'Project', it: 'Progetto', es: 'Proyecto', de: 'Projekt' })}
+                {tr(language, { ru: 'Проект',    })}
               </label>
               <UnifiedSelect
                 value={estimateProjectId}
@@ -1466,10 +1466,10 @@ export function WishlistTabView({
               <label className="block text-xs font-medium text-[#575955] mb-1">
                 {tr(language, {
                   ru: `Количество (${formatUnit(estimateTarget.unit, language)})`,
-                  en: `Quantity (${formatUnit(estimateTarget.unit, language)})`,
-                  it: `Quantità (${formatUnit(estimateTarget.unit, language)})`,
-                  es: `Cantidad (${formatUnit(estimateTarget.unit, language)})`,
-                  de: `Menge (${formatUnit(estimateTarget.unit, language)})`,
+                  
+                  
+                  
+                  
                 })}
               </label>
               <input
@@ -1487,13 +1487,13 @@ export function WishlistTabView({
                 onClick={() => setEstimateTarget(null)}
                 className="rounded-lg border border-[#D2D0CE] px-4 py-2 text-xs font-medium text-[#181917]"
               >
-                {tr(language, { ru: 'Отмена', en: 'Cancel', it: 'Annulla', es: 'Cancelar', de: 'Abbrechen' })}
+                {tr(language, { ru: 'Отмена',    })}
               </button>
               <button
                 type="submit"
                 className="rounded-lg bg-[var(--theme-accent)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--theme-accent-hover)]"
               >
-                {tr(language, { ru: 'Добавить', en: 'Add', it: 'Aggiungi', es: 'Añadir', de: 'Hinzufügen' })}
+                {tr(language, { ru: 'Добавить',    })}
               </button>
             </div>
           </form>
@@ -1515,10 +1515,10 @@ export function WishlistTabView({
             onToast?.(
               tr(language, {
                 ru: `Обновлены цены у ${updatedItems.length} позиций`,
-                en: `Updated prices for ${updatedItems.length} items`,
-                it: `Prezzi aggiornati per ${updatedItems.length} voci`,
-                es: `Precios actualizados para ${updatedItems.length} artículos`,
-                de: `Preise für ${updatedItems.length} Positionen aktualisiert`,
+                
+                
+                
+                
               })
             );
           }}

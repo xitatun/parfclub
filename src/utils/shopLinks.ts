@@ -1,4 +1,6 @@
 import type { LibraryIngredient, SupplierStore } from '../types/perfume';
+import { isTauriRuntime } from './runtime';
+import { fetchStoreProductLocal, searchRfShopLocal, searchStoresLocal } from './storeApi';
 
 export const RF_SHOP_BASE_URL = 'https://parfclub.shop/shop/';
 export const RF_SHOP_SUPPLIER_NAME = 'Parfclub';
@@ -280,14 +282,19 @@ export async function searchRfShopProducts(
   if (cleanCas) params.set('cas', cleanCas);
 
   try {
-    const resp = await fetch(`/api/rf-shop/search?${params.toString()}`, {
-      signal,
-      headers: { Accept: 'application/json' },
-    });
-    if (!resp.ok) {
-      return { query: cleanQ || cleanCas, usedQuery: cleanQ || cleanCas, results: [], error: `HTTP ${resp.status}` };
+    let data: RfShopSearchResponse;
+    if (isTauriRuntime()) {
+      data = await searchRfShopLocal(cleanQ, cleanCas, signal);
+    } else {
+      const resp = await fetch(`/api/rf-shop/search?${params.toString()}`, {
+        signal,
+        headers: { Accept: 'application/json' },
+      });
+      if (!resp.ok) {
+        return { query: cleanQ || cleanCas, usedQuery: cleanQ || cleanCas, results: [], error: `HTTP ${resp.status}` };
+      }
+      data = (await resp.json()) as RfShopSearchResponse;
     }
-    const data = (await resp.json()) as RfShopSearchResponse;
     const normalized: RfShopSearchResponse = {
       query: data.query || cleanQ || cleanCas,
       usedQuery: data.usedQuery || cleanQ || cleanCas,
@@ -356,30 +363,38 @@ export async function searchAllSupplierStores(
     }));
 
   try {
-    const resp = await fetch('/api/stores/search', {
-      method: 'POST',
-      signal,
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify({
-        query: cleanQ || query,
-        cas: cleanCas || cas || '',
-        force,
-        stores: enabledStores.map((st) => ({
-          id: st.id,
-          name: st.name,
-          platform: st.platform || detectStorePlatform(st.baseUrl),
-          baseUrl: st.baseUrl,
-          searchTemplate: st.searchTemplate,
-        })),
-      }),
-    });
-    if (!resp.ok) {
-      return buildOfflineFallback();
+    const storesPayload = enabledStores.map((st) => ({
+      id: st.id,
+      name: st.name,
+      platform: st.platform || detectStorePlatform(st.baseUrl),
+      baseUrl: st.baseUrl,
+      searchTemplate: st.searchTemplate,
+    }));
+    let data: { stores?: MultiStoreSearchEntry[] };
+    if (isTauriRuntime()) {
+      data = {
+        stores: await searchStoresLocal(cleanQ || query, cleanCas || cas, storesPayload, signal),
+      };
+    } else {
+      const resp = await fetch('/api/stores/search', {
+        method: 'POST',
+        signal,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          query: cleanQ || query,
+          cas: cleanCas || cas || '',
+          force,
+          stores: storesPayload,
+        }),
+      });
+      if (!resp.ok) {
+        return buildOfflineFallback();
+      }
+      data = (await resp.json()) as { stores?: MultiStoreSearchEntry[] };
     }
-    const data = (await resp.json()) as { stores?: MultiStoreSearchEntry[] };
     if (!Array.isArray(data.stores) || data.stores.length === 0) {
       return buildOfflineFallback();
     }
@@ -431,17 +446,23 @@ export async function fetchStoreProductDetails(
   }
 
   try {
-    const resp = await fetch('/api/stores/product', {
-      method: 'POST',
-      signal,
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify({ url, force }),
-    });
-    if (!resp.ok) return null;
-    const data = (await resp.json()) as { ok?: boolean; product?: StoreProductDetails };
+    let data: { ok?: boolean; product?: StoreProductDetails };
+    if (isTauriRuntime()) {
+      const product = await fetchStoreProductLocal(url, signal);
+      data = { ok: Boolean(product), product: product ?? undefined };
+    } else {
+      const resp = await fetch('/api/stores/product', {
+        method: 'POST',
+        signal,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({ url, force }),
+      });
+      if (!resp.ok) return null;
+      data = (await resp.json()) as { ok?: boolean; product?: StoreProductDetails };
+    }
     if (!data?.ok || !data.product) return null;
 
     if (productDetailsClientCache.size >= 150) {

@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { saveBlobFile } from '../../utils/fileExport';
 import {
   Check,
   Copy,
@@ -82,14 +83,7 @@ const FORMAT_TABS: Array<{
 ];
 
 function triggerBlobDownload(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  void saveBlobFile(blob, filename);
 }
 
 export function ExportModal({ project, onClose, onImportProject }: ExportModalProps) {

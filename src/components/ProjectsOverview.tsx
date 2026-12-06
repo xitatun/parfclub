@@ -202,20 +202,20 @@ export function ProjectsOverview({
           <h1 className="text-2xl sm:text-3xl font-bold text-[#181917]">
             {tr(language, {
               ru: 'Парфюмерные проекты',
-              en: 'Perfume Projects',
-              it: 'Progetti di Profumeria',
-              es: 'Proyectos de Perfumería',
-              de: 'Parfümprojekte',
+              
+              
+              
+              
             })}
           </h1>
           {viewSettings.showPageDescriptions && (
             <p className="mt-1 text-sm text-[#605E5C]">
               {tr(language, {
                 ru: 'Идеи композиций, рабочие формулы, ольфакторные карты и журнал проб.',
-                en: 'Fragrance concepts, active formulas, olfactory maps, and trial logs.',
-                it: 'Idee olfattive, formule, mappe olfattive e diario delle prove.',
-                es: 'Conceptos de fragancias, fórmulas, mapas olfativos y diario de pruebas.',
-                de: 'Duftkonzepte, Rezepturen, Duftpyramiden und Labornotizen.',
+                
+                
+                
+                
               })}
             </p>
           )}
@@ -225,10 +225,10 @@ export function ProjectsOverview({
           <span className="text-xs text-[#605E5C] font-mono tabular-nums">
             {tr(language, {
               ru: `Показано ${filteredProjects.length} из ${projects.length}`,
-              en: `Showing ${filteredProjects.length} of ${projects.length}`,
-              it: `${filteredProjects.length} di ${projects.length}`,
-              es: `${filteredProjects.length} de ${projects.length}`,
-              de: `${filteredProjects.length} von ${projects.length}`,
+              
+              
+              
+              
             })}
           </span>
 
@@ -241,10 +241,10 @@ export function ProjectsOverview({
             <span>
               {tr(language, {
                 ru: 'Новый проект',
-                en: 'New Project',
-                it: 'Nuovo Progetto',
-                es: 'Nuevo Proyecto',
-                de: 'Neues Projekt',
+                
+                
+                
+                
               })}
             </span>
           </button>
@@ -271,10 +271,10 @@ export function ProjectsOverview({
                   {key === 'all'
                     ? tr(language, {
                         ru: 'Все',
-                        en: 'All',
-                        it: 'Tutti',
-                        es: 'Todos',
-                        de: 'Alle',
+                        
+                        
+                        
+                        
                       })
                     : getProjectStatusLabel(key, language)}
                 </span>
@@ -294,10 +294,10 @@ export function ProjectsOverview({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={tr(language, {
                 ru: 'Поиск по названию, нотам, тегам, коду...',
-                en: 'Search by title, notes, tags, code...',
-                it: 'Cerca per titolo, note, tag, codice...',
-                es: 'Buscar por título, notas, etiquetas, código...',
-                de: 'Suche nach Titel, Noten, Tags, Code...',
+                
+                
+                
+                
               })}
               className="w-full rounded-lg border border-[#D2D0CE] bg-[#FAF9F8] py-1.5 pl-9 pr-7 text-xs text-[#181917] placeholder:text-[#8A8886] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
             />
@@ -307,10 +307,10 @@ export function ProjectsOverview({
                 onClick={() => setSearchQuery('')}
                 aria-label={tr(language, {
                   ru: 'Очистить поиск',
-                  en: 'Clear search',
-                  it: 'Cancella ricerca',
-                  es: 'Limpiar búsqueda',
-                  de: 'Suche leeren',
+                  
+                  
+                  
+                  
                 })}
                 className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#797775] hover:text-[#181917]"
               >
@@ -327,10 +327,10 @@ export function ProjectsOverview({
             <span>
               {tr(language, {
                 ru: 'Теги:',
-                en: 'Tags:',
-                it: 'Tag:',
-                es: 'Etiquetas:',
-                de: 'Tags:',
+                
+                
+                
+                
               })}
             </span>
           </span>
@@ -347,10 +347,10 @@ export function ProjectsOverview({
             <span>
               {tr(language, {
                 ru: 'Все теги',
-                en: 'All tags',
-                it: 'Tutti i tag',
-                es: 'Todas',
-                de: 'Alle Tags',
+                
+                
+                
+                
               })}
             </span>
           </button>
@@ -393,34 +393,34 @@ export function ProjectsOverview({
             {projects.length === 0
               ? tr(language, {
                   ru: 'У вас пока нет проектов',
-                  en: 'No projects yet',
-                  it: 'Nessun progetto presente',
-                  es: 'Aún no tienes proyectos',
-                  de: 'Noch keine Projekte vorhanden',
+                  
+                  
+                  
+                  
                 })
               : tr(language, {
                   ru: 'Ничего не найдено по фильтрам',
-                  en: 'No matching projects',
-                  it: 'Nessun progetto trovato',
-                  es: 'No hay proyectos coincidentes',
-                  de: 'Keine passenden Projekte',
+                  
+                  
+                  
+                  
                 })}
           </p>
           <p className="mt-1 text-xs text-[#605E5C]">
             {projects.length === 0
               ? tr(language, {
                   ru: 'Создайте первый парфюмерный проект, чтобы записать идею, формулу и ольфакторную карту.',
-                  en: 'Create your first perfume project to record a formula and olfactory map.',
-                  it: 'Crea il tuo primo progetto per registrare idea, formula e mappa olfattiva.',
-                  es: 'Crea tu primer proyecto para registrar la idea, fórmula y mapa olfativo.',
-                  de: 'Erstellen Sie Ihr erstes Parfümprojekt für Konzept, Rezeptur und Duftpyramide.',
+                  
+                  
+                  
+                  
                 })
               : tr(language, {
                   ru: 'Попробуйте изменить поисковый запрос или выбрать другой статус.',
-                  en: 'Try changing your search query or selecting another status.',
-                  it: 'Prova a modificare la ricerca o a selezionare un altro stato.',
-                  es: 'Prueba a cambiar la búsqueda o seleccionar otro estado.',
-                  de: 'Ändern Sie die Suchanfrage oder wählen Sie einen anderen Status.',
+                  
+                  
+                  
+                  
                 })}
           </p>
           {projects.length === 0 ? (
@@ -434,10 +434,10 @@ export function ProjectsOverview({
                 <span>
                   {tr(language, {
                     ru: 'Создать первый проект',
-                    en: 'Create First Project',
-                    it: 'Crea il Primo Progetto',
-                    es: 'Crear Primer Proyecto',
-                    de: 'Erstes Projekt erstellen',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </button>
@@ -454,10 +454,10 @@ export function ProjectsOverview({
             >
               {tr(language, {
                 ru: 'Сбросить фильтры',
-                en: 'Reset filters',
-                it: 'Reimposta filtri',
-                es: 'Restablecer filtros',
-                de: 'Filter zurücksetzen',
+                
+                
+                
+                
               })}
             </button>
           )}
@@ -469,34 +469,34 @@ export function ProjectsOverview({
             <thead>
               <tr className="border-b border-[#EDEBE9] bg-[#FAF9F8] text-[11px] font-semibold text-[#605E5C]">
                 <th className="py-2.5 pl-4 pr-2 whitespace-nowrap">
-                  {tr(language, { ru: 'Код', en: 'Code', it: 'Codice', es: 'Código', de: 'Code' })}
+                  {tr(language, { ru: 'Код',    })}
                 </th>
                 <th className="py-2.5 px-2">
-                  {tr(language, { ru: 'Проект', en: 'Project', it: 'Progetto', es: 'Proyecto', de: 'Projekt' })}
+                  {tr(language, { ru: 'Проект',    })}
                 </th>
                 <th className="py-2.5 px-2 whitespace-nowrap">
-                  {tr(language, { ru: 'Статус', en: 'Status', it: 'Stato', es: 'Estado', de: 'Status' })}
+                  {tr(language, { ru: 'Статус',    })}
                 </th>
                 <th className="py-2.5 px-2 whitespace-nowrap">
-                  {tr(language, { ru: 'Готовность', en: 'Readiness', it: 'Maturità', es: 'Madurez', de: 'Reife' })}
+                  {tr(language, { ru: 'Готовность',    })}
                 </th>
                 <th className="py-2.5 px-2 text-right whitespace-nowrap">
-                  {tr(language, { ru: 'Конц.', en: 'Conc.', it: 'Conc.', es: 'Conc.', de: 'Konz.' })}
+                  {tr(language, { ru: 'Конц.',    })}
                 </th>
                 <th className="py-2.5 px-2 text-right whitespace-nowrap">
-                  {tr(language, { ru: 'Комп.', en: 'Mat.', it: 'Comp.', es: 'Comp.', de: 'Komp.' })}
+                  {tr(language, { ru: 'Комп.',    })}
                 </th>
                 <th className="py-2.5 px-2 text-right whitespace-nowrap">
-                  {tr(language, { ru: 'Флакон / Вес', en: 'Bottle / Mass', it: 'Flac. / Peso', es: 'Frasco / Masa', de: 'Fl. / Masse' })}
+                  {tr(language, { ru: 'Флакон / Вес',    })}
                 </th>
                 <th className="py-2.5 px-2 text-right whitespace-nowrap">
-                  {tr(language, { ru: 'Себест.', en: 'Cost', it: 'Costo', es: 'Coste', de: 'Kosten' })}
+                  {tr(language, { ru: 'Себест.',    })}
                 </th>
                 <th className="py-2.5 px-2 text-right whitespace-nowrap">
-                  {tr(language, { ru: 'Обновлён', en: 'Updated', it: 'Aggiorn.', es: 'Actual.', de: 'Aktual.' })}
+                  {tr(language, { ru: 'Обновлён',    })}
                 </th>
                 <th className="py-2.5 pl-2 pr-4 text-right whitespace-nowrap">
-                  {tr(language, { ru: 'Действия', en: 'Actions', it: 'Azioni', es: 'Acciones', de: 'Aktionen' })}
+                  {tr(language, { ru: 'Действия',    })}
                 </th>
               </tr>
             </thead>
@@ -526,10 +526,10 @@ export function ProjectsOverview({
                           {project.title ||
                             tr(language, {
                               ru: 'Без названия',
-                              en: 'Untitled',
-                              it: 'Senza titolo',
-                              es: 'Sin título',
-                              de: 'Ohne Titel',
+                              
+                              
+                              
+                              
                             })}
                         </span>
                         {activeMaceration && (
@@ -537,16 +537,16 @@ export function ProjectsOverview({
                             className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[#B45309] shrink-0"
                             title={tr(language, {
                               ru: 'Активная мацерация',
-                              en: 'Active maceration',
-                              it: 'Macerazione attiva',
-                              es: 'Maceración activa',
-                              de: 'Aktive Reifung',
+                              
+                              
+                              
+                              
                             })}
                           >
                             <Clock className="h-3 w-3" />
                             <span className="font-mono tabular-nums">
                               {activeMaceration.durationDays}
-                              {tr(language, { ru: 'д', en: 'd', it: 'g', es: 'd', de: 'T' })}
+                              {tr(language, { ru: 'д',    })}
                             </span>
                           </span>
                         )}
@@ -584,10 +584,10 @@ export function ProjectsOverview({
                               className="opacity-0 group-hover:opacity-100 focus:opacity-100 inline-flex items-center gap-0.5 rounded border border-dashed border-[#D2D0CE] bg-white px-1.5 py-0.2 text-[10px] text-[#605E5C] hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)] transition-opacity"
                               title={tr(language, {
                                 ru: 'Назначить теги',
-                                en: 'Assign tags',
-                                it: 'Assegna tag',
-                                es: 'Asignar etiquetas',
-                                de: 'Tags zuweisen',
+                                
+                                
+                                
+                                
                               })}
                             >
                               <Tag className="h-2.5 w-2.5" />
@@ -601,10 +601,10 @@ export function ProjectsOverview({
                                 <span>
                                   {tr(language, {
                                     ru: 'Теги проекта',
-                                    en: 'Project tags',
-                                    it: 'Tag progetto',
-                                    es: 'Etiquetas del proyecto',
-                                    de: 'Projekt-Tags',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 </span>
                                 <button
@@ -650,10 +650,10 @@ export function ProjectsOverview({
                                   onChange={(e) => setInlineCustomTagDraft(e.target.value)}
                                   placeholder={tr(language, {
                                     ru: 'Свой тег...',
-                                    en: 'Custom tag...',
-                                    it: 'Tag personalizzato...',
-                                    es: 'Etiqueta...',
-                                    de: 'Eigener Tag...',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                   className="flex-1 min-w-0 rounded border border-[#D2D0CE] px-2 py-1 text-[11px] text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
                                 />
@@ -718,7 +718,7 @@ export function ProjectsOverview({
                     </td>
                     <td className="py-2.5 px-2 text-right font-mono tabular-nums whitespace-nowrap">
                       <div className="font-semibold text-[#181917]">
-                        {project.targetBottleMl} {tr(language, { ru: 'мл', en: 'ml', it: 'ml', es: 'ml', de: 'ml' })}
+                        {project.targetBottleMl} {tr(language, { ru: 'мл',    })}
                       </div>
                       <div className="text-[10.5px] text-[#605E5C]">
                         {formatGrams(summary.totalWeightGrams, 1, language)}
@@ -741,10 +741,10 @@ export function ProjectsOverview({
                           className="rounded-md p-1.5 text-[#605E5C] transition-colors hover:bg-[#F3F2F1] hover:text-[#181917]"
                           title={tr(language, {
                             ru: 'Дублировать проект',
-                            en: 'Duplicate project',
-                            it: 'Duplica progetto',
-                            es: 'Duplicar proyecto',
-                            de: 'Projekt duplizieren',
+                            
+                            
+                            
+                            
                           })}
                         >
                           <Copy className="h-3.5 w-3.5" />
@@ -755,10 +755,10 @@ export function ProjectsOverview({
                           className="rounded-md p-1.5 text-[#605E5C] transition-colors hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
                           title={tr(language, {
                             ru: 'Удалить проект',
-                            en: 'Delete project',
-                            it: 'Elimina progetto',
-                            es: 'Eliminar proyecto',
-                            de: 'Projekt löschen',
+                            
+                            
+                            
+                            
                           })}
                         >
                           <Trash2 className="h-3.5 w-3.5" />

@@ -1,6 +1,7 @@
 import { tr } from '../data/i18n';
 import type { AppLanguage, MacerationBatch, PerfumeProject } from '../types/perfume';
 import { addDaysToIsoDate } from './calculations';
+import { saveBlobFile } from './fileExport';
 
 function escapeIcsText(value: string): string {
   return (value || '')
@@ -41,65 +42,65 @@ export function buildMacerationBatchIcsEvent(
     batch.stage === 'concentrate'
       ? tr(language, {
           ru: 'Концентрат',
-          en: 'Concentrate',
-          it: 'Concentrato',
-          es: 'Concentrado',
-          de: 'Konzentrat',
+          
+          
+          
+          
         })
       : tr(language, {
           ru: 'Готовый парфюм',
-          en: 'Finished Perfume',
-          it: 'Profumo finito',
-          es: 'Perfume terminado',
-          de: 'Fertiges Parfüm',
+          
+          
+          
+          
         });
 
   const summary = tr(language, {
     ru: `Готова мацерация: ${project.code} ${project.title} (${batch.label})`,
-    en: `Maceration Ready: ${project.code} ${project.title} (${batch.label})`,
-    it: `Macerazione pronta: ${project.code} ${project.title} (${batch.label})`,
-    es: `Maceración lista: ${project.code} ${project.title} (${batch.label})`,
-    de: `Mazeration fertig: ${project.code} ${project.title} (${batch.label})`,
+    
+    
+    
+    
   });
 
   const descLines = [
     `${tr(language, {
       ru: 'Проект',
-      en: 'Project',
-      it: 'Progetto',
-      es: 'Proyecto',
-      de: 'Projekt',
+      
+      
+      
+      
     })}: ${project.code} — ${project.title}`,
     `${tr(language, {
       ru: 'Партия',
-      en: 'Batch',
-      it: 'Lotto',
-      es: 'Lote',
-      de: 'Charge',
+      
+      
+      
+      
     })}: ${batch.label}`,
     `${tr(language, {
       ru: 'Этап',
-      en: 'Stage',
-      it: 'Fase',
-      es: 'Etapa',
-      de: 'Phase',
+      
+      
+      
+      
     })}: ${stageLabel}`,
     `${tr(language, {
       ru: 'Старт',
-      en: 'Start',
-      it: 'Inizio',
-      es: 'Inicio',
-      de: 'Start',
+      
+      
+      
+      
     })}: ${batch.startDate} (${durationDays} d)`,
   ];
   if (batch.notes?.trim()) {
     descLines.push(
       `${tr(language, {
         ru: 'Заметки',
-        en: 'Notes',
-        it: 'Note',
-        es: 'Notas',
-        de: 'Notizen',
+        
+        
+        
+        
       })}: ${batch.notes.trim()}`
     );
   }
@@ -163,16 +164,9 @@ export function downloadMacerationIcs(
     language
   );
   const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
   const safeCode = (project.code || 'project').replace(/[^a-zA-Z0-9_-]+/g, '-');
   const safeSuffix = (fileNameSuffix || 'maceration').replace(/[^a-zA-Z0-9_-]+/g, '-');
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${safeCode}-${safeSuffix}.ics`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  void saveBlobFile(blob, `${safeCode}-${safeSuffix}.ics`);
 }
 
 export function downloadStudioMacerationsIcs(
@@ -182,13 +176,6 @@ export function downloadStudioMacerationsIcs(
   if (items.length === 0) return;
   const content = buildMacerationIcsCalendar(items, language);
   const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `atelier-macerations-${new Date().toISOString().slice(0, 10)}.ics`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  void saveBlobFile(blob, `atelier-macerations-${new Date().toISOString().slice(0, 10)}.ics`);
 }
 

@@ -159,206 +159,10 @@ const HISTORY_TEXT: Record<AppLanguage, HistoryPaneText> = {
     variationDefaultTitle: (ver) => `Вариация ${ver}`,
     autoSavedBeforeRestore: (ver) => `Автосохранение перед переходом на ${ver}`,
   },
-  en: {
-    title: 'Revision History',
-    closeAria: 'Close revision history',
-    variationsCount: (n) => `${n} var.`,
-    unsavedChangesTitle: (ver) => `Active formula differs from ${ver}`,
-    matchesLatestTitle: (ver) => `Active formula matches ${ver}`,
-    noBaselineYet: 'No formula variations saved yet — capture the active formula as a baseline.',
-    showLiveDiff: 'Show changes',
-    hideLiveDiff: 'Hide changes',
-    newVariationHeading: 'Capture Formula Variation',
-    titlePlaceholder: (ver) => `Revision title (e.g. ${ver} — softer cedar)`,
-    notesPlaceholder: 'Variation notes: what changed, why, and blotter evaluation...',
-    saveVariationBtn: 'Save Variation',
-    searchPlaceholder: 'Search notes, versions, ingredients...',
-    emptyTitle: 'No formula variations yet',
-    emptyDesc: 'Save formula snapshots as you iterate to compare ingredient weights and keep notes for each variation.',
-    createBaselineBtn: 'Capture Current (v1.0)',
-    noSearchMatches: 'No variations match your search.',
-    baselineTag: 'Base',
-    componentsShort: (n) => `${n} ingr.`,
-    changesVsPrev: (ver) => `Changes vs ${ver}`,
-    noDiffVsPrev: 'Same composition as previous variation',
-    compareWithCurrentBtn: 'Compare to live',
-    comparingWithCurrent: 'Comparison with active formula',
-    identicalToCurrent: 'Identical to the active formula',
-    compositionBtn: 'Formula',
-    restoreBtn: 'Apply',
-    restoreConfirmPrompt: 'Active formula has unsaved changes. Snapshot it before applying?',
-    saveAndRestoreBtn: 'Snapshot & Apply',
-    restoreOnlyBtn: 'Apply Only',
-    cancelBtn: 'Cancel',
-    deleteAria: 'Delete variation',
-    deleteConfirmBtn: 'Delete',
-    notesHeading: 'Variation Notes',
-    addNoteBtn: 'Add note',
-    editNoteBtn: 'Edit',
-    saveNoteBtn: 'Save note',
-    emptyNoteText: 'No notes yet — record balance observations or blotter trials for this variation.',
-    editTitleAria: 'Rename variation',
-    saveTitleBtn: 'Save',
-    addedLabel: 'added',
-    removedLabel: 'removed',
-    modifiedLabel: 'changed',
-    savedToast: (ver) => `Variation ${ver} saved to history`,
-    restoredToast: (ver) => `Applied variation ${ver} composition to project`,
-    noteSavedToast: (ver) => `Saved notes for ${ver}`,
-    baselineDefaultTitle: 'Initial Formula',
-    variationDefaultTitle: (ver) => `Variation ${ver}`,
-    autoSavedBeforeRestore: (ver) => `Auto-saved before switching to ${ver}`,
-  },
-  it: {
-    title: 'Cronologia Varianti',
-    closeAria: 'Chiudi cronologia varianti',
-    variationsCount: (n) => `${n} var.`,
-    unsavedChangesTitle: (ver) => `La formula attiva differisce da ${ver}`,
-    matchesLatestTitle: (ver) => `La formula attiva corrisponde a ${ver}`,
-    noBaselineYet: 'Nessuna variante salvata — registra la formula attuale come base.',
-    showLiveDiff: 'Mostra modifiche',
-    hideLiveDiff: 'Nascondi modifiche',
-    newVariationHeading: 'Salva Variante Formula',
-    titlePlaceholder: (ver) => `Titolo variante (es. ${ver} — cedro più morbido)`,
-    notesPlaceholder: 'Note sulla variante: cosa è cambiato, perché e prova su mouillette...',
-    saveVariationBtn: 'Salva Variante',
-    searchPlaceholder: 'Cerca note, versioni, ingredienti...',
-    emptyTitle: 'Nessuna variante registrata',
-    emptyDesc: 'Salva istantanee della formula durante le modifiche per confrontare le dosi e annotare ogni variante.',
-    createBaselineBtn: 'Registra Attuale (v1.0)',
-    noSearchMatches: 'Nessuna variante trovata.',
-    baselineTag: 'Base',
-    componentsShort: (n) => `${n} ingr.`,
-    changesVsPrev: (ver) => `Differenze rispetto a ${ver}`,
-    noDiffVsPrev: 'Composizione identica alla variante precedente',
-    compareWithCurrentBtn: 'Confronta con attiva',
-    comparingWithCurrent: 'Confronto con formula attiva',
-    identicalToCurrent: 'Identica alla formula attiva',
-    compositionBtn: 'Composizione',
-    restoreBtn: 'Applica',
-    restoreConfirmPrompt: 'La formula attiva ha modifiche non salvate. Salvarla prima di applicare?',
-    saveAndRestoreBtn: 'Salva e Applica',
-    restoreOnlyBtn: 'Solo Applica',
-    cancelBtn: 'Annulla',
-    deleteAria: 'Elimina variante',
-    deleteConfirmBtn: 'Elimina',
-    notesHeading: 'Note sulla Variante',
-    addNoteBtn: 'Aggiungi nota',
-    editNoteBtn: 'Modifica',
-    saveNoteBtn: 'Salva nota',
-    emptyNoteText: 'Nessuna nota — aggiungi osservazioni su equilibrio e prove per questa variante.',
-    editTitleAria: 'Rinomina variante',
-    saveTitleBtn: 'Ok',
-    addedLabel: 'agg.',
-    removedLabel: 'rim.',
-    modifiedLabel: 'mod.',
-    savedToast: (ver) => `Variante ${ver} salvata nella cronologia`,
-    restoredToast: (ver) => `Composizione della variante ${ver} applicata al progetto`,
-    noteSavedToast: (ver) => `Nota per ${ver} salvata`,
-    baselineDefaultTitle: 'Formula Iniziale',
-    variationDefaultTitle: (ver) => `Variante ${ver}`,
-    autoSavedBeforeRestore: (ver) => `Salvataggio automatico prima di passare a ${ver}`,
-  },
-  es: {
-    title: 'Historial de Cambios',
-    closeAria: 'Cerrar historial de cambios',
-    variationsCount: (n) => `${n} var.`,
-    unsavedChangesTitle: (ver) => `La fórmula actual difiere de ${ver}`,
-    matchesLatestTitle: (ver) => `La fórmula actual coincide con ${ver}`,
-    noBaselineYet: 'Aún no hay variaciones guardadas — registra la fórmula actual como base.',
-    showLiveDiff: 'Ver cambios',
-    hideLiveDiff: 'Ocultar cambios',
-    newVariationHeading: 'Guardar Variación de Fórmula',
-    titlePlaceholder: (ver) => `Título (ej. ${ver} — cedro más suave)`,
-    notesPlaceholder: 'Notas de la variación: qué cambió, motivo y prueba en secante...',
-    saveVariationBtn: 'Guardar Variación',
-    searchPlaceholder: 'Buscar notas, versiones, ingredientes...',
-    emptyTitle: 'Sin variaciones de fórmula',
-    emptyDesc: 'Guarda instantáneas de la fórmula en cada ajuste para comparar dosis y llevar notas por cada versión.',
-    createBaselineBtn: 'Guardar Actual (v1.0)',
-    noSearchMatches: 'No hay variaciones que coincidan.',
-    baselineTag: 'Base',
-    componentsShort: (n) => `${n} ingr.`,
-    changesVsPrev: (ver) => `Cambios respecto a ${ver}`,
-    noDiffVsPrev: 'Misma composición que la variación anterior',
-    compareWithCurrentBtn: 'Comparar con actual',
-    comparingWithCurrent: 'Comparación con la fórmula actual',
-    identicalToCurrent: 'Idéntica a la fórmula actual',
-    compositionBtn: 'Composición',
-    restoreBtn: 'Aplicar',
-    restoreConfirmPrompt: 'La fórmula actual tiene cambios sin guardar. ¿Guardarla antes de aplicar?',
-    saveAndRestoreBtn: 'Guardar y Aplicar',
-    restoreOnlyBtn: 'Solo Aplicar',
-    cancelBtn: 'Cancelar',
-    deleteAria: 'Eliminar variación',
-    deleteConfirmBtn: 'Eliminar',
-    notesHeading: 'Notas de la Variación',
-    addNoteBtn: 'Añadir nota',
-    editNoteBtn: 'Editar',
-    saveNoteBtn: 'Guardar nota',
-    emptyNoteText: 'Sin notas aún — registra impresiones y ajustes sobre esta variación.',
-    editTitleAria: 'Renombrar variación',
-    saveTitleBtn: 'Ok',
-    addedLabel: 'añad.',
-    removedLabel: 'elim.',
-    modifiedLabel: 'mod.',
-    savedToast: (ver) => `Variación ${ver} guardada en el historial`,
-    restoredToast: (ver) => `Composición de la variación ${ver} aplicada al proyecto`,
-    noteSavedToast: (ver) => `Nota guardada para ${ver}`,
-    baselineDefaultTitle: 'Fórmula Inicial',
-    variationDefaultTitle: (ver) => `Variación ${ver}`,
-    autoSavedBeforeRestore: (ver) => `Guardado automático antes de cambiar a ${ver}`,
-  },
-  de: {
-    title: 'Änderungsverlauf',
-    closeAria: 'Änderungsverlauf schließen',
-    variationsCount: (n) => `${n} Var.`,
-    unsavedChangesTitle: (ver) => `Aktuelle Formel weicht von ${ver} ab`,
-    matchesLatestTitle: (ver) => `Aktuelle Formel entspricht ${ver}`,
-    noBaselineYet: 'Noch keine Varianten gespeichert — sichern Sie die aktuelle Formel als Basis.',
-    showLiveDiff: 'Änderungen zeigen',
-    hideLiveDiff: 'Änderungen verbergen',
-    newVariationHeading: 'Formelvariante erfassen',
-    titlePlaceholder: (ver) => `Variantenname (z. B. ${ver} — weichere Zeder)`,
-    notesPlaceholder: 'Notizen zu dieser Variante: Was wurde geändert, warum, Streifentest...',
-    saveVariationBtn: 'Variante speichern',
-    searchPlaceholder: 'Notizen, Versionen, Rohstoffe suchen...',
-    emptyTitle: 'Noch keine Formelvarianten',
-    emptyDesc: 'Speichern Sie bei jeder Anpassung einen Formelstand, um Mischungen zu vergleichen und Notizen pro Variante zu führen.',
-    createBaselineBtn: 'Aktuelle sichern (v1.0)',
-    noSearchMatches: 'Keine passenden Varianten gefunden.',
-    baselineTag: 'Basis',
-    componentsShort: (n) => `${n} Komp.`,
-    changesVsPrev: (ver) => `Änderungen zu ${ver}`,
-    noDiffVsPrev: 'Zusammensetzung identisch zur vorherigen Variante',
-    compareWithCurrentBtn: 'Mit aktueller vergleichen',
-    comparingWithCurrent: 'Vergleich mit aktueller Formel',
-    identicalToCurrent: 'Identisch mit der aktuellen Formel',
-    compositionBtn: 'Zusammensetzung',
-    restoreBtn: 'Übernehmen',
-    restoreConfirmPrompt: 'Aktuelle Formel hat ungesicherte Änderungen. Vorher als Variante speichern?',
-    saveAndRestoreBtn: 'Sichern & Übernehmen',
-    restoreOnlyBtn: 'Nur übernehmen',
-    cancelBtn: 'Abbrechen',
-    deleteAria: 'Variante löschen',
-    deleteConfirmBtn: 'Löschen',
-    notesHeading: 'Notiz zur Variante',
-    addNoteBtn: 'Notiz hinzufügen',
-    editNoteBtn: 'Bearbeiten',
-    saveNoteBtn: 'Notiz speichern',
-    emptyNoteText: 'Noch keine Notiz — halten Sie Eindrücke und Test-Ergebnisse zu dieser Variante fest.',
-    editTitleAria: 'Variante umbenennen',
-    saveTitleBtn: 'Ok',
-    addedLabel: 'neu',
-    removedLabel: 'entf.',
-    modifiedLabel: 'geänd.',
-    savedToast: (ver) => `Variante ${ver} im Verlauf gespeichert`,
-    restoredToast: (ver) => `Zusammensetzung von ${ver} auf das Projekt angewendet`,
-    noteSavedToast: (ver) => `Notiz für ${ver} gespeichert`,
-    baselineDefaultTitle: 'Ausgangsformel',
-    variationDefaultTitle: (ver) => `Variante ${ver}`,
-    autoSavedBeforeRestore: (ver) => `Automatisch vor Wechsel zu ${ver} gesichert`,
-  },
+  
+  
+  
+  
 };
 
 export function ProjectHistoryPane({
@@ -422,10 +226,10 @@ export function ProjectHistoryPane({
     const letter = idx < alphabet.length ? alphabet[idx] : `${idx + 1}`;
     return tr(language, {
       ru: `Вариант ${letter}`,
-      en: `Variant ${letter}`,
-      it: `Variante ${letter}`,
-      es: `Variante ${letter}`,
-      de: `Variante ${letter}`,
+      
+      
+      
+      
     });
   }, [variants.length, language]);
 
@@ -472,10 +276,10 @@ export function ProjectHistoryPane({
               rev.date ||
               tr(language, {
                 ru: 'Без даты',
-                en: 'No date',
-                it: 'Senza data',
-                es: 'Sin fecha',
-                de: 'Ohne Datum',
+                
+                
+                
+                
               }),
             revisions: [rev],
           });
@@ -507,10 +311,10 @@ export function ProjectHistoryPane({
         key: 'tag:__untagged__',
         label: tr(language, {
           ru: 'Без тега',
-          en: 'Untagged',
-          it: 'Senza tag',
-          es: 'Sin etiqueta',
-          de: 'Ohne Tag',
+          
+          
+          
+          
         }),
         revisions: untagged,
       });
@@ -569,10 +373,10 @@ export function ProjectHistoryPane({
     onToast?.(
       tr(language, {
         ru: `Создан «${name}»`,
-        en: `Created "${name}"`,
-        it: `Creato "${name}"`,
-        es: `Creado "${name}"`,
-        de: `„${name}“ erstellt`,
+        
+        
+        
+        
       })
     );
   };
@@ -580,10 +384,10 @@ export function ProjectHistoryPane({
   const handleDuplicateVariant = (source: ProjectFormulaVariant) => {
     const copyName = `${source.name} (${tr(language, {
       ru: 'копия',
-      en: 'copy',
-      it: 'copia',
-      es: 'copia',
-      de: 'Kopie',
+      
+      
+      
+      
     })})`;
     const copy: ProjectFormulaVariant = {
       ...structuredClone(source),
@@ -598,10 +402,10 @@ export function ProjectHistoryPane({
     onToast?.(
       tr(language, {
         ru: `Скопирован вариант «${copyName}»`,
-        en: `Duplicated variant "${copyName}"`,
-        it: `Duplicata variante "${copyName}"`,
-        es: `Variante duplicada "${copyName}"`,
-        de: `Variante „${copyName}“ dupliziert`,
+        
+        
+        
+        
       })
     );
   };
@@ -646,10 +450,10 @@ export function ProjectHistoryPane({
     onToast?.(
       tr(language, {
         ru: `Вариант «${variant.name}» загружен в рабочую формулу`,
-        en: `Loaded "${variant.name}" into active formula`,
-        it: `Variante "${variant.name}" caricata nella formula attiva`,
-        es: `Variante "${variant.name}" cargada en la fórmula activa`,
-        de: `Variante „${variant.name}“ in aktive Formel geladen`,
+        
+        
+        
+        
       })
     );
   };
@@ -673,10 +477,10 @@ export function ProjectHistoryPane({
     onToast?.(
       tr(language, {
         ru: `Состав «${target.name}» обновлён из текущей формулы`,
-        en: `Updated "${target.name}" from active formula`,
-        it: `Aggiornato "${target.name}" dalla formula attiva`,
-        es: `Actualizado "${target.name}" desde la fórmula activa`,
-        de: `„${target.name}“ aus aktiver Formel aktualisiert`,
+        
+        
+        
+        
       })
     );
   };
@@ -1006,20 +810,20 @@ export function ProjectHistoryPane({
                 ? t.title
                 : tr(language, {
                     ru: 'Варианты формулы',
-                    en: 'Formula Variants',
-                    it: 'Varianti Formula',
-                    es: 'Variantes de Fórmula',
-                    de: 'Formelvarianten',
+                    
+                    
+                    
+                    
                   })}
             </div>
             <div className="text-[11px] text-[#605E5C] font-mono truncate tabular-nums">
               {project.code} · {t.variationsCount(revisions.length)} ·{' '}
               {tr(language, {
                 ru: `${variants.length} пар. вар.`,
-                en: `${variants.length} variants`,
-                it: `${variants.length} varianti`,
-                es: `${variants.length} variantes`,
-                de: `${variants.length} Varianten`,
+                
+                
+                
+                
               })}
             </div>
           </div>
@@ -1065,10 +869,10 @@ export function ProjectHistoryPane({
           <span className="truncate">
             {tr(language, {
               ru: 'Варианты',
-              en: 'Variants',
-              it: 'Varianti',
-              es: 'Variantes',
-              de: 'Varianten',
+              
+              
+              
+              
             })}
           </span>
           <span className="rounded bg-[#EDEBE9] px-1.5 py-0.2 font-mono text-[10px] tabular-nums">
@@ -1088,10 +892,10 @@ export function ProjectHistoryPane({
               <span className="text-xs font-semibold text-[#181917]">
                 {tr(language, {
                   ru: 'Параллельный вариант состава',
-                  en: 'Parallel Formula Variant',
-                  it: 'Variante Parallela della Formula',
-                  es: 'Variante Paralela de Fórmula',
-                  de: 'Parallele Formelvariante',
+                  
+                  
+                  
+                  
                 })}
               </span>
               <span className="rounded bg-[#EDEBE9] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--theme-accent)]">
@@ -1101,10 +905,10 @@ export function ProjectHistoryPane({
             <p className="text-[11px] text-[#605E5C] leading-relaxed">
               {tr(language, {
                 ru: 'Создайте несколько вариантов одновременно и меняйте % содержания компонентов в каждом из них для параллельных проб.',
-                en: 'Create multiple variants simultaneously and adjust component % in each for side-by-side trials.',
-                it: 'Crea più varianti contemporaneamente e regola la % dei componenti in ciascuna per prove parallele.',
-                es: 'Crea varias variantes simultáneamente y ajusta el % de componentes en cada una para pruebas paralelas.',
-                de: 'Erstellen Sie mehrere Varianten gleichzeitig und passen Sie die %-Anteile der Komponenten für parallele Tests an.',
+                
+                
+                
+                
               })}
             </p>
             <input
@@ -1113,10 +917,10 @@ export function ProjectHistoryPane({
               onChange={(e) => setNewVariantName(e.target.value)}
               placeholder={tr(language, {
                 ru: `Название (напр. ${nextVariantDefaultLabel} — больше бергамота 25%)`,
-                en: `Variant name (e.g. ${nextVariantDefaultLabel} — higher bergamot 25%)`,
-                it: `Nome variante (es. ${nextVariantDefaultLabel} — più bergamotto 25%)`,
-                es: `Nombre de variante (ej. ${nextVariantDefaultLabel} — más bergamota 25%)`,
-                de: `Variantenname (z. B. ${nextVariantDefaultLabel} — mehr Bergamotte 25%)`,
+                
+                
+                
+                
               })}
               className="w-full rounded border border-[#D2D0CE] bg-white px-2.5 py-1.5 text-xs text-[#252423] placeholder:text-[#797775] focus:border-[var(--theme-accent)] focus:outline-none"
             />
@@ -1126,10 +930,10 @@ export function ProjectHistoryPane({
               onChange={(e) => setNewVariantNotes(e.target.value)}
               placeholder={tr(language, {
                 ru: 'Заметка по варианту (пропорции, отличие на блоттере)...',
-                en: 'Variant notes (proportions, blotter evaluation)...',
-                it: 'Note variante (proporzioni, valutazione su mouillette)...',
-                es: 'Notas de variante (proporciones, prueba en secante)...',
-                de: 'Variantennotizen (Proportionen, Teststreifen)...',
+                
+                
+                
+                
               })}
               className="w-full rounded border border-[#D2D0CE] bg-white px-2.5 py-1.5 text-xs text-[#252423] placeholder:text-[#797775] focus:border-[var(--theme-accent)] focus:outline-none resize-y"
             />
@@ -1141,10 +945,10 @@ export function ProjectHistoryPane({
               <span>
                 {tr(language, {
                   ru: 'Создать вариант из текущей формулы',
-                  en: 'Create Variant from Active Formula',
-                  it: 'Crea Variante dalla Formula Attiva',
-                  es: 'Crear Variante de la Fórmula Activa',
-                  de: 'Variante aus aktiver Formel erstellen',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -1163,10 +967,10 @@ export function ProjectHistoryPane({
                   <span>
                     {tr(language, {
                       ru: 'Сравнение % компонентов по вариантам',
-                      en: 'Component % Comparison Across Variants',
-                      it: 'Confronto % Componenti tra Varianti',
-                      es: 'Comparación de % por Variante',
-                      de: '%-Vergleich der Komponenten',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </span>
@@ -1185,19 +989,19 @@ export function ProjectHistoryPane({
                         <th className="py-1.5 px-2 text-left font-medium">
                           {tr(language, {
                             ru: 'Компонент',
-                            en: 'Component',
-                            it: 'Componente',
-                            es: 'Componente',
-                            de: 'Komponente',
+                            
+                            
+                            
+                            
                           })}
                         </th>
                         <th className="py-1.5 px-2 text-right font-mono font-semibold text-[#181917]">
                           {tr(language, {
                             ru: 'Текущ.',
-                            en: 'Active',
-                            it: 'Attiva',
-                            es: 'Actual',
-                            de: 'Aktiv',
+                            
+                            
+                            
+                            
                           })}
                         </th>
                         {variants.map((v, idx) => (
@@ -1254,19 +1058,19 @@ export function ProjectHistoryPane({
               <div className="text-xs font-semibold text-[#181917]">
                 {tr(language, {
                   ru: 'Параллельных вариантов пока нет',
-                  en: 'No parallel variants yet',
-                  it: 'Nessuna variante parallela',
-                  es: 'Aún no hay variantes paralelas',
-                  de: 'Noch keine parallelen Varianten',
+                  
+                  
+                  
+                  
                 })}
               </div>
               <p className="text-[11px] text-[#605E5C] leading-relaxed">
                 {tr(language, {
                   ru: 'Создайте Вариант A и Вариант B, чтобы тестировать разные проценты содержания компонентов и мгновенно переключаться между ними.',
-                  en: 'Create Variant A and Variant B to test different component percentages and switch between them at any time.',
-                  it: 'Crea Variante A e Variante B per testare diverse percentuali dei componenti e passare da una all’altra.',
-                  es: 'Crea Variante A y Variante B para probar distintos porcentajes de componentes y alternar entre ellos.',
-                  de: 'Erstellen Sie Variante A und Variante B, um unterschiedliche Komponenten-Prozentsätze zu testen.',
+                  
+                  
+                  
+                  
                 })}
               </p>
             </div>
@@ -1346,10 +1150,10 @@ export function ProjectHistoryPane({
                           className="rounded p-1 text-[#605E5C] hover:bg-[#F3F2F1] hover:text-[#181917]"
                           title={tr(language, {
                             ru: 'Дублировать вариант',
-                            en: 'Duplicate variant',
-                            it: 'Duplica variante',
-                            es: 'Duplicar variante',
-                            de: 'Variante duplizieren',
+                            
+                            
+                            
+                            
                           })}
                         >
                           <Copy className="h-3.5 w-3.5" />
@@ -1377,19 +1181,19 @@ export function ProjectHistoryPane({
                         <span>
                           {tr(language, {
                             ru: 'Компонент',
-                            en: 'Component',
-                            it: 'Componente',
-                            es: 'Componente',
-                            de: 'Komponente',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                         <span>
                           {tr(language, {
                             ru: `Вес (${gUnit}) / Доля (%)`,
-                            en: `Weight (${gUnit}) / Share (%)`,
-                            it: `Peso (${gUnit}) / Quota (%)`,
-                            es: `Peso (${gUnit}) / %`,
-                            de: `Gewicht (${gUnit}) / Anteil (%)`,
+                            
+                            
+                            
+                            
                           })}
                         </span>
                       </div>
@@ -1398,10 +1202,10 @@ export function ProjectHistoryPane({
                         <div className="py-2 text-center text-[11px] text-[#797775]">
                           {tr(language, {
                             ru: 'Нет компонентов в этом варианте',
-                            en: 'No components in this variant',
-                            it: 'Nessun componente in questa variante',
-                            es: 'Sin componentes en esta variante',
-                            de: 'Keine Komponenten in dieser Variante',
+                            
+                            
+                            
+                            
                           })}
                         </div>
                       ) : (
@@ -1437,10 +1241,10 @@ export function ProjectHistoryPane({
                                     className="w-14 rounded border border-[#D2D0CE] bg-white px-1 py-0.5 text-right text-[11px] text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
                                     title={tr(language, {
                                       ru: 'Вес в граммах',
-                                      en: 'Weight in grams',
-                                      it: 'Peso in grammi',
-                                      es: 'Peso en gramos',
-                                      de: 'Gewicht in Gramm',
+                                      
+                                      
+                                      
+                                      
                                     })}
                                   />
                                   <span className="text-[10px] text-[#605E5C]">{gUnit}</span>
@@ -1463,10 +1267,10 @@ export function ProjectHistoryPane({
                                     className="w-13 rounded border border-[var(--theme-accent)]/50 bg-white px-1 py-0.5 text-right text-[11px] font-semibold text-[var(--theme-accent)] focus:border-[var(--theme-accent)] focus:outline-none"
                                     title={tr(language, {
                                       ru: 'Процент содержания в варианте (%)',
-                                      en: 'Component percentage in variant (%)',
-                                      it: 'Percentuale componente nella variante (%)',
-                                      es: 'Porcentaje del componente en la variante (%)',
-                                      de: 'Prozentanteil in der Variante (%)',
+                                      
+                                      
+                                      
+                                      
                                     })}
                                   />
                                   <span className="text-[10px] font-semibold text-[var(--theme-accent)]">
@@ -1543,10 +1347,10 @@ export function ProjectHistoryPane({
                         <span>
                           {tr(language, {
                             ru: 'Записать текущую сюда',
-                            en: 'Overwrite with active',
-                            it: 'Sovrascrivi con attiva',
-                            es: 'Sobrescribir con activa',
-                            de: 'Mit aktiver überschreiben',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                       </button>
@@ -1560,10 +1364,10 @@ export function ProjectHistoryPane({
                         <span>
                           {tr(language, {
                             ru: 'В рабочую формулу',
-                            en: 'Load into Formula',
-                            it: 'Carica nella Formula',
-                            es: 'Cargar en Fórmula',
-                            de: 'In Formel laden',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                       </button>
@@ -1636,10 +1440,10 @@ export function ProjectHistoryPane({
                 <span className="text-[#605E5C] truncate">
                   {tr(language, {
                     ru: 'Синхронизируется с «Записями»',
-                    en: 'Synced to Notes',
-                    it: 'Sincronizzato in Note',
-                    es: 'Sincronizado en Notas',
-                    de: 'Mit Notizen synchronisiert',
+                    
+                    
+                    
+                    
                   })}
                 </span>
                 <button
@@ -1651,10 +1455,10 @@ export function ProjectHistoryPane({
                   <span>
                     {tr(language, {
                       ru: 'Открыть в «Записях»',
-                      en: 'Open in Notes',
-                      it: 'Apri nelle Note',
-                      es: 'Abrir en Notas',
-                      de: 'In Notizen öffnen',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </button>
@@ -1724,30 +1528,30 @@ export function ProjectHistoryPane({
                       id: 'date',
                       label: tr(language, {
                         ru: 'По датам',
-                        en: 'By date',
-                        it: 'Per data',
-                        es: 'Por fecha',
-                        de: 'Nach Datum',
+                        
+                        
+                        
+                        
                       }),
                     },
                     {
                       id: 'tag',
                       label: tr(language, {
                         ru: 'По тегам',
-                        en: 'By tag',
-                        it: 'Per tag',
-                        es: 'Por etiqueta',
-                        de: 'Nach Tag',
+                        
+                        
+                        
+                        
                       }),
                     },
                     {
                       id: 'none',
                       label: tr(language, {
                         ru: 'Список',
-                        en: 'List',
-                        it: 'Lista',
-                        es: 'Lista',
-                        de: 'Liste',
+                        
+                        
+                        
+                        
                       }),
                     },
                   ] as const
@@ -1786,17 +1590,17 @@ export function ProjectHistoryPane({
                       : areAllHistoryGroupsCollapsed)
                       ? tr(language, {
                           ru: 'Развернуть',
-                          en: 'Expand all',
-                          it: 'Espandi tutto',
-                          es: 'Expandir',
-                          de: 'Alle auf',
+                          
+                          
+                          
+                          
                         })
                       : tr(language, {
                           ru: 'Свернуть',
-                          en: 'Collapse all',
-                          it: 'Comprimi tutto',
-                          es: 'Contraer',
-                          de: 'Alle zu',
+                          
+                          
+                          
+                          
                         })}
                   </span>
                 </button>
@@ -1867,17 +1671,17 @@ export function ProjectHistoryPane({
                           isCardCollapsed
                             ? tr(language, {
                                 ru: 'Развернуть запись',
-                                en: 'Expand revision',
-                                it: 'Espandi',
-                                es: 'Expandir',
-                                de: 'Aufklappen',
+                                
+                                
+                                
+                                
                               })
                             : tr(language, {
                                 ru: 'Свернуть запись',
-                                en: 'Collapse revision',
-                                it: 'Comprimi',
-                                es: 'Contraer',
-                                de: 'Einklappen',
+                                
+                                
+                                
+                                
                               })
                         }
                       >
@@ -2028,10 +1832,10 @@ export function ProjectHistoryPane({
                           }}
                           placeholder={tr(language, {
                             ru: 'Тег...',
-                            en: 'Tag...',
-                            it: 'Tag...',
-                            es: 'Etiqueta...',
-                            de: 'Tag...',
+                            
+                            
+                            
+                            
                           })}
                           className="w-20 rounded border border-[var(--theme-accent)] bg-white px-1.5 py-0.2 text-[10px] focus:outline-none"
                         />
@@ -2051,7 +1855,7 @@ export function ProjectHistoryPane({
                         }}
                         className="rounded border border-dashed border-[#D2D0CE] px-1.5 py-0.2 text-[10px] text-[#605E5C] hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)]"
                       >
-                        + {tr(language, { ru: 'тег', en: 'tag', it: 'tag', es: 'tag', de: 'Tag' })}
+                        + {tr(language, { ru: 'тег',    })}
                       </button>
                     )}
                   </div>

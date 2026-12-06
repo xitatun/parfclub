@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as XLSX from 'xlsx';
+import { saveWorkbookFile } from '../utils/fileExport';
 import { NumericDraftInput } from './NumericDraftInput';
 import {
   OLFACTORY_FAMILIES,
@@ -234,24 +235,24 @@ function TableZoomControl({
 }) {
   const zoomOutTitle = tr(language, {
     ru: 'Уменьшить масштаб таблицы',
-    en: 'Zoom out table',
-    it: 'Riduci zoom tabella',
-    es: 'Reducir escala',
-    de: 'Tabelle verkleinern',
+    
+    
+    
+    
   });
   const zoomInTitle = tr(language, {
     ru: 'Увеличить масштаб таблицы',
-    en: 'Zoom in table',
-    it: 'Aumenta zoom tabella',
-    es: 'Ampliar escala',
-    de: 'Tabelle vergrößern',
+    
+    
+    
+    
   });
   const zoomLabelTitle = tr(language, {
     ru: 'Масштаб таблицы',
-    en: 'Table scale',
-    it: 'Scala tabella',
-    es: 'Escala de tabla',
-    de: 'Tabellenmaßstab',
+    
+    
+    
+    
   });
 
   return (
@@ -567,22 +568,22 @@ export function FormulaExcelSheet({
 
   const handleCopyTsv = async () => {
     const headers = [
-      tr(language, { ru: 'Компонент', en: 'Component', it: 'Componente', es: 'Componente', de: 'Komponente' }),
-      tr(language, { ru: 'Нота', en: 'Tier', it: 'Nota', es: 'Nota', de: 'Note' }),
-      tr(language, { ru: 'Семейство', en: 'Family', it: 'Famiglia', es: 'Familia', de: 'Familie' }),
-      tr(language, { ru: 'Разведение %', en: 'Dilution %', it: 'Diluizione %', es: 'Dilución %', de: 'Verdünn. %' }),
-      `${tr(language, { ru: 'Вес', en: 'Weight', it: 'Peso', es: 'Peso', de: 'Gewicht' })} (${gUnit})`,
-      `${tr(language, { ru: 'Чистое', en: 'Pure', it: 'Puro', es: 'Puro', de: 'Rein' })} (${gUnit})`,
-      tr(language, { ru: 'Доля %', en: 'Formula %', it: 'Formula %', es: 'Fórmula %', de: 'Formel %' }),
-      tr(language, { ru: 'Конц. %', en: 'Conc. %', it: 'Conc. %', es: 'Conc. %', de: 'Konz. %' }),
+      tr(language, { ru: 'Компонент',    }),
+      tr(language, { ru: 'Нота',    }),
+      tr(language, { ru: 'Семейство',    }),
+      tr(language, { ru: 'Разведение %',    }),
+      `${tr(language, { ru: 'Вес',    })} (${gUnit})`,
+      `${tr(language, { ru: 'Чистое',    })} (${gUnit})`,
+      tr(language, { ru: 'Доля %',    }),
+      tr(language, { ru: 'Конц. %',    }),
       '‰ (PPT)',
       ...(showPrices
         ? [
-            `${tr(language, { ru: 'Цена', en: 'Price', it: 'Prezzo', es: 'Precio', de: 'Preis' })}/${gUnit}`,
-            tr(language, { ru: 'Сумма', en: 'Cost', it: 'Costo', es: 'Coste', de: 'Kosten' }),
+            `${tr(language, { ru: 'Цена',    })}/${gUnit}`,
+            tr(language, { ru: 'Сумма',    }),
           ]
         : []),
-      tr(language, { ru: 'Примечание', en: 'Note', it: 'Note', es: 'Nota', de: 'Notiz' }),
+      tr(language, { ru: 'Примечание',    }),
     ];
 
     const body = enrichedRows.map((r) => [
@@ -600,7 +601,7 @@ export function FormulaExcelSheet({
     ]);
 
     const totals = [
-      tr(language, { ru: 'ИТОГО', en: 'TOTAL', it: 'TOTALE', es: 'TOTAL', de: 'SUMME' }),
+      tr(language, { ru: 'ИТОГО',    }),
       '',
       '',
       '',
@@ -620,10 +621,10 @@ export function FormulaExcelSheet({
       onToast?.(
         tr(language, {
           ru: 'Таблица скопирована — можно вставить напрямую в Excel (Ctrl+V)',
-          en: 'Sheet copied — paste directly into Excel (Ctrl+V)',
-          it: 'Tabella copiata — incolla in Excel (Ctrl+V)',
-          es: 'Tabla copiada — pega en Excel (Ctrl+V)',
-          de: 'Tabelle kopiert — direkt in Excel einfügen (Strg+V)',
+          
+          
+          
+          
         })
       );
     }
@@ -631,22 +632,22 @@ export function FormulaExcelSheet({
 
   const handleExportXlsx = () => {
     const headerRow = [
-      tr(language, { ru: 'Компонент', en: 'Component', it: 'Componente', es: 'Componente', de: 'Komponente' }),
-      tr(language, { ru: 'Нота', en: 'Tier', it: 'Nota', es: 'Nota', de: 'Note' }),
-      tr(language, { ru: 'Семейство', en: 'Family', it: 'Famiglia', es: 'Familia', de: 'Familie' }),
-      tr(language, { ru: 'Разведение %', en: 'Dilution %', it: 'Diluizione %', es: 'Dilución %', de: 'Verdünn. %' }),
-      `${tr(language, { ru: 'Вес', en: 'Weight', it: 'Peso', es: 'Peso', de: 'Gewicht' })} (${gUnit})`,
-      `${tr(language, { ru: 'Чистое', en: 'Pure', it: 'Puro', es: 'Puro', de: 'Rein' })} (${gUnit})`,
-      tr(language, { ru: 'Доля %', en: 'Formula %', it: 'Formula %', es: 'Fórmula %', de: 'Formel %' }),
-      tr(language, { ru: 'Конц. %', en: 'Conc. %', it: 'Conc. %', es: 'Conc. %', de: 'Konz. %' }),
+      tr(language, { ru: 'Компонент',    }),
+      tr(language, { ru: 'Нота',    }),
+      tr(language, { ru: 'Семейство',    }),
+      tr(language, { ru: 'Разведение %',    }),
+      `${tr(language, { ru: 'Вес',    })} (${gUnit})`,
+      `${tr(language, { ru: 'Чистое',    })} (${gUnit})`,
+      tr(language, { ru: 'Доля %',    }),
+      tr(language, { ru: 'Конц. %',    }),
       '‰ (PPT)',
       ...(showPrices
         ? [
-            `${tr(language, { ru: 'Цена', en: 'Price', it: 'Prezzo', es: 'Precio', de: 'Preis' })}/${gUnit}`,
-            tr(language, { ru: 'Сумма', en: 'Cost', it: 'Costo', es: 'Coste', de: 'Kosten' }),
+            `${tr(language, { ru: 'Цена',    })}/${gUnit}`,
+            tr(language, { ru: 'Сумма',    }),
           ]
         : []),
-      tr(language, { ru: 'Примечание', en: 'Note', it: 'Note', es: 'Nota', de: 'Notiz' }),
+      tr(language, { ru: 'Примечание',    }),
     ];
 
     const aoa: (string | number | { f: string; v?: number })[][] = [headerRow];
@@ -677,7 +678,7 @@ export function FormulaExcelSheet({
 
     if (enrichedRows.length > 0) {
       aoa.push([
-        tr(language, { ru: 'ИТОГО', en: 'TOTAL', it: 'TOTALE', es: 'TOTAL', de: 'SUMME' }),
+        tr(language, { ru: 'ИТОГО',    }),
         '',
         '',
         '',
@@ -715,7 +716,7 @@ export function FormulaExcelSheet({
     const safeFile = `${projectCode || 'formula'}-${projectTitle || 'sheet'}`
       .replace(/[^\wа-яА-ЯёЁ-]+/g, '_')
       .slice(0, 48);
-    XLSX.writeFile(wb, `${safeFile}-${todayIsoDate()}.xlsx`);
+    void saveWorkbookFile(wb, `${safeFile}-${todayIsoDate()}.xlsx`);
   };
 
   // Build Formula Bar display text for active cell / row / column
@@ -735,22 +736,22 @@ export function FormulaExcelSheet({
 
   const formulaColumnTitles = useMemo(
     () => [
-      tr(language, { ru: 'Компонент', en: 'Component', it: 'Componente', es: 'Componente', de: 'Komponente' }),
-      tr(language, { ru: 'Нота', en: 'Tier', it: 'Nota', es: 'Nota', de: 'Note' }),
-      tr(language, { ru: 'Семейство', en: 'Family', it: 'Famiglia', es: 'Familia', de: 'Familie' }),
-      tr(language, { ru: 'Разведение %', en: 'Dilution %', it: 'Diluizione %', es: 'Dilución %', de: 'Verdünn. %' }),
-      tr(language, { ru: `Вес (${gUnit})`, en: `Weight (${gUnit})`, it: `Peso (${gUnit})`, es: `Peso (${gUnit})`, de: `Gewicht (${gUnit})` }),
-      tr(language, { ru: `Чистое (${gUnit})`, en: `Pure (${gUnit})`, it: `Puro (${gUnit})`, es: `Puro (${gUnit})`, de: `Rein (${gUnit})` }),
+      tr(language, { ru: 'Компонент',    }),
+      tr(language, { ru: 'Нота',    }),
+      tr(language, { ru: 'Семейство',    }),
+      tr(language, { ru: 'Разведение %',    }),
+      tr(language, { ru: `Вес (${gUnit})`,    }),
+      tr(language, { ru: `Чистое (${gUnit})`,    }),
       '%',
-      tr(language, { ru: 'Конц.%', en: 'Conc.%', it: 'Conc.%', es: 'Conc.%', de: 'Konz.%' }),
+      tr(language, { ru: 'Конц.%',    }),
       '‰',
       ...(showPrices
         ? [
             `${currencySym}/${gUnit}`,
-            tr(language, { ru: 'Сумма', en: 'Cost', it: 'Costo', es: 'Coste', de: 'Kosten' }),
+            tr(language, { ru: 'Сумма',    }),
           ]
         : []),
-      tr(language, { ru: 'Примечание', en: 'Note', it: 'Note', es: 'Nota', de: 'Notiz' }),
+      tr(language, { ru: 'Примечание',    }),
     ],
     [language, gUnit, showPrices, currencySym]
   );
@@ -759,18 +760,18 @@ export function FormulaExcelSheet({
     if (!activeRow) {
       return tr(language, {
         ru: 'Выберите ячейку или нажмите «+ Строка» для ввода формулы',
-        en: 'Select a cell or click "+ Row" to enter formula components',
-        it: 'Seleziona una cella o clicca "+ Riga"',
-        es: 'Selecciona una celda o pulsa "+ Fila"',
-        de: 'Zelle wählen oder "+ Zeile" klicken',
+        
+        
+        
+        
       });
     }
     if (selectionAxis === 'row') {
-      return `${tr(language, { ru: 'Строка', en: 'Row', it: 'Riga', es: 'Fila', de: 'Zeile' })} ${safeActiveRow + 2}: ${activeRow.comp.name || '—'} · ${activeRow.weight.toFixed(3)} ${gUnit} · ${formatPercent(activeRow.pctFormula, 2)}`;
+      return `${tr(language, { ru: 'Строка',    })} ${safeActiveRow + 2}: ${activeRow.comp.name || '—'} · ${activeRow.weight.toFixed(3)} ${gUnit} · ${formatPercent(activeRow.pctFormula, 2)}`;
     }
     if (selectionAxis === 'col') {
       const colName = formulaColumnTitles[safeActiveCol] || activeColLetter;
-      const colPrefix = `${tr(language, { ru: 'Столбец', en: 'Column', it: 'Colonna', es: 'Columna', de: 'Spalte' })} ${activeColLetter}: ${colName}`;
+      const colPrefix = `${tr(language, { ru: 'Столбец',    })} ${activeColLetter}: ${colName}`;
       if (safeActiveCol === 4) return `${colPrefix} · Σ ${summary.totalWeightGrams.toFixed(3)} ${gUnit}`;
       if (safeActiveCol === 5) return `${colPrefix} · Σ ${summary.pureAromaticGrams.toFixed(3)} ${gUnit}`;
       if (showPrices && safeActiveCol === 10) {
@@ -919,10 +920,10 @@ export function FormulaExcelSheet({
             <span>
               {tr(language, {
                 ru: 'Строка',
-                en: 'Add Row',
-                it: 'Riga',
-                es: 'Fila',
-                de: 'Zeile',
+                
+                
+                
+                
               })}
             </span>
           </button>
@@ -933,10 +934,10 @@ export function FormulaExcelSheet({
             className="inline-flex items-center gap-1 rounded border border-[#D2D0CE] bg-white px-2.5 py-1 text-xs font-medium text-[#181917] hover:bg-[#FAF9F8] disabled:opacity-45 transition-colors whitespace-nowrap"
             title={tr(language, {
               ru: 'Скопировать в буфер обмена (TSV) для вставки в Excel / Google Sheets',
-              en: 'Copy as TSV to paste directly into Excel / Google Sheets',
-              it: 'Copia come TSV per Excel / Google Sheets',
-              es: 'Copiar como TSV para Excel / Google Sheets',
-              de: 'Als TSV für Excel / Google Sheets kopieren',
+              
+              
+              
+              
             })}
           >
             {copiedFlag ? (
@@ -946,8 +947,8 @@ export function FormulaExcelSheet({
             )}
             <span className="hidden sm:inline">
               {copiedFlag
-                ? tr(language, { ru: 'Скопировано', en: 'Copied', it: 'Copiato', es: 'Copiado', de: 'Kopiert' })
-                : tr(language, { ru: 'Копировать', en: 'Copy TSV', it: 'Copia', es: 'Copiar', de: 'Kopieren' })}
+                ? tr(language, { ru: 'Скопировано',    })
+                : tr(language, { ru: 'Копировать',    })}
             </span>
           </button>
           <button
@@ -992,7 +993,7 @@ export function FormulaExcelSheet({
               <th
                 onClick={() => setSelectionAxis('cell')}
                 className="border-b border-r border-[#D2D0CE] bg-[#EAEAE6] py-[0.3em] text-center font-normal cursor-pointer"
-                title={tr(language, { ru: 'Сбросить выделение строки/столбца', en: 'Reset row/column selection', it: 'Ripristina selezione', es: 'Restablecer selección', de: 'Auswahl zurücksetzen' })}
+                title={tr(language, { ru: 'Сбросить выделение строки/столбца',    })}
               >
                 #
               </th>
@@ -1011,7 +1012,7 @@ export function FormulaExcelSheet({
                         setSelectionAxis('col');
                       }
                     }}
-                    title={tr(language, { ru: `Выделить столбец ${letter}`, en: `Select column ${letter}`, it: `Seleziona colonna ${letter}`, es: `Seleccionar columna ${letter}`, de: `Spalte ${letter} auswählen` })}
+                    title={tr(language, { ru: `Выделить столбец ${letter}`,    })}
                     className={`border-b border-r border-[#D2D0CE] py-[0.25em] text-center font-medium cursor-pointer transition-colors ${
                       isColSel
                         ? 'bg-[var(--theme-accent)] text-white font-bold'
@@ -1038,7 +1039,7 @@ export function FormulaExcelSheet({
                   onClick={() => toggleSort('name')}
                   className="flex w-full items-center justify-between gap-1 px-[0.55em] py-[0.42em] hover:bg-[#EDEBE9]"
                 >
-                  <span className="truncate">{tr(language, { ru: 'Компонент', en: 'Component', it: 'Componente', es: 'Componente', de: 'Komponente' })}</span>
+                  <span className="truncate">{tr(language, { ru: 'Компонент',    })}</span>
                   {renderSortIcon('name')}
                 </button>
               </th>
@@ -1048,7 +1049,7 @@ export function FormulaExcelSheet({
                   onClick={() => toggleSort('tier')}
                   className="flex w-full items-center justify-between gap-1 px-[0.55em] py-[0.42em] hover:bg-[#EDEBE9]"
                 >
-                  <span className="truncate">{tr(language, { ru: 'Нота', en: 'Tier', it: 'Nota', es: 'Nota', de: 'Note' })}</span>
+                  <span className="truncate">{tr(language, { ru: 'Нота',    })}</span>
                   {renderSortIcon('tier')}
                 </button>
               </th>
@@ -1058,7 +1059,7 @@ export function FormulaExcelSheet({
                   onClick={() => toggleSort('family')}
                   className="flex w-full items-center justify-between gap-1 px-[0.55em] py-[0.42em] hover:bg-[#EDEBE9]"
                 >
-                  <span className="truncate">{tr(language, { ru: 'Семейство', en: 'Family', it: 'Famiglia', es: 'Familia', de: 'Familie' })}</span>
+                  <span className="truncate">{tr(language, { ru: 'Семейство',    })}</span>
                   {renderSortIcon('family')}
                 </button>
               </th>
@@ -1068,7 +1069,7 @@ export function FormulaExcelSheet({
                   onClick={() => toggleSort('dilution')}
                   className="flex w-full items-center justify-end gap-1 px-[0.55em] py-[0.42em] hover:bg-[#EDEBE9]"
                 >
-                  <span className="truncate">{tr(language, { ru: 'Разв.%', en: 'Dil.%', it: 'Dil.%', es: 'Dil.%', de: 'Verd.%' })}</span>
+                  <span className="truncate">{tr(language, { ru: 'Разв.%',    })}</span>
                   {renderSortIcon('dilution')}
                 </button>
               </th>
@@ -1078,7 +1079,7 @@ export function FormulaExcelSheet({
                   onClick={() => toggleSort('weight')}
                   className="flex w-full items-center justify-end gap-1 px-[0.55em] py-[0.42em] hover:bg-[#EDEBE9]"
                 >
-                  <span className="truncate">{tr(language, { ru: `Вес (${gUnit})`, en: `Wt (${gUnit})`, it: `Peso (${gUnit})`, es: `Peso (${gUnit})`, de: `Gew (${gUnit})` })}</span>
+                  <span className="truncate">{tr(language, { ru: `Вес (${gUnit})`,    })}</span>
                   {renderSortIcon('weight')}
                 </button>
               </th>
@@ -1088,7 +1089,7 @@ export function FormulaExcelSheet({
                   onClick={() => toggleSort('pure')}
                   className="flex w-full items-center justify-end gap-1 px-[0.55em] py-[0.42em] hover:bg-[#EDEBE9]"
                 >
-                  <span className="truncate">{tr(language, { ru: `Чист.(${gUnit})`, en: `Pure(${gUnit})`, it: `Puro(${gUnit})`, es: `Puro(${gUnit})`, de: `Rein(${gUnit})` })}</span>
+                  <span className="truncate">{tr(language, { ru: `Чист.(${gUnit})`,    })}</span>
                   {renderSortIcon('pure')}
                 </button>
               </th>
@@ -1108,7 +1109,7 @@ export function FormulaExcelSheet({
                   onClick={() => toggleSort('pctConc')}
                   className="flex w-full items-center justify-end gap-1 px-[0.55em] py-[0.42em] hover:bg-[#EDEBE9]"
                 >
-                  <span className="truncate">{tr(language, { ru: 'Конц.%', en: 'Conc.%', it: 'Conc.%', es: 'Conc.%', de: 'Konz.%' })}</span>
+                  <span className="truncate">{tr(language, { ru: 'Конц.%',    })}</span>
                   {renderSortIcon('pctConc')}
                 </button>
               </th>
@@ -1140,14 +1141,14 @@ export function FormulaExcelSheet({
                       onClick={() => toggleSort('lineCost')}
                       className="flex w-full items-center justify-end gap-1 px-[0.55em] py-[0.42em] hover:bg-[#EDEBE9]"
                     >
-                      <span className="truncate">{tr(language, { ru: 'Сумма', en: 'Cost', it: 'Costo', es: 'Coste', de: 'Kosten' })}</span>
+                      <span className="truncate">{tr(language, { ru: 'Сумма',    })}</span>
                       {renderSortIcon('lineCost')}
                     </button>
                   </th>
                 </>
               )}
               <th className={`border-b-2 border-r border-[#D2D0CE] px-[0.55em] py-[0.42em] text-left truncate ${colHeaderSurface(noteColIdx)}`}>
-                {tr(language, { ru: 'Примечание', en: 'Note', it: 'Note', es: 'Nota', de: 'Notiz' })}
+                {tr(language, { ru: 'Примечание',    })}
               </th>
               <th className="border-b-2 border-[#D2D0CE] bg-[#F3F2F1]" />
             </tr>
@@ -1162,10 +1163,10 @@ export function FormulaExcelSheet({
                 >
                   {tr(language, {
                     ru: 'В таблице пока нет строк. Нажмите «+ Строка», чтобы начать ввод формулы.',
-                    en: 'No rows yet. Click "+ Add Row" to start entering formula data.',
-                    it: 'Nessuna riga. Clicca "+ Riga" per iniziare.',
-                    es: 'Sin filas aún. Pulsa "+ Fila" para empezar.',
-                    de: 'Noch keine Zeilen. Klicken Sie auf "+ Zeile".',
+                    
+                    
+                    
+                    
                   })}
                 </td>
               </tr>
@@ -1185,7 +1186,7 @@ export function FormulaExcelSheet({
                         setSelectionAxis('row');
                       }
                     }}
-                    title={tr(language, { ru: `Выделить строку ${rowIdx + 2}`, en: `Select row ${rowIdx + 2}`, it: `Seleziona riga ${rowIdx + 2}`, es: `Seleccionar fila ${rowIdx + 2}`, de: `Zeile ${rowIdx + 2} auswählen` })}
+                    title={tr(language, { ru: `Выделить строку ${rowIdx + 2}`,    })}
                     className={`border-b border-r border-[#E1DFDD] text-center font-mono text-[0.86em] tabular-nums select-none cursor-pointer transition-colors ${
                       isRowSel
                         ? 'bg-[var(--theme-accent)] text-white font-bold'
@@ -1232,10 +1233,10 @@ export function FormulaExcelSheet({
                       }}
                       placeholder={tr(language, {
                         ru: 'Введите компонент...',
-                        en: 'Component name...',
-                        it: 'Nome componente...',
-                        es: 'Componente...',
-                        de: 'Komponente...',
+                        
+                        
+                        
+                        
                       })}
                       className="w-full min-w-0 bg-transparent px-[0.55em] py-[0.42em] text-[1em] font-medium text-[#181917] placeholder:text-[#8B8D87] focus:outline-none"
                     />
@@ -1460,17 +1461,17 @@ export function FormulaExcelSheet({
                       className="inline-flex items-center justify-center rounded p-[0.25em] text-[#8A8886] opacity-55 group-hover:opacity-100 hover:bg-[#FEF2F2] hover:text-[#B91C1C] transition-colors"
                       title={tr(language, {
                         ru: 'Удалить строку',
-                        en: 'Delete row',
-                        it: 'Elimina riga',
-                        es: 'Eliminar fila',
-                        de: 'Zeile löschen',
+                        
+                        
+                        
+                        
                       })}
                       aria-label={tr(language, {
                         ru: 'Удалить строку',
-                        en: 'Delete row',
-                        it: 'Elimina riga',
-                        es: 'Eliminar fila',
-                        de: 'Zeile löschen',
+                        
+                        
+                        
+                        
                       })}
                     >
                       <Trash2 className="h-[1.05em] w-[1.05em]" />
@@ -1492,10 +1493,10 @@ export function FormulaExcelSheet({
                 <td colSpan={4} className="border-t-2 border-r border-[#D2D0CE] px-[0.55em] py-[0.5em] text-[0.95em] truncate">
                   {tr(language, {
                     ru: `Итого (${enrichedRows.length} поз.)`,
-                    en: `Total (${enrichedRows.length} items)`,
-                    it: `Totale (${enrichedRows.length} voci)`,
-                    es: `Total (${enrichedRows.length} elem.)`,
-                    de: `Summe (${enrichedRows.length} Pos.)`,
+                    
+                    
+                    
+                    
                   })}
                 </td>
                 <td className="border-t-2 border-r border-[#D2D0CE] px-[0.55em] py-[0.5em] text-right font-mono text-[0.95em] text-[var(--theme-accent)] tabular-nums truncate">
@@ -1526,10 +1527,10 @@ export function FormulaExcelSheet({
                 <td colSpan={2} className="border-t-2 border-[#D2D0CE] px-[0.55em] py-[0.5em] text-[0.88em] font-normal text-[#6B6D68] truncate">
                   {tr(language, {
                     ru: 'Enter / ↑↓ — переход по ячейкам',
-                    en: 'Enter / ↑↓ — navigate cells',
-                    it: 'Invio / ↑↓ — sposta cella',
-                    es: 'Enter / ↑↓ — navegar celdas',
-                    de: 'Enter / ↑↓ — Zellen navigieren',
+                    
+                    
+                    
+                    
                   })}
                 </td>
               </tr>
@@ -1705,10 +1706,10 @@ export function IngredientsExcelSheet({
               : ifraStd?.status === 'unrestricted'
                 ? tr(language, {
                     ru: 'Свободно',
-                    en: 'Free',
-                    it: 'Libero',
-                    es: 'Libre',
-                    de: 'Frei',
+                    
+                    
+                    
+                    
                   })
                 : '—';
       const usedProjectsText = showUsedProjectsColumn
@@ -1826,47 +1827,47 @@ export function IngredientsExcelSheet({
   const getHeaderLabel = (col: ExcelColId): string => {
     switch (col) {
       case 'name':
-        return tr(language, { ru: 'Название', en: 'Name', it: 'Nome', es: 'Nombre', de: 'Name' });
+        return tr(language, { ru: 'Название',    });
       case 'usedInProject':
         return tr(language, {
           ru: 'Использовался в проекте',
-          en: 'Used in project',
-          it: 'Usato nel progetto',
-          es: 'Usado en proyecto',
-          de: 'Verwendet in Projekt',
+          
+          
+          
+          
         });
       case 'cas':
         return 'CAS / INCI';
       case 'status':
-        return tr(language, { ru: 'Статус', en: 'Status', it: 'Stato', es: 'Estado', de: 'Status' });
+        return tr(language, { ru: 'Статус',    });
       case 'tier':
-        return tr(language, { ru: 'Нота', en: 'Tier', it: 'Nota', es: 'Nota', de: 'Note' });
+        return tr(language, { ru: 'Нота',    });
       case 'family':
-        return tr(language, { ru: 'Семейство', en: 'Family', it: 'Famiglia', es: 'Familia', de: 'Familie' });
+        return tr(language, { ru: 'Семейство',    });
       case 'dilution':
         return '%';
       case 'stock':
-        return tr(language, { ru: 'Остаток', en: 'Stock', it: 'Scorta', es: 'Stock', de: 'Bestand' });
+        return tr(language, { ru: 'Остаток',    });
       case 'qty':
-        return tr(language, { ru: 'Фасовка', en: 'Pack', it: 'Conf.', es: 'Envase', de: 'Gebinde' });
+        return tr(language, { ru: 'Фасовка',    });
       case 'price':
-        return tr(language, { ru: 'Цена', en: 'Price', it: 'Prezzo', es: 'Precio', de: 'Preis' });
+        return tr(language, { ru: 'Цена',    });
       case 'unitPrice':
         return tr(language, {
           ru: `${currencySym}/ед`,
-          en: `${currencySym}/u`,
-          it: `${currencySym}/u`,
-          es: `${currencySym}/u`,
-          de: `${currencySym}/E`,
+          
+          
+          
+          
         });
       case 'ifra':
         return 'IFRA %';
       case 'supplier':
-        return tr(language, { ru: 'Магазин', en: 'Store', it: 'Negozio', es: 'Tienda', de: 'Shop' });
+        return tr(language, { ru: 'Магазин',    });
       case 'storage':
-        return tr(language, { ru: 'Хранение', en: 'Storage', it: 'Posizione', es: 'Ubicación', de: 'Lagerort' });
+        return tr(language, { ru: 'Хранение',    });
       case 'tags':
-        return tr(language, { ru: 'Теги', en: 'Tags', it: 'Tag', es: 'Etiquetas', de: 'Tags' });
+        return tr(language, { ru: 'Теги',    });
     }
   };
 
@@ -1918,10 +1919,10 @@ export function IngredientsExcelSheet({
       onToast?.(
         tr(language, {
           ru: 'Таблица ингредиентов скопирована для Excel (Ctrl+V)',
-          en: 'Ingredients table copied for Excel (Ctrl+V)',
-          it: 'Tabella ingredienti copiata per Excel (Ctrl+V)',
-          es: 'Tabla de ingredientes copiada para Excel (Ctrl+V)',
-          de: 'Rohstofftabelle für Excel kopiert (Strg+V)',
+          
+          
+          
+          
         })
       );
     }
@@ -1943,21 +1944,21 @@ export function IngredientsExcelSheet({
 
   const lockedLibraryHint = tr(language, {
     ru: 'Задано в библиотеке — изменение недоступно',
-    en: 'Defined in library — locked',
-    it: 'Definito nella libreria — bloccato',
-    es: 'Definido en la biblioteca — bloqueado',
-    de: 'In der Bibliothek festgelegt — gesperrt',
+    
+    
+    
+    
   });
 
   const formulaBarText = useMemo(() => {
     if (!activeRow) return '—';
     const u = formatUnit(activeRow.ing.unit, language);
     if (selectionAxis === 'row') {
-      return `${tr(language, { ru: 'Строка', en: 'Row', it: 'Riga', es: 'Fila', de: 'Zeile' })} ${safeActiveRow + 2}: ${activeRow.ing.name} · ${getIngredientStatusLabel(activeRow.ing.status, language)} · ${activeRow.rawStock} ${u} · ${formatCurrencyRub(activeRow.ing.priceTotal, language, currency)}`;
+      return `${tr(language, { ru: 'Строка',    })} ${safeActiveRow + 2}: ${activeRow.ing.name} · ${getIngredientStatusLabel(activeRow.ing.status, language)} · ${activeRow.rawStock} ${u} · ${formatCurrencyRub(activeRow.ing.priceTotal, language, currency)}`;
     }
     if (selectionAxis === 'col') {
       const colLabel = getHeaderLabel(activeColId);
-      const colPrefix = `${tr(language, { ru: 'Столбец', en: 'Column', it: 'Colonna', es: 'Columna', de: 'Spalte' })} ${activeColLetter}: ${colLabel}`;
+      const colPrefix = `${tr(language, { ru: 'Столбец',    })} ${activeColLetter}: ${colLabel}`;
       if (activeColId === 'stock') return `${colPrefix} · Σ ${totals.totalStockGrams.toFixed(1)} ${gUnit}`;
       if (activeColId === 'qty') return `${colPrefix} · Σ ${totals.totalPackGrams.toFixed(1)} ${gUnit}`;
       if (activeColId === 'price') return `${colPrefix} · Σ ${formatCurrencyRub(totals.totalPrice, language, currency)}`;
@@ -2107,20 +2108,20 @@ export function IngredientsExcelSheet({
                 className="inline-flex items-center gap-1.5 rounded border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1 text-xs font-medium text-[#B91C1C] hover:bg-[#FEE2E2] transition-colors whitespace-nowrap shrink-0"
                 title={tr(language, {
                   ru: `Отметить «Закончился» (0) и открыть меню перезаказа: ${activeRow.ing.name}`,
-                  en: `Mark out of stock (0) and open reorder menu: ${activeRow.ing.name}`,
-                  it: `Segna esaurito (0) e apri riordino: ${activeRow.ing.name}`,
-                  es: `Marcar agotado (0) y abrir reorden: ${activeRow.ing.name}`,
-                  de: `Als aufgebraucht (0) markieren & nachbestellen: ${activeRow.ing.name}`,
+                  
+                  
+                  
+                  
                 })}
               >
                 <PackageX className="h-3.5 w-3.5" />
                 <span>
                   {tr(language, {
                     ru: 'Закончился',
-                    en: 'Out of stock',
-                    it: 'Esaurito',
-                    es: 'Agotado',
-                    de: 'Leer',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </button>
@@ -2137,20 +2138,20 @@ export function IngredientsExcelSheet({
                 className="inline-flex items-center gap-1.5 rounded border border-[var(--theme-accent)]/40 bg-[var(--theme-accent-soft)] px-2.5 py-1 text-xs font-medium text-[var(--theme-accent)] hover:opacity-90 transition-colors whitespace-nowrap shrink-0"
                 title={tr(language, {
                   ru: `Перезаказать или добавить в вишлист: ${activeRow.ing.name}`,
-                  en: `Reorder or move to wishlist: ${activeRow.ing.name}`,
-                  it: `Riordina o sposta in wishlist: ${activeRow.ing.name}`,
-                  es: `Reordenar o mover a deseos: ${activeRow.ing.name}`,
-                  de: `Nachbestellen / Wunschliste: ${activeRow.ing.name}`,
+                  
+                  
+                  
+                  
                 })}
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>
                   {tr(language, {
                     ru: 'Перезаказать',
-                    en: 'Reorder',
-                    it: 'Riordina',
-                    es: 'Reordenar',
-                    de: 'Nachbestellen',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </button>
@@ -2162,20 +2163,20 @@ export function IngredientsExcelSheet({
               className="inline-flex items-center gap-1.5 rounded border border-[#E4E4E0] bg-white px-2.5 py-1 text-xs font-medium text-[#B91C1C] hover:bg-[#FEF2F2] hover:border-[#FCA5A5] transition-colors whitespace-nowrap shrink-0"
               title={tr(language, {
                 ru: `Удалить выбранный ингредиент: ${activeRow.ing.name}`,
-                en: `Delete selected ingredient: ${activeRow.ing.name}`,
-                it: `Elimina ingrediente selezionato: ${activeRow.ing.name}`,
-                es: `Eliminar ingrediente seleccionado: ${activeRow.ing.name}`,
-                de: `Ausgewählten Rohstoff löschen: ${activeRow.ing.name}`,
+                
+                
+                
+                
               })}
             >
               <Trash2 className="h-3.5 w-3.5" />
               <span>
                 {tr(language, {
                   ru: 'Удалить',
-                  en: 'Delete',
-                  it: 'Elimina',
-                  es: 'Eliminar',
-                  de: 'Löschen',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -2192,8 +2193,8 @@ export function IngredientsExcelSheet({
             )}
             <span>
               {copiedFlag
-                ? tr(language, { ru: 'Скопировано', en: 'Copied', it: 'Copiato', es: 'Copiado', de: 'Kopiert' })
-                : tr(language, { ru: 'Копировать для Excel', en: 'Copy for Excel', it: 'Copia per Excel', es: 'Copiar para Excel', de: 'Für Excel kopieren' })}
+                ? tr(language, { ru: 'Скопировано',    })
+                : tr(language, { ru: 'Копировать для Excel',    })}
             </span>
           </button>
         </div>
@@ -2226,7 +2227,7 @@ export function IngredientsExcelSheet({
             <tr className="bg-[#F3F2F1] text-[0.82em] font-mono text-[#787A74]">
               <th
                 onClick={() => setSelectionAxis('cell')}
-                title={tr(language, { ru: 'Сбросить выделение строки/столбца', en: 'Reset row/column selection', it: 'Ripristina selezione', es: 'Restablecer selección', de: 'Auswahl zurücksetzen' })}
+                title={tr(language, { ru: 'Сбросить выделение строки/столбца',    })}
                 className="border-b border-r border-[#D2D0CE] bg-[#EAEAE6] py-[0.25em] text-center font-normal cursor-pointer"
               >
                 #
@@ -2247,7 +2248,7 @@ export function IngredientsExcelSheet({
                         setSelectionAxis('col');
                       }
                     }}
-                    title={tr(language, { ru: `Выделить столбец ${letter}`, en: `Select column ${letter}`, it: `Seleziona colonna ${letter}`, es: `Seleccionar columna ${letter}`, de: `Spalte ${letter} auswählen` })}
+                    title={tr(language, { ru: `Выделить столбец ${letter}`,    })}
                     className={`border-b border-r border-[#D2D0CE] py-[0.25em] text-center font-medium cursor-pointer transition-colors ${
                       isColSel
                         ? 'bg-[var(--theme-accent)] text-white font-bold'
@@ -2311,18 +2312,18 @@ export function IngredientsExcelSheet({
                 className="sticky right-0 z-30 border-b-2 border-l border-[#D2D0CE] bg-[#F3F2F1] px-[0.35em] py-[0.42em] text-center text-[0.9em] font-semibold text-[#323130] whitespace-nowrap shadow-[-3px_0_6px_-3px_rgba(0,0,0,0.08)]"
                 title={tr(language, {
                   ru: 'Действия',
-                  en: 'Actions',
-                  it: 'Azioni',
-                  es: 'Acciones',
-                  de: 'Aktionen',
+                  
+                  
+                  
+                  
                 })}
               >
                 {tr(language, {
                   ru: 'Действ.',
-                  en: 'Act.',
-                  it: 'Azioni',
-                  es: 'Acc.',
-                  de: 'Akt.',
+                  
+                  
+                  
+                  
                 })}
               </th>
             </tr>
@@ -2337,10 +2338,10 @@ export function IngredientsExcelSheet({
                 >
                   {tr(language, {
                     ru: 'Нет ингредиентов для отображения.',
-                    en: 'No ingredients to display.',
-                    it: 'Nessun ingrediente da mostrare.',
-                    es: 'No hay ingredientes para mostrar.',
-                    de: 'Keine Rohstoffe vorhanden.',
+                    
+                    
+                    
+                    
                   })}
                 </td>
               </tr>
@@ -2363,7 +2364,7 @@ export function IngredientsExcelSheet({
                           setSelectionAxis('row');
                         }
                       }}
-                      title={tr(language, { ru: `Выделить строку ${rowIdx + 2}`, en: `Select row ${rowIdx + 2}`, it: `Seleziona riga ${rowIdx + 2}`, es: `Seleccionar fila ${rowIdx + 2}`, de: `Zeile ${rowIdx + 2} auswählen` })}
+                      title={tr(language, { ru: `Выделить строку ${rowIdx + 2}`,    })}
                       className={`border-b border-r border-[#E1DFDD] text-center font-mono text-[0.86em] tabular-nums select-none cursor-pointer transition-colors ${
                         isRowSel
                           ? 'bg-[var(--theme-accent)] text-white font-bold'
@@ -2866,10 +2867,10 @@ export function IngredientsExcelSheet({
                             className="rounded p-[0.25em] text-[#B91C1C] hover:bg-[#FEF2F2]"
                             title={tr(language, {
                               ru: 'Закончился (обнулить и перезаказать)',
-                              en: 'Out of stock (set 0 & reorder)',
-                              it: 'Esaurito (azzera e riordina)',
-                              es: 'Agotado (poner a 0 y reordenar)',
-                              de: 'Aufgebraucht (0 & nachbestellen)',
+                              
+                              
+                              
+                              
                             })}
                           >
                             <PackageX className="h-[1.05em] w-[1.05em]" />
@@ -2884,10 +2885,10 @@ export function IngredientsExcelSheet({
                             className="rounded p-[0.25em] text-[var(--theme-accent)] hover:bg-[var(--theme-accent-soft)]"
                             title={tr(language, {
                               ru: 'Перезаказать',
-                              en: 'Reorder',
-                              it: 'Riordina',
-                              es: 'Reordenar',
-                              de: 'Nachbestellen',
+                              
+                              
+                              
+                              
                             })}
                           >
                             <RotateCcw className="h-[1.05em] w-[1.05em]" />
@@ -2897,7 +2898,7 @@ export function IngredientsExcelSheet({
                           type="button"
                           onClick={() => onEditIngredientModal(r.ing)}
                           className="rounded p-[0.25em] text-[#6B6D68] hover:bg-[#EDEBE9] hover:text-[#181917]"
-                          title={tr(language, { ru: 'Открыть карточку', en: 'Edit details', it: 'Modifica', es: 'Editar', de: 'Bearbeiten' })}
+                          title={tr(language, { ru: 'Открыть карточку',    })}
                         >
                           <Edit3 className="h-[1.05em] w-[1.05em]" />
                         </button>
@@ -2905,7 +2906,7 @@ export function IngredientsExcelSheet({
                           type="button"
                           onClick={() => onDeleteIngredient(r.ing.id)}
                           className="rounded p-[0.25em] text-[#787A74] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
-                          title={tr(language, { ru: 'Удалить', en: 'Delete', it: 'Elimina', es: 'Eliminar', de: 'Löschen' })}
+                          title={tr(language, { ru: 'Удалить',    })}
                         >
                           <Trash2 className="h-[1.05em] w-[1.05em]" />
                         </button>
@@ -2931,10 +2932,10 @@ export function IngredientsExcelSheet({
                     >
                       {tr(language, {
                         ru: `Позиций: ${rows.length}`,
-                        en: `Items: ${rows.length}`,
-                        it: `Voci: ${rows.length}`,
-                        es: `Elementos: ${rows.length}`,
-                        de: `Gesamt: ${rows.length}`,
+                        
+                        
+                        
+                        
                       })}
                     </td>
                   );
@@ -3099,10 +3100,10 @@ export function WishlistExcelSheet({
       const statusText = isDepleted
         ? tr(language, {
             ru: 'Закончилось (0)',
-            en: 'Out (0)',
-            it: 'Esaurito (0)',
-            es: 'Agotado (0)',
-            de: 'Leer (0)',
+            
+            
+            
+            
           })
         : getIngredientStatusLabel(ing.status, language);
 
@@ -3210,41 +3211,41 @@ export function WishlistExcelSheet({
   const getHeaderLabel = (col: WishlistColId): string => {
     switch (col) {
       case 'name':
-        return tr(language, { ru: 'Название', en: 'Name', it: 'Nome', es: 'Nombre', de: 'Name' });
+        return tr(language, { ru: 'Название',    });
       case 'cas':
         return 'CAS / INCI';
       case 'status':
-        return tr(language, { ru: 'Статус', en: 'Status', it: 'Stato', es: 'Estado', de: 'Status' });
+        return tr(language, { ru: 'Статус',    });
       case 'project':
         return tr(language, {
           ru: 'В проекте (план / факт)',
-          en: 'For project (plan / used)',
-          it: 'Per progetto',
-          es: 'Para proyecto',
-          de: 'Für Projekt',
+          
+          
+          
+          
         });
       case 'tier':
-        return tr(language, { ru: 'Нота', en: 'Tier', it: 'Nota', es: 'Nota', de: 'Note' });
+        return tr(language, { ru: 'Нота',    });
       case 'family':
-        return tr(language, { ru: 'Семейство', en: 'Family', it: 'Famiglia', es: 'Familia', de: 'Familie' });
+        return tr(language, { ru: 'Семейство',    });
       case 'qty':
-        return tr(language, { ru: 'Фасовка', en: 'Pack', it: 'Conf.', es: 'Envase', de: 'Gebinde' });
+        return tr(language, { ru: 'Фасовка',    });
       case 'unit':
-        return tr(language, { ru: 'Ед.', en: 'Unit', it: 'U.', es: 'Un.', de: 'Einh.' });
+        return tr(language, { ru: 'Ед.',    });
       case 'price':
-        return tr(language, { ru: 'Цена', en: 'Price', it: 'Prezzo', es: 'Precio', de: 'Preis' });
+        return tr(language, { ru: 'Цена',    });
       case 'unitPrice':
         return tr(language, {
           ru: `${currencySym}/ед`,
-          en: `${currencySym}/u`,
-          it: `${currencySym}/u`,
-          es: `${currencySym}/u`,
-          de: `${currencySym}/E`,
+          
+          
+          
+          
         });
       case 'supplier':
-        return tr(language, { ru: 'Магазин', en: 'Store', it: 'Negozio', es: 'Tienda', de: 'Shop' });
+        return tr(language, { ru: 'Магазин',    });
       case 'url':
-        return tr(language, { ru: 'Ссылка', en: 'Link', it: 'Link', es: 'Enlace', de: 'Link' });
+        return tr(language, { ru: 'Ссылка',    });
     }
   };
 
@@ -3288,10 +3289,10 @@ export function WishlistExcelSheet({
       onToast?.(
         tr(language, {
           ru: 'Вишлист скопирован для Excel (Ctrl+V)',
-          en: 'Wishlist copied for Excel (Ctrl+V)',
-          it: 'Lista copiata per Excel (Ctrl+V)',
-          es: 'Lista copiada para Excel (Ctrl+V)',
-          de: 'Wunschliste für Excel kopiert (Strg+V)',
+          
+          
+          
+          
         })
       );
     }
@@ -3315,11 +3316,11 @@ export function WishlistExcelSheet({
     if (!activeRow) return '—';
     const u = formatUnit(activeRow.ing.unit, language);
     if (selectionAxis === 'row') {
-      return `${tr(language, { ru: 'Строка', en: 'Row', it: 'Riga', es: 'Fila', de: 'Zeile' })} ${safeActiveRow + 2}: ${activeRow.ing.name} · ${activeRow.statusText} · ${activeRow.ing.quantityGrams} ${u} · ${formatCurrencyRub(activeRow.ing.priceTotal, language, currency)}${activeRow.projectText ? ` · ${activeRow.projectText}` : ''}`;
+      return `${tr(language, { ru: 'Строка',    })} ${safeActiveRow + 2}: ${activeRow.ing.name} · ${activeRow.statusText} · ${activeRow.ing.quantityGrams} ${u} · ${formatCurrencyRub(activeRow.ing.priceTotal, language, currency)}${activeRow.projectText ? ` · ${activeRow.projectText}` : ''}`;
     }
     if (selectionAxis === 'col') {
       const colLabel = getHeaderLabel(activeColId);
-      const colPrefix = `${tr(language, { ru: 'Столбец', en: 'Column', it: 'Colonna', es: 'Columna', de: 'Spalte' })} ${activeColLetter}: ${colLabel}`;
+      const colPrefix = `${tr(language, { ru: 'Столбец',    })} ${activeColLetter}: ${colLabel}`;
       if (activeColId === 'price') {
         return `${colPrefix} · Σ ${formatCurrencyRub(totalPrice, language, currency)}`;
       }
@@ -3452,8 +3453,8 @@ export function WishlistExcelSheet({
               <RotateCcw className="h-3.5 w-3.5" />
               <span>
                 {activeRow.isDepleted
-                  ? tr(language, { ru: 'Перезаказать', en: 'Reorder', it: 'Riordina', es: 'Reordenar', de: 'Nachbestellen' })
-                  : tr(language, { ru: 'Заказать', en: 'Order', it: 'Ordina', es: 'Pedir', de: 'Bestellen' })}
+                  ? tr(language, { ru: 'Перезаказать',    })
+                  : tr(language, { ru: 'Заказать',    })}
               </span>
             </button>
           )}
@@ -3464,7 +3465,7 @@ export function WishlistExcelSheet({
               className="inline-flex items-center gap-1.5 rounded border border-emerald-300 bg-[#ECFDF5] px-2.5 py-1 text-xs font-medium text-[#15803D] hover:bg-emerald-100 transition-colors whitespace-nowrap shrink-0"
             >
               <Check className="h-3.5 w-3.5" />
-              <span>{tr(language, { ru: 'Куплено', en: 'Bought', it: 'Preso', es: 'Comprado', de: 'Gekauft' })}</span>
+              <span>{tr(language, { ru: 'Куплено',    })}</span>
             </button>
           )}
           {activeRow && selectionAxis !== 'col' && activeRow.ing.status === 'ordered' && (
@@ -3474,7 +3475,7 @@ export function WishlistExcelSheet({
               className="inline-flex items-center gap-1.5 rounded border border-emerald-300 bg-[#ECFDF5] px-2.5 py-1 text-xs font-medium text-[#15803D] hover:bg-emerald-100 transition-colors whitespace-nowrap shrink-0"
             >
               <MapPin className="h-3.5 w-3.5" />
-              <span>{tr(language, { ru: 'На склад', en: 'To stock', it: 'In magazzino', es: 'Al stock', de: 'Ins Lager' })}</span>
+              <span>{tr(language, { ru: 'На склад',    })}</span>
             </button>
           )}
           {activeRow && selectionAxis !== 'col' && (
@@ -3484,7 +3485,7 @@ export function WishlistExcelSheet({
               className="inline-flex items-center gap-1.5 rounded border border-[#E4E4E0] bg-white px-2.5 py-1 text-xs font-medium text-[#B91C1C] hover:bg-[#FEF2F2] hover:border-[#FCA5A5] transition-colors whitespace-nowrap shrink-0"
             >
               <Trash2 className="h-3.5 w-3.5" />
-              <span>{tr(language, { ru: 'Удалить', en: 'Delete', it: 'Elimina', es: 'Eliminar', de: 'Löschen' })}</span>
+              <span>{tr(language, { ru: 'Удалить',    })}</span>
             </button>
           )}
           <button
@@ -3499,8 +3500,8 @@ export function WishlistExcelSheet({
             )}
             <span>
               {copiedFlag
-                ? tr(language, { ru: 'Скопировано', en: 'Copied', it: 'Copiato', es: 'Copiado', de: 'Kopiert' })
-                : tr(language, { ru: 'Копировать для Excel', en: 'Copy for Excel', it: 'Copia per Excel', es: 'Copiar para Excel', de: 'Für Excel kopieren' })}
+                ? tr(language, { ru: 'Скопировано',    })
+                : tr(language, { ru: 'Копировать для Excel',    })}
             </span>
           </button>
         </div>
@@ -3613,7 +3614,7 @@ export function WishlistExcelSheet({
                 );
               })}
               <th className="sticky right-0 z-30 border-b-2 border-l border-[#D2D0CE] bg-[#F3F2F1] px-[0.35em] py-[0.42em] text-center text-[0.9em] font-semibold text-[#323130] whitespace-nowrap shadow-[-3px_0_6px_-3px_rgba(0,0,0,0.08)]">
-                {tr(language, { ru: 'Действ.', en: 'Act.', it: 'Azioni', es: 'Acc.', de: 'Akt.' })}
+                {tr(language, { ru: 'Действ.',    })}
               </th>
             </tr>
           </thead>
@@ -4017,8 +4018,8 @@ export function WishlistExcelSheet({
                           className="rounded p-[0.25em] text-[var(--theme-accent)] hover:bg-[var(--theme-accent-soft)]"
                           title={
                             r.isDepleted
-                              ? tr(language, { ru: 'Перезаказать', en: 'Reorder', it: 'Riordina', es: 'Reordenar', de: 'Nachbestellen' })
-                              : tr(language, { ru: 'Заказать', en: 'Order', it: 'Ordina', es: 'Pedir', de: 'Bestellen' })
+                              ? tr(language, { ru: 'Перезаказать',    })
+                              : tr(language, { ru: 'Заказать',    })
                           }
                         >
                           <RotateCcw className="h-[1.02em] w-[1.02em]" />
@@ -4029,7 +4030,7 @@ export function WishlistExcelSheet({
                           type="button"
                           onClick={() => onMarkPurchasedToStock(r.ing)}
                           className="rounded p-[0.25em] text-[#15803D] hover:bg-[#ECFDF5]"
-                          title={tr(language, { ru: 'Куплено (на склад)', en: 'Bought (to stock)', it: 'Acquistato', es: 'Comprado', de: 'Gekauft' })}
+                          title={tr(language, { ru: 'Куплено (на склад)',    })}
                         >
                           <Check className="h-[1.02em] w-[1.02em]" />
                         </button>
@@ -4039,7 +4040,7 @@ export function WishlistExcelSheet({
                           type="button"
                           onClick={() => onReceiveOrderedToStock(r.ing)}
                           className="rounded p-[0.25em] text-[#15803D] hover:bg-[#ECFDF5]"
-                          title={tr(language, { ru: 'Принять на склад', en: 'Receive to stock', it: 'In magazzino', es: 'Al stock', de: 'Ins Lager' })}
+                          title={tr(language, { ru: 'Принять на склад',    })}
                         >
                           <MapPin className="h-[1.02em] w-[1.02em]" />
                         </button>
@@ -4049,7 +4050,7 @@ export function WishlistExcelSheet({
                           type="button"
                           onClick={() => onAddToEstimate(r.ing)}
                           className="rounded p-[0.25em] text-[#6B6D68] hover:bg-[#EDEBE9] hover:text-[#181917]"
-                          title={tr(language, { ru: 'В смету проекта', en: 'Add to estimate', it: 'Al budget', es: 'Al presupuesto', de: 'Zum Budget' })}
+                          title={tr(language, { ru: 'В смету проекта',    })}
                         >
                           <ShoppingCart className="h-[1.02em] w-[1.02em]" />
                         </button>
@@ -4058,7 +4059,7 @@ export function WishlistExcelSheet({
                         type="button"
                         onClick={() => onDeleteIngredient(r.ing.id)}
                         className="rounded p-[0.25em] text-[#787A74] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
-                        title={tr(language, { ru: 'Удалить', en: 'Delete', it: 'Elimina', es: 'Eliminar', de: 'Löschen' })}
+                        title={tr(language, { ru: 'Удалить',    })}
                       >
                         <Trash2 className="h-[1.02em] w-[1.02em]" />
                       </button>
@@ -4083,10 +4084,10 @@ export function WishlistExcelSheet({
                     >
                       {tr(language, {
                         ru: `Позиций: ${rows.length}`,
-                        en: `Items: ${rows.length}`,
-                        it: `Voci: ${rows.length}`,
-                        es: `Elementos: ${rows.length}`,
-                        de: `Gesamt: ${rows.length}`,
+                        
+                        
+                        
+                        
                       })}
                     </td>
                   );
@@ -4238,17 +4239,17 @@ export function ProjectsExcelSheet({
 
   const handleCopyTsv = async () => {
     const headers = [
-      tr(language, { ru: 'Код', en: 'Code', it: 'Codice', es: 'Código', de: 'Code' }),
-      tr(language, { ru: 'Название', en: 'Project', it: 'Progetto', es: 'Proyecto', de: 'Projekt' }),
-      tr(language, { ru: 'Статус', en: 'Status', it: 'Stato', es: 'Estado', de: 'Status' }),
-      tr(language, { ru: 'Тип', en: 'Type', it: 'Tipo', es: 'Tipo', de: 'Typ' }),
-      tr(language, { ru: 'Факт %', en: 'Actual %', it: 'Eff. %', es: 'Real %', de: 'Ist %' }),
-      tr(language, { ru: 'Готовность %', en: 'Readiness %', it: 'Maturità %', es: 'Madurez %', de: 'Reife %' }),
-      tr(language, { ru: 'Компонентов', en: 'Components', it: 'Componenti', es: 'Componentes', de: 'Komponenten' }),
-      tr(language, { ru: 'Флакон (мл)', en: 'Bottle (ml)', it: 'Flacone (ml)', es: 'Frasco (ml)', de: 'Flasche (ml)' }),
-      tr(language, { ru: 'Вес (г)', en: 'Mass (g)', it: 'Peso (g)', es: 'Masa (g)', de: 'Masse (g)' }),
-      tr(language, { ru: 'Себестоимость', en: 'Cost', it: 'Costo', es: 'Coste', de: 'Kosten' }),
-      tr(language, { ru: 'Обновлён', en: 'Updated', it: 'Aggiornato', es: 'Actualizado', de: 'Aktualisiert' }),
+      tr(language, { ru: 'Код',    }),
+      tr(language, { ru: 'Название',    }),
+      tr(language, { ru: 'Статус',    }),
+      tr(language, { ru: 'Тип',    }),
+      tr(language, { ru: 'Факт %',    }),
+      tr(language, { ru: 'Готовность %',    }),
+      tr(language, { ru: 'Компонентов',    }),
+      tr(language, { ru: 'Флакон (мл)',    }),
+      tr(language, { ru: 'Вес (г)',    }),
+      tr(language, { ru: 'Себестоимость',    }),
+      tr(language, { ru: 'Обновлён',    }),
     ];
     const body = rows.map((r) => [
       r.project.code,
@@ -4273,17 +4274,17 @@ export function ProjectsExcelSheet({
   const handleExportXlsx = () => {
     const aoa: (string | number)[][] = [
       [
-        tr(language, { ru: 'Код', en: 'Code', it: 'Codice', es: 'Código', de: 'Code' }),
-        tr(language, { ru: 'Название', en: 'Project', it: 'Progetto', es: 'Proyecto', de: 'Projekt' }),
-        tr(language, { ru: 'Статус', en: 'Status', it: 'Stato', es: 'Estado', de: 'Status' }),
-        tr(language, { ru: 'Концентрация', en: 'Type', it: 'Tipo', es: 'Tipo', de: 'Typ' }),
-        tr(language, { ru: 'Факт %', en: 'Actual %', it: 'Eff. %', es: 'Real %', de: 'Ist %' }),
-        tr(language, { ru: 'Готовность %', en: 'Readiness %', it: 'Maturità %', es: 'Madurez %', de: 'Reife %' }),
-        tr(language, { ru: 'Компоненты', en: 'Components', it: 'Componenti', es: 'Componentes', de: 'Komponenten' }),
-        tr(language, { ru: 'Флакон мл', en: 'Bottle ml', it: 'Flacone ml', es: 'Frasco ml', de: 'Flasche ml' }),
-        tr(language, { ru: 'Вес г', en: 'Mass g', it: 'Peso g', es: 'Masa g', de: 'Masse g' }),
-        tr(language, { ru: 'Себестоимость', en: 'Unit Cost', it: 'Costo', es: 'Coste', de: 'Kosten' }),
-        tr(language, { ru: 'Обновлён', en: 'Updated', it: 'Aggiornato', es: 'Actualizado', de: 'Aktualisiert' }),
+        tr(language, { ru: 'Код',    }),
+        tr(language, { ru: 'Название',    }),
+        tr(language, { ru: 'Статус',    }),
+        tr(language, { ru: 'Концентрация',    }),
+        tr(language, { ru: 'Факт %',    }),
+        tr(language, { ru: 'Готовность %',    }),
+        tr(language, { ru: 'Компоненты',    }),
+        tr(language, { ru: 'Флакон мл',    }),
+        tr(language, { ru: 'Вес г',    }),
+        tr(language, { ru: 'Себестоимость',    }),
+        tr(language, { ru: 'Обновлён',    }),
       ],
       ...rows.map((r) => [
         r.project.code,
@@ -4315,7 +4316,7 @@ export function ProjectsExcelSheet({
     ];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Projects');
-    XLSX.writeFile(wb, `perfume-projects-${todayIsoDate()}.xlsx`);
+    void saveWorkbookFile(wb, `perfume-projects-${todayIsoDate()}.xlsx`);
   };
 
   const safeSelectedRowIdx = rows.length > 0 ? Math.min(selectedRowIdx, rows.length - 1) : 0;
@@ -4331,23 +4332,23 @@ export function ProjectsExcelSheet({
         : `${activeColLetter}${safeSelectedRowIdx + 2}`;
 
   const projColHeaders = [
-    tr(language, { ru: 'Код', en: 'Code', it: 'Cod.', es: 'Cód.', de: 'Code' }),
-    tr(language, { ru: 'Название проекта', en: 'Project Name', it: 'Progetto', es: 'Proyecto', de: 'Projektname' }),
-    tr(language, { ru: 'Статус', en: 'Status', it: 'Stato', es: 'Estado', de: 'Status' }),
-    tr(language, { ru: 'Тип', en: 'Type', it: 'Tipo', es: 'Tipo', de: 'Typ' }),
-    tr(language, { ru: 'Факт %', en: 'Act. %', it: 'Eff. %', es: 'Real %', de: 'Ist %' }),
-    tr(language, { ru: 'Готовность', en: 'Readiness', it: 'Maturità', es: 'Madurez', de: 'Reife' }),
-    tr(language, { ru: 'Комп.', en: 'Comp.', it: 'Comp.', es: 'Comp.', de: 'Komp.' }),
-    tr(language, { ru: 'Флакон', en: 'Bottle', it: 'Flac.', es: 'Frasco', de: 'Flasche' }),
-    tr(language, { ru: 'Вес', en: 'Mass', it: 'Peso', es: 'Masa', de: 'Masse' }),
-    tr(language, { ru: 'Себестоим.', en: 'Cost', it: 'Costo', es: 'Coste', de: 'Kosten' }),
-    tr(language, { ru: 'Обновлён', en: 'Updated', it: 'Aggiorn.', es: 'Actual.', de: 'Datum' }),
+    tr(language, { ru: 'Код',    }),
+    tr(language, { ru: 'Название проекта',    }),
+    tr(language, { ru: 'Статус',    }),
+    tr(language, { ru: 'Тип',    }),
+    tr(language, { ru: 'Факт %',    }),
+    tr(language, { ru: 'Готовность',    }),
+    tr(language, { ru: 'Комп.',    }),
+    tr(language, { ru: 'Флакон',    }),
+    tr(language, { ru: 'Вес',    }),
+    tr(language, { ru: 'Себестоим.',    }),
+    tr(language, { ru: 'Обновлён',    }),
   ];
 
   const projFormulaText = !activeRow
     ? '—'
     : selectionAxis === 'col'
-      ? `${tr(language, { ru: 'Столбец', en: 'Column', it: 'Colonna', es: 'Columna', de: 'Spalte' })} ${activeColLetter}: ${projColHeaders[safeSelectedColIdx]}${safeSelectedColIdx === 9 ? ` · Σ ${formatCurrencyRub(totals.totalCost, language, currency)}` : ` · ${rows.length}`}`
+      ? `${tr(language, { ru: 'Столбец',    })} ${activeColLetter}: ${projColHeaders[safeSelectedColIdx]}${safeSelectedColIdx === 9 ? ` · Σ ${formatCurrencyRub(totals.totalCost, language, currency)}` : ` · ${rows.length}`}`
       : `${activeRow.project.code} · ${activeRow.project.title || '—'}${activeRow.project.idea ? ` — ${activeRow.project.idea}` : ''}`;
 
   const cellHighlight = (r: number, c: number) =>
@@ -4408,8 +4409,8 @@ export function ProjectsExcelSheet({
             )}
             <span>
               {copiedFlag
-                ? tr(language, { ru: 'Скопировано', en: 'Copied', it: 'Copiato', es: 'Copiado', de: 'Kopiert' })
-                : tr(language, { ru: 'Копировать', en: 'Copy TSV', it: 'Copia', es: 'Copiar', de: 'Kopieren' })}
+                ? tr(language, { ru: 'Скопировано',    })
+                : tr(language, { ru: 'Копировать',    })}
             </span>
           </button>
           <button
@@ -4433,7 +4434,7 @@ export function ProjectsExcelSheet({
               <th
                 onClick={() => setSelectionAxis('cell')}
                 className="w-[2.6em] border-b border-r border-[#D2D0CE] bg-[#EAEAE6] py-[0.3em] text-center font-normal cursor-pointer"
-                title={tr(language, { ru: 'Сбросить выделение строки/столбца', en: 'Reset row/column selection', it: 'Ripristina selezione', es: 'Restablecer selección', de: 'Auswahl zurücksetzen' })}
+                title={tr(language, { ru: 'Сбросить выделение строки/столбца',    })}
               >
                 #
               </th>
@@ -4452,7 +4453,7 @@ export function ProjectsExcelSheet({
                         setSelectionAxis('col');
                       }
                     }}
-                    title={tr(language, { ru: `Выделить столбец ${l}`, en: `Select column ${l}`, it: `Seleziona colonna ${l}`, es: `Seleccionar columna ${l}`, de: `Spalte ${l} auswählen` })}
+                    title={tr(language, { ru: `Выделить столбец ${l}`,    })}
                     className={`border-b border-r border-[#D2D0CE] py-[0.25em] text-center font-medium cursor-pointer transition-colors ${
                       isColSel
                         ? 'bg-[var(--theme-accent)] text-white font-bold'
@@ -4560,7 +4561,7 @@ export function ProjectsExcelSheet({
                       setSelectionAxis('row');
                     }
                   }}
-                  title={tr(language, { ru: `Выделить строку ${rowIdx + 2}`, en: `Select row ${rowIdx + 2}`, it: `Seleziona riga ${rowIdx + 2}`, es: `Seleccionar fila ${rowIdx + 2}`, de: `Zeile ${rowIdx + 2} auswählen` })}
+                  title={tr(language, { ru: `Выделить строку ${rowIdx + 2}`,    })}
                   className={`border-b border-r border-[#E1DFDD] py-[0.48em] text-center font-mono text-[0.86em] tabular-nums select-none cursor-pointer transition-colors ${
                     isRowSel
                       ? 'bg-[var(--theme-accent)] text-white font-bold'
@@ -4590,7 +4591,7 @@ export function ProjectsExcelSheet({
                     className="text-left hover:text-[var(--theme-accent)] hover:underline"
                   >
                     {r.project.title ||
-                      tr(language, { ru: 'Без названия', en: 'Untitled', it: 'Senza titolo', es: 'Sin título', de: 'Ohne Titel' })}
+                      tr(language, { ru: 'Без названия',    })}
                   </button>
                 </td>
                 <td
@@ -4642,7 +4643,7 @@ export function ProjectsExcelSheet({
                   onClick={() => selectProjCell(rowIdx, 7)}
                   className={`border-b border-r border-[#E1DFDD] px-[0.55em] py-[0.48em] text-right font-mono tabular-nums text-[#181917] whitespace-nowrap ${cellHighlight(rowIdx, 7)}`}
                 >
-                  {r.project.targetBottleMl} {tr(language, { ru: 'мл', en: 'ml', it: 'ml', es: 'ml', de: 'ml' })}
+                  {r.project.targetBottleMl} {tr(language, { ru: 'мл',    })}
                 </td>
                 <td
                   onClick={() => selectProjCell(rowIdx, 8)}
@@ -4679,7 +4680,7 @@ export function ProjectsExcelSheet({
                       type="button"
                       onClick={() => onSelectProject(r.project.id)}
                       className="rounded p-[0.25em] text-[var(--theme-accent)] hover:bg-[var(--theme-accent-soft)]"
-                      title={tr(language, { ru: 'Открыть проект', en: 'Open project', it: 'Apri', es: 'Abrir', de: 'Öffnen' })}
+                      title={tr(language, { ru: 'Открыть проект',    })}
                     >
                       <ExternalLink className="h-[1.05em] w-[1.05em]" />
                     </button>
@@ -4687,7 +4688,7 @@ export function ProjectsExcelSheet({
                       type="button"
                       onClick={() => onDuplicateProject(r.project.id)}
                       className="rounded p-[0.25em] text-[#6B6D68] hover:bg-[#EDEBE9] hover:text-[#181917]"
-                      title={tr(language, { ru: 'Дублировать', en: 'Duplicate', it: 'Duplica', es: 'Duplicar', de: 'Duplizieren' })}
+                      title={tr(language, { ru: 'Дублировать',    })}
                     >
                       <Copy className="h-[1.05em] w-[1.05em]" />
                     </button>
@@ -4695,7 +4696,7 @@ export function ProjectsExcelSheet({
                       type="button"
                       onClick={() => onDeleteProject(r.project.id)}
                       className="rounded p-[0.25em] text-[#8A8886] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
-                      title={tr(language, { ru: 'Удалить', en: 'Delete', it: 'Elimina', es: 'Eliminar', de: 'Löschen' })}
+                      title={tr(language, { ru: 'Удалить',    })}
                     >
                       <Trash2 className="h-[1.05em] w-[1.05em]" />
                     </button>
@@ -4714,10 +4715,10 @@ export function ProjectsExcelSheet({
               <td colSpan={5} className="border-t-2 border-r border-[#D2D0CE] px-[0.55em] py-[0.5em] text-[0.95em]">
                 {tr(language, {
                   ru: `Всего проектов: ${totals.count}`,
-                  en: `Total projects: ${totals.count}`,
-                  it: `Totale progetti: ${totals.count}`,
-                  es: `Total proyectos: ${totals.count}`,
-                  de: `Projekte gesamt: ${totals.count}`,
+                  
+                  
+                  
+                  
                 })}
               </td>
               <td className="border-t-2 border-r border-[#D2D0CE] px-[0.55em] py-[0.5em] text-right font-mono text-[0.95em] tabular-nums">
@@ -4735,10 +4736,10 @@ export function ProjectsExcelSheet({
               <td colSpan={2} className="border-t-2 border-[#D2D0CE] px-[0.55em] py-[0.5em] text-[0.88em] font-normal text-[#6B6D68]">
                 {tr(language, {
                   ru: 'Двойной клик — открыть',
-                  en: 'Double-click to open',
-                  it: 'Doppio clic per aprire',
-                  es: 'Doble clic para abrir',
-                  de: 'Doppelklick zum Öffnen',
+                  
+                  
+                  
+                  
                 })}
               </td>
             </tr>

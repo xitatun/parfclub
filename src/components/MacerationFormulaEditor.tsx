@@ -88,12 +88,12 @@ export function MacerationFormulaEditor({
   }, [batch.id]);
   const mainFormulaLabel = tr(language, {
     ru: 'Основная формула',
-    en: 'Main Formula',
-    it: 'Formula principale',
-    es: 'Fórmula principal',
-    de: 'Hauptformel',
+    
+    
+    
+    
   });
-  const gUnit = tr(language, { ru: 'г', en: 'g', it: 'g', es: 'g', de: 'g' });
+  const gUnit = tr(language, { ru: 'г',    });
 
   const initialVariantId =
     batch.variantId && variants.some((v) => v.id === batch.variantId) ? batch.variantId : 'main';
@@ -122,10 +122,10 @@ export function MacerationFormulaEditor({
     const nextNum = variants.length + 1;
     return tr(language, {
       ru: `Вариант ${nextNum} (правка из мацерации)`,
-      en: `Variant ${nextNum} (maceration tweak)`,
-      it: `Variante ${nextNum} (modifica macerazione)`,
-      es: `Variante ${nextNum} (ajuste maceración)`,
-      de: `Variante ${nextNum} (Mazerations-Anpassung)`,
+      
+      
+      
+      
     });
   });
   const [tweakNote, setTweakNote] = useState('');
@@ -279,10 +279,10 @@ export function MacerationFormulaEditor({
     if (!diffSummary.hasChanges) {
       return tr(language, {
         ru: `Смена варианта → ${linkedVariantLabel}`,
-        en: `Switched variant → ${linkedVariantLabel}`,
-        it: `Cambio variante → ${linkedVariantLabel}`,
-        es: `Cambio de variante → ${linkedVariantLabel}`,
-        de: `Variante gewechselt → ${linkedVariantLabel}`,
+        
+        
+        
+        
       });
     }
     const parts: string[] = [];
@@ -330,10 +330,10 @@ export function MacerationFormulaEditor({
         newVariantName.trim() ||
         tr(language, {
           ru: `Вариант ${nextVariants.length + 1}`,
-          en: `Variant ${nextVariants.length + 1}`,
-          it: `Variante ${nextVariants.length + 1}`,
-          es: `Variante ${nextVariants.length + 1}`,
-          de: `Variante ${nextVariants.length + 1}`,
+          
+          
+          
+          
         });
       const newVariant: ProjectFormulaVariant = {
         id: createdVarId,
@@ -345,17 +345,17 @@ export function MacerationFormulaEditor({
         notes: tweakNote.trim()
           ? `${tr(language, {
               ru: `Из мацерации «${batch.label}»`,
-              en: `From maceration "${batch.label}"`,
-              it: `Da macerazione "${batch.label}"`,
-              es: `De maceración "${batch.label}"`,
-              de: `Aus Mazeration „${batch.label}“`,
+              
+              
+              
+              
             })}: ${tweakNote.trim()}`
           : tr(language, {
               ru: `Создан из правки в мацерации «${batch.label}»`,
-              en: `Created from maceration tweak "${batch.label}"`,
-              it: `Creato da modifica macerazione "${batch.label}"`,
-              es: `Creado desde ajuste de maceración "${batch.label}"`,
-              de: `Aus Mazerations-Anpassung „${batch.label}“ erstellt`,
+              
+              
+              
+              
             }),
       };
       nextVariants = [...nextVariants, newVariant];
@@ -374,10 +374,10 @@ export function MacerationFormulaEditor({
         applyMode === 'batch_only'
           ? tr(language, {
               ru: 'Только партия',
-              en: 'Batch only',
-              it: 'Solo lotto',
-              es: 'Solo lote',
-              de: 'Nur Charge',
+              
+              
+              
+              
             })
           : nextVariantName,
     };
@@ -412,18 +412,18 @@ export function MacerationFormulaEditor({
       const nextCode = getNextRevisionVersionCode(existingRevisions);
       const revTitle = tr(language, {
         ru: `Правка в мацерации: ${batch.label}`,
-        en: `Maceration tweak: ${batch.label}`,
-        it: `Modifica macerazione: ${batch.label}`,
-        es: `Ajuste en maceración: ${batch.label}`,
-        de: `Mazerations-Anpassung: ${batch.label}`,
+        
+        
+        
+        
       });
       const revNoteParts = [
         `${tr(language, {
           ru: 'Вариант',
-          en: 'Variant',
-          it: 'Variante',
-          es: 'Variante',
-          de: 'Variante',
+          
+          
+          
+          
         })}: ${nextVariantName}`,
       ];
       if (tweakNote.trim()) {
@@ -433,10 +433,10 @@ export function MacerationFormulaEditor({
         revNoteParts.push(
           tr(language, {
             ru: 'Отсчёт мацерации перезапущен с сегодняшней даты',
-            en: 'Maceration timer restarted from today',
-            it: 'Timer macerazione riavviato da oggi',
-            es: 'Temporizador de maceración reiniciado desde hoy',
-            de: 'Mazerationstimer ab heute neu gestartet',
+            
+            
+            
+            
           })
         );
       }
@@ -477,10 +477,10 @@ export function MacerationFormulaEditor({
     onToast?.(
       tr(language, {
         ru: `Правка применена к «${batch.label}» (${nextVariantName})`,
-        en: `Adjustment applied to "${batch.label}" (${nextVariantName})`,
-        it: `Modifica applicata a "${batch.label}" (${nextVariantName})`,
-        es: `Ajuste aplicado a "${batch.label}" (${nextVariantName})`,
-        de: `Anpassung auf „${batch.label}“ (${nextVariantName}) angewendet`,
+        
+        
+        
+        
       })
     );
     onClose();
@@ -499,20 +499,20 @@ export function MacerationFormulaEditor({
             <h3 className="text-sm font-bold text-[#181917] truncate">
               {tr(language, {
                 ru: `Правка формулы в мацерации: ${batch.label}`,
-                en: `Formula adjustment in maceration: ${batch.label}`,
-                it: `Modifica formula in macerazione: ${batch.label}`,
-                es: `Ajuste de fórmula en maceración: ${batch.label}`,
-                de: `Formelanpassung in Mazeration: ${batch.label}`,
+                
+                
+                
+                
               })}
             </h3>
           </div>
           <p className="text-xs text-[#6B6D68]">
             {tr(language, {
               ru: 'Поменяйте связанный вариант или скорректируйте граммы компонентов прямо в этой партии — изменения можно применить к формуле и записать в историю правок.',
-              en: 'Switch the linked variant or tweak component weights directly in this batch — apply changes to the formula and log them in revision history.',
-              it: 'Cambia la variante collegata o regola i grammi direttamente in questo lotto e registra nella cronologia.',
-              es: 'Cambia la variante vinculada o ajusta los gramos directamente en este lote y regístralo en el historial.',
-              de: 'Wechseln Sie die Variante oder passen Sie die Grammzahlen direkt in dieser Charge an.',
+              
+              
+              
+              
             })}
           </p>
         </div>
@@ -522,10 +522,10 @@ export function MacerationFormulaEditor({
           className="rounded p-1.5 text-[#787A74] hover:bg-[#F3F2F1] hover:text-[#181917]"
           aria-label={tr(language, {
             ru: 'Закрыть редактор правки',
-            en: 'Close adjustment editor',
-            it: 'Chiudi',
-            es: 'Cerrar',
-            de: 'Schließen',
+            
+            
+            
+            
           })}
         >
           <X className="h-4 w-4" />
@@ -538,10 +538,10 @@ export function MacerationFormulaEditor({
           <label className="block text-[11px] font-medium text-[#575955] mb-1">
             {tr(language, {
               ru: 'Вариант формулы для этой партии',
-              en: 'Formula variant for this batch',
-              it: 'Variante formula per questo lotto',
-              es: 'Variante de fórmula para este lote',
-              de: 'Formelvariante für diese Charge',
+              
+              
+              
+              
             })}
           </label>
           <div className="flex flex-wrap items-center gap-2">
@@ -563,20 +563,20 @@ export function MacerationFormulaEditor({
               className="inline-flex items-center gap-1 rounded-lg border border-[#D2D0CE] bg-white px-2.5 py-1.5 text-xs font-medium text-[#3F413D] hover:bg-[#F3F2F1] hover:border-[var(--theme-accent)] transition-colors whitespace-nowrap"
               title={tr(language, {
                 ru: 'Загрузить текущий состав выбранного варианта в таблицу ниже',
-                en: 'Load the selected variant composition into the table below',
-                it: 'Carica composizione variante',
-                es: 'Cargar composición de variante',
-                de: 'Zusammensetzung der Variante laden',
+                
+                
+                
+                
               })}
             >
               <RotateCcw className="h-3 w-3 text-[var(--theme-accent)]" />
               <span>
                 {tr(language, {
                   ru: 'Загрузить состав варианта',
-                  en: 'Load variant formula',
-                  it: 'Carica composizione',
-                  es: 'Cargar fórmula',
-                  de: 'Formel laden',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -585,13 +585,13 @@ export function MacerationFormulaEditor({
 
         <div className="flex items-center gap-4 text-xs font-mono tabular-nums text-[#3F413D]">
           <div>
-            <span className="text-[#6B6D68]">{tr(language, { ru: 'Вес: ', en: 'Weight: ', it: 'Peso: ', es: 'Peso: ', de: 'Gewicht: ' })}</span>
+            <span className="text-[#6B6D68]">{tr(language, { ru: 'Вес: ',    })}</span>
             <span className="font-semibold text-[#181917]">
               {formatGrams(draftSummary.totalWeightGrams, 2, language)}
             </span>
           </div>
           <div>
-            <span className="text-[#6B6D68]">{tr(language, { ru: 'Конц.: ', en: 'Conc.: ', it: 'Conc.: ', es: 'Conc.: ', de: 'Konz.: ' })}</span>
+            <span className="text-[#6B6D68]">{tr(language, { ru: 'Конц.: ',    })}</span>
             <span className="font-semibold text-[var(--theme-accent)]">
               {formatPercent(draftSummary.pureConcentrationPercent, 1)}
             </span>
@@ -605,16 +605,16 @@ export function MacerationFormulaEditor({
           <thead>
             <tr className="border-b border-[#EAEAE6] bg-[#FAF9F8] text-[11px] font-semibold text-[#575955]">
               <th className="px-3 py-2 text-left">
-                {tr(language, { ru: 'Компонент', en: 'Component', it: 'Componente', es: 'Componente', de: 'Komponente' })}
+                {tr(language, { ru: 'Компонент',    })}
               </th>
               <th className="px-2.5 py-2 text-right w-[94px]">
-                {tr(language, { ru: 'Разв. %', en: 'Dil. %', it: 'Dil. %', es: 'Dil. %', de: 'Verd. %' })}
+                {tr(language, { ru: 'Разв. %',    })}
               </th>
               <th className="px-2.5 py-2 text-right w-[136px]">
-                {tr(language, { ru: `Вес (${gUnit})`, en: `Weight (${gUnit})`, it: `Peso (${gUnit})`, es: `Peso (${gUnit})`, de: `Gewicht (${gUnit})` })}
+                {tr(language, { ru: `Вес (${gUnit})`,    })}
               </th>
               <th className="px-2.5 py-2 text-center w-[124px]">
-                {tr(language, { ru: 'Быстро добавить', en: 'Quick tweak', it: 'Aggiungi', es: 'Ajuste rápido', de: 'Schnell +/-' })}
+                {tr(language, { ru: 'Быстро добавить',    })}
               </th>
               <th className="px-2.5 py-2 text-right w-[74px]">%</th>
               <th className="px-2 py-2 text-right w-[40px]" />
@@ -626,10 +626,10 @@ export function MacerationFormulaEditor({
                 <td colSpan={6} className="px-3 py-5 text-center text-xs text-[#6B6D68]">
                   {tr(language, {
                     ru: 'В составе пока нет компонентов. Добавьте ингредиент ниже или загрузите состав варианта.',
-                    en: 'No components yet. Add an ingredient below or load a variant formula.',
-                    it: 'Nessun componente ancora.',
-                    es: 'Sin componentes aún.',
-                    de: 'Noch keine Komponenten.',
+                    
+                    
+                    
+                    
                   })}
                 </td>
               </tr>
@@ -740,10 +740,10 @@ export function MacerationFormulaEditor({
                         className="rounded p-1 text-[#787A74] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
                         aria-label={tr(language, {
                           ru: 'Удалить компонент',
-                          en: 'Remove component',
-                          it: 'Rimuovi',
-                          es: 'Eliminar',
-                          de: 'Entfernen',
+                          
+                          
+                          
+                          
                         })}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -763,10 +763,10 @@ export function MacerationFormulaEditor({
           <label className="block text-[10.5px] text-[#6B6D68] mb-1">
             {tr(language, {
               ru: 'Долить / добавить из базы сырья',
-              en: 'Add from ingredient stock',
-              it: 'Aggiungi dal magazzino',
-              es: 'Añadir del inventario',
-              de: 'Aus Rohstofflager hinzufügen',
+              
+              
+              
+              
             })}
           </label>
           <UnifiedSelect
@@ -777,10 +777,10 @@ export function MacerationFormulaEditor({
             <option value="">
               {tr(language, {
                 ru: '— Выбрать или ввести вручную —',
-                en: '— Select or type manually —',
-                it: '— Seleziona o scrivi —',
-                es: '— Seleccionar o escribir —',
-                de: '— Auswählen oder eingeben —',
+                
+                
+                
+                
               })}
             </option>
             {ingredients.map((ing) => (
@@ -792,7 +792,7 @@ export function MacerationFormulaEditor({
         </div>
         <div className="sm:col-span-3">
           <label className="block text-[10.5px] text-[#6B6D68] mb-1">
-            {tr(language, { ru: 'Название', en: 'Name', it: 'Nome', es: 'Nombre', de: 'Name' })}
+            {tr(language, { ru: 'Название',    })}
           </label>
           <input
             type="text"
@@ -800,17 +800,17 @@ export function MacerationFormulaEditor({
             onChange={(e) => setAddCustomName(e.target.value)}
             placeholder={tr(language, {
               ru: 'Напр. Бергамот FCF',
-              en: 'e.g. Bergamot FCF',
-              it: 'es. Bergamotto FCF',
-              es: 'ej. Bergamota FCF',
-              de: 'z. B. Bergamotte FCF',
+              
+              
+              
+              
             })}
             className="w-full rounded border border-[#D2D0CE] bg-white px-2.5 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
           />
         </div>
         <div className="sm:col-span-2">
           <label className="block text-[10.5px] text-[#6B6D68] mb-1">
-            {tr(language, { ru: 'Нота', en: 'Tier', it: 'Nota', es: 'Nota', de: 'Note' })}
+            {tr(language, { ru: 'Нота',    })}
           </label>
           <UnifiedSelect
             value={addTier}
@@ -825,7 +825,7 @@ export function MacerationFormulaEditor({
         </div>
         <div className="sm:col-span-1">
           <label className="block text-[10.5px] text-[#6B6D68] mb-1">
-            {tr(language, { ru: `Вес (${gUnit})`, en: `Grams`, it: `g`, es: `g`, de: `g` })}
+            {tr(language, { ru: `Вес (${gUnit})`,    })}
           </label>
           <NumericDraftInput
             value={addGrams}
@@ -846,7 +846,7 @@ export function MacerationFormulaEditor({
           >
             <Plus className="h-3.5 w-3.5" />
             <span>
-              {tr(language, { ru: 'Добавить', en: 'Add', it: 'Aggiungi', es: 'Añadir', de: 'Hinzufügen' })}
+              {tr(language, { ru: 'Добавить',    })}
             </span>
           </button>
         </div>
@@ -857,10 +857,10 @@ export function MacerationFormulaEditor({
         <label className="block text-xs font-medium text-[#3F413D] mb-1">
           {tr(language, {
             ru: 'Впечатление и причина правки (сохранится в мацерации и «Записях»)',
-            en: 'Impression & adjustment reason (saved in maceration & Notes)',
-            it: 'Impressione e motivo della modifica',
-            es: 'Impresión y motivo del ajuste',
-            de: 'Eindruck & Grund der Anpassung',
+            
+            
+            
+            
           })}
         </label>
         <input
@@ -869,10 +869,10 @@ export function MacerationFormulaEditor({
           onChange={(e) => setTweakNote(e.target.value)}
           placeholder={tr(language, {
             ru: 'Например: сразу после смешивания старт показался резким — добавил 0.25 г бергамота и чуть снизил кедр',
-            en: 'e.g. Opening felt too sharp right after mixing — added 0.25 g bergamot and toned down cedar',
-            it: 'es. Apertura troppo pungente — aggiunto 0.25 g bergamotto',
-            es: 'ej. Salida demasiado intensa — añadido 0.25 g bergamota',
-            de: 'z. B. Auftakt zu scharf — 0,25 g Bergamotte ergänzt',
+            
+            
+            
+            
           })}
           className="w-full rounded-lg border border-[#D2D0CE] bg-white px-3 py-2 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
         />
@@ -883,10 +883,10 @@ export function MacerationFormulaEditor({
         <div className="text-xs font-semibold text-[#181917]">
           {tr(language, {
             ru: 'Куда применить правку формулы',
-            en: 'Where to apply the formula adjustment',
-            it: 'Dove applicare la modifica',
-            es: 'Dónde aplicar el ajuste',
-            de: 'Wo die Formelanpassung anwenden',
+            
+            
+            
+            
           })}
         </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -896,51 +896,51 @@ export function MacerationFormulaEditor({
                 id: 'update_variant' as const,
                 title: tr(language, {
                   ru: `Обновить «${linkedVariantLabel}»`,
-                  en: `Update "${linkedVariantLabel}"`,
-                  it: `Aggiorna "${linkedVariantLabel}"`,
-                  es: `Actualizar "${linkedVariantLabel}"`,
-                  de: `„${linkedVariantLabel}“ aktualisieren`,
+                  
+                  
+                  
+                  
                 }),
                 desc: tr(language, {
                   ru: 'Обновит выбранный вариант и эту партию',
-                  en: 'Updates selected variant & this batch',
-                  it: 'Aggiorna variante e lotto',
-                  es: 'Actualiza variante y lote',
-                  de: 'Aktualisiert Variante & Charge',
+                  
+                  
+                  
+                  
                 }),
               },
               {
                 id: 'new_variant' as const,
                 title: tr(language, {
                   ru: 'Создать новый вариант',
-                  en: 'Create new variant',
-                  it: 'Crea nuova variante',
-                  es: 'Crear nueva variante',
-                  de: 'Neue Variante anlegen',
+                  
+                  
+                  
+                  
                 }),
                 desc: tr(language, {
                   ru: 'Сохранит исходник, а партию переведёт на новый вариант',
-                  en: 'Keeps original, links batch to new variant',
-                  it: 'Mantiene l’originale e collega la nuova',
-                  es: 'Conserva original y vincula la nueva',
-                  de: 'Behält Original, verknüpft neue Variante',
+                  
+                  
+                  
+                  
                 }),
               },
               {
                 id: 'batch_only' as const,
                 title: tr(language, {
                   ru: 'Только в этой мацерации',
-                  en: 'Only in this batch',
-                  it: 'Solo in questo lotto',
-                  es: 'Solo en este lote',
-                  de: 'Nur in dieser Charge',
+                  
+                  
+                  
+                  
                 }),
                 desc: tr(language, {
                   ru: 'Рабочая формула проекта останется без изменений',
-                  en: 'Project formula stays untouched',
-                  it: 'La formula del progetto resta invariata',
-                  es: 'La fórmula del proyecto no cambia',
-                  de: 'Projektformel bleibt unverändert',
+                  
+                  
+                  
+                  
                 }),
               },
             ] as const
@@ -977,10 +977,10 @@ export function MacerationFormulaEditor({
               onChange={(e) => setNewVariantName(e.target.value)}
               placeholder={tr(language, {
                 ru: 'Название нового варианта формулы...',
-                en: 'New formula variant name...',
-                it: 'Nome nuova variante...',
-                es: 'Nombre de la nueva variante...',
-                de: 'Name der neuen Variante...',
+                
+                
+                
+                
               })}
               className="w-full rounded-lg border border-[#D2D0CE] bg-white px-3 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
             />
@@ -1000,10 +1000,10 @@ export function MacerationFormulaEditor({
             <span>
               {tr(language, {
                 ru: 'Записать в «Историю правок» и «Записи»',
-                en: 'Log to Revision History & Notes',
-                it: 'Registra in Cronologia e Note',
-                es: 'Guardar en Historial y Notas',
-                de: 'In Änderungsverlauf & Notizen speichern',
+                
+                
+                
+                
               })}
             </span>
           </label>
@@ -1018,10 +1018,10 @@ export function MacerationFormulaEditor({
             <span>
               {tr(language, {
                 ru: 'Перезапустить отсчёт мацерации с сегодня',
-                en: 'Restart maceration timer from today',
-                it: 'Riavvia timer da oggi',
-                es: 'Reiniciar temporizador desde hoy',
-                de: 'Mazeration ab heute neu starten',
+                
+                
+                
+                
               })}
             </span>
           </label>
@@ -1038,10 +1038,10 @@ export function MacerationFormulaEditor({
               <span>
                 {tr(language, {
                   ru: `Списать добавленное со склада (${positiveStockDeductions.length} поз.)`,
-                  en: `Deduct added raw materials (${positiveStockDeductions.length} items)`,
-                  it: `Scarica aggiunte (${positiveStockDeductions.length})`,
-                  es: `Descontar añadidos (${positiveStockDeductions.length})`,
-                  de: `Zugaben abbuchen (${positiveStockDeductions.length})`,
+                  
+                  
+                  
+                  
                 })}
               </span>
             </label>
@@ -1072,10 +1072,10 @@ export function MacerationFormulaEditor({
             <span className="font-sans text-[#6B6D68]">
               {tr(language, {
                 ru: 'Состав не изменён (можно перепривязать вариант или оставить заметку)',
-                en: 'Composition unchanged (you can still switch variant or log a note)',
-                it: 'Composizione invariata',
-                es: 'Composición sin cambios',
-                de: 'Zusammensetzung unverändert',
+                
+                
+                
+                
               })}
             </span>
           )}
@@ -1089,10 +1089,10 @@ export function MacerationFormulaEditor({
           >
             {tr(language, {
               ru: 'Отмена',
-              en: 'Cancel',
-              it: 'Annulla',
-              es: 'Cancelar',
-              de: 'Abbrechen',
+              
+              
+              
+              
             })}
           </button>
           <button
@@ -1104,10 +1104,10 @@ export function MacerationFormulaEditor({
             <span>
               {tr(language, {
                 ru: 'Применить правку',
-                en: 'Apply Adjustment',
-                it: 'Applica modifica',
-                es: 'Aplicar ajuste',
-                de: 'Anpassung übernehmen',
+                
+                
+                
+                
               })}
             </span>
           </button>

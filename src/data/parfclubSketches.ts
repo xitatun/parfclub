@@ -67834,10 +67834,10 @@ function toComponentSpec(
     costPerGram: 45,
     note: {
       ru: `Скетч: ${rawPct}% · ${TIER_LABEL_RU[tierCode]}`,
-      en: `Sketch: ${rawPct}% · ${TIER_LABEL_EN[tierCode]}`,
-      it: `Bozza: ${rawPct}%`,
-      es: `Boceto: ${rawPct}%`,
-      de: `Skizze: ${rawPct}%`,
+      
+      
+      
+      
     },
   };
 }
@@ -67847,18 +67847,15 @@ export const PARFCLUB_SKETCHES: StarterFormulaSpec[] = RAW_PARFCLUB_SKETCHES.map
   const descRu = entry.id_ru
     ? entry.id_ru
     : `Парфюмерный скетч-набросок (${catsLabel || "аккорд"}, ${entry.it.length} комп.).`;
-  const descEn = entry.id_ru
-    ? `Fragrance sketch (${catsLabel || entry.fa}): ${entry.id_ru}`
-    : `Fragrance sketch (${entry.fa}, ${entry.it.length} materials).`;
 
   return {
     id: entry.id,
     title: {
       ru: entry.ti,
-      en: entry.ti,
-      it: entry.ti,
-      es: entry.ti,
-      de: entry.ti,
+      
+      
+      
+      
     },
     source: "ParfClub",
     sourceDetail: `ParfClub · Скетч #${entry.sid}${catsLabel ? ` · ${catsLabel}` : ""}`,
@@ -67871,17 +67868,17 @@ export const PARFCLUB_SKETCHES: StarterFormulaSpec[] = RAW_PARFCLUB_SKETCHES.map
     sillageLevel: "moderate",
     description: {
       ru: descRu,
-      en: descEn,
-      it: descEn,
-      es: descEn,
-      de: descEn,
+      
+      
+      
+      
     },
     studyTip: {
       ru: `Фрагмент-скетч (${entry.it.length} комп., исходная сумма в формуле ${entry.sum}%). Пропорции нормированы под выбранный вес концентрата; используйте как основу аккорда или фрагмент композиции.`,
-      en: `Fragrance sketch fragment (${entry.it.length} materials, raw sum ${entry.sum}%). Normalized to scale smoothly to your target concentrate mass.`,
-      it: `Bozza olfattiva (${entry.it.length} materiali, somma originale ${entry.sum}%). Scalabile per il tuo accordo.`,
-      es: `Boceto olfativo (${entry.it.length} materiales, suma original ${entry.sum}%). Escalable para tu acorde.`,
-      de: `Duftskizze (${entry.it.length} Rohstoffe, Originalsumme ${entry.sum}%). Frei skalierbar als Akkordbaustein.`,
+      
+      
+      
+      
     },
     profile: { ...EMPTY_PROFILE, ...entry.pr },
     components: entry.it.map((item) => toComponentSpec(item, entry.fa)),

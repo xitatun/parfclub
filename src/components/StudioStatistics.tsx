@@ -336,10 +336,10 @@ export function StudioStatistics({
 
     const unspecifiedSupplierLabel = tr(language, {
       ru: 'Поставщик не указан',
-      en: 'Unspecified supplier',
-      it: 'Fornitore non specificato',
-      es: 'Proveedor no especificado',
-      de: 'Lieferant nicht angegeben',
+      
+      
+      
+      
     });
 
     const supplierMap = new Map<
@@ -471,20 +471,20 @@ export function StudioStatistics({
           <h1 className="text-2xl font-bold text-[#181917]">
             {tr(language, {
               ru: 'Статистика мастерской',
-              en: 'Studio Statistics',
-              it: 'Statistiche dello Studio',
-              es: 'Estadísticas del Taller',
-              de: 'Atelier-Statistik',
+              
+              
+              
+              
             })}
           </h1>
           {showDescription && (
             <p className="mt-0.5 text-xs text-[#605E5C] max-w-2xl">
               {tr(language, {
                 ru: 'Контроль бюджета (план/факт), экономика проектов, расход сырья и динамика лабораторных проб.',
-                en: 'Budget control (plan vs actual), project economics, material consumption, and lab trial progress.',
-                it: 'Controllo budget (piano/effettivo), economia progetti, consumo materie e prove di laboratorio.',
-                es: 'Control presupuestario (plan/real), economía de proyectos, consumo de materias y pruebas.',
-                de: 'Budgetkontrolle (Plan/Ist), Projektökonomie, Rohstoffverbrauch und Laborfortschritt.',
+                
+                
+                
+                
               })}
             </p>
           )}
@@ -499,10 +499,10 @@ export function StudioStatistics({
             <span>
               {tr(language, {
                 ru: 'Журнал покупок',
-                en: 'Purchase Journal',
-                it: 'Registro Acquisti',
-                es: 'Diario de Compras',
-                de: 'Einkaufsjournal',
+                
+                
+                
+                
               })}
             </span>
           </button>
@@ -515,10 +515,10 @@ export function StudioStatistics({
             <span>
               {tr(language, {
                 ru: 'Сырьё',
-                en: 'Ingredients',
-                it: 'Ingredienti',
-                es: 'Ingredientes',
-                de: 'Rohstoffe',
+                
+                
+                
+                
               })}
             </span>
           </button>
@@ -530,10 +530,10 @@ export function StudioStatistics({
             <span>
               {tr(language, {
                 ru: 'Проекты',
-                en: 'Projects',
-                it: 'Progetti',
-                es: 'Proyectos',
-                de: 'Projekte',
+                
+                
+                
+                
               })}
             </span>
             <ArrowRight className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
@@ -547,10 +547,10 @@ export function StudioStatistics({
           <div className="text-[11px] font-medium text-[#605E5C]">
             {tr(language, {
               ru: 'План по сметам',
-              en: 'Planned by estimates',
-              it: 'Piano da preventivi',
-              es: 'Plan por presupuestos',
-              de: 'Plan laut Budgets',
+              
+              
+              
+              
             })}
           </div>
           <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#181917]">
@@ -560,10 +560,10 @@ export function StudioStatistics({
             {estimates.length}{' '}
             {tr(language, {
               ru: 'позиций в смете',
-              en: 'estimate items',
-              it: 'voci in preventivo',
-              es: 'partidas en presupuesto',
-              de: 'Budgetpositionen',
+              
+              
+              
+              
             })}
           </div>
         </div>
@@ -572,10 +572,10 @@ export function StudioStatistics({
           <div className="text-[11px] font-medium text-[#605E5C]">
             {tr(language, {
               ru: 'Фактические закупки',
-              en: 'Actual purchases',
-              it: 'Acquisti effettivi',
-              es: 'Compras reales',
-              de: 'Tatsächliche Einkäufe',
+              
+              
+              
+              
             })}
           </div>
           <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[var(--theme-accent)]">
@@ -585,10 +585,10 @@ export function StudioStatistics({
             {purchases.length}{' '}
             {tr(language, {
               ru: 'записей в журнале',
-              en: 'journal records',
-              it: 'voci nel registro',
-              es: 'registros en diario',
-              de: 'Einträge im Journal',
+              
+              
+              
+              
             })}
           </div>
         </div>
@@ -597,10 +597,10 @@ export function StudioStatistics({
           <div className="text-[11px] font-medium text-[#605E5C]">
             {tr(language, {
               ru: 'Отклонение от сметы',
-              en: 'Budget variance',
-              it: 'Scostamento dal budget',
-              es: 'Desviación del presupuesto',
-              de: 'Budgetabweichung',
+              
+              
+              
+              
             })}
           </div>
           <div
@@ -615,17 +615,17 @@ export function StudioStatistics({
             {analytics.budgetVariance <= 0
               ? tr(language, {
                   ru: 'В рамках сметы',
-                  en: 'Within budget',
-                  it: 'Nel budget',
-                  es: 'Dentro del presupuesto',
-                  de: 'Im Budgetrahmen',
+                  
+                  
+                  
+                  
                 })
               : tr(language, {
                   ru: 'Превышение плана',
-                  en: 'Over budget',
-                  it: 'Oltre il budget',
-                  es: 'Por encima del plan',
-                  de: 'Budget überschritten',
+                  
+                  
+                  
+                  
                 })}
           </div>
         </div>
@@ -637,10 +637,10 @@ export function StudioStatistics({
           <div className="text-[11px] text-[#605E5C]">
             {tr(language, {
               ru: 'Проекты',
-              en: 'Projects',
-              it: 'Progetti',
-              es: 'Proyectos',
-              de: 'Projekte',
+              
+              
+              
+              
             })}
           </div>
           <div className="mt-0.5 flex items-baseline justify-between gap-2">
@@ -649,9 +649,9 @@ export function StudioStatistics({
             </span>
             <span className="text-[11px] text-[#797775] tabular-nums">
               {activeProjectsCount}{' '}
-              {tr(language, { ru: 'акт.', en: 'act.', it: 'att.', es: 'act.', de: 'akt.' })} ·{' '}
+              {tr(language, { ru: 'акт.',    })} ·{' '}
               {analytics.statusCounts.completed}{' '}
-              {tr(language, { ru: 'гот.', en: 'done', it: 'fin.', es: 'fin.', de: 'fert.' })}
+              {tr(language, { ru: 'гот.',    })}
             </span>
           </div>
         </div>
@@ -660,10 +660,10 @@ export function StudioStatistics({
           <div className="text-[11px] text-[#605E5C]">
             {tr(language, {
               ru: 'Пробы и формулы',
-              en: 'Trials & formulas',
-              it: 'Prove e formule',
-              es: 'Pruebas y fórmulas',
-              de: 'Proben & Rezepturen',
+              
+              
+              
+              
             })}
           </div>
           <div className="mt-0.5 flex items-baseline justify-between gap-2">
@@ -672,7 +672,7 @@ export function StudioStatistics({
             </span>
             <span className="text-[11px] text-[#797775] tabular-nums">
               {analytics.verdictCounts.approved}{' '}
-              {tr(language, { ru: 'утв.', en: 'appr.', it: 'appr.', es: 'aprob.', de: 'freig.' })} ·{' '}
+              {tr(language, { ru: 'утв.',    })} ·{' '}
               Ø {avgComponentsPerProject}
             </span>
           </div>
@@ -682,10 +682,10 @@ export function StudioStatistics({
           <div className="text-[11px] text-[#605E5C]">
             {tr(language, {
               ru: 'Склад сырья',
-              en: 'Raw stock value',
-              it: 'Valore magazzino',
-              es: 'Valor de almacén',
-              de: 'Lagerwert',
+              
+              
+              
+              
             })}
           </div>
           <div className="mt-0.5 flex items-baseline justify-between gap-2">
@@ -702,10 +702,10 @@ export function StudioStatistics({
           <div className="text-[11px] text-[#605E5C]">
             {tr(language, {
               ru: 'Мацерации',
-              en: 'Macerations',
-              it: 'Macerazioni',
-              es: 'Maceraciones',
-              de: 'Mazerationen',
+              
+              
+              
+              
             })}
           </div>
           <div className="mt-0.5 flex items-baseline justify-between gap-2">
@@ -719,10 +719,10 @@ export function StudioStatistics({
               {analytics.completedMacerations}{' '}
               {tr(language, {
                 ru: 'готово',
-                en: 'ready',
-                it: 'pronte',
-                es: 'listas',
-                de: 'bereit',
+                
+                
+                
+                
               })}
             </span>
           </div>
@@ -737,30 +737,30 @@ export function StudioStatistics({
               id: 'overview',
               label: tr(language, {
                 ru: 'Проекты и бюджет',
-                en: 'Projects & Budget',
-                it: 'Progetti e Budget',
-                es: 'Proyectos y Presupuesto',
-                de: 'Projekte & Budget',
+                
+                
+                
+                
               }),
             },
             {
               id: 'materials',
               label: tr(language, {
                 ru: `Рейтинг сырья (${analytics.usageEntries.length})`,
-                en: `Material Ranking (${analytics.usageEntries.length})`,
-                it: `Classifica Materie (${analytics.usageEntries.length})`,
-                es: `Ranking Materias (${analytics.usageEntries.length})`,
-                de: `Rohstoff-Ranking (${analytics.usageEntries.length})`,
+                
+                
+                
+                
               }),
             },
             {
               id: 'workflow',
               label: tr(language, {
                 ru: 'Пирамида, семейства и пробы',
-                en: 'Pyramid, Families & Trials',
-                it: 'Piramide, Famiglie e Prove',
-                es: 'Pirámide, Familias y Pruebas',
-                de: 'Pyramide, Familien & Tests',
+                
+                
+                
+                
               }),
             },
           ] as { id: StatsSubTab; label: string }[]
@@ -789,19 +789,19 @@ export function StudioStatistics({
               <h2 className="text-sm font-semibold text-[#181917]">
                 {tr(language, {
                   ru: 'Сводка по проектам: формула, смета и факт закупок',
-                  en: 'Projects Matrix: Formula, Estimate Plan & Actual Spend',
-                  it: 'Matrice Progetti: Formula, Preventivo e Spesa Effettiva',
-                  es: 'Matriz de Proyectos: Fórmula, Plan y Gasto Real',
-                  de: 'Projekt-Matrix: Rezeptur, Budgetplan & Ist-Ausgaben',
+                  
+                  
+                  
+                  
                 })}
               </h2>
               <span className="font-mono text-[11px] text-[#797775] tabular-nums">
                 {tr(language, {
                   ru: 'Сумма формул',
-                  en: 'Formulas value',
-                  it: 'Valore formule',
-                  es: 'Valor fórmulas',
-                  de: 'Rezepturwert',
+                  
+                  
+                  
+                  
                 })}
                 : {formatCurrencyRub(analytics.totalFormulaCostAll, language, currency)}
               </span>
@@ -811,10 +811,10 @@ export function StudioStatistics({
               <p className="py-6 text-center text-xs text-[#797775]">
                 {tr(language, {
                   ru: 'Проектов пока нет.',
-                  en: 'No projects yet.',
-                  it: 'Nessun progetto presente.',
-                  es: 'Aún no hay proyectos.',
-                  de: 'Noch keine Projekte.',
+                  
+                  
+                  
+                  
                 })}
               </p>
             ) : (
@@ -823,28 +823,28 @@ export function StudioStatistics({
                   <thead>
                     <tr className="border-b border-[#E1DFDD] bg-[#FAF9F8] text-[11px] font-semibold text-[#605E5C]">
                       <th className="py-2 px-2">
-                        {tr(language, { ru: 'Проект', en: 'Project', it: 'Progetto', es: 'Proyecto', de: 'Projekt' })}
+                        {tr(language, { ru: 'Проект',    })}
                       </th>
                       <th className="py-2 px-2">
-                        {tr(language, { ru: 'Этап', en: 'Stage', it: 'Fase', es: 'Etapa', de: 'Phase' })}
+                        {tr(language, { ru: 'Этап',    })}
                       </th>
                       <th className="py-2 px-2 text-right">
-                        {tr(language, { ru: 'Комп.', en: 'Comp.', it: 'Comp.', es: 'Comp.', de: 'Komp.' })}
+                        {tr(language, { ru: 'Комп.',    })}
                       </th>
                       <th className="py-2 px-2 text-right">
-                        {tr(language, { ru: 'Формула', en: 'Formula', it: 'Formula', es: 'Fórmula', de: 'Rezeptur' })}
+                        {tr(language, { ru: 'Формула',    })}
                       </th>
                       <th className="py-2 px-2 text-right">
-                        {tr(language, { ru: 'План сметы', en: 'Est. Plan', it: 'Piano', es: 'Plan', de: 'Plan' })}
+                        {tr(language, { ru: 'План сметы',    })}
                       </th>
                       <th className="py-2 px-2 text-right">
-                        {tr(language, { ru: 'Закуплено', en: 'Purchased', it: 'Acquistato', es: 'Comprado', de: 'Gekauft' })}
+                        {tr(language, { ru: 'Закуплено',    })}
                       </th>
                       <th className="py-2 px-2 text-right">
-                        {tr(language, { ru: 'Отклонение', en: 'Variance', it: 'Scostamento', es: 'Desviación', de: 'Abweichung' })}
+                        {tr(language, { ru: 'Отклонение',    })}
                       </th>
                       <th className="py-2 px-2 text-right">
-                        {tr(language, { ru: 'Пробы', en: 'Trials', it: 'Prove', es: 'Pruebas', de: 'Proben' })}
+                        {tr(language, { ru: 'Пробы',    })}
                       </th>
                     </tr>
                   </thead>
@@ -911,10 +911,10 @@ export function StudioStatistics({
                 <h2 className="text-sm font-semibold text-[#181917]">
                   {tr(language, {
                     ru: 'Закупки по поставщикам',
-                    en: 'Spend by Supplier',
-                    it: 'Spesa per Fornitore',
-                    es: 'Gasto por Proveedor',
-                    de: 'Ausgaben nach Lieferant',
+                    
+                    
+                    
+                    
                   })}
                 </h2>
                 <button
@@ -924,10 +924,10 @@ export function StudioStatistics({
                 >
                   {tr(language, {
                     ru: 'Открыть журнал',
-                    en: 'Open Journal',
-                    it: 'Apri Registro',
-                    es: 'Abrir Diario',
-                    de: 'Journal öffnen',
+                    
+                    
+                    
+                    
                   })}
                 </button>
               </div>
@@ -936,10 +936,10 @@ export function StudioStatistics({
                 <p className="py-4 text-xs text-[#797775]">
                   {tr(language, {
                     ru: 'Записей о покупках пока нет.',
-                    en: 'No purchases logged yet.',
-                    it: 'Nessun acquisto registrato.',
-                    es: 'Aún no hay compras registradas.',
-                    de: 'Noch keine Einkäufe erfasst.',
+                    
+                    
+                    
+                    
                   })}
                 </p>
               ) : (
@@ -947,13 +947,13 @@ export function StudioStatistics({
                   <thead>
                     <tr className="border-b border-[#EDEBE9] text-[11px] text-[#605E5C]">
                       <th className="py-1.5 pr-2">
-                        {tr(language, { ru: 'Поставщик', en: 'Supplier', it: 'Fornitore', es: 'Proveedor', de: 'Lieferant' })}
+                        {tr(language, { ru: 'Поставщик',    })}
                       </th>
                       <th className="py-1.5 px-2 text-right">
-                        {tr(language, { ru: 'Заказов', en: 'Orders', it: 'Ordini', es: 'Pedidos', de: 'Bestellungen' })}
+                        {tr(language, { ru: 'Заказов',    })}
                       </th>
                       <th className="py-1.5 pl-2 text-right">
-                        {tr(language, { ru: 'Сумма', en: 'Total', it: 'Totale', es: 'Total', de: 'Summe' })}
+                        {tr(language, { ru: 'Сумма',    })}
                       </th>
                     </tr>
                   </thead>
@@ -980,10 +980,10 @@ export function StudioStatistics({
                 <h2 className="text-sm font-semibold text-[#181917]">
                   {tr(language, {
                     ru: 'Состояние склада сырья',
-                    en: 'Raw Material Inventory Status',
-                    it: 'Stato Magazzino Materie Prime',
-                    es: 'Estado del Almacén de Materias',
-                    de: 'Rohstofflager-Status',
+                    
+                    
+                    
+                    
                   })}
                 </h2>
                 <button
@@ -993,10 +993,10 @@ export function StudioStatistics({
                 >
                   {tr(language, {
                     ru: 'База сырья',
-                    en: 'Open Stock',
-                    it: 'Apri Magazzino',
-                    es: 'Abrir Almacén',
-                    de: 'Lager öffnen',
+                    
+                    
+                    
+                    
                   })}
                 </button>
               </div>
@@ -1006,7 +1006,7 @@ export function StudioStatistics({
                   <div className="flex items-center gap-1.5 text-[11px] text-[#15803D] font-medium">
                     <PackageCheck className="h-3.5 w-3.5" />
                     <span>
-                      {tr(language, { ru: 'На складе', en: 'In stock', it: 'In stock', es: 'En stock', de: 'Auf Lager' })}
+                      {tr(language, { ru: 'На складе',    })}
                     </span>
                   </div>
                   <div className="mt-1 font-mono text-xl font-bold tabular-nums text-[#181917]">
@@ -1017,7 +1017,7 @@ export function StudioStatistics({
                   <div className="flex items-center gap-1.5 text-[11px] text-[#B45309] font-medium">
                     <Truck className="h-3.5 w-3.5" />
                     <span>
-                      {tr(language, { ru: 'В пути', en: 'In transit', it: 'In transito', es: 'En camino', de: 'Unterwegs' })}
+                      {tr(language, { ru: 'В пути',    })}
                     </span>
                   </div>
                   <div className="mt-1 font-mono text-xl font-bold tabular-nums text-[#181917]">
@@ -1028,7 +1028,7 @@ export function StudioStatistics({
                   <div className="flex items-center gap-1.5 text-[11px] text-[#605E5C] font-medium">
                     <Clock className="h-3.5 w-3.5" />
                     <span>
-                      {tr(language, { ru: 'К закупке', en: 'To buy', it: 'Da comprare', es: 'Por comprar', de: 'Kaufen' })}
+                      {tr(language, { ru: 'К закупке',    })}
                     </span>
                   </div>
                   <div className="mt-1 font-mono text-xl font-bold tabular-nums text-[#181917]">
@@ -1041,10 +1041,10 @@ export function StudioStatistics({
                 <span className="text-[#605E5C]">
                   {tr(language, {
                     ru: 'На складе, но ещё не используется в формулах',
-                    en: 'In stock, not yet used in formulas',
-                    it: 'In magazzino, non ancora usati',
-                    es: 'En almacén, aún sin usar en fórmulas',
-                    de: 'Auf Lager, noch ungenutzt',
+                    
+                    
+                    
+                    
                   })}
                 </span>
                 <span className="font-mono font-semibold tabular-nums text-[#181917]">
@@ -1066,19 +1066,19 @@ export function StudioStatistics({
                 <h2 className="text-sm font-semibold text-[#181917]">
                   {tr(language, {
                     ru: 'Часто используемые ингредиенты',
-                    en: 'Most Frequently Used Ingredients',
-                    it: 'Ingredienti Più Utilizzati',
-                    es: 'Ingredientes Más Utilizados',
-                    de: 'Am häufigsten verwendete Rohstoffe',
+                    
+                    
+                    
+                    
                   })}
                 </h2>
                 <p className="text-[11px] text-[#605E5C] tabular-nums">
                   {tr(language, {
                     ru: `Уникальных материалов: ${analytics.usageEntries.length} · Проектов с формулой: ${projectsWithFormulas} (${analytics.totalFormulaLines} строк)`,
-                    en: `${analytics.usageEntries.length} unique materials across ${projectsWithFormulas} formulas (${analytics.totalFormulaLines} lines)`,
-                    it: `${analytics.usageEntries.length} materie uniche in ${projectsWithFormulas} formule (${analytics.totalFormulaLines} righe)`,
-                    es: `${analytics.usageEntries.length} materias únicas en ${projectsWithFormulas} fórmulas (${analytics.totalFormulaLines} líneas)`,
-                    de: `${analytics.usageEntries.length} Rohstoffe in ${projectsWithFormulas} Rezepturen (${analytics.totalFormulaLines} Zeilen)`,
+                    
+                    
+                    
+                    
                   })}
                 </p>
               </div>
@@ -1088,11 +1088,11 @@ export function StudioStatistics({
               <div className="inline-flex flex-wrap items-center gap-0.5 rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] p-0.5">
                 {(
                   [
-                    { id: 'all', label: tr(language, { ru: 'Все', en: 'All', it: 'Tutti', es: 'Todos', de: 'Alle' }) },
-                    { id: 'aromatics', label: tr(language, { ru: 'Без раств.', en: 'No solvents', it: 'Senza solv.', es: 'Sin disolv.', de: 'Ohne Lösm.' }) },
-                    { id: 'top', label: tr(language, { ru: 'Верх', en: 'Top', it: 'Testa', es: 'Salida', de: 'Kopf' }) },
-                    { id: 'heart', label: tr(language, { ru: 'Сердце', en: 'Heart', it: 'Cuore', es: 'Corazón', de: 'Herz' }) },
-                    { id: 'base', label: tr(language, { ru: 'База', en: 'Base', it: 'Fondo', es: 'Fondo', de: 'Basis' }) },
+                    { id: 'all', label: tr(language, { ru: 'Все',    }) },
+                    { id: 'aromatics', label: tr(language, { ru: 'Без раств.',    }) },
+                    { id: 'top', label: tr(language, { ru: 'Верх',    }) },
+                    { id: 'heart', label: tr(language, { ru: 'Сердце',    }) },
+                    { id: 'base', label: tr(language, { ru: 'База',    }) },
                   ] as { id: UsageFilter; label: string }[]
                 ).map((tab) => (
                   <button
@@ -1120,7 +1120,7 @@ export function StudioStatistics({
                       : 'text-[#605E5C] hover:text-[#181917]'
                   }`}
                 >
-                  {tr(language, { ru: 'По проектам', en: 'By projects', it: 'Per progetti', es: 'Por proyectos', de: 'Nach Projekten' })}
+                  {tr(language, { ru: 'По проектам',    })}
                 </button>
                 <button
                   type="button"
@@ -1131,7 +1131,7 @@ export function StudioStatistics({
                       : 'text-[#605E5C] hover:text-[#181917]'
                   }`}
                 >
-                  {tr(language, { ru: 'По весу', en: 'By weight', it: 'Per peso', es: 'Por peso', de: 'Nach Gewicht' })}
+                  {tr(language, { ru: 'По весу',    })}
                 </button>
               </div>
             </div>
@@ -1147,10 +1147,10 @@ export function StudioStatistics({
                   onChange={(e) => setUsageQuery(e.target.value)}
                   placeholder={tr(language, {
                     ru: 'Поиск по названию ингредиента...',
-                    en: 'Filter ingredients by name...',
-                    it: 'Filtra ingredienti per nome...',
-                    es: 'Filtrar ingredientes por nombre...',
-                    de: 'Rohstoffe nach Namen filtern...',
+                    
+                    
+                    
+                    
                   })}
                   className="w-full rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] py-1.5 pl-8 pr-3 text-xs text-[#181917] placeholder:text-[#797775] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
                 />
@@ -1158,10 +1158,10 @@ export function StudioStatistics({
               <div className="text-[11px] text-[#797775] tabular-nums">
                 {tr(language, {
                   ru: `Показано ${visibleUsage.length} из ${filteredUsage.length}`,
-                  en: `Showing ${visibleUsage.length} of ${filteredUsage.length}`,
-                  it: `Mostrati ${visibleUsage.length} di ${filteredUsage.length}`,
-                  es: `Mostrando ${visibleUsage.length} de ${filteredUsage.length}`,
-                  de: `Angezeigt: ${visibleUsage.length} von ${filteredUsage.length}`,
+                  
+                  
+                  
+                  
                 })}
               </div>
             </div>
@@ -1171,10 +1171,10 @@ export function StudioStatistics({
             <div className="rounded-lg border border-dashed border-[#D2D0CE] bg-[#FAF9F8] p-6 text-center text-xs text-[#605E5C]">
               {tr(language, {
                 ru: 'Нет ингредиентов по выбранному фильтру.',
-                en: 'No ingredients match the current filter.',
-                it: 'Nessun ingrediente corrisponde al filtro.',
-                es: 'Ningún ingrediente coincide con el filtro.',
-                de: 'Keine Rohstoffe für den aktuellen Filter.',
+                
+                
+                
+                
               })}
             </div>
           ) : (
@@ -1184,19 +1184,19 @@ export function StudioStatistics({
                   <tr className="border-b border-[#E1DFDD] bg-[#FAF9F8] text-[11px] font-medium text-[#605E5C]">
                     <th className="py-2 px-2 w-8 font-mono">#</th>
                     <th className="py-2 px-2">
-                      {tr(language, { ru: 'Ингредиент и профиль', en: 'Ingredient & profile', it: 'Ingrediente e profilo', es: 'Ingrediente y perfil', de: 'Rohstoff & Profil' })}
+                      {tr(language, { ru: 'Ингредиент и профиль',    })}
                     </th>
                     <th className="py-2 px-2 w-40 hidden md:table-cell">
-                      {tr(language, { ru: 'Доля', en: 'Share', it: 'Quota', es: 'Cuota', de: 'Anteil' })}
+                      {tr(language, { ru: 'Доля',    })}
                     </th>
                     <th className="py-2 px-2 text-right whitespace-nowrap">
-                      {tr(language, { ru: 'Проектов', en: 'Projects', it: 'Progetti', es: 'Proyectos', de: 'Projekte' })}
+                      {tr(language, { ru: 'Проектов',    })}
                     </th>
                     <th className="py-2 px-2 text-right whitespace-nowrap">
-                      {tr(language, { ru: 'Вес', en: 'Weight', it: 'Peso', es: 'Peso', de: 'Gewicht' })}
+                      {tr(language, { ru: 'Вес',    })}
                     </th>
                     <th className="py-2 px-2 hidden sm:table-cell">
-                      {tr(language, { ru: 'Используется в', en: 'Used in', it: 'Usato in', es: 'Usado en', de: 'Verwendet in' })}
+                      {tr(language, { ru: 'Используется в',    })}
                     </th>
                   </tr>
                 </thead>
@@ -1269,13 +1269,13 @@ export function StudioStatistics({
                 className="font-medium text-[var(--theme-accent)] hover:underline text-left"
               >
                 {showAllIngredients
-                  ? tr(language, { ru: 'Показать топ-15', en: 'Show top 15', it: 'Mostra top 15', es: 'Mostrar top 15', de: 'Top 15 anzeigen' })
+                  ? tr(language, { ru: 'Показать топ-15',    })
                   : tr(language, {
                       ru: `Показать все (${filteredUsage.length})`,
-                      en: `Show all (${filteredUsage.length})`,
-                      it: `Mostra tutti (${filteredUsage.length})`,
-                      es: `Mostrar todos (${filteredUsage.length})`,
-                      de: `Alle anzeigen (${filteredUsage.length})`,
+                      
+                      
+                      
+                      
                     })}
               </button>
             ) : (
@@ -1289,13 +1289,13 @@ export function StudioStatistics({
                 className="font-medium text-[var(--theme-accent)] hover:underline text-left sm:text-right"
               >
                 {showUnusedStock
-                  ? tr(language, { ru: 'Скрыть неиспользованное сырьё', en: 'Hide unused stock', it: 'Nascondi non usati', es: 'Ocultar sin usar', de: 'Ungenutzte ausblenden' })
+                  ? tr(language, { ru: 'Скрыть неиспользованное сырьё',    })
                   : tr(language, {
                       ru: `Неиспользованное на складе (${analytics.unusedInStock.length})`,
-                      en: `Unused in stock (${analytics.unusedInStock.length})`,
-                      it: `Non usati in magazzino (${analytics.unusedInStock.length})`,
-                      es: `Sin usar en stock (${analytics.unusedInStock.length})`,
-                      de: `Ungenutzt auf Lager (${analytics.unusedInStock.length})`,
+                      
+                      
+                      
+                      
                     })}
               </button>
             )}
@@ -1323,10 +1323,10 @@ export function StudioStatistics({
             <h2 className="text-sm font-semibold text-[#181917] border-b border-[#EDEBE9] pb-2.5">
               {tr(language, {
                 ru: 'Этапы проектов, пирамида и пробы',
-                en: 'Stages, Pyramid Balance & Trial Verdicts',
-                it: 'Fasi, Piramide ed Esiti Prove',
-                es: 'Etapas, Pirámide y Resultados',
-                de: 'Phasen, Pyramide & Laborproben',
+                
+                
+                
+                
               })}
             </h2>
 
@@ -1362,10 +1362,10 @@ export function StudioStatistics({
                 <span className="font-semibold text-[#323130]">
                   {tr(language, {
                     ru: 'Средний баланс пирамиды',
-                    en: 'Average pyramid balance',
-                    it: 'Equilibrio medio piramide',
-                    es: 'Equilibrio medio de pirámide',
-                    de: 'Pyramiden-Balance',
+                    
+                    
+                    
+                    
                   })}
                 </span>
                 <span className="font-mono text-[11px] text-[#797775] tabular-nums">
@@ -1379,15 +1379,15 @@ export function StudioStatistics({
               </div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#605E5C] font-mono tabular-nums">
                 <span>
-                  {tr(language, { ru: 'Верх', en: 'Top', it: 'Testa', es: 'Salida', de: 'Kopf' })}:{' '}
+                  {tr(language, { ru: 'Верх',    })}:{' '}
                   {formatPercent(analytics.tierShare.top, 1)}
                 </span>
                 <span>
-                  {tr(language, { ru: 'Сердце', en: 'Heart', it: 'Cuore', es: 'Corazón', de: 'Herz' })}:{' '}
+                  {tr(language, { ru: 'Сердце',    })}:{' '}
                   {formatPercent(analytics.tierShare.heart, 1)}
                 </span>
                 <span>
-                  {tr(language, { ru: 'База', en: 'Base', it: 'Fondo', es: 'Fondo', de: 'Basis' })}:{' '}
+                  {tr(language, { ru: 'База',    })}:{' '}
                   {formatPercent(analytics.tierShare.base, 1)}
                 </span>
               </div>
@@ -1398,10 +1398,10 @@ export function StudioStatistics({
               <div className="text-xs font-semibold text-[#323130]">
                 {tr(language, {
                   ru: 'Итоги лабораторных проб',
-                  en: 'Trial journal verdicts',
-                  it: 'Esiti prove di laboratorio',
-                  es: 'Resultados de pruebas',
-                  de: 'Laborproben-Ergebnisse',
+                  
+                  
+                  
+                  
                 })}
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -1424,20 +1424,20 @@ export function StudioStatistics({
             <h2 className="text-sm font-semibold text-[#181917] border-b border-[#EDEBE9] pb-2.5">
               {tr(language, {
                 ru: 'Ольфакторные семейства в формулах',
-                en: 'Olfactory Families Across Formulas',
-                it: 'Famiglie Olfattive nelle Formule',
-                es: 'Familias Olfativas en Fórmulas',
-                de: 'Duftfamilien in Rezepturen',
+                
+                
+                
+                
               })}
             </h2>
             {analytics.familyList.length === 0 ? (
               <p className="text-xs text-[#797775]">
                 {tr(language, {
                   ru: 'Добавьте душистые вещества в формулы, чтобы увидеть распределение по семействам.',
-                  en: 'Add aromatic components to formulas to see family distribution.',
-                  it: 'Aggiungi componenti aromatici alle formule.',
-                  es: 'Añade componentes aromáticos a las fórmulas.',
-                  de: 'Fügen Sie Duftstoffe zu Rezepturen hinzu.',
+                  
+                  
+                  
+                  
                 })}
               </p>
             ) : (

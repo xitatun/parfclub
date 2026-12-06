@@ -8,10 +8,10 @@ import { UnifiedSelect } from './UnifiedSelect';
 
 const DIARY_LOCALE_MAP: Record<AppLanguage, string> = {
   ru: 'ru-RU',
-  en: 'en-US',
-  it: 'it-IT',
-  es: 'es-ES',
-  de: 'de-DE',
+  
+  
+  
+  
 };
 
 export interface DiaryDateParts {
@@ -70,18 +70,18 @@ function formatDayGapLabel(absDays: number, language: AppLanguage): string {
   if (absDays === 0) {
     return tr(language, {
       ru: 'в тот же день',
-      en: 'same day',
-      it: 'stesso giorno',
-      es: 'mismo día',
-      de: 'am selben Tag',
+      
+      
+      
+      
     });
   }
   return tr(language, {
     ru: `${absDays} дн. интервал`,
-    en: `${absDays}d gap`,
-    it: `${absDays} gg`,
-    es: `${absDays} d`,
-    de: `${absDays} T.`,
+    
+    
+    
+    
   });
 }
 
@@ -239,10 +239,10 @@ export const DiaryFeed: React.FC<DiaryFeedProps> = ({
           <span className="font-medium text-[#181917]">
             {tr(language, {
               ru: 'Хронология',
-              en: 'Timeline',
-              it: 'Cronologia',
-              es: 'Línea temporal',
-              de: 'Zeitstrahl',
+              
+              
+              
+              
             })}
           </span>
           <span aria-hidden="true">·</span>
@@ -250,17 +250,17 @@ export const DiaryFeed: React.FC<DiaryFeedProps> = ({
             {sortOrder === 'desc'
               ? tr(language, {
                   ru: 'от недавних к ранним',
-                  en: 'latest to earliest',
-                  it: 'dai più recenti ai primi',
-                  es: 'de recientes a iniciales',
-                  de: 'neueste zuerst',
+                  
+                  
+                  
+                  
                 })
               : tr(language, {
                   ru: 'от первых проб к недавним',
-                  en: 'earliest to latest',
-                  it: 'dai primi ai più recenti',
-                  es: 'de iniciales a recientes',
-                  de: 'älteste zuerst',
+                  
+                  
+                  
+                  
                 })}
           </span>
         </div>
@@ -319,10 +319,10 @@ export const DiaryFeed: React.FC<DiaryFeedProps> = ({
                 {group.entries.length}{' '}
                 {tr(language, {
                   ru: 'зап.',
-                  en: 'ent.',
-                  it: 'voci',
-                  es: 'ent.',
-                  de: 'Eintr.',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </div>
@@ -451,10 +451,10 @@ export const DiaryFeed: React.FC<DiaryFeedProps> = ({
                                 <span>
                                   {tr(language, {
                                     ru: 'Сохранить',
-                                    en: 'Save',
-                                    it: 'Salva',
-                                    es: 'Guardar',
-                                    de: 'Speichern',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 </span>
                               </button>
@@ -497,10 +497,10 @@ export const DiaryFeed: React.FC<DiaryFeedProps> = ({
                                   >
                                     {tr(language, {
                                       ru: 'Страница',
-                                      en: 'Page',
-                                      it: 'Pagina',
-                                      es: 'Página',
-                                      de: 'Seite',
+                                      
+                                      
+                                      
+                                      
                                     })}
                                   </button>
                                 )}
@@ -523,10 +523,10 @@ export const DiaryFeed: React.FC<DiaryFeedProps> = ({
                                   className="rounded p-1.5 text-[#787A74] hover:bg-[#FAFBF9] hover:text-[#181917]"
                                   aria-label={tr(language, {
                                     ru: 'Редактировать запись',
-                                    en: 'Edit entry',
-                                    it: 'Modifica voce',
-                                    es: 'Editar entrada',
-                                    de: 'Eintrag bearbeiten',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 >
                                   <Pencil className="h-3.5 w-3.5" />

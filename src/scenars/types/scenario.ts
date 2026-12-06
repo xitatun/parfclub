@@ -101,6 +101,21 @@ export interface ProjectReference {
   createdAt: number;
 }
 
+export type MediaKind = 'image' | 'audio' | 'video';
+
+export interface ProjectMediaItem {
+  id: string;
+  name: string;
+  kind: MediaKind;
+  mimeType: string;
+  size: number;
+  createdAt: number;
+  x: number;
+  y: number;
+  origin?: 'upload' | 'drop' | 'paste' | 'project';
+  originRef?: string;
+}
+
 export interface ProjectBible {
   premise: string;
   worldLore: string;
@@ -123,6 +138,7 @@ export interface Project {
   characters: Character[];
   variables: GameVariable[];
   scenes: Scene[];
+  media?: ProjectMediaItem[];
 }
 
 export type WorkspaceTab =
@@ -131,6 +147,7 @@ export type WorkspaceTab =
   | 'graph'
   | 'characters'
   | 'variables'
+  | 'media'
   | 'playtest';
 
 export interface DiagnosticIssue {

@@ -207,10 +207,10 @@ export function RibbonOverflowBar({
 
   const moreToolsLabel = tr(language, {
     ru: 'Дополнительные инструменты',
-    en: 'More tools',
-    it: 'Altri strumenti',
-    es: 'Más herramientas',
-    de: 'Weitere Werkzeuge',
+    
+    
+    
+    
   });
 
   const renderWrappedItem = (node: ReactNode, idx: number, prefix: string) => {

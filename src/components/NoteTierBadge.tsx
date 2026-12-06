@@ -21,31 +21,31 @@ export const NOTE_TIER_SYMBOLS: Record<NoteTier, string> = {
 const NOTE_TIER_HINTS: Record<NoteTier, Record<AppLanguage, string>> = {
   top: {
     ru: 'Верхняя нота (высокая летучесть, 1–12 ч)',
-    en: 'Top note (high volatility, 1–12 h)',
-    it: 'Nota di testa (alta volatilità, 1–12 h)',
-    es: 'Nota de salida (alta volatilidad, 1–12 h)',
-    de: 'Kopfnote (hohe Flüchtigkeit, 1–12 Std.)',
+    
+    
+    
+    
   },
   heart: {
     ru: 'Нота сердца (средняя летучесть, 12–72 ч)',
-    en: 'Heart note (medium volatility, 12–72 h)',
-    it: 'Nota di cuore (media volatilità, 12–72 h)',
-    es: 'Nota de corazón (volatilidad media, 12–72 h)',
-    de: 'Herznote (mittlere Flüchtigkeit, 12–72 Std.)',
+    
+    
+    
+    
   },
   base: {
     ru: 'Базовая нота (низкая летучесть / фиксатор, от 72 ч)',
-    en: 'Base note (low volatility / fixative, 72+ h)',
-    it: 'Nota di fondo (bassa volatilità / fissativo, oltre 72 h)',
-    es: 'Nota de fondo (baja volatilidad / fijador, más de 72 h)',
-    de: 'Basisnote (geringe Flüchtigkeit / Fixateur, ab 72 Std.)',
+    
+    
+    
+    
   },
   solvent: {
     ru: 'Растворитель / нейтральный носитель формулы',
-    en: 'Solvent / neutral carrier of the formula',
-    it: 'Solvente / vettore neutro della formula',
-    es: 'Disolvente / portador neutro de la fórmula',
-    de: 'Lösungsmittel / neutraler Trägerstoff',
+    
+    
+    
+    
   },
 };
 

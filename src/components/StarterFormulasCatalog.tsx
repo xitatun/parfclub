@@ -92,50 +92,50 @@ function getStarterKindLabel(
     return verbose
       ? tr(language, {
           ru: 'Парфюмерный скетч',
-          en: 'Fragrance Sketch',
-          it: 'Bozza Olfattiva',
-          es: 'Boceto Olfativo',
-          de: 'Duftskizze',
+          
+          
+          
+          
         })
       : tr(language, {
           ru: 'Скетч',
-          en: 'Sketch',
-          it: 'Bozza',
-          es: 'Boceto',
-          de: 'Skizze',
+          
+          
+          
+          
         });
   }
   if (kind === 'accord') {
     return verbose
       ? tr(language, {
           ru: 'Базовый аккорд',
-          en: 'Base Accord',
-          it: 'Accordo Base',
-          es: 'Acorde Base',
-          de: 'Basis-Akkord',
+          
+          
+          
+          
         })
       : tr(language, {
           ru: 'Аккорд',
-          en: 'Accord',
-          it: 'Accordo',
-          es: 'Acorde',
-          de: 'Akkord',
+          
+          
+          
+          
         });
   }
   return verbose
     ? tr(language, {
         ru: 'Готовая композиция',
-        en: 'Complete Fragrance',
-        it: 'Composizione Completa',
-        es: 'Fragancia Completa',
-        de: 'Komplette Komposition',
+        
+        
+        
+        
       })
     : tr(language, {
         ru: 'Композиция',
-        en: 'Perfume',
-        it: 'Profumo',
-        es: 'Perfume',
-        de: 'Parfüm',
+        
+        
+        
+        
       });
 }
 
@@ -225,11 +225,9 @@ export function StarterFormulasCatalog({
       if (!q) return true;
       return (
         f.title[language].toLowerCase().includes(q) ||
-        f.title.en.toLowerCase().includes(q) ||
         getFormulaSourceLabel(f.source, language).toLowerCase().includes(q) ||
         f.sourceDetail.toLowerCase().includes(q) ||
         f.description[language].toLowerCase().includes(q) ||
-        f.description.en.toLowerCase().includes(q) ||
         f.components.some(
           (c) =>
             c.name.toLowerCase().includes(q) ||
@@ -432,19 +430,19 @@ export function StarterFormulasCatalog({
           <h1 className="text-2xl sm:text-3xl font-bold text-[#181917]">
             {tr(language, {
               ru: 'Готовые формулы и аккорды для старта',
-              en: 'Starter Formulas & Community Accords',
-              it: 'Formule Pronte e Accordi Base',
-              es: 'Fórmulas Listas y Acordes Base',
-              de: 'Einsteiger-Formeln & Basis-Akkorde',
+              
+              
+              
+              
             })}
           </h1>
           <p className="mt-1 text-sm text-[#605E5C]">
             {tr(language, {
               ru: '516 скетчей ParfClub, 124 демо-формулы Fraterworks, учебные скелеты Жана Карля, TGSC, Basenotes и парфюмерных домов — нажмите на формулу, чтобы открыть состав и ольфакторную карту на весь экран.',
-              en: '516 ParfClub sketches, 124 Fraterworks demo formulas, Jean Carles textbook structures, TGSC, Basenotes, and major house accords — click any formula to open its full breakdown and olfactory map.',
-              it: '516 bozze ParfClub, formule didattiche e accordi da Fraterworks, Jean Carles, TGSC e Basenotes.',
-              es: '516 bocetos ParfClub, fórmulas didácticas y acordes de Fraterworks, Jean Carles, TGSC y Basenotes.',
-              de: '516 ParfClub-Skizzen, Lehrformeln und Akkorde von Fraterworks, Jean Carles, TGSC und Basenotes.',
+              
+              
+              
+              
             })}
           </p>
         </div>
@@ -452,10 +450,10 @@ export function StarterFormulasCatalog({
         <div className="text-xs text-[#605E5C] tabular-nums">
           {tr(language, {
             ru: `Показано ${filteredFormulas.length} из ${STARTER_FORMULAS.length}`,
-            en: `Showing ${filteredFormulas.length} of ${STARTER_FORMULAS.length}`,
-            it: `${filteredFormulas.length} di ${STARTER_FORMULAS.length}`,
-            es: `${filteredFormulas.length} de ${STARTER_FORMULAS.length}`,
-            de: `${filteredFormulas.length} von ${STARTER_FORMULAS.length}`,
+            
+            
+            
+            
           })}
         </div>
       </div>
@@ -471,10 +469,10 @@ export function StarterFormulasCatalog({
               onChange={(e) => setSearch(e.target.value)}
               placeholder={tr(language, {
                 ru: 'Поиск по формуле, источнику или компоненту (Iso E, Роза, Фужер...)...',
-                en: 'Search formula, source, or material (Iso E, Rose, Fougere...)...',
-                it: 'Cerca formula, fonte o materiale...',
-                es: 'Buscar fórmula, fuente o ingrediente...',
-                de: 'Suche nach Formel, Quelle oder Rohstoff...',
+                
+                
+                
+                
               })}
               className="w-full rounded-lg border border-[#D2D0CE] bg-[#FAF9F8] py-1.5 pl-9 pr-3 text-xs text-[#181917] placeholder:text-[#8A8886] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
             />
@@ -484,9 +482,9 @@ export function StarterFormulasCatalog({
           <div className="flex items-center gap-1 rounded-lg bg-[#F3F2F1] p-0.5">
             {(
               [
-                ['all', { ru: 'Любой уровень', en: 'All levels', it: 'Tutti', es: 'Todos', de: 'Alle' }],
-                ['beginner', { ru: 'Новичкам', en: 'Beginner', it: 'Base', es: 'Principiante', de: 'Einsteiger' }],
-                ['intermediate', { ru: 'Средний', en: 'Intermediate', it: 'Intermedio', es: 'Intermedio', de: 'Mittel' }],
+                ['all', { ru: 'Любой уровень',    }],
+                ['beginner', { ru: 'Новичкам',    }],
+                ['intermediate', { ru: 'Средний',    }],
               ] as const
             ).map(([key, labels]) => (
               <button
@@ -508,10 +506,10 @@ export function StarterFormulasCatalog({
           <div className="flex items-center gap-1 rounded-lg bg-[#F3F2F1] p-0.5">
             {(
               [
-                ['all', { ru: 'Всё', en: 'All', it: 'Tutto', es: 'Todo', de: 'Alle' }],
-                ['accord', { ru: 'Аккорды', en: 'Accords', it: 'Accordi', es: 'Acordes', de: 'Akkorde' }],
-                ['perfume', { ru: 'Композиции', en: 'Perfumes', it: 'Profumi', es: 'Perfumes', de: 'Parfüms' }],
-                ['sketch', { ru: 'Скетчи', en: 'Sketches', it: 'Bozze', es: 'Bocetos', de: 'Skizzen' }],
+                ['all', { ru: 'Всё',    }],
+                ['accord', { ru: 'Аккорды',    }],
+                ['perfume', { ru: 'Композиции',    }],
+                ['sketch', { ru: 'Скетчи',    }],
               ] as const
             ).map(([key, labels]) => (
               <button
@@ -536,19 +534,19 @@ export function StarterFormulasCatalog({
             className="rounded-lg border border-[#D2D0CE] bg-[#FAF9F8] px-2.5 py-1.5 text-xs font-medium text-[#181917] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
             aria-label={tr(language, {
               ru: 'Ольфакторное семейство',
-              en: 'Olfactory family',
-              it: 'Famiglia olfattiva',
-              es: 'Familia olfativa',
-              de: 'Duftfamilie',
+              
+              
+              
+              
             })}
           >
             <option value="all">
               {tr(language, {
                 ru: 'Все семейства',
-                en: 'All families',
-                it: 'Tutte le famiglie',
-                es: 'Todas las familias',
-                de: 'Alle Familien',
+                
+                
+                
+                
               })}
             </option>
             {OLFACTORY_FAMILIES.map((fam) => (
@@ -565,10 +563,10 @@ export function StarterFormulasCatalog({
             <span className="text-[11px] font-medium text-[#605E5C] mr-1">
               {tr(language, {
                 ru: 'Источник:',
-                en: 'Source:',
-                it: 'Fonte:',
-                es: 'Fuente:',
-                de: 'Quelle:',
+                
+                
+                
+                
               })}
             </span>
             {SOURCES.map((src) => (
@@ -583,7 +581,7 @@ export function StarterFormulasCatalog({
                 }`}
               >
                 {src === 'all'
-                  ? tr(language, { ru: 'Все базы', en: 'All sources', it: 'Tutte', es: 'Todas', de: 'Alle' })
+                  ? tr(language, { ru: 'Все базы',    })
                   : getFormulaSourceLabel(src, language)}
               </button>
             ))}
@@ -614,10 +612,10 @@ export function StarterFormulasCatalog({
           <div className="mt-2 text-sm font-semibold text-[#181917]">
             {tr(language, {
               ru: 'По фильтрам формулы не найдены',
-              en: 'No formulas match your filters',
-              it: 'Nessuna formula trovata',
-              es: 'No se encontraron fórmulas',
-              de: 'Keine passenden Formeln gefunden',
+              
+              
+              
+              
             })}
           </div>
           <button
@@ -633,10 +631,10 @@ export function StarterFormulasCatalog({
           >
             {tr(language, {
               ru: 'Сбросить фильтры',
-              en: 'Reset filters',
-              it: 'Reimposta filtri',
-              es: 'Restablecer filtros',
-              de: 'Filter zurücksetzen',
+              
+              
+              
+              
             })}
           </button>
         </div>
@@ -683,17 +681,17 @@ export function StarterFormulasCatalog({
                       {f.difficulty === 'beginner'
                         ? tr(language, {
                             ru: 'Новичкам',
-                            en: 'Beginner',
-                            it: 'Base',
-                            es: 'Principiante',
-                            de: 'Einsteiger',
+                            
+                            
+                            
+                            
                           })
                         : tr(language, {
                             ru: 'Средний',
-                            en: 'Intermediate',
-                            it: 'Intermedio',
-                            es: 'Intermedio',
-                            de: 'Mittel',
+                            
+                            
+                            
+                            
                           })}
                     </span>
                     <span aria-hidden="true">·</span>
@@ -703,10 +701,10 @@ export function StarterFormulasCatalog({
                       {f.components.length}{' '}
                       {tr(language, {
                         ru: 'комп.',
-                        en: 'mat.',
-                        it: 'mat.',
-                        es: 'comp.',
-                        de: 'Komp.',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                     <span aria-hidden="true">·</span>
@@ -721,10 +719,10 @@ export function StarterFormulasCatalog({
                     >
                       {tr(language, {
                         ru: `На складе ${stockInfo.available}/${stockInfo.total}`,
-                        en: `In stock ${stockInfo.available}/${stockInfo.total}`,
-                        it: `In stock ${stockInfo.available}/${stockInfo.total}`,
-                        es: `En stock ${stockInfo.available}/${stockInfo.total}`,
-                        de: `Auf Lager ${stockInfo.available}/${stockInfo.total}`,
+                        
+                        
+                        
+                        
                       })}
                     </span>
                     {stockInfo.ifraAlerts > 0 && (
@@ -751,10 +749,10 @@ export function StarterFormulasCatalog({
               <span className="text-[#605E5C] tabular-nums">
                 {tr(language, {
                   ru: `Показано ${visibleFormulas.length} из ${filteredFormulas.length}`,
-                  en: `Showing ${visibleFormulas.length} of ${filteredFormulas.length}`,
-                  it: `${visibleFormulas.length} di ${filteredFormulas.length}`,
-                  es: `${visibleFormulas.length} de ${filteredFormulas.length}`,
-                  de: `${visibleFormulas.length} von ${filteredFormulas.length}`,
+                  
+                  
+                  
+                  
                 })}
               </span>
               <div className="flex items-center gap-2">
@@ -765,10 +763,10 @@ export function StarterFormulasCatalog({
                 >
                   {tr(language, {
                     ru: 'Показать ещё 48',
-                    en: 'Show 48 more',
-                    it: 'Mostra altri 48',
-                    es: 'Mostrar 48 más',
-                    de: '48 weitere zeigen',
+                    
+                    
+                    
+                    
                   })}
                 </button>
                 <button
@@ -778,10 +776,10 @@ export function StarterFormulasCatalog({
                 >
                   {tr(language, {
                     ru: 'Показать все',
-                    en: 'Show all',
-                    it: 'Mostra tutte',
-                    es: 'Mostrar todas',
-                    de: 'Alle zeigen',
+                    
+                    
+                    
+                    
                   })}
                 </button>
               </div>
@@ -808,10 +806,10 @@ export function StarterFormulasCatalog({
                     <span>
                       {tr(language, {
                         ru: 'Назад к формулам',
-                        en: 'Back to Formulas',
-                        it: 'Torna alle Formule',
-                        es: 'Volver a Fórmulas',
-                        de: 'Zurück zu Formeln',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </button>
@@ -833,10 +831,10 @@ export function StarterFormulasCatalog({
                   className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E1DFDD] bg-white text-[#605E5C] hover:bg-[#F3F2F1] hover:text-[#181917] shrink-0"
                   aria-label={tr(language, {
                     ru: 'Закрыть',
-                    en: 'Close',
-                    it: 'Chiudi',
-                    es: 'Cerrar',
-                    de: 'Schließen',
+                    
+                    
+                    
+                    
                   })}
                 >
                   <X className="h-4 w-4" />
@@ -878,10 +876,10 @@ export function StarterFormulasCatalog({
                               className="rounded-lg border border-[#D2D0CE] bg-[#FAF9F8] px-2.5 py-2 text-xs font-medium text-[#181917] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none max-w-[190px] truncate"
                               aria-label={tr(language, {
                                 ru: 'Целевой проект для добавления',
-                                en: 'Target project',
-                                it: 'Progetto di destinazione',
-                                es: 'Proyecto de destino',
-                                de: 'Zielprojekt',
+                                
+                                
+                                
+                                
                               })}
                             >
                               {projects.map((p) => (
@@ -907,17 +905,17 @@ export function StarterFormulasCatalog({
                         effectiveTargetProject
                           ? tr(language, {
                               ru: `Добавить компоненты в проект «${effectiveTargetProject.title}» (${effectiveTargetProject.code})`,
-                              en: `Add components into project "${effectiveTargetProject.title}" (${effectiveTargetProject.code})`,
-                              it: `Aggiungi componenti al progetto "${effectiveTargetProject.title}"`,
-                              es: `Añadir componentes al proyecto "${effectiveTargetProject.title}"`,
-                              de: `Rohstoffe zum Projekt "${effectiveTargetProject.title}" hinzufügen`,
+                              
+                              
+                              
+                              
                             })
                           : tr(language, {
                               ru: 'Добавить компоненты аккорда или формулы в проект',
-                              en: 'Add accord or formula components to project',
-                              it: 'Aggiungi al progetto',
-                              es: 'Añadir al proyecto',
-                              de: 'Zum Projekt hinzufügen',
+                              
+                              
+                              
+                              
                             })
                       }
                     >
@@ -926,17 +924,17 @@ export function StarterFormulasCatalog({
                         {effectiveTargetProject
                           ? tr(language, {
                               ru: `Добавить в проект (${effectiveTargetProject.code})`,
-                              en: `Add to project (${effectiveTargetProject.code})`,
-                              it: `Aggiungi a ${effectiveTargetProject.code}`,
-                              es: `Añadir a ${effectiveTargetProject.code}`,
-                              de: `Zu ${effectiveTargetProject.code} hinzufügen`,
+                              
+                              
+                              
+                              
                             })
                           : tr(language, {
                               ru: 'Добавить в проект',
-                              en: 'Add to project',
-                              it: 'Aggiungi al progetto',
-                              es: 'Añadir al proyecto',
-                              de: 'Zum Projekt hinzufügen',
+                              
+                              
+                              
+                              
                             })}
                       </span>
                     </button>
@@ -956,10 +954,10 @@ export function StarterFormulasCatalog({
                       <span>
                         {tr(language, {
                           ru: 'Создать новый проект',
-                          en: 'Create New Project',
-                          it: 'Crea Nuovo Progetto',
-                          es: 'Crear Nuevo Proyecto',
-                          de: 'Neues Projekt erstellen',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </button>
@@ -974,10 +972,10 @@ export function StarterFormulasCatalog({
                   <span className="font-semibold text-[#181917]">
                     {tr(language, {
                       ru: 'Совет для практики: ',
-                      en: 'Bench tip: ',
-                      it: 'Consiglio pratico: ',
-                      es: 'Consejo de práctica: ',
-                      de: 'Praxis-Tipp: ',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                   {activeFormula.studyTip[language]}
@@ -992,10 +990,10 @@ export function StarterFormulasCatalog({
                     <span>
                       {tr(language, {
                         ru: 'Вес концентрата:',
-                        en: 'Concentrate mass:',
-                        it: 'Peso concentrato:',
-                        es: 'Peso concentrado:',
-                        de: 'Konzentratgewicht:',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                     <input
@@ -1020,10 +1018,10 @@ export function StarterFormulasCatalog({
                     <span>
                       {tr(language, {
                         ru: `Добавить расчёт спирта под ${activeFormula.targetConcentration} (${previewSolventInfo.targetPct}%)`,
-                        en: `Include ethanol for ${activeFormula.targetConcentration} (${previewSolventInfo.targetPct}%)`,
-                        it: `Includi alcol per ${activeFormula.targetConcentration} (${previewSolventInfo.targetPct}%)`,
-                        es: `Incluir alcohol para ${activeFormula.targetConcentration} (${previewSolventInfo.targetPct}%)`,
-                        de: `Ethanol für ${activeFormula.targetConcentration} (${previewSolventInfo.targetPct}%) ergänzen`,
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </label>
@@ -1034,10 +1032,10 @@ export function StarterFormulasCatalog({
                     <span>
                       {tr(language, {
                         ru: 'Спирт:',
-                        en: 'Ethanol:',
-                        it: 'Alcol:',
-                        es: 'Alcohol:',
-                        de: 'Ethanol:',
+                        
+                        
+                        
+                        
                       })}{' '}
                       <strong className="font-mono text-[#181917]">
                         {formatGrams(previewSolventInfo.solventGrams, 2, language)}
@@ -1045,10 +1043,10 @@ export function StarterFormulasCatalog({
                       ·{' '}
                       {tr(language, {
                         ru: 'Итого с разбавлением:',
-                        en: 'Total batch:',
-                        it: 'Totale lotto:',
-                        es: 'Total lote:',
-                        de: 'Gesamtansatz:',
+                        
+                        
+                        
+                        
                       })}{' '}
                       <strong className="font-mono text-[var(--theme-accent)]">
                         {formatGrams(previewSolventInfo.totalGrams, 2, language)}
@@ -1058,10 +1056,10 @@ export function StarterFormulasCatalog({
                     <span>
                       {tr(language, {
                         ru: 'Только концентрат:',
-                        en: 'Concentrate only:',
-                        it: 'Solo concentrato:',
-                        es: 'Solo concentrado:',
-                        de: 'Nur Konzentrat:',
+                        
+                        
+                        
+                        
                       })}{' '}
                       <strong className="font-mono text-[#181917]">
                         {formatGrams(parsedConcentrateGrams, 2, language)}
@@ -1079,57 +1077,57 @@ export function StarterFormulasCatalog({
                       <th className="py-2.5 pl-5 pr-2">
                         {tr(language, {
                           ru: 'Компонент',
-                          en: 'Material',
-                          it: 'Materiale',
-                          es: 'Ingrediente',
-                          de: 'Rohstoff',
+                          
+                          
+                          
+                          
                         })}
                       </th>
                       <th className="py-2.5 px-2">
                         {tr(language, {
                           ru: 'Нота',
-                          en: 'Tier',
-                          it: 'Nota',
-                          es: 'Nota',
-                          de: 'Note',
+                          
+                          
+                          
+                          
                         })}
                       </th>
                       <th className="py-2.5 px-2 text-right">
                         {tr(language, {
                           ru: 'Развед.',
-                          en: 'Dil. %',
-                          it: 'Dil. %',
-                          es: 'Dil. %',
-                          de: 'Verd. %',
+                          
+                          
+                          
+                          
                         })}
                       </th>
                       <th className="py-2.5 px-2 text-right">
                         {tr(language, {
                           ru: 'Части / 1000',
-                          en: 'Parts / 1000',
-                          it: 'Parti / 1000',
-                          es: 'Partes / 1000',
-                          de: 'Teile / 1000',
+                          
+                          
+                          
+                          
                         })}
                       </th>
                       <th className="py-2.5 px-2 text-right">%</th>
                       <th className="py-2.5 px-2 text-right">
                         {tr(language, {
                           ru: `Вес (${formatUnit('г', language)})`,
-                          en: `Mass (${formatUnit('г', language)})`,
-                          it: `Peso (${formatUnit('г', language)})`,
-                          es: `Peso (${formatUnit('г', language)})`,
-                          de: `Masse (${formatUnit('г', language)})`,
+                          
+                          
+                          
+                          
                         })}
                       </th>
                       <th className="py-2.5 px-2 text-right">IFRA Cat. 4</th>
                       <th className="py-2.5 pl-2 pr-5 text-right">
                         {tr(language, {
                           ru: 'Склад',
-                          en: 'Stock',
-                          it: 'Stock',
-                          es: 'Stock',
-                          de: 'Lager',
+                          
+                          
+                          
+                          
                         })}
                       </th>
                     </tr>
@@ -1182,10 +1180,10 @@ export function StarterFormulasCatalog({
                               <span className="font-semibold text-[#B91C1C]">
                                 {tr(language, {
                                   ru: 'Запрет 0%',
-                                  en: 'Ban 0%',
-                                  it: 'Viet. 0%',
-                                  es: 'Proh. 0%',
-                                  de: 'Verb. 0%',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </span>
                             ) : ifraStd?.status === 'exempt_fcf' ? (
@@ -1204,10 +1202,10 @@ export function StarterFormulasCatalog({
                               <span className="text-[#6B6D68]">
                                 {tr(language, {
                                   ru: 'Своб.',
-                                  en: 'Free',
-                                  it: 'Lib.',
-                                  es: 'Libre',
-                                  de: 'Frei',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </span>
                             ) : (
@@ -1221,10 +1219,10 @@ export function StarterFormulasCatalog({
                                   ? formatGrams(stockGrams, 1, language)
                                   : tr(language, {
                                       ru: 'В наличии',
-                                      en: 'In stock',
-                                      it: 'Disponibile',
-                                      es: 'En stock',
-                                      de: 'Auf Lager',
+                                      
+                                      
+                                      
+                                      
                                     })}
                               </span>
                             ) : onAddIngredientToCart ? (
@@ -1245,10 +1243,10 @@ export function StarterFormulasCatalog({
                                 }`}
                                 title={tr(language, {
                                   ru: 'Добавить отсутствующий материал в корзину закупок',
-                                  en: 'Add missing material to shopping cart',
-                                  it: 'Aggiungi al carrello acquisti',
-                                  es: 'Añadir material al carrito',
-                                  de: 'Fehlenden Rohstoff in den Einkaufskorb legen',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               >
                                 {wasAdded ? (
@@ -1257,10 +1255,10 @@ export function StarterFormulasCatalog({
                                     <span>
                                       {tr(language, {
                                         ru: 'В корзине',
-                                        en: 'In cart',
-                                        it: 'Nel carrello',
-                                        es: 'En carrito',
-                                        de: 'Im Korb',
+                                        
+                                        
+                                        
+                                        
                                       })}
                                     </span>
                                   </>
@@ -1270,10 +1268,10 @@ export function StarterFormulasCatalog({
                                     <span>
                                       {tr(language, {
                                         ru: 'В корзину',
-                                        en: 'To cart',
-                                        it: 'Carrello',
-                                        es: 'Al carrito',
-                                        de: 'Korb',
+                                        
+                                        
+                                        
+                                        
                                       })}
                                     </span>
                                   </>
@@ -1292,19 +1290,19 @@ export function StarterFormulasCatalog({
                           <div className="font-semibold text-[#181917]">
                             {tr(language, {
                               ru: 'Этанол парфюмерный 96%',
-                              en: "Perfumer's Alcohol 96%",
-                              it: 'Alcol da Profumeria 96%',
-                              es: 'Alcohol de Perfumería 96%',
-                              de: 'Parfümerie-Ethanol 96%',
+                              
+                              
+                              
+                              
                             })}
                           </div>
                           <div className="text-[11px] text-[#605E5C]">
                             {tr(language, {
                               ru: `Авторасчёт растворителя под ${activeFormula.targetConcentration} (${previewSolventInfo.targetPct}%)`,
-                              en: `Auto-matched solvent for ${activeFormula.targetConcentration} (${previewSolventInfo.targetPct}%)`,
-                              it: `Solvente calcolato per ${activeFormula.targetConcentration}`,
-                              es: `Disolvente calculado para ${activeFormula.targetConcentration}`,
-                              de: `Lösungsmittel für ${activeFormula.targetConcentration}`,
+                              
+                              
+                              
+                              
                             })}
                           </div>
                         </td>
@@ -1330,10 +1328,10 @@ export function StarterFormulasCatalog({
                           <Plus className="inline h-3 w-3 mr-0.5 text-[var(--theme-accent)]" />
                           {tr(language, {
                             ru: 'Авто',
-                            en: 'Auto',
-                            it: 'Auto',
-                            es: 'Auto',
-                            de: 'Auto',
+                            
+                            
+                            
+                            
                           })}
                         </td>
                       </tr>
@@ -1353,10 +1351,10 @@ export function StarterFormulasCatalog({
                             <span>
                               {tr(language, {
                                 ru: 'Ольфакторная карта аромата',
-                                en: 'Fragrance Olfactory Map',
-                                it: 'Mappa Olfattiva',
-                                es: 'Mapa Olfativo',
-                                de: 'Olfaktorische Duftkarte',
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           </div>
@@ -1381,10 +1379,10 @@ export function StarterFormulasCatalog({
                           <div className="text-[10.5px] font-medium text-[#605E5C]">
                             {tr(language, {
                               ru: 'Концентрация',
-                              en: 'Concentration',
-                              it: 'Conc.',
-                              es: 'Conc.',
-                              de: 'Konz.',
+                              
+                              
+                              
+                              
                             })}
                           </div>
                           <div className="mt-0.5 font-mono text-xs font-bold text-[#181917] tabular-nums">
@@ -1398,16 +1396,16 @@ export function StarterFormulasCatalog({
                             <span>
                               {tr(language, {
                                 ru: 'Стойкость',
-                                en: 'Longevity',
-                                it: 'Durata',
-                                es: 'Duración',
-                                de: 'Haltbark.',
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           </div>
                           <div className="mt-0.5 font-mono text-xs font-bold text-[#181917] tabular-nums">
                             ~{activeFormula.longevityHours}{' '}
-                            {tr(language, { ru: 'ч', en: 'h', it: 'h', es: 'h', de: 'Std' })}
+                            {tr(language, { ru: 'ч',    })}
                           </div>
                         </div>
 
@@ -1417,10 +1415,10 @@ export function StarterFormulasCatalog({
                             <span>
                               {tr(language, {
                                 ru: 'Шлейф',
-                                en: 'Sillage',
-                                it: 'Scia',
-                                es: 'Estela',
-                                de: 'Sillage',
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           </div>
@@ -1445,10 +1443,10 @@ export function StarterFormulasCatalog({
                           <span className="font-semibold text-[#181917]">
                             {tr(language, {
                               ru: 'Пирамида композиции',
-                              en: 'Pyramid Structure',
-                              it: 'Piramide Olfattiva',
-                              es: 'Pirámide Olfativa',
-                              de: 'Duftpyramide',
+                              
+                              
+                              
+                              
                             })}
                           </span>
                           <span className="font-mono text-[11px] text-[#605E5C] tabular-nums">
@@ -1491,10 +1489,10 @@ export function StarterFormulasCatalog({
                                 notes: activeOlfactoryPassport.topNotes,
                                 label: tr(language, {
                                   ru: 'Верхние',
-                                  en: 'Top',
-                                  it: 'Testa',
-                                  es: 'Salida',
-                                  de: 'Kopf',
+                                  
+                                  
+                                  
+                                  
                                 }),
                               },
                               {
@@ -1504,10 +1502,10 @@ export function StarterFormulasCatalog({
                                 notes: activeOlfactoryPassport.heartNotes,
                                 label: tr(language, {
                                   ru: 'Сердце',
-                                  en: 'Heart',
-                                  it: 'Cuore',
-                                  es: 'Corazón',
-                                  de: 'Herz',
+                                  
+                                  
+                                  
+                                  
                                 }),
                               },
                               {
@@ -1517,10 +1515,10 @@ export function StarterFormulasCatalog({
                                 notes: activeOlfactoryPassport.baseNotes,
                                 label: tr(language, {
                                   ru: 'База',
-                                  en: 'Base',
-                                  it: 'Fondo',
-                                  es: 'Fondo',
-                                  de: 'Basis',
+                                  
+                                  
+                                  
+                                  
                                 }),
                               },
                             ] as const
@@ -1552,10 +1550,10 @@ export function StarterFormulasCatalog({
                         <div className="text-xs font-semibold text-[#181917]">
                           {tr(language, {
                             ru: 'Выраженность граней (0–10)',
-                            en: 'Olfactory Facets (0–10)',
-                            it: 'Sfaccettature Olfattive (0–10)',
-                            es: 'Facetas Olfativas (0–10)',
-                            de: 'Duftfacetten (0–10)',
+                            
+                            
+                            
+                            
                           })}
                         </div>
                         <div className="space-y-2">

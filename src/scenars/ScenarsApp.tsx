@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CharacterBible } from './components/CharacterBible';
 import { ExportModal } from './components/ExportModal';
 import { PlaytestView } from './components/PlaytestView';
+import { MediaBoard } from './components/MediaBoard';
 import { ProjectOverview } from './components/ProjectOverview';
 import { SceneSidebar, LeftDrawerTab } from './components/SceneSidebar';
 import { ScriptEditor } from './components/ScriptEditor';
@@ -45,6 +46,8 @@ export interface ScenarsAppProps {
   onToggleDarkMode: (dark: boolean) => void;
   studioName?: string;
   onReturnToStudio: () => void;
+  onOpenDiary?: () => void;
+  onOpenDoska?: () => void;
 }
 
 export function ScenarsApp({
@@ -52,6 +55,8 @@ export function ScenarsApp({
   onToggleDarkMode,
   studioName,
   onReturnToStudio,
+  onOpenDiary,
+  onOpenDoska,
 }: ScenarsAppProps) {
   const store = useScenarioStore();
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('script');
@@ -64,6 +69,29 @@ export function ScenarsApp({
   const [hubInitialSection, setHubInitialSection] = useState<HubSection>('home');
   const [showExportModal, setShowExportModal] = useState(false);
   const [docSettings, setDocSettings] = useState<DocumentSettings>(loadDocSettings);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+      ) {
+        return;
+      }
+      const key = e.key.toLowerCase();
+      if (key === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        store.undo();
+      } else if ((key === 'z' && e.shiftKey) || key === 'y') {
+        e.preventDefault();
+        store.redo();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [store.undo, store.redo]);
 
   const setSelectedSceneId = (sceneId: string | null) => {
     setSelectedSceneIdState(sceneId);
@@ -177,6 +205,7 @@ export function ScenarsApp({
         scenesCount={store.activeProject.scenes.length}
         charactersCount={store.activeProject.characters.length}
         variablesCount={store.activeProject.variables.length}
+        mediaCount={store.activeProject.media?.length ?? 0}
         issues={issues}
         docSettings={docSettings}
         saveStatus={store.saveStatus}
@@ -184,7 +213,6 @@ export function ScenarsApp({
         folderName={folder.folderName}
         folderStatus={folder.status}
         onToggleDarkMode={() => onToggleDarkMode(!darkMode)}
-        onReturnToStudio={onReturnToStudio}
         onTabChange={(tab) => {
           if (tab === 'playtest') setPlaytestStartSceneId(null);
           setActiveTab(tab);
@@ -200,6 +228,10 @@ export function ScenarsApp({
         }}
         onAddScene={handleQuickAddScene}
         onSelectScene={setSelectedSceneId}
+        canUndo={store.canUndo}
+        canRedo={store.canRedo}
+        onUndo={store.undo}
+        onRedo={store.redo}
         onSaveNow={() => {
           store.saveNow();
           if (folder.status === 'connected') {
@@ -255,6 +287,7 @@ export function ScenarsApp({
               onDeleteReference={store.deleteProjectReference}
               onOpenScript={() => setActiveTab('script')}
               onOpenExport={() => setShowExportModal(true)}
+              onDeleteProject={() => store.deleteProject(store.activeProject.id)}
             />
           )}
 
@@ -331,6 +364,23 @@ export function ScenarsApp({
             />
           )}
 
+          {activeTab === 'media' && (
+            <MediaBoard
+              project={store.activeProject}
+              selectedSceneId={selectedSceneId}
+              onAddMediaItems={store.addMediaItems}
+              onUpdateMediaItem={store.updateMediaItem}
+              onDeleteMediaItem={store.deleteMediaItem}
+              onInsertImageToScene={(sceneId, dataUrl, name) =>
+                store.addBlock(sceneId, 'image', undefined, {
+                  imageDataUrl: dataUrl,
+                  text: name,
+                  imageWidth: 85,
+                })
+              }
+            />
+          )}
+
           {activeTab === 'playtest' && (
             <PlaytestView
               project={store.activeProject}
@@ -357,6 +407,22 @@ export function ScenarsApp({
             setShowHubModal(false);
             onReturnToStudio();
           }}
+          onOpenDiary={
+            onOpenDiary
+              ? () => {
+                  setShowHubModal(false);
+                  onOpenDiary();
+                }
+              : undefined
+          }
+          onOpenDoska={
+            onOpenDoska
+              ? () => {
+                  setShowHubModal(false);
+                  onOpenDoska();
+                }
+              : undefined
+          }
           folder={{
             supportsNativePicker: folder.supportsNativePicker,
             folderName: folder.folderName,

@@ -30,19 +30,19 @@ export function ConfirmModal({
     confirmLabel ??
     tr(language, {
       ru: 'Подтвердить',
-      en: 'Confirm',
-      it: 'Conferma',
-      es: 'Confirmar',
-      de: 'Bestätigen',
+      
+      
+      
+      
     });
   const resolvedCancelLabel =
     cancelLabel ??
     tr(language, {
       ru: 'Отмена',
-      en: 'Cancel',
-      it: 'Annulla',
-      es: 'Cancelar',
-      de: 'Abbrechen',
+      
+      
+      
+      
     });
 
   useEffect(() => {
@@ -78,10 +78,10 @@ export function ConfirmModal({
             className="rounded-lg p-1.5 text-[#575955] transition-colors hover:bg-[#F1F1EE] hover:text-[#181917]"
             aria-label={tr(language, {
               ru: 'Закрыть окно',
-              en: 'Close window',
-              it: 'Chiudi finestra',
-              es: 'Cerrar ventana',
-              de: 'Fenster schließen',
+              
+              
+              
+              
             })}
           >
             <X className="h-4 w-4" />
