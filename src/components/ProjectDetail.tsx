@@ -126,6 +126,7 @@ interface ProjectDetailProps {
   purchases: PurchaseRecord[];
   onAddEstimateItem: (item: ProjectEstimateItem) => void;
   onDeleteEstimateItem: (id: string) => void;
+  onClearEstimateItems: (projectId: string, projectLabel: string, count: number) => void;
   onAddPurchaseRecord: (record: PurchaseRecord) => void;
   onSaveDilutedIngredient?: (ingredient: Ingredient) => void;
   onUpdateIngredient?: (
@@ -1093,6 +1094,7 @@ export function ProjectDetail({
   purchases,
   onAddEstimateItem,
   onDeleteEstimateItem,
+  onClearEstimateItems,
   onAddPurchaseRecord,
   onSaveDilutedIngredient,
   onToast,
@@ -6330,6 +6332,27 @@ export function ProjectDetail({
             >
               <Plus className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
               <span>{t.pullFromFormulaBtn}</span>
+            </button>
+
+            {/* Delete all estimate items */}
+            <button
+              type="button"
+              onClick={() =>
+                onClearEstimateItems(project.id, project.title || project.code, projectEstimates.length)
+              }
+              disabled={projectEstimates.length === 0}
+              className="inline-flex items-center gap-1 rounded border border-[#D2D0CE] bg-white px-2.5 py-1 text-xs font-medium text-[#B91C1C] hover:bg-[#FEF2F2] hover:border-[#B91C1C] transition-colors whitespace-nowrap shrink-0 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white disabled:hover:border-[#D2D0CE]"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>
+                {tr(language, {
+                  ru: 'Удалить все',
+                  en: 'Delete all',
+                  it: 'Elimina tutto',
+                  es: 'Eliminar todo',
+                  de: 'Alle löschen',
+                })}
+              </span>
             </button>
 
             {/* Focus Add Estimate Item */}

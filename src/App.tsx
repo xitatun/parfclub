@@ -129,6 +129,7 @@ type ConfirmState =
   | { type: 'project'; id: string; label: string }
   | { type: 'ingredient'; id: string; label: string }
   | { type: 'estimate'; id: string; label: string }
+  | { type: 'estimate_all'; projectId: string; label: string; count: number }
   | { type: 'purchase'; id: string; label: string }
   | { type: 'sale'; id: string; label: string }
   | { type: 'library'; id: string; label: string }
@@ -2600,6 +2601,20 @@ export default function App() {
         estimates: prev.estimates.filter((e) => e.id !== confirmState.id),
       }));
       setToastMessage(t.estimateDeleted);
+    } else if (confirmState.type === 'estimate_all') {
+      commitStudio((prev) => ({
+        ...prev,
+        estimates: prev.estimates.filter((e) => e.projectId !== confirmState.projectId),
+      }));
+      setToastMessage(
+        tr(appSettings.language, {
+          ru: `Удалено позиций сметы: ${confirmState.count}`,
+          en: `Budget items removed: ${confirmState.count}`,
+          it: `Voci di budget rimosse: ${confirmState.count}`,
+          es: `Partidas eliminadas: ${confirmState.count}`,
+          de: `Budgetpositionen entfernt: ${confirmState.count}`,
+        })
+      );
     } else if (confirmState.type === 'purchase') {
       commitStudio((prev) => ({
         ...prev,
@@ -3433,6 +3448,14 @@ export default function App() {
                       type: 'estimate',
                       id,
                       label: est?.ingredientName || t.fallbackBudgetItem,
+                    });
+                  }}
+                  onClearEstimateItems={(projectId, projectLabel, count) => {
+                    setConfirmState({
+                      type: 'estimate_all',
+                      projectId,
+                      label: projectLabel,
+                      count,
                     });
                   }}
                   onAddPurchaseRecord={(record) => {
@@ -4762,7 +4785,15 @@ export default function App() {
                   es: `¿Eliminar todos los ingredientes de la fórmula "${confirmState.label}"? Puedes deshacer con Ctrl+Z.`,
                   de: `Alle Rohstoffe aus der Formel „${confirmState.label}“ entfernen? Kann mit Strg+Z rückgängig gemacht werden.`,
                 })
-              : t.confirmDeleteDesc(confirmState?.label || '')
+              : confirmState?.type === 'estimate_all'
+                ? tr(appSettings.language, {
+                    ru: `Удалить все позиции сметы проекта «${confirmState.label}» (${confirmState.count})? Действие можно отменить через Ctrl+Z.`,
+                    en: `Delete all budget items of project "${confirmState.label}" (${confirmState.count})? You can undo with Ctrl+Z.`,
+                    it: `Eliminare tutte le voci di budget del progetto "${confirmState.label}" (${confirmState.count})? Puoi annullare con Ctrl+Z.`,
+                    es: `¿Eliminar todas las partidas del presupuesto del proyecto "${confirmState.label}" (${confirmState.count})? Puedes deshacer con Ctrl+Z.`,
+                    de: `Alle Budgetpositionen des Projekts „${confirmState.label}“ löschen (${confirmState.count})? Kann mit Strg+Z rückgängig gemacht werden.`,
+                  })
+                : t.confirmDeleteDesc(confirmState?.label || '')
         }
         confirmLabel={
           confirmState?.type === 'reset_demo' ? t.resetBtn : t.deleteBtn
