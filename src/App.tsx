@@ -2772,43 +2772,61 @@ export default function App() {
   const syncOrderedToEstimates = useCallback(
     (
       targetIng: Ingredient,
-      currentEstimates: ProjectEstimateItem[]
+      currentEstimates: ProjectEstimateItem[],
+      allProjects: PerfumeProject[]
     ): { nextEstimates: ProjectEstimateItem[]; added: boolean } => {
       if (targetIng.status !== 'ordered') return { nextEstimates: currentEstimates, added: false };
       const targetName = targetIng.name.trim().toLowerCase();
-      const alreadyExists = currentEstimates.some(
-        (e) =>
-          (targetIng.id && e.ingredientId === targetIng.id) ||
-          e.ingredientName.trim().toLowerCase() === targetName
+
+      // «Заказано» относится к ингредиенту, а не к конкретному проекту:
+      // добавляем его только в сметы тех проектов, в формуле которых он есть.
+      const targetProjects = allProjects.filter((p) =>
+        p.components.some(
+          (c) =>
+            (targetIng.id && c.ingredientId === targetIng.id) ||
+            c.name.trim().toLowerCase() === targetName
+        )
       );
-      if (alreadyExists) return { nextEstimates: currentEstimates, added: false };
+      if (targetProjects.length === 0) return { nextEstimates: currentEstimates, added: false };
 
       const unitPrice =
         targetIng.quantityGrams > 0
           ? Number((targetIng.priceTotal / targetIng.quantityGrams).toFixed(2))
           : (targetIng.priceTotal || 0);
 
-      const newEstItem: ProjectEstimateItem = {
-        id: generateId('est'),
-        projectId: projects[0]?.id || 'general',
-        ingredientId: targetIng.id,
-        ingredientName: targetIng.name.trim(),
-        category: targetIng.tier === 'solvent' ? 'solvent' : 'raw_materials',
-        requiredQuantity: Math.max(1, targetIng.quantityGrams || 10),
-        unit: targetIng.unit || 'г',
-        estimatedUnitPrice: unitPrice,
-        notes: tr(appSettings.language, {
-          ru: 'Автоматически добавлено из статуса «Заказано»',
-          en: 'Automatically added from "Ordered" status',
-          it: 'Aggiunto automaticamente dallo stato "Ordinato"',
-          es: 'Añadido automáticamente desde el estado "Pedido"',
-          de: 'Automatisch aus dem Status „Bestellt“ hinzugefügt',
-        }),
-      };
+      const additions: ProjectEstimateItem[] = [];
+      for (const proj of targetProjects) {
+        const alreadyExists = currentEstimates.some(
+          (e) =>
+            e.projectId === proj.id &&
+            ((targetIng.id && e.ingredientId === targetIng.id) ||
+              e.ingredientName.trim().toLowerCase() === targetName)
+        );
+        if (alreadyExists) continue;
 
-      return { nextEstimates: [...currentEstimates, newEstItem], added: true };
+        additions.push({
+          id: generateId('est'),
+          projectId: proj.id,
+          ingredientId: targetIng.id,
+          ingredientName: targetIng.name.trim(),
+          category: targetIng.tier === 'solvent' ? 'solvent' : 'raw_materials',
+          requiredQuantity: Math.max(1, targetIng.quantityGrams || 10),
+          unit: targetIng.unit || 'г',
+          estimatedUnitPrice: unitPrice,
+          notes: tr(appSettings.language, {
+            ru: 'Автоматически добавлено из статуса «Заказано»',
+            en: 'Automatically added from "Ordered" status',
+            it: 'Aggiunto automaticamente dallo stato "Ordinato"',
+            es: 'Añadido automáticamente desde el estado "Pedido"',
+            de: 'Automatisch aus dem Status „Bestellt“ hinzugefügt',
+          }),
+        });
+      }
+
+      if (additions.length === 0) return { nextEstimates: currentEstimates, added: false };
+      return { nextEstimates: [...currentEstimates, ...additions], added: true };
     },
-    [projects, appSettings.language]
+    [appSettings.language]
   );
 
   const handleAddToShoppingCart = useCallback(
@@ -3468,7 +3486,7 @@ export default function App() {
                   onAddIngredient={(ing) => {
                     let wasAddedToEstimates = false;
                     commitStudio((prev) => {
-                      const { nextEstimates, added } = syncOrderedToEstimates(ing, prev.estimates);
+                      const { nextEstimates, added } = syncOrderedToEstimates(ing, prev.estimates, prev.projects);
                       wasAddedToEstimates = added;
                       return {
                         ...prev,
@@ -3494,7 +3512,7 @@ export default function App() {
                     let wasAddedToEstimates = false;
                     commitStudio(
                       (prev) => {
-                        const { nextEstimates, added } = syncOrderedToEstimates(ing, prev.estimates);
+                        const { nextEstimates, added } = syncOrderedToEstimates(ing, prev.estimates, prev.projects);
                         wasAddedToEstimates = added;
                         return {
                           ...prev,
@@ -4438,7 +4456,7 @@ export default function App() {
             onAddIngredient={(ing) => {
               let wasAddedToEstimates = false;
               commitStudio((prev) => {
-                const { nextEstimates, added } = syncOrderedToEstimates(ing, prev.estimates);
+                const { nextEstimates, added } = syncOrderedToEstimates(ing, prev.estimates, prev.projects);
                 wasAddedToEstimates = added;
                 return {
                   ...prev,
@@ -4463,7 +4481,7 @@ export default function App() {
             onUpdateIngredient={(ing) => {
               let wasAddedToEstimates = false;
               commitStudio((prev) => {
-                const { nextEstimates, added } = syncOrderedToEstimates(ing, prev.estimates);
+                const { nextEstimates, added } = syncOrderedToEstimates(ing, prev.estimates, prev.projects);
                 wasAddedToEstimates = added;
                 return {
                   ...prev,
@@ -4604,7 +4622,7 @@ export default function App() {
                       onAddIngredient={(ing) => {
                         let wasAddedToEstimates = false;
                         commitStudio((prev) => {
-                          const { nextEstimates, added } = syncOrderedToEstimates(ing, prev.estimates);
+                          const { nextEstimates, added } = syncOrderedToEstimates(ing, prev.estimates, prev.projects);
                           wasAddedToEstimates = added;
                           return {
                             ...prev,
@@ -4629,7 +4647,7 @@ export default function App() {
                       onUpdateIngredient={(ing) => {
                         let wasAddedToEstimates = false;
                         commitStudio((prev) => {
-                          const { nextEstimates, added } = syncOrderedToEstimates(ing, prev.estimates);
+                          const { nextEstimates, added } = syncOrderedToEstimates(ing, prev.estimates, prev.projects);
                           wasAddedToEstimates = added;
                           return {
                             ...prev,
