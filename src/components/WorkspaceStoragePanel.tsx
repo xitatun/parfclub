@@ -107,17 +107,17 @@ export function WorkspaceStoragePanel({
         granted
           ? tr(language, {
               ru: 'Включена защита хранилища браузера от автоочистки.',
-              en: 'Persistent browser storage protection enabled.',
-              it: 'Protezione archivio persistente attivata.',
-              es: 'Protección de almacenamiento persistente activada.',
-              de: 'Schutz für dauerhaften Browser-Speicher aktiviert.',
+              
+              
+              
+              
             })
           : tr(language, {
               ru: 'Браузер пока не выдал постоянную квоту (часто выдаётся после установки как PWA или добавления в закладки).',
-              en: 'Browser did not grant persistent storage yet (often granted after installing as a PWA or bookmarking).',
-              it: 'Il browser non ha ancora concesso la memoria persistente.',
-              es: 'El navegador aún no concedió almacenamiento persistente.',
-              de: 'Der Browser hat dauerhaften Speicher noch nicht freigegeben.',
+              
+              
+              
+              
             })
       );
     } finally {
@@ -156,10 +156,10 @@ export function WorkspaceStoragePanel({
       onMarkSynced();
       const msg = tr(language, {
         ru: `Папка «${handle.name}» подключена и файл ${LOCAL_WORKSPACE_FILE_NAME} сохранён.`,
-        en: `Folder "${handle.name}" connected and ${LOCAL_WORKSPACE_FILE_NAME} saved.`,
-        it: `Cartella "${handle.name}" collegata e ${LOCAL_WORKSPACE_FILE_NAME} salvato.`,
-        es: `Carpeta "${handle.name}" conectada y ${LOCAL_WORKSPACE_FILE_NAME} guardado.`,
-        de: `Ordner „${handle.name}“ verbunden und ${LOCAL_WORKSPACE_FILE_NAME} gespeichert.`,
+        
+        
+        
+        
       });
       setFolderStatus(msg);
       onToast?.(msg);
@@ -169,10 +169,10 @@ export function WorkspaceStoragePanel({
       if (name !== 'AbortError') {
         const msg = tr(language, {
           ru: 'Не удалось выбрать локальную папку (возможно, браузер ограничивает прямой доступ — используйте экспорт JSON).',
-          en: 'Failed to open local folder picker — use JSON backup export instead.',
-          it: 'Impossibile selezionare la cartella locale — usa il backup JSON.',
-          es: 'No se pudo abrir la carpeta local — usa la exportación JSON.',
-          de: 'Lokaler Ordner konnte nicht gewählt werden — nutzen Sie den JSON-Export.',
+          
+          
+          
+          
         });
         setFolderStatus(msg);
         onToast?.(msg);
@@ -196,10 +196,10 @@ export function WorkspaceStoragePanel({
         setFolderStatus(
           tr(language, {
             ru: 'Доступ к папке не подтверждён.',
-            en: 'Folder permission was not granted.',
-            it: 'Permesso alla cartella negato.',
-            es: 'Permiso de carpeta denegado.',
-            de: 'Ordnerzugriff verweigert.',
+            
+            
+            
+            
           })
         );
         return;
@@ -223,10 +223,10 @@ export function WorkspaceStoragePanel({
         setFolderStatus(
           tr(language, {
             ru: 'Нет прав записи в выбранную папку.',
-            en: 'Write permission denied for folder.',
-            it: 'Permesso di scrittura negato.',
-            es: 'Permiso de escritura denegado.',
-            de: 'Schreibberechtigung verweigert.',
+            
+            
+            
+            
           })
         );
         return;
@@ -238,20 +238,20 @@ export function WorkspaceStoragePanel({
       onMarkSynced();
       const msg = tr(language, {
         ru: `Сохранено в папку «${workingFolderHandle.name}/${LOCAL_WORKSPACE_FILE_NAME}»`,
-        en: `Saved to "${workingFolderHandle.name}/${LOCAL_WORKSPACE_FILE_NAME}"`,
-        it: `Salvato in "${workingFolderHandle.name}/${LOCAL_WORKSPACE_FILE_NAME}"`,
-        es: `Guardado en "${workingFolderHandle.name}/${LOCAL_WORKSPACE_FILE_NAME}"`,
-        de: `Gespeichert in „${workingFolderHandle.name}/${LOCAL_WORKSPACE_FILE_NAME}“`,
+        
+        
+        
+        
       });
       setFolderStatus(msg);
       onToast?.(msg);
     } catch {
       const msg = tr(language, {
         ru: 'Ошибка записи в папку. Выберите папку повторно.',
-        en: 'Failed to write to folder. Reconnect folder.',
-        it: 'Errore di scrittura nella cartella.',
-        es: 'Error al escribir en la carpeta.',
-        de: 'Fehler beim Schreiben in den Ordner.',
+        
+        
+        
+        
       });
       setFolderStatus(msg);
       onToast?.(msg);
@@ -270,10 +270,10 @@ export function WorkspaceStoragePanel({
         setFolderStatus(
           tr(language, {
             ru: 'Нет прав чтения для выбранной папки.',
-            en: 'Read permission denied for folder.',
-            it: 'Permesso di lettura negato.',
-            es: 'Permiso de lectura denegado.',
-            de: 'Leseberechtigung verweigert.',
+            
+            
+            
+            
           })
         );
         return;
@@ -285,20 +285,20 @@ export function WorkspaceStoragePanel({
         setFolderStatus(
           tr(language, {
             ru: `Данные загружены из «${workingFolderHandle.name}/${fileName}»`,
-            en: `Loaded from "${workingFolderHandle.name}/${fileName}"`,
-            it: `Caricato da "${workingFolderHandle.name}/${fileName}"`,
-            es: `Cargado desde "${workingFolderHandle.name}/${fileName}"`,
-            de: `Geladen aus „${workingFolderHandle.name}/${fileName}“`,
+            
+            
+            
+            
           })
         );
       }
     } catch {
       const msg = tr(language, {
         ru: `Файл ${fileName} не найден или повреждён в папке «${workingFolderHandle.name}».`,
-        en: `${fileName} not found or unreadable in "${workingFolderHandle.name}".`,
-        it: `${fileName} non trovato in "${workingFolderHandle.name}".`,
-        es: `${fileName} no encontrado en "${workingFolderHandle.name}".`,
-        de: `${fileName} wurde in „${workingFolderHandle.name}“ nicht gefunden.`,
+        
+        
+        
+        
       });
       setFolderStatus(msg);
       onToast?.(msg);
@@ -316,10 +316,10 @@ export function WorkspaceStoragePanel({
     setFolderStatus(
       tr(language, {
         ru: 'Рабочая папка отключена.',
-        en: 'Working folder disconnected.',
-        it: 'Cartella di lavoro scollegata.',
-        es: 'Carpeta de trabajo desconectada.',
-        de: 'Arbeitsordner getrennt.',
+        
+        
+        
+        
       })
     );
   };
@@ -337,19 +337,19 @@ export function WorkspaceStoragePanel({
               <h2 className="text-base font-semibold text-[#181917]">
                 {tr(language, {
                   ru: 'Локальная рабочая папка на диске',
-                  en: 'Local Working Folder on Disk',
-                  it: 'Cartella di Lavoro Locale su Disco',
-                  es: 'Carpeta de Trabajo Local en Disco',
-                  de: 'Lokaler Arbeitsordner auf der Festplatte',
+                  
+                  
+                  
+                  
                 })}
               </h2>
               <p className="mt-0.5 text-xs text-[#605E5C] leading-relaxed">
                 {tr(language, {
                   ru: `Выберите папку на компьютере (в том числе синхронизируемую через Яндекс.Диск, iCloud или OneDrive) для автоматического сохранения файла ${LOCAL_WORKSPACE_FILE_NAME}.`,
-                  en: `Pick a folder on your device (including any desktop sync folder) to automatically store ${LOCAL_WORKSPACE_FILE_NAME}.`,
-                  it: `Scegli una cartella sul computer per salvare automaticamente il file ${LOCAL_WORKSPACE_FILE_NAME}.`,
-                  es: `Elige una carpeta en tu equipo para guardar automáticamente el archivo ${LOCAL_WORKSPACE_FILE_NAME}.`,
-                  de: `Wählen Sie einen lokalen Ordner auf Ihrem Gerät zum automatischen Speichern von ${LOCAL_WORKSPACE_FILE_NAME}.`,
+                  
+                  
+                  
+                  
                 })}
               </p>
             </div>
@@ -368,10 +368,10 @@ export function WorkspaceStoragePanel({
             <span>
               {tr(language, {
                 ru: 'Прямой доступ к папке поддерживается в Chrome, Edge и Opera. В текущем браузере используйте скачивание JSON-копии.',
-                en: 'Direct folder access is supported in Chrome, Edge, and Opera. In this browser, use JSON backup downloads below.',
-                it: 'L’accesso diretto alla cartella è supportato in Chrome, Edge e Opera. Usa il download JSON.',
-                es: 'El acceso directo a carpetas es compatible con Chrome, Edge y Opera. Usa la descarga JSON.',
-                de: 'Direkter Ordnerzugriff wird in Chrome, Edge und Opera unterstützt. Nutzen Sie hier den JSON-Download.',
+                
+                
+                
+                
               })}
             </span>
             <button
@@ -383,10 +383,10 @@ export function WorkspaceStoragePanel({
               <span>
                 {tr(language, {
                   ru: 'Скачать JSON',
-                  en: 'Download JSON',
-                  it: 'Scarica JSON',
-                  es: 'Descargar JSON',
-                  de: 'JSON herunterladen',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -405,10 +405,10 @@ export function WorkspaceStoragePanel({
                   <span>
                     {tr(language, {
                       ru: `Подключить «${savedFolderName}»`,
-                      en: `Reconnect "${savedFolderName}"`,
-                      it: `Ricollega "${savedFolderName}"`,
-                      es: `Reconectar "${savedFolderName}"`,
-                      de: `„${savedFolderName}“ verbinden`,
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </button>
@@ -425,17 +425,17 @@ export function WorkspaceStoragePanel({
                   {workingFolderHandle
                     ? tr(language, {
                         ru: 'Сменить папку',
-                        en: 'Change folder',
-                        it: 'Cambia cartella',
-                        es: 'Cambiar carpeta',
-                        de: 'Ordner wechseln',
+                        
+                        
+                        
+                        
                       })
                     : tr(language, {
                         ru: 'Выбрать рабочую папку',
-                        en: 'Select working folder',
-                        it: 'Seleziona cartella',
-                        es: 'Seleccionar carpeta',
-                        de: 'Arbeitsordner wählen',
+                        
+                        
+                        
+                        
                       })}
                 </span>
               </button>
@@ -452,10 +452,10 @@ export function WorkspaceStoragePanel({
                     <span>
                       {tr(language, {
                         ru: 'Сохранить сейчас',
-                        en: 'Save now',
-                        it: 'Salva ora',
-                        es: 'Guardar ahora',
-                        de: 'Jetzt speichern',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </button>
@@ -469,10 +469,10 @@ export function WorkspaceStoragePanel({
                     <span>
                       {tr(language, {
                         ru: 'Загрузить из папки',
-                        en: 'Load from folder',
-                        it: 'Carica da cartella',
-                        es: 'Cargar desde carpeta',
-                        de: 'Aus Ordner laden',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </button>
@@ -485,10 +485,10 @@ export function WorkspaceStoragePanel({
                     <span>
                       {tr(language, {
                         ru: 'Отключить',
-                        en: 'Disconnect',
-                        it: 'Scollega',
-                        es: 'Desconectar',
-                        de: 'Trennen',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </button>
@@ -508,10 +508,10 @@ export function WorkspaceStoragePanel({
                   <span>
                     {tr(language, {
                       ru: 'Автоматически сохранять изменения в рабочую папку',
-                      en: 'Auto-save changes to working folder',
-                      it: 'Salva automaticamente nella cartella di lavoro',
-                      es: 'Guardar cambios automáticamente en la carpeta',
-                      de: 'Änderungen automatisch im Arbeitsordner speichern',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </label>
@@ -519,10 +519,10 @@ export function WorkspaceStoragePanel({
                   <span className="font-mono text-[11px] text-[#605E5C] tabular-nums">
                     {tr(language, {
                       ru: 'Синхронизация:',
-                      en: 'Last sync:',
-                      it: 'Ultimo salvataggio:',
-                      es: 'Última sincronización:',
-                      de: 'Letzte Speicherung:',
+                      
+                      
+                      
+                      
                     })}{' '}
                     {lastFolderSyncAt}
                   </span>
@@ -550,10 +550,10 @@ export function WorkspaceStoragePanel({
                       >
                         {tr(language, {
                           ru: 'Загрузить',
-                          en: 'Load',
-                          it: 'Carica',
-                          es: 'Cargar',
-                          de: 'Laden',
+                          
+                          
+                          
+                          
                         })}
                       </button>
                     </div>
@@ -585,34 +585,34 @@ export function WorkspaceStoragePanel({
                 {storageStats?.backend === 'indexeddb'
                   ? tr(language, {
                       ru: 'Хранилище браузера (IndexedDB)',
-                      en: 'Browser Storage (IndexedDB)',
-                      it: 'Archivio del Browser (IndexedDB)',
-                      es: 'Almacenamiento del Navegador (IndexedDB)',
-                      de: 'Browser-Speicher (IndexedDB)',
+                      
+                      
+                      
+                      
                     })
                   : tr(language, {
                       ru: 'Локальное хранилище браузера',
-                      en: 'Browser Local Storage',
-                      it: 'Archivio Locale del Browser',
-                      es: 'Almacenamiento Local del Navegador',
-                      de: 'Lokaler Browser-Speicher',
+                      
+                      
+                      
+                      
                     })}
               </h2>
               <p className="text-[11px] text-[#605E5C]">
                 {storageStats?.backend === 'indexeddb'
                   ? tr(language, {
                       ru: 'Проекты, формулы, склад и библиотека хранятся в IndexedDB без жёсткого лимита 5 МБ.',
-                      en: 'Projects, formulas, inventory, and library are stored in IndexedDB without the 5 MB localStorage ceiling.',
-                      it: 'Progetti, formule, inventario e libreria sono salvati in IndexedDB senza il limite di 5 MB.',
-                      es: 'Proyectos, fórmulas, inventario y biblioteca se guardan en IndexedDB sin el límite de 5 MB.',
-                      de: 'Projekte, Formeln, Bestand und Bibliothek liegen in IndexedDB ohne 5-MB-Limit.',
+                      
+                      
+                      
+                      
                     })
                   : tr(language, {
                       ru: 'IndexedDB недоступна в текущем режиме браузера — используется резервное localStorage.',
-                      en: 'IndexedDB is unavailable in this browser mode — using localStorage fallback.',
-                      it: 'IndexedDB non disponibile — uso di localStorage come riserva.',
-                      es: 'IndexedDB no disponible — usando localStorage de respaldo.',
-                      de: 'IndexedDB nicht verfügbar — localStorage wird als Fallback verwendet.',
+                      
+                      
+                      
+                      
                     })}
               </p>
             </div>
@@ -627,10 +627,10 @@ export function WorkspaceStoragePanel({
             <span>
               {tr(language, {
                 ru: 'Обновить',
-                en: 'Refresh',
-                it: 'Aggiorna',
-                es: 'Actualizar',
-                de: 'Aktualisieren',
+                
+                
+                
+                
               })}
             </span>
           </button>
@@ -642,20 +642,20 @@ export function WorkspaceStoragePanel({
               <span>
                 {tr(language, {
                   ru: 'Данные мастерской:',
-                  en: 'Studio data:',
-                  it: 'Dati studio:',
-                  es: 'Datos del taller:',
-                  de: 'Atelierdaten:',
+                  
+                  
+                  
+                  
                 })}{' '}
                 <strong className="text-[#181917]">{formatBytes(storageStats.studioDataBytes)}</strong>
               </span>
               <span>
                 {tr(language, {
                   ru: 'Квота браузера:',
-                  en: 'Browser quota:',
-                  it: 'Quota browser:',
-                  es: 'Cuota del navegador:',
-                  de: 'Browser-Kontingent:',
+                  
+                  
+                  
+                  
                 })}{' '}
                 {formatBytes(storageStats.effectiveUsedBytes)} /{' '}
                 {formatBytes(storageStats.effectiveQuotaBytes)} (
@@ -682,10 +682,10 @@ export function WorkspaceStoragePanel({
               <span className="font-mono tabular-nums">
                 {tr(language, {
                   ru: 'Настройки интерфейса (localStorage):',
-                  en: 'UI preferences (localStorage):',
-                  it: 'Preferenze UI (localStorage):',
-                  es: 'Preferencias UI (localStorage):',
-                  de: 'UI-Einstellungen (localStorage):',
+                  
+                  
+                  
+                  
                 })}{' '}
                 {formatBytes(storageStats.localStorageBytes)}
               </span>
@@ -697,10 +697,10 @@ export function WorkspaceStoragePanel({
                     <span>
                       {tr(language, {
                         ru: 'Защищено от автоочистки',
-                        en: 'Protected from auto-eviction',
-                        it: 'Protetto da pulizia automatica',
-                        es: 'Protegido contra borrado automático',
-                        de: 'Vor automatischer Bereinigung geschützt',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </span>
@@ -715,10 +715,10 @@ export function WorkspaceStoragePanel({
                     <span>
                       {tr(language, {
                         ru: 'Запросить защиту от автоочистки',
-                        en: 'Request persistent storage',
-                        it: 'Richiedi archivio persistente',
-                        es: 'Solicitar almacenamiento persistente',
-                        de: 'Dauerhaften Speicher anfordern',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </button>

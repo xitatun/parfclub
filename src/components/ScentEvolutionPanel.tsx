@@ -35,7 +35,7 @@ type SeriesFilter = 'all' | 'top' | 'heart' | 'base';
 export function formatMinutesLabel(minutes: number, language: AppLanguage): string {
   const safe = Math.max(0, Math.round(minutes));
   if (safe < 60) {
-    return `${safe} ${tr(language, { ru: 'мин', en: 'm', it: 'min', es: 'min', de: 'Min' })}`.replace(
+    return `${safe} ${tr(language, { ru: 'мин',    })}`.replace(
       /(\d+) m$/,
       '$1m'
     );
@@ -101,7 +101,7 @@ function ScentEvolutionTooltip({
   if (!active || !payload || payload.length === 0) return null;
   const row = payload[0]?.payload;
   if (!row) return null;
-  const vsLabel = tr(language, { ru: 'сравн.', en: 'vs', it: 'vs', es: 'vs', de: 'vs' });
+  const vsLabel = tr(language, { ru: 'сравн.',    });
 
   return (
     <div className="max-w-xs rounded-lg border border-[#E4E4E0] bg-white px-3 py-2.5 shadow-md text-xs space-y-1.5">
@@ -120,10 +120,10 @@ function ScentEvolutionTooltip({
               />
               {tr(language, {
                 ru: 'Верхние ноты',
-                en: 'Top notes',
-                it: 'Note di testa',
-                es: 'Notas de salida',
-                de: 'Kopfnoten',
+                
+                
+                
+                
               })}
             </span>
             <span className="font-mono font-semibold tabular-nums text-[#181917]">
@@ -145,10 +145,10 @@ function ScentEvolutionTooltip({
               />
               {tr(language, {
                 ru: 'Ноты сердца',
-                en: 'Heart notes',
-                it: 'Note di cuore',
-                es: 'Notas de corazón',
-                de: 'Herznoten',
+                
+                
+                
+                
               })}
             </span>
             <span className="font-mono font-semibold tabular-nums text-[#181917]">
@@ -170,10 +170,10 @@ function ScentEvolutionTooltip({
               />
               {tr(language, {
                 ru: 'Базовые ноты',
-                en: 'Base notes',
-                it: 'Note di fondo',
-                es: 'Notas de fondo',
-                de: 'Basisnoten',
+                
+                
+                
+                
               })}
             </span>
             <span className="font-mono font-semibold tabular-nums text-[#181917]">
@@ -218,10 +218,10 @@ export function ScentEvolutionEditor({
   const [newMinutes, setNewMinutes] = useState('30');
   const sorted = useMemo(() => sortEvolutionPoints(points), [points]);
 
-  const topShort = tr(language, { ru: 'Верх', en: 'Top', it: 'Testa', es: 'Salida', de: 'Kopf' });
-  const heartShort = tr(language, { ru: 'Сердце', en: 'Heart', it: 'Cuore', es: 'Corazón', de: 'Herz' });
-  const baseShort = tr(language, { ru: 'База', en: 'Base', it: 'Fondo', es: 'Fondo', de: 'Basis' });
-  const minUnit = tr(language, { ru: 'мин', en: 'min', it: 'min', es: 'min', de: 'Min' });
+  const topShort = tr(language, { ru: 'Верх',    });
+  const heartShort = tr(language, { ru: 'Сердце',    });
+  const baseShort = tr(language, { ru: 'База',    });
+  const minUnit = tr(language, { ru: 'мин',    });
 
   const previewData = useMemo(
     () =>
@@ -312,10 +312,10 @@ export function ScentEvolutionEditor({
           <span>
             {tr(language, {
               ru: 'Сброс 0м–6ч',
-              en: 'Reset 0m–6h',
-              it: 'Reset 0m–6h',
-              es: 'Reset 0m–6h',
-              de: 'Reset 0m–6h',
+              
+              
+              
+              
             })}
           </span>
         </button>
@@ -408,10 +408,10 @@ export function ScentEvolutionEditor({
                   className="rounded p-1 text-[#787A74] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
                   aria-label={tr(language, {
                     ru: 'Удалить точку',
-                    en: 'Remove checkpoint',
-                    it: 'Rimuovi punto',
-                    es: 'Eliminar punto',
-                    de: 'Messpunkt entfernen',
+                    
+                    
+                    
+                    
                   })}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -483,10 +483,10 @@ export function ScentEvolutionEditor({
               onChange={(e) => handleUpdatePoint(pt.id, { impression: e.target.value })}
               placeholder={tr(language, {
                 ru: `Ощущения на отметке ${pt.timeLabel} (необязательно)...`,
-                en: `Impression at ${pt.timeLabel} (optional)...`,
-                it: `Impressioni a ${pt.timeLabel} (opzionale)...`,
-                es: `Impresión a los ${pt.timeLabel} (opcional)...`,
-                de: `Eindruck nach ${pt.timeLabel} (optional)...`,
+                
+                
+                
+                
               })}
               className="w-full rounded border border-[#E4E4E0] bg-[#FAFBF9] px-2.5 py-1 text-xs text-[#181917] placeholder:text-[#8B8D87] focus:border-[var(--theme-accent)] focus:outline-none"
             />
@@ -505,10 +505,10 @@ export function ScentEvolutionEditor({
           className="w-20 rounded-md border border-[#E4E4E0] bg-white px-2.5 py-1.5 font-mono text-xs tabular-nums text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
           aria-label={tr(language, {
             ru: 'Минуты после нанесения',
-            en: 'Minutes from application',
-            it: 'Minuti dall’applicazione',
-            es: 'Minutos tras la aplicación',
-            de: 'Minuten nach dem Auftragen',
+            
+            
+            
+            
           })}
         />
         <span className="text-xs text-[#6B6D68]">
@@ -523,10 +523,10 @@ export function ScentEvolutionEditor({
           <span>
             {tr(language, {
               ru: 'Добавить точку',
-              en: 'Add checkpoint',
-              it: 'Aggiungi punto',
-              es: 'Añadir punto',
-              de: 'Messpunkt hinzufügen',
+              
+              
+              
+              
             })}
           </span>
         </button>
@@ -555,13 +555,13 @@ export function ScentEvolutionVisualizer({
   const [editingEntryId, setEditingEntryId] = useState<string | null>(null);
   const [draftPoints, setDraftPoints] = useState<ScentEvolutionPoint[]>([]);
 
-  const topLabel = tr(language, { ru: 'Верхние ноты', en: 'Top notes', it: 'Note di testa', es: 'Notas de salida', de: 'Kopfnoten' });
-  const heartLabel = tr(language, { ru: 'Ноты сердца', en: 'Heart notes', it: 'Note di cuore', es: 'Notas de corazón', de: 'Herznoten' });
-  const baseLabel = tr(language, { ru: 'Базовые ноты', en: 'Base notes', it: 'Note di fondo', es: 'Notas de fondo', de: 'Basisnoten' });
-  const topShort = tr(language, { ru: 'Верх', en: 'Top', it: 'Testa', es: 'Salida', de: 'Kopf' });
-  const heartShort = tr(language, { ru: 'Сердце', en: 'Heart', it: 'Cuore', es: 'Corazón', de: 'Herz' });
-  const baseShort = tr(language, { ru: 'База', en: 'Base', it: 'Fondo', es: 'Fondo', de: 'Basis' });
-  const atWord = tr(language, { ru: 'на', en: 'at', it: 'a', es: 'a los', de: 'bei' });
+  const topLabel = tr(language, { ru: 'Верхние ноты',    });
+  const heartLabel = tr(language, { ru: 'Ноты сердца',    });
+  const baseLabel = tr(language, { ru: 'Базовые ноты',    });
+  const topShort = tr(language, { ru: 'Верх',    });
+  const heartShort = tr(language, { ru: 'Сердце',    });
+  const baseShort = tr(language, { ru: 'База',    });
+  const atWord = tr(language, { ru: 'на',    });
 
   const entriesWithEvolution = useMemo(
     () => journal.filter((e) => e.scentEvolution && e.scentEvolution.length > 0),
@@ -673,20 +673,20 @@ export function ScentEvolutionVisualizer({
             <h2 className="font-serif text-2xl font-semibold text-[#181917]">
               {tr(language, {
                 ru: 'Раскрытие аромата во времени',
-                en: 'Scent Evolution Over Time',
-                it: 'Evoluzione del profumo nel tempo',
-                es: 'Evolución del aroma en el tiempo',
-                de: 'Duftverlauf über die Zeit',
+                
+                
+                
+                
               })}
             </h2>
           </div>
           <p className="mt-0.5 text-xs text-[#6B6D68]">
             {tr(language, {
               ru: 'Динамика верхних, сердечных и базовых нот от старта до шлейфа по данным лабораторных проб.',
-              en: 'Track how top, heart, and base notes shift from initial spray through the dry-down across lab trials.',
-              it: 'Analizza come note di testa, cuore e fondo evolvono dallo spruzzo iniziale alla scia nelle prove di laboratorio.',
-              es: 'Sigue cómo cambian las notas de salida, corazón y fondo desde la aplicación hasta el secado en cada prueba.',
-              de: 'Verfolge die Entwicklung von Kopf-, Herz- und Basisnoten vom ersten Sprühstoß bis zum Fond.',
+              
+              
+              
+              
             })}
           </p>
         </div>
@@ -700,10 +700,10 @@ export function ScentEvolutionVisualizer({
             }}
             aria-label={tr(language, {
               ru: 'Выбрать пробу из журнала',
-              en: 'Select journal trial',
-              it: 'Seleziona prova dal diario',
-              es: 'Seleccionar prueba del diario',
-              de: 'Test aus dem Journal wählen',
+              
+              
+              
+              
             })}
             className="max-w-xs rounded-lg border border-[#E4E4E0] bg-white px-3 py-1.5 text-xs font-medium text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
           >
@@ -716,10 +716,10 @@ export function ScentEvolutionVisualizer({
                     ? ''
                     : tr(language, {
                         ru: ' (нет графика)',
-                        en: ' (no curve)',
-                        it: ' (nessun grafico)',
-                        es: ' (sin curva)',
-                        de: ' (keine Kurve)',
+                        
+                        
+                        
+                        
                       })}
                 </option>
               );
@@ -734,20 +734,20 @@ export function ScentEvolutionVisualizer({
                 onChange={(e) => setCompareEntryId(e.target.value)}
                 aria-label={tr(language, {
                   ru: 'Сравнить с другой пробой',
-                  en: 'Compare with another trial',
-                  it: 'Confronta con un’altra prova',
-                  es: 'Comparar con otra prueba',
-                  de: 'Mit anderem Test vergleichen',
+                  
+                  
+                  
+                  
                 })}
                 className="bg-transparent text-xs text-[#181917] focus:outline-none max-w-[180px]"
               >
                 <option value="">
                   {tr(language, {
                     ru: 'Сравнение: не выбрано',
-                    en: 'Compare trial: None',
-                    it: 'Confronta prova: Nessuna',
-                    es: 'Comparar prueba: Ninguna',
-                    de: 'Vergleich: Keiner',
+                    
+                    
+                    
+                    
                   })}
                 </option>
                 {entriesWithEvolution
@@ -772,17 +772,17 @@ export function ScentEvolutionVisualizer({
                 {activeEntry.scentEvolution?.length
                   ? tr(language, {
                       ru: 'Редактировать кривую',
-                      en: 'Edit checkpoints',
-                      it: 'Modifica punti',
-                      es: 'Editar puntos',
-                      de: 'Kurve bearbeiten',
+                      
+                      
+                      
+                      
                     })
                   : tr(language, {
                       ru: 'Записать раскрытие',
-                      en: 'Record evolution',
-                      it: 'Registra evoluzione',
-                      es: 'Registrar evolución',
-                      de: 'Verlauf erfassen',
+                      
+                      
+                      
+                      
                     })}
               </span>
             </button>
@@ -796,10 +796,10 @@ export function ScentEvolutionVisualizer({
             <span className="text-xs font-semibold text-[#181917]">
               {tr(language, {
                 ru: 'Редактирование кривой раскрытия:',
-                en: 'Editing scent evolution:',
-                it: 'Modifica evoluzione olfattiva:',
-                es: 'Editando evolución olfativa:',
-                de: 'Duftverlauf bearbeiten:',
+                
+                
+                
+                
               })}{' '}
               {activeEntry.trialLabel}
             </span>
@@ -811,10 +811,10 @@ export function ScentEvolutionVisualizer({
               >
                 {tr(language, {
                   ru: 'Отмена',
-                  en: 'Cancel',
-                  it: 'Annulla',
-                  es: 'Cancelar',
-                  de: 'Abbrechen',
+                  
+                  
+                  
+                  
                 })}
               </button>
               <button
@@ -824,10 +824,10 @@ export function ScentEvolutionVisualizer({
               >
                 {tr(language, {
                   ru: 'Сохранить кривую',
-                  en: 'Save Curve',
-                  it: 'Salva curva',
-                  es: 'Guardar curva',
-                  de: 'Kurve speichern',
+                  
+                  
+                  
+                  
                 })}
               </button>
             </div>
@@ -869,10 +869,10 @@ export function ScentEvolutionVisualizer({
                 <span className="text-[11px] text-[#6B6D68]">
                   {tr(language, {
                     ru: `Пунктир = ${compareEntry.trialLabel}`,
-                    en: `Dashed lines = ${compareEntry.trialLabel}`,
-                    it: `Tratteggiato = ${compareEntry.trialLabel}`,
-                    es: `Línea discontinua = ${compareEntry.trialLabel}`,
-                    de: `Gestrichelt = ${compareEntry.trialLabel}`,
+                    
+                    
+                    
+                    
                   })}
                 </span>
               )}
@@ -885,10 +885,10 @@ export function ScentEvolutionVisualizer({
                     id: 'all',
                     label: tr(language, {
                       ru: 'Все',
-                      en: 'All',
-                      it: 'Tutte',
-                      es: 'Todas',
-                      de: 'Alle',
+                      
+                      
+                      
+                      
                     }),
                   },
                   { id: 'top', label: topShort },
@@ -1098,10 +1098,10 @@ export function ScentEvolutionVisualizer({
                 <div className="text-[11px] uppercase tracking-wider text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Пик верха',
-                    en: 'Opening Peak',
-                    it: 'Picco testa',
-                    es: 'Pico de salida',
-                    de: 'Kopf-Peak',
+                    
+                    
+                    
+                    
                   })}
                 </div>
                 <div className="mt-0.5 flex items-baseline gap-1.5">
@@ -1117,10 +1117,10 @@ export function ScentEvolutionVisualizer({
                 <div className="text-[11px] uppercase tracking-wider text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Пик сердца',
-                    en: 'Heart Peak',
-                    it: 'Picco cuore',
-                    es: 'Pico de corazón',
-                    de: 'Herz-Peak',
+                    
+                    
+                    
+                    
                   })}
                 </div>
                 <div className="mt-0.5 flex items-baseline gap-1.5">
@@ -1136,10 +1136,10 @@ export function ScentEvolutionVisualizer({
                 <div className="text-[11px] uppercase tracking-wider text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Пик базы',
-                    en: 'Base Peak',
-                    it: 'Picco fondo',
-                    es: 'Pico de fondo',
-                    de: 'Basis-Peak',
+                    
+                    
+                    
+                    
                   })}
                 </div>
                 <div className="mt-0.5 flex items-baseline gap-1.5">
@@ -1155,10 +1155,10 @@ export function ScentEvolutionVisualizer({
                 <div className="text-[11px] uppercase tracking-wider text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Финиш шлейфа',
-                    en: 'Dry-down Horizon',
-                    it: 'Orizzonte scia',
-                    es: 'Horizonte de secado',
-                    de: 'Fond-Horizont',
+                    
+                    
+                    
+                    
                   })}
                 </div>
                 <div className="mt-0.5 flex items-baseline gap-1.5">
@@ -1230,10 +1230,10 @@ export function ScentEvolutionVisualizer({
           <p className="text-sm text-[#575955]">
             {tr(language, {
               ru: `Для записи «${activeEntry.trialLabel}» ещё не записаны точки раскрытия аромата.`,
-              en: `Trial “${activeEntry.trialLabel}” does not have scent evolution checkpoints yet.`,
-              it: `La prova “${activeEntry.trialLabel}” non ha ancora punti di evoluzione registrati.`,
-              es: `La prueba “${activeEntry.trialLabel}” aún no tiene puntos de evolución registrados.`,
-              de: `Für den Test „${activeEntry.trialLabel}“ wurden noch keine Verlaufspunkte erfasst.`,
+              
+              
+              
+              
             })}
           </p>
           <button
@@ -1245,10 +1245,10 @@ export function ScentEvolutionVisualizer({
             <span>
               {tr(language, {
                 ru: 'Записать кривую раскрытия',
-                en: 'Record Evolution Checkpoints',
-                it: 'Registra punti di evoluzione',
-                es: 'Registrar puntos de evolución',
-                de: 'Verlaufspunkte erfassen',
+                
+                
+                
+                
               })}
             </span>
           </button>
@@ -1288,10 +1288,10 @@ export function ScentEvolutionMiniPreview({
         <span className="font-medium text-[#3F413D]">
           {tr(language, {
             ru: 'Динамика раскрытия',
-            en: 'Scent Evolution Curve',
-            it: 'Curva di evoluzione',
-            es: 'Curva de evolución',
-            de: 'Duftverlaufskurve',
+            
+            
+            
+            
           })}
         </span>
         <span className="font-mono tabular-nums">

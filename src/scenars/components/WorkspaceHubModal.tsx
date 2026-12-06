@@ -1314,8 +1314,7 @@ export function WorkspaceHubModal({
                           <Copy className="w-3.5 h-3.5" />
                         </button>
 
-                        {projects.length > 1 &&
-                          (confirmDeleteId === proj.id ? (
+                        {confirmDeleteId === proj.id ? (
                             <div className="flex items-center gap-1.5 pl-1">
                               <button
                                 type="button"
@@ -1345,7 +1344,7 @@ export function WorkspaceHubModal({
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
-                          ))}
+                        )}
                       </div>
                     </div>
                   );

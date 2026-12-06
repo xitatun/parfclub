@@ -97,10 +97,10 @@ const BENCHMARKS: Record<
     base: 30,
     labels: {
       ru: 'Классика (20 / 50 / 30)',
-      en: 'Classic (20 / 50 / 30)',
-      it: 'Classica (20 / 50 / 30)',
-      es: 'Clásica (20 / 50 / 30)',
-      de: 'Klassik (20 / 50 / 30)',
+      
+      
+      
+      
     },
   },
   fresh: {
@@ -109,10 +109,10 @@ const BENCHMARKS: Record<
     base: 20,
     labels: {
       ru: 'Свежий / Цитрус (40 / 40 / 20)',
-      en: 'Fresh / Citrus (40 / 40 / 20)',
-      it: 'Fresco / Agrumato (40 / 40 / 20)',
-      es: 'Fresco / Cítrico (40 / 40 / 20)',
-      de: 'Frisch / Zitrus (40 / 40 / 20)',
+      
+      
+      
+      
     },
   },
   oriental: {
@@ -121,10 +121,10 @@ const BENCHMARKS: Record<
     base: 50,
     labels: {
       ru: 'Восточный / Древесный (15 / 35 / 50)',
-      en: 'Oriental / Woody (15 / 35 / 50)',
-      it: 'Orientale / Legnoso (15 / 35 / 50)',
-      es: 'Oriental / Amaderado (15 / 35 / 50)',
-      de: 'Orientalisch / Holzig (15 / 35 / 50)',
+      
+      
+      
+      
     },
   },
   soliflore: {
@@ -133,10 +133,10 @@ const BENCHMARKS: Record<
     base: 20,
     labels: {
       ru: 'Сердечный фокус (15 / 65 / 20)',
-      en: 'Heart Focus (15 / 65 / 20)',
-      it: 'Focus Cuore (15 / 65 / 20)',
-      es: 'Enfoque Corazón (15 / 65 / 20)',
-      de: 'Herzfokus (15 / 65 / 20)',
+      
+      
+      
+      
     },
   },
 };
@@ -249,10 +249,10 @@ function PyramidTooltip({
         <span>
           {tr(language, {
             ru: 'Формула:',
-            en: 'Formula:',
-            it: 'Formula:',
-            es: 'Fórmula:',
-            de: 'Formel:',
+            
+            
+            
+            
           })}
         </span>
         <span className="font-mono font-semibold tabular-nums text-[var(--theme-accent)]">
@@ -263,10 +263,10 @@ function PyramidTooltip({
         <span>
           {tr(language, {
             ru: 'Ориентир:',
-            en: 'Target:',
-            it: 'Riferimento:',
-            es: 'Referencia:',
-            de: 'Richtwert:',
+            
+            
+            
+            
           })}
         </span>
         <span className="font-mono tabular-nums text-[#181917]">
@@ -524,33 +524,33 @@ export function FormulaOlfactoryProfileRadar({
       Math.abs(base - bench.base) <= 8
         ? tr(language, {
             ru: 'пропорции близки к выбранному ориентиру пирамиды',
-            en: 'proportions closely match the selected pyramid benchmark',
-            it: 'le proporzioni sono vicine al riferimento selezionato',
-            es: 'las proporciones se acercan a la referencia seleccionada',
-            de: 'die Proportionen liegen nahe am gewählten Pyramiden-Richtwert',
+            
+            
+            
+            
           })
         : dominantTier === 'top'
           ? tr(language, {
               ru: 'акцент на ярком старте и летучих верхних нотах',
-              en: 'emphasis on a bright opening and volatile top notes',
-              it: 'accento su un’apertura brillante e note di testa volatili',
-              es: 'énfasis en una salida luminosa y notas altas volátiles',
-              de: 'Fokus auf einer strahlenden Kopfnote mit hoher Strahlkraft',
+              
+              
+              
+              
             })
           : dominantTier === 'base'
             ? tr(language, {
                 ru: 'плотный, стойкий фундамент с фокусом на шлейфе и базе',
-                en: 'dense, long-lasting foundation focused on base and trail',
-                it: 'struttura densa e persistente focalizzata su fondo e scia',
-                es: 'estructura densa y duradera centrada en el fondo y la estela',
-                de: 'dichte, langanhaltende Basisstruktur mit Fokus auf Sillage',
+                
+                
+                
+                
               })
             : tr(language, {
                 ru: 'выраженное ядро композиции в нотах сердца',
-                en: 'expressive composition core anchored in the heart notes',
-                it: 'nucleo espressivo ancorato nelle note di cuore',
-                es: 'núcleo expresivo anclado en las notas de corazón',
-                de: 'ausdrucksstarker Kompositionskern in den Herznoten',
+                
+                
+                
+                
               });
 
     return familyChord ? `${familyChord} — ${tierBalanceNote}` : tierBalanceNote;
@@ -568,10 +568,10 @@ export function FormulaOlfactoryProfileRadar({
             <span>
               {tr(language, {
                 ru: 'Ольфакторный профиль и распределение нот',
-                en: 'Olfactory Profile & Note Distribution',
-                it: 'Profilo Olfattivo e Distribuzione delle Note',
-                es: 'Perfil Olfativo y Distribución de Notas',
-                de: 'Olfaktorisches Profil & Notenverteilung',
+                
+                
+                
+                
               })}
             </span>
           </h2>
@@ -579,17 +579,17 @@ export function FormulaOlfactoryProfileRadar({
             {metricMode === 'perceived'
               ? tr(language, {
                   ru: 'Реальное ольфакторное звучание (Fraterworks-метод): учитывает ударную силу молекул (Odor Impact), их фасеты и летучесть, а не только процент по массе.',
-                  en: 'Perceived Scent Impact (Fraterworks method): weights materials by Odor Impact, multi-facet breakdown, and volatility rather than raw mass %.',
-                  it: 'Impatto olfattivo percepito (metodo Fraterworks): pondera per Odor Impact, sfaccettature e volatilità invece della sola massa.',
-                  es: 'Impacto olfativo percibido (método Fraterworks): pondera por Odor Impact, facetas y volatilidad en lugar del % en masa.',
-                  de: 'Wahrgenommener Duft-Impact (Fraterworks-Methode): gewichtet nach Odor Impact, Facetten und Flüchtigkeit statt reiner Masse.',
+                  
+                  
+                  
+                  
                 })
               : tr(language, {
                   ru: 'Автоматический радар по чистой массе ароматических компонентов формулы (верхние, средние и базовые ноты).',
-                  en: 'Live radar derived from pure aromatic mass across top, heart, and base notes in the formula.',
-                  it: 'Radar dinamico calcolato sulla massa aromatica pura tra note di testa, cuore e fondo.',
-                  es: 'Radar dinámico basado en la masa aromática pura entre notas de salida, corazón y fondo.',
-                  de: 'Live-Radar auf Basis der reinen Duftmasse über Kopf-, Herz- und Basisnoten.',
+                  
+                  
+                  
+                  
                 })}
           </p>
         </div>
@@ -610,10 +610,10 @@ export function FormulaOlfactoryProfileRadar({
                 <Activity className="h-3.5 w-3.5" />
                 {tr(language, {
                   ru: 'Реальное звучание %',
-                  en: 'Perceived Scent %',
-                  it: 'Odore percepito %',
-                  es: 'Olor percibido %',
-                  de: 'Duftwirkung %',
+                  
+                  
+                  
+                  
                 })}
               </button>
               <button
@@ -627,10 +627,10 @@ export function FormulaOlfactoryProfileRadar({
               >
                 {tr(language, {
                   ru: '% по массе',
-                  en: '% by Mass',
-                  it: '% in massa',
-                  es: '% en masa',
-                  de: '% Masse',
+                  
+                  
+                  
+                  
                 })}
               </button>
               <button
@@ -644,10 +644,10 @@ export function FormulaOlfactoryProfileRadar({
               >
                 {tr(language, {
                   ru: 'Чистая масса (г)',
-                  en: 'Pure Mass (g)',
-                  it: 'Massa pura (g)',
-                  es: 'Masa pura (g)',
-                  de: 'Reinmasse (g)',
+                  
+                  
+                  
+                  
                 })}
               </button>
             </div>
@@ -666,10 +666,10 @@ export function FormulaOlfactoryProfileRadar({
                 >
                   {tr(language, {
                     ru: 'Все 10 семейств',
-                    en: 'All 10 Families',
-                    it: 'Tutte le 10',
-                    es: 'Las 10 familias',
-                    de: 'Alle 10',
+                    
+                    
+                    
+                    
                   })}
                 </button>
                 <button
@@ -683,10 +683,10 @@ export function FormulaOlfactoryProfileRadar({
                 >
                   {tr(language, {
                     ru: `Активные (${activeCount})`,
-                    en: `Active (${activeCount})`,
-                    it: `Attive (${activeCount})`,
-                    es: `Activas (${activeCount})`,
-                    de: `Aktiv (${activeCount})`,
+                    
+                    
+                    
+                    
                   })}
                 </button>
               </div>
@@ -704,19 +704,19 @@ export function FormulaOlfactoryProfileRadar({
             <p className="text-sm font-medium text-[#181917]">
               {tr(language, {
                 ru: 'Добавьте душистые компоненты, чтобы построить ольфакторный радар',
-                en: 'Add aromatic components to render the olfactory radar',
-                it: 'Aggiungi componenti aromatici per generare il radar olfattivo',
-                es: 'Añade componentes aromáticos para generar el radar olfativo',
-                de: 'Füge Duftkomponenten hinzu, um das olfaktorische Radar darzustellen',
+                
+                
+                
+                
               })}
             </p>
             <p className="text-xs text-[#6B6D68]">
               {tr(language, {
                 ru: 'Растворитель исключается из расчёта — профиль строится только по чистым нотам верхнего, среднего и базового ярусов.',
-                en: 'Solvents are excluded — the profile reflects pure aromatic mass across top, heart, and base tiers.',
-                it: 'I solventi sono esclusi: il profilo mostra solo la massa aromatica pura di testa, cuore e fondo.',
-                es: 'Los disolventes se excluyen: el perfil refleja la masa aromática pura de salida, corazón y fondo.',
-                de: 'Lösungsmittel werden ausgeschlossen — das Profil basiert rein auf Kopf-, Herz- und Basisnoten.',
+                
+                
+                
+                
               })}
             </p>
           </div>
@@ -728,10 +728,10 @@ export function FormulaOlfactoryProfileRadar({
             >
               {tr(language, {
                 ru: 'Добавить первый компонент',
-                en: 'Add First Component',
-                it: 'Aggiungi primo componente',
-                es: 'Añadir primer componente',
-                de: 'Erste Komponente hinzufügen',
+                
+                
+                
+                
               })}
             </button>
           )}
@@ -744,10 +744,10 @@ export function FormulaOlfactoryProfileRadar({
               <div className="text-xs font-semibold text-[#181917]">
                 {tr(language, {
                   ru: 'Семейства по ярусам пирамиды',
-                  en: 'Olfactory Families by Note Layer',
-                  it: 'Famiglie Olfattive per Livello di Nota',
-                  es: 'Familias Olfativas por Nivel de Nota',
-                  de: 'Duftfamilien nach Notenebene',
+                  
+                  
+                  
+                  
                 })}
               </div>
 
@@ -843,10 +843,10 @@ export function FormulaOlfactoryProfileRadar({
                 <span className="font-medium text-[#181917]">
                   {tr(language, {
                     ru: 'Ведущие аккорды:',
-                    en: 'Leading chords:',
-                    it: 'Accordi principali:',
-                    es: 'Acordes principales:',
-                    de: 'Leitakkorde:',
+                    
+                    
+                    
+                    
                   })}
                 </span>
                 {topFamilies.slice(0, 4).map((fam) => (
@@ -867,10 +867,10 @@ export function FormulaOlfactoryProfileRadar({
               <div className="text-xs font-semibold text-[#181917]">
                 {tr(language, {
                   ru: 'Баланс пирамиды (В / С / Б)',
-                  en: 'Pyramid Balance (T / H / B)',
-                  it: 'Bilancio Piramide (T / C / F)',
-                  es: 'Equilibrio Pirámide (S / C / F)',
-                  de: 'Pyramiden-Balance (K / H / B)',
+                  
+                  
+                  
+                  
                 })}
               </div>
 
@@ -879,10 +879,10 @@ export function FormulaOlfactoryProfileRadar({
                 onChange={(e) => setBenchmarkKey(e.target.value as BenchmarkKey)}
                 aria-label={tr(language, {
                   ru: 'Эталон пирамиды',
-                  en: 'Pyramid benchmark',
-                  it: 'Riferimento piramide',
-                  es: 'Referencia pirámide',
-                  de: 'Pyramiden-Richtwert',
+                  
+                  
+                  
+                  
                 })}
                 className="rounded-md border border-[#E4E4E0] bg-[#FAFBF9] px-2 py-1 text-xs text-[#3F413D] focus:border-[var(--theme-accent)] focus:outline-none"
               >
@@ -912,10 +912,10 @@ export function FormulaOlfactoryProfileRadar({
                   <Radar
                     name={tr(language, {
                       ru: 'Ориентир',
-                      en: 'Target',
-                      it: 'Riferimento',
-                      es: 'Referencia',
-                      de: 'Richtwert',
+                      
+                      
+                      
+                      
                     })}
                     dataKey="benchmark"
                     stroke="#8B8D87"
@@ -927,10 +927,10 @@ export function FormulaOlfactoryProfileRadar({
                   <Radar
                     name={tr(language, {
                       ru: 'Текущая формула',
-                      en: 'Current Formula',
-                      it: 'Formula Attuale',
-                      es: 'Fórmula Actual',
-                      de: 'Aktuelle Formel',
+                      
+                      
+                      
+                      
                     })}
                     dataKey="actual"
                     stroke="var(--theme-accent-ink)"
@@ -972,10 +972,10 @@ export function FormulaOlfactoryProfileRadar({
                             ? `${dom.shortLabel} (${dom.contributors.slice(0, 2).join(', ')})`
                             : tr(language, {
                                 ru: 'Нет компонентов яруса',
-                                en: 'No notes in this layer',
-                                it: 'Nessuna nota in questo livello',
-                                es: 'Sin notas en este nivel',
-                                de: 'Keine Noten in dieser Ebene',
+                                
+                                
+                                
+                                
                               })}
                         </div>
                       </div>
@@ -1014,19 +1014,19 @@ export function FormulaOlfactoryProfileRadar({
                   <Flame className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
                   {tr(language, {
                     ru: 'Fraterworks Scent Breakdown: Как формула пахнет на самом деле vs. По массе',
-                    en: 'Fraterworks Scent Breakdown: Actual Perceived Scent vs. Formula Mass %',
-                    it: 'Fraterworks Scent Breakdown: Odore Reale Percepito vs. % in Massa',
-                    es: 'Fraterworks Scent Breakdown: Olor Real Percibido vs. % en Masa',
-                    de: 'Fraterworks Scent Breakdown: Tatsächlicher Duft vs. Masse-%',
+                    
+                    
+                    
+                    
                   })}
                 </h3>
                 <p className="text-[11px] text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Сравнение физической доли веществ в стакане и реального ольфакторного баланса с учетом Odor Impact и летучести.',
-                    en: 'Compares physical weight in the beaker against actual perceived scent balance weighted by Odor Impact and volatility.',
-                    it: 'Confronta il peso fisico nel becher con il reale equilibrio olfattivo ponderato per Odor Impact e volatilità.',
-                    es: 'Compara el peso físico en el vaso con el equilibrio olfativo real ponderado por Odor Impact y volatilidad.',
-                    de: 'Vergleicht das physische Gewicht im Becherglas mit der tatsächlichen Duftwahrnehmung nach Odor Impact und Flüchtigkeit.',
+                    
+                    
+                    
+                    
                   })}
                 </p>
               </div>
@@ -1036,15 +1036,15 @@ export function FormulaOlfactoryProfileRadar({
                 <span>
                   {tr(language, {
                     ru: 'Ср. субстантивность на блоттере:',
-                    en: 'Avg. blotter substantivity:',
-                    it: 'Sostantività media su mouillette:',
-                    es: 'Sustantividad media en secante:',
-                    de: 'Mittlere Substantivität auf dem Riechstreifen:',
+                    
+                    
+                    
+                    
                   })}
                 </span>
                 <strong className="font-mono text-[#181917]">
                   ~{perceivedAnalysis.averageSubstantivityHours}{' '}
-                  {tr(language, { ru: 'ч', en: 'h', it: 'h', es: 'h', de: 'Std.' })}
+                  {tr(language, { ru: 'ч',    })}
                 </strong>
               </div>
             </div>
@@ -1056,10 +1056,10 @@ export function FormulaOlfactoryProfileRadar({
                   <span className="font-semibold text-[#181917]">
                     {tr(language, {
                       ru: 'Реальное звучание (Perceived Scent Impact)',
-                      en: 'Actual Perceived Scent (Impact-Weighted)',
-                      it: 'Odore Percepito Reale (Impact-Weighted)',
-                      es: 'Olor Percibido Real (Impact-Weighted)',
-                      de: 'Tatsächliche Duftwahrnehmung (Impact)',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                   <span className="text-[11px] font-mono text-[var(--theme-accent)]">100%</span>
@@ -1111,10 +1111,10 @@ export function FormulaOlfactoryProfileRadar({
                   <span className="font-semibold text-[#575955]">
                     {tr(language, {
                       ru: 'Состав по массе в формуле (Raw Mass %)',
-                      en: 'Formula Composition by Weight (Raw Mass %)',
-                      it: 'Composizione in Peso nella Formula (Massa %)',
-                      es: 'Composición por Peso en Fórmula (Masa %)',
-                      de: 'Zusammensetzung nach Gewicht (Masse %)',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                   <span className="text-[11px] font-mono text-[#6B6D68]">100%</span>
@@ -1168,10 +1168,10 @@ export function FormulaOlfactoryProfileRadar({
                 <div className="text-xs font-semibold text-[#181917]">
                   {tr(language, {
                     ru: 'Прогноз раскрытия по фазам испарения (Volatility & Substantivity)',
-                    en: 'Evaporation Stage Projection (Volatility & Substantivity)',
-                    it: 'Proiezione Fasi di Evaporazione (Volatilità e Sostantività)',
-                    es: 'Proyección por Fases de Evaporación (Volatilidad y Sustantividad)',
-                    de: 'Duftverlauf nach Abdampfphasen (Flüchtigkeit & Substantivität)',
+                    
+                    
+                    
+                    
                   })}
                 </div>
                 <div className="inline-flex items-center rounded-lg bg-[#EEEEEC] p-0.5 text-xs">
@@ -1181,30 +1181,30 @@ export function FormulaOlfactoryProfileRadar({
                         key: 'opening' as const,
                         label: tr(language, {
                           ru: 'Старт (0–30 мин)',
-                          en: 'Opening (0–30m)',
-                          it: 'Apertura (0–30m)',
-                          es: 'Salida (0–30m)',
-                          de: 'Auftakt (0–30m)',
+                          
+                          
+                          
+                          
                         }),
                       },
                       {
                         key: 'heart' as const,
                         label: tr(language, {
                           ru: 'Сердце (2–6 ч)',
-                          en: 'Heart (2–6h)',
-                          it: 'Cuore (2–6h)',
-                          es: 'Corazón (2–6h)',
-                          de: 'Herz (2–6h)',
+                          
+                          
+                          
+                          
                         }),
                       },
                       {
                         key: 'drydown' as const,
                         label: tr(language, {
                           ru: 'Шлейф / База (12+ ч)',
-                          en: 'Drydown (12h+)',
-                          it: 'Fondo (12h+)',
-                          es: 'Secado (12h+)',
-                          de: 'Drydown (12h+)',
+                          
+                          
+                          
+                          
                         }),
                       },
                     ] as const
@@ -1248,10 +1248,10 @@ export function FormulaOlfactoryProfileRadar({
                   <span className="font-medium text-[#181917]">
                     {tr(language, {
                       ru: 'Доминируют в этой фазе:',
-                      en: 'Dominant in this phase:',
-                      it: 'Dominanti in questa fase:',
-                      es: 'Dominantes en esta fase:',
-                      de: 'Dominant in dieser Phase:',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                   {perceivedAnalysis.stageDominantMaterials[evolutionStage].map((item) => (

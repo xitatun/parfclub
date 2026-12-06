@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CharacterBible } from './components/CharacterBible';
 import { ExportModal } from './components/ExportModal';
 import { PlaytestView } from './components/PlaytestView';
+import { MediaBoard } from './components/MediaBoard';
 import { ProjectOverview } from './components/ProjectOverview';
 import { SceneSidebar, LeftDrawerTab } from './components/SceneSidebar';
 import { ScriptEditor } from './components/ScriptEditor';
@@ -45,6 +46,7 @@ export interface ScenarsAppProps {
   onToggleDarkMode: (dark: boolean) => void;
   studioName?: string;
   onReturnToStudio: () => void;
+  onOpenDiary?: () => void;
 }
 
 export function ScenarsApp({
@@ -52,6 +54,7 @@ export function ScenarsApp({
   onToggleDarkMode,
   studioName,
   onReturnToStudio,
+  onOpenDiary,
 }: ScenarsAppProps) {
   const store = useScenarioStore();
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('script');
@@ -200,6 +203,7 @@ export function ScenarsApp({
         scenesCount={store.activeProject.scenes.length}
         charactersCount={store.activeProject.characters.length}
         variablesCount={store.activeProject.variables.length}
+        mediaCount={store.activeProject.media?.length ?? 0}
         issues={issues}
         docSettings={docSettings}
         saveStatus={store.saveStatus}
@@ -208,6 +212,7 @@ export function ScenarsApp({
         folderStatus={folder.status}
         onToggleDarkMode={() => onToggleDarkMode(!darkMode)}
         onReturnToStudio={onReturnToStudio}
+        onOpenDiary={onOpenDiary}
         onTabChange={(tab) => {
           if (tab === 'playtest') setPlaytestStartSceneId(null);
           setActiveTab(tab);
@@ -227,8 +232,6 @@ export function ScenarsApp({
         canRedo={store.canRedo}
         onUndo={store.undo}
         onRedo={store.redo}
-        canDeleteProject={store.projects.length > 1}
-        onDeleteProject={() => store.deleteProject(store.activeProject.id)}
         onSaveNow={() => {
           store.saveNow();
           if (folder.status === 'connected') {
@@ -284,6 +287,7 @@ export function ScenarsApp({
               onDeleteReference={store.deleteProjectReference}
               onOpenScript={() => setActiveTab('script')}
               onOpenExport={() => setShowExportModal(true)}
+              onDeleteProject={() => store.deleteProject(store.activeProject.id)}
             />
           )}
 
@@ -357,6 +361,23 @@ export function ScenarsApp({
               onAddVariable={store.addVariable}
               onUpdateVariable={store.updateVariable}
               onDeleteVariable={store.deleteVariable}
+            />
+          )}
+
+          {activeTab === 'media' && (
+            <MediaBoard
+              project={store.activeProject}
+              selectedSceneId={selectedSceneId}
+              onAddMediaItems={store.addMediaItems}
+              onUpdateMediaItem={store.updateMediaItem}
+              onDeleteMediaItem={store.deleteMediaItem}
+              onInsertImageToScene={(sceneId, dataUrl, name) =>
+                store.addBlock(sceneId, 'image', undefined, {
+                  imageDataUrl: dataUrl,
+                  text: name,
+                  imageWidth: 85,
+                })
+              }
             />
           )}
 

@@ -18,6 +18,7 @@ import {
   FolderSync,
   GitBranch,
   HardDrive,
+  Image as ImageIcon,
   ListTree,
   Minus,
   Moon,
@@ -32,7 +33,6 @@ import {
   Settings,
   SlidersHorizontal,
   Sun,
-  Trash2,
   Undo2,
   Users,
 } from 'lucide-react';
@@ -53,6 +53,7 @@ interface TopBarProps {
   scenesCount: number;
   charactersCount: number;
   variablesCount: number;
+  mediaCount: number;
   issues: DiagnosticIssue[];
   docSettings: DocumentSettings;
   saveStatus: AutoSaveStatus;
@@ -61,6 +62,7 @@ interface TopBarProps {
   folderStatus: FolderConnectionStatus;
   onToggleDarkMode: () => void;
   onReturnToStudio: () => void;
+  onOpenDiary?: () => void;
   onTabChange: (tab: WorkspaceTab) => void;
   onOpenHub: (section?: HubSection) => void;
   onOpenExport: () => void;
@@ -71,8 +73,6 @@ interface TopBarProps {
   canRedo: boolean;
   onUndo: () => void;
   onRedo: () => void;
-  canDeleteProject: boolean;
-  onDeleteProject: () => void;
   onSaveNow: () => void;
   onUpdateDocSettings: (patch: Partial<DocumentSettings>) => void;
   onResetDocSettings: () => void;
@@ -87,6 +87,7 @@ export function TopBar({
   scenesCount,
   charactersCount,
   variablesCount,
+  mediaCount,
   issues,
   docSettings,
   saveStatus,
@@ -95,6 +96,7 @@ export function TopBar({
   folderStatus,
   onToggleDarkMode,
   onReturnToStudio,
+  onOpenDiary,
   onTabChange,
   onOpenHub,
   onOpenExport,
@@ -105,15 +107,12 @@ export function TopBar({
   canRedo,
   onUndo,
   onRedo,
-  canDeleteProject,
-  onDeleteProject,
   onSaveNow,
   onUpdateDocSettings,
   onResetDocSettings,
 }: TopBarProps) {
   const [ribbonMode, setRibbonMode] = useState<RibbonMode>('context');
   const [issuesOpen, setIssuesOpen] = useState(false);
-  const [deleteArmed, setDeleteArmed] = useState(false);
   const issuesRef = useRef<HTMLDivElement>(null);
   const portalChildren = useScenarsRibbonChildren();
 
@@ -210,29 +209,6 @@ export function TopBar({
           >
             <Redo2 className="h-4 w-4" />
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              if (!deleteArmed) {
-                setDeleteArmed(true);
-                return;
-              }
-              onDeleteProject();
-              setDeleteArmed(false);
-            }}
-            onBlur={() => setDeleteArmed(false)}
-            disabled={!canDeleteProject}
-            title={deleteArmed ? 'Нажмите ещё раз, чтобы удалить проект' : 'Удалить проект'}
-            aria-label="Удалить проект"
-            className={`inline-flex items-center justify-center rounded px-1.5 py-1.5 text-white transition-colors shrink-0 ${
-              deleteArmed
-                ? 'bg-[#B91C1C] hover:bg-[#991B1B]'
-                : 'hover:bg-white/15 disabled:opacity-40 disabled:hover:bg-transparent'
-            }`}
-          >
-            <Trash2 className="h-4 w-4" />
-            {deleteArmed && <span className="ml-1 text-[11px] font-medium">Удалить?</span>}
-          </button>
 
           <span className="mx-0.5 hidden sm:inline-block h-4 w-px bg-white/25" aria-hidden="true" />
 
@@ -314,6 +290,18 @@ export function TopBar({
               <span>Сценариум</span>
             </span>
           </div>
+
+          {onOpenDiary && (
+            <button
+              type="button"
+              onClick={onOpenDiary}
+              title="Открыть дневник"
+              className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-white/90 hover:text-white hover:bg-white/15 transition-colors whitespace-nowrap shrink-0"
+            >
+              <BookOpen className="h-3 w-3 shrink-0" />
+              <span className="hidden md:inline">Дневник</span>
+            </button>
+          )}
         </div>
 
         {/* Center: Document Title */}
@@ -509,6 +497,19 @@ export function TopBar({
           <span className="font-mono text-[10.5px] tabular-nums opacity-65">
             {variablesCount}
           </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setRibbonMode('context');
+            onTabChange('media');
+          }}
+          className={tabBtnClass(activeRibbonTab === 'media')}
+        >
+          <ImageIcon className="h-3.5 w-3.5 shrink-0 opacity-80" />
+          <span>Медиа</span>
+          <span className="font-mono text-[10.5px] tabular-nums opacity-65">{mediaCount}</span>
         </button>
 
         <button

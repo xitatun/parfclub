@@ -19,6 +19,7 @@ import { SalesStatistics } from './components/SalesStatistics';
 import { StartPage, type StartProjectEntry } from './components/StartPage';
 import { StudioStatistics } from './components/StudioStatistics';
 import type { CartAddPayload } from './components/SuggestedComponentsModal';
+import { DiaryApp } from './diary/components/DiaryApp';
 import { type BackstageTab, WordFileBackstage } from './components/WordFileBackstage';
 import { WordRibbon } from './components/WordRibbon';
 
@@ -283,294 +284,10 @@ const APP_TEXT: Record<AppLanguage, AppText> = {
     deleteBtn: 'Удалить',
     cancelBtn: 'Отмена',
   },
-  en: {
-    gUnit: 'g',
-    standardViewRestored: 'Standard view restored',
-    focusModeEnabled: 'Focus mode enabled',
-    viewSettingsReset: 'View settings reset',
-    changeUndone: 'Change undone',
-    changeRestored: 'Change restored',
-    macerationChecked: 'Maceration marked as checked',
-    macerationStarted: 'Maceration timer started',
-    macerationRemoved: 'Maceration timer removed',
-    newFragranceTitle: (n) => `New Fragrance ${n}`,
-    createdProject: (code) => `Created project ${code}`,
-    version2: 'Version 2',
-    duplicatedProject: (title) => `Created copy of "${title}"`,
-    savedProjectFile: (title) => `Project file "${title}" saved`,
-    savedWordDoc: (title) => `Word document "${title}.doc" saved`,
-    savedPdfBrief: (title) => `PDF dossier "${title}" saved`,
-    savedScreenshotPdf: 'Clean multi-sheet PDF document saved',
-    screenshotFailed: 'Could not generate PDF — try system print',
-    exportedIngredientsExcel: 'Ingredients list exported to Excel (.xlsx)',
-    exportedSalesExcel: 'Sales statistics exported to Excel (.xlsx)',
-    savedBackup: 'Full studio backup (.json) saved',
-    unsupportedFileFormat: 'Unsupported file format. Expected an Atelier Essences .json file',
-    openedProject: (title) => `Opened project "${title}"`,
-    backupRestored: 'Studio backup restored from file',
-    failedReadJson: 'Failed to read JSON file',
-    fallbackThisProject: 'this project',
-    projectDeleted: 'Project deleted (undo available)',
-    ingredientDeleted: 'Ingredient deleted (undo available)',
-    estimateDeleted: 'Budget item deleted (undo available)',
-    purchaseDeleted: 'Purchase log deleted (undo available)',
-    saleDeleted: 'Sale record deleted (undo available)',
-    libraryDeleted: 'Library ingredient deleted (undo available)',
-    demoResetDone: 'Studio reset to demo data',
-    darkModeEnabled: 'Dark mode enabled',
-    lightModeEnabled: 'Light mode enabled',
-    saleRecorded: 'Sale recorded',
-    importedSalesCount: (count) => `Imported ${count} sales from Excel`,
-    fallbackSaleRecord: 'sale record',
-    libraryAdded: (name) => `Added "${name}" to Library`,
-    fallbackLibraryItem: 'library ingredient',
-    addedToWishlist: (name) => `Added "${name}" to Studio Wishlist`,
-    selectedIngredient: (name) => `Selected ingredient: ${name}`,
-    addedIngredientToFormula: (name, code) => `Added "${name}" to ${code}`,
-    estimateItemAddedToProject: 'Item added to project budget',
-    fallbackBudgetItem: 'budget item',
-    purchaseSaved: 'Purchase saved to journal',
-    ingredientAdded: (name) => `Ingredient "${name}" added`,
-    ingredientUpdated: 'Ingredient updated',
-    fallbackIngredient: 'ingredient',
-    movedToStockAndLogged: 'Ingredient moved to stock and logged in purchases',
-    ingredientAddedToBudget: 'Ingredient added to project budget',
-    budgetItemAdded: 'Item added to budget',
-    purchaseLogged: 'Purchase logged in journal',
-    fallbackPurchaseRecord: 'purchase record',
-    zoomOutAria: 'Zoom out page',
-    zoomSliderAria: 'Page zoom slider',
-    zoomInAria: 'Zoom in page',
-    languageSelected: 'Interface language: English',
-    currencyUpdated: (cur) => `Currency: ${cur}`,
-    themeColorUpdated: 'Theme color updated',
-    resetDemoLabel: 'Demo studio reset',
-    confirmResetTitle: 'Reset studio to demo data?',
-    confirmDeleteTitle: 'Confirm deletion',
-    confirmResetDesc:
-      'All local edits will be replaced with the initial sample projects and raw materials. Consider creating a backup first.',
-    confirmDeleteDesc: (label) =>
-      `Are you sure you want to delete "${label}"? You can undo this action later with the Undo button.`,
-    resetBtn: 'Reset',
-    deleteBtn: 'Delete',
-    cancelBtn: 'Cancel',
-  },
-  it: {
-    gUnit: 'g',
-    standardViewRestored: 'Vista standard ripristinata',
-    focusModeEnabled: 'Modalità lettura attivata',
-    viewSettingsReset: 'Impostazioni vista ripristinate',
-    changeUndone: 'Modifica annullata',
-    changeRestored: 'Modifica ripristinata',
-    macerationChecked: 'Avviso di macerazione segnato come verificato',
-    macerationStarted: 'Timer di macerazione avviato',
-    macerationRemoved: 'Timer di macerazione rimosso',
-    newFragranceTitle: (n) => `Nuova fragranza ${n}`,
-    createdProject: (code) => `Creato progetto ${code}`,
-    version2: 'Versione 2',
-    duplicatedProject: (title) => `Creata copia di "${title}"`,
-    savedProjectFile: (title) => `File progetto "${title}" salvato`,
-    savedWordDoc: (title) => `Documento Word "${title}.doc" salvato`,
-    savedPdfBrief: (title) => `Documento PDF "${title}" salvato`,
-    savedScreenshotPdf: 'Documento PDF multipagina senza interfaccia salvato',
-    screenshotFailed: 'Impossibile generare il PDF — prova stampa di sistema',
-    exportedIngredientsExcel: 'Elenco ingredienti esportato in Excel (.xlsx)',
-    exportedSalesExcel: 'Statistiche vendite esportate in Excel (.xlsx)',
-    savedBackup: 'Backup completo dell’atelier (.json) salvato',
-    unsupportedFileFormat: 'Formato file non supportato. È richiesto un file .json di Atelier Essences',
-    openedProject: (title) => `Aperto progetto "${title}"`,
-    backupRestored: 'Dati dell’atelier ripristinati dal file',
-    failedReadJson: 'Impossibile leggere il file JSON',
-    fallbackThisProject: 'questo progetto',
-    projectDeleted: 'Progetto eliminato (annullabile)',
-    ingredientDeleted: 'Ingrediente eliminato (annullabile)',
-    estimateDeleted: 'Voce di preventivo eliminata (annullabile)',
-    purchaseDeleted: 'Acquisto eliminato (annullabile)',
-    saleDeleted: 'Vendita eliminata (annullabile)',
-    libraryDeleted: 'Ingrediente rimosso dalla libreria (annullabile)',
-    demoResetDone: 'Atelier ripristinato ai dati demo',
-    darkModeEnabled: 'Tema scuro attivato',
-    lightModeEnabled: 'Tema chiaro attivato',
-    saleRecorded: 'Vendita registrata nel giornale',
-    importedSalesCount: (count) => `Importate ${count} vendite da Excel`,
-    fallbackSaleRecord: 'registrazione vendita',
-    libraryAdded: (name) => `"${name}" aggiunto alla libreria`,
-    fallbackLibraryItem: 'ingrediente della libreria',
-    addedToWishlist: (name) => `"${name}" aggiunto alla lista desideri`,
-    selectedIngredient: (name) => `Ingrediente selezionato: ${name}`,
-    addedIngredientToFormula: (name, code) => `"${name}" aggiunto alla formula ${code}`,
-    estimateItemAddedToProject: 'Voce aggiunta al preventivo del progetto',
-    fallbackBudgetItem: 'voce di preventivo',
-    purchaseSaved: 'Acquisto salvato nel giornale',
-    ingredientAdded: (name) => `Ingrediente "${name}" aggiunto`,
-    ingredientUpdated: 'Scheda ingrediente aggiornata',
-    fallbackIngredient: 'ingrediente',
-    movedToStockAndLogged: 'Ingrediente spostato in magazzino e registrato negli acquisti',
-    ingredientAddedToBudget: 'Ingrediente aggiunto al preventivo del progetto',
-    budgetItemAdded: 'Voce aggiunta al preventivo',
-    purchaseLogged: 'Acquisto registrato nel giornale',
-    fallbackPurchaseRecord: 'registrazione acquisto',
-    zoomOutAria: 'Riduci zoom pagina',
-    zoomSliderAria: 'Cursore zoom pagina',
-    zoomInAria: 'Aumenta zoom pagina',
-    languageSelected: 'Lingua interfaccia: Italiano',
-    currencyUpdated: (cur) => `Valuta: ${cur}`,
-    themeColorUpdated: 'Colore tema aggiornato',
-    resetDemoLabel: 'Ripristino dati demo atelier',
-    confirmResetTitle: 'Ripristinare i dati demo?',
-    confirmDeleteTitle: 'Conferma eliminazione',
-    confirmResetDesc:
-      'Tutte le modifiche locali saranno sostituite dai progetti e materiali di esempio iniziali. Valuta di salvare prima un backup.',
-    confirmDeleteDesc: (label) =>
-      `Vuoi davvero eliminare "${label}"? Potrai annullare in seguito con il pulsante Annulla.`,
-    resetBtn: 'Ripristina',
-    deleteBtn: 'Elimina',
-    cancelBtn: 'Annulla',
-  },
-  es: {
-    gUnit: 'g',
-    standardViewRestored: 'Vista estándar restaurada',
-    focusModeEnabled: 'Modo lectura activado',
-    viewSettingsReset: 'Ajustes de vista restablecidos',
-    changeUndone: 'Cambio deshecho',
-    changeRestored: 'Cambio rehecho',
-    macerationChecked: 'Maceración marcada como revisada',
-    macerationStarted: 'Temporizador de maceración iniciado',
-    macerationRemoved: 'Temporizador de maceración eliminado',
-    newFragranceTitle: (n) => `Nueva fragancia ${n}`,
-    createdProject: (code) => `Proyecto ${code} creado`,
-    version2: 'Versión 2',
-    duplicatedProject: (title) => `Copia creada de "${title}"`,
-    savedProjectFile: (title) => `Archivo de proyecto "${title}" guardado`,
-    savedWordDoc: (title) => `Documento Word "${title}.doc" guardado`,
-    savedPdfBrief: (title) => `Documento PDF "${title}" guardado`,
-    savedScreenshotPdf: 'Documento PDF multipágina sin interfaz guardado',
-    screenshotFailed: 'No se pudo generar el PDF — prueba impresión del sistema',
-    exportedIngredientsExcel: 'Lista de ingredientes exportada a Excel (.xlsx)',
-    exportedSalesExcel: 'Estadísticas de ventas exportadas a Excel (.xlsx)',
-    savedBackup: 'Copia de seguridad del taller (.json) guardada',
-    unsupportedFileFormat: 'Formato no compatible. Se esperaba un archivo .json de Atelier Essences',
-    openedProject: (title) => `Proyecto "${title}" abierto`,
-    backupRestored: 'Datos del taller restaurados desde el archivo',
-    failedReadJson: 'No se pudo leer el archivo JSON',
-    fallbackThisProject: 'este proyecto',
-    projectDeleted: 'Proyecto eliminado (se puede deshacer)',
-    ingredientDeleted: 'Ingrediente eliminado (se puede deshacer)',
-    estimateDeleted: 'Elemento del presupuesto eliminado (se puede deshacer)',
-    purchaseDeleted: 'Compra eliminada (se puede deshacer)',
-    saleDeleted: 'Venta eliminada (se puede deshacer)',
-    libraryDeleted: 'Ingrediente eliminado de la biblioteca (se puede deshacer)',
-    demoResetDone: 'Taller restablecido a los datos de demostración',
-    darkModeEnabled: 'Modo oscuro activado',
-    lightModeEnabled: 'Modo claro activado',
-    saleRecorded: 'Venta registrada en el diario',
-    importedSalesCount: (count) => `${count} ventas importadas desde Excel`,
-    fallbackSaleRecord: 'registro de venta',
-    libraryAdded: (name) => `"${name}" añadido a la biblioteca`,
-    fallbackLibraryItem: 'ingrediente de la biblioteca',
-    addedToWishlist: (name) => `"${name}" añadido a la lista de deseos`,
-    selectedIngredient: (name) => `Ingrediente seleccionado: ${name}`,
-    addedIngredientToFormula: (name, code) => `"${name}" añadido a la fórmula ${code}`,
-    estimateItemAddedToProject: 'Elemento añadido al presupuesto del proyecto',
-    fallbackBudgetItem: 'elemento del presupuesto',
-    purchaseSaved: 'Compra guardada en el diario',
-    ingredientAdded: (name) => `Ingrediente "${name}" añadido`,
-    ingredientUpdated: 'Ficha de ingrediente actualizada',
-    fallbackIngredient: 'ingrediente',
-    movedToStockAndLogged: 'Ingrediente movido a inventario y registrado en compras',
-    ingredientAddedToBudget: 'Ingrediente añadido al presupuesto del proyecto',
-    budgetItemAdded: 'Elemento añadido al presupuesto',
-    purchaseLogged: 'Compra registrada en el diario',
-    fallbackPurchaseRecord: 'registro de compra',
-    zoomOutAria: 'Alejar página',
-    zoomSliderAria: 'Control deslizante de zoom',
-    zoomInAria: 'Acercar página',
-    languageSelected: 'Idioma de la interfaz: Español',
-    currencyUpdated: (cur) => `Moneda: ${cur}`,
-    themeColorUpdated: 'Color del tema actualizado',
-    resetDemoLabel: 'Restablecimiento a datos demo',
-    confirmResetTitle: '¿Restablecer datos de demostración?',
-    confirmDeleteTitle: 'Confirmar eliminación',
-    confirmResetDesc:
-      'Todos los cambios locales se reemplazarán por los proyectos y materias primas de ejemplo iniciales. Considera crear primero una copia de seguridad.',
-    confirmDeleteDesc: (label) =>
-      `¿Seguro que deseas eliminar "${label}"? Podrás deshacerlo después con el botón Deshacer.`,
-    resetBtn: 'Restablecer',
-    deleteBtn: 'Eliminar',
-    cancelBtn: 'Cancelar',
-  },
-  de: {
-    gUnit: 'g',
-    standardViewRestored: 'Standardansicht wiederhergestellt',
-    focusModeEnabled: 'Fokusmodus aktiviert',
-    viewSettingsReset: 'Ansichtseinstellungen zurückgesetzt',
-    changeUndone: 'Änderung rückgängig gemacht',
-    changeRestored: 'Änderung wiederhergestellt',
-    macerationChecked: 'Mazeration als geprüft markiert',
-    macerationStarted: 'Mazerationstimer gestartet',
-    macerationRemoved: 'Mazerationstimer entfernt',
-    newFragranceTitle: (n) => `Neuer Duft ${n}`,
-    createdProject: (code) => `Projekt ${code} erstellt`,
-    version2: 'Version 2',
-    duplicatedProject: (title) => `Kopie von "${title}" erstellt`,
-    savedProjectFile: (title) => `Projektdatei "${title}" gespeichert`,
-    savedWordDoc: (title) => `Word-Dokument "${title}.doc" gespeichert`,
-    savedPdfBrief: (title) => `PDF-Dokument "${title}" gespeichert`,
-    savedScreenshotPdf: 'Sauberes mehrseitiges PDF-Dokument gespeichert',
-    screenshotFailed: 'PDF-Erstellung fehlgeschlagen — Systemdruck verwenden',
-    exportedIngredientsExcel: 'Rohstoffliste nach Excel (.xlsx) exportiert',
-    exportedSalesExcel: 'Verkaufsstatistik nach Excel (.xlsx) exportiert',
-    savedBackup: 'Vollständiges Atelier-Backup (.json) gespeichert',
-    unsupportedFileFormat: 'Nicht unterstütztes Dateiformat. Erwartet wird eine Atelier-Essences-.json-Datei',
-    openedProject: (title) => `Projekt "${title}" geöffnet`,
-    backupRestored: 'Atelierdaten aus Datei wiederhergestellt',
-    failedReadJson: 'JSON-Datei konnte nicht gelesen werden',
-    fallbackThisProject: 'dieses Projekt',
-    projectDeleted: 'Projekt gelöscht (Rückgängig verfügbar)',
-    ingredientDeleted: 'Rohstoff gelöscht (Rückgängig verfügbar)',
-    estimateDeleted: 'Budgetposten gelöscht (Rückgängig verfügbar)',
-    purchaseDeleted: 'Einkaufseintrag gelöscht (Rückgängig verfügbar)',
-    saleDeleted: 'Verkaufseintrag gelöscht (Rückgängig verfügbar)',
-    libraryDeleted: 'Bibliotheks-Rohstoff gelöscht (Rückgängig verfügbar)',
-    demoResetDone: 'Atelier auf Demodaten zurückgesetzt',
-    darkModeEnabled: 'Dunkler Modus aktiviert',
-    lightModeEnabled: 'Heller Modus aktiviert',
-    saleRecorded: 'Verkauf im Journal erfasst',
-    importedSalesCount: (count) => `${count} Verkäufe aus Excel importiert`,
-    fallbackSaleRecord: 'Verkaufseintrag',
-    libraryAdded: (name) => `"${name}" zur Bibliothek hinzugefügt`,
-    fallbackLibraryItem: 'Bibliotheks-Rohstoff',
-    addedToWishlist: (name) => `"${name}" zur Wunschliste hinzugefügt`,
-    selectedIngredient: (name) => `Ausgewählter Rohstoff: ${name}`,
-    addedIngredientToFormula: (name, code) => `"${name}" zur Formel ${code} hinzugefügt`,
-    estimateItemAddedToProject: 'Posten zum Projektbudget hinzugefügt',
-    fallbackBudgetItem: 'Budgetposten',
-    purchaseSaved: 'Einkauf im Journal gespeichert',
-    ingredientAdded: (name) => `Rohstoff "${name}" hinzugefügt`,
-    ingredientUpdated: 'Rohstoffkarte aktualisiert',
-    fallbackIngredient: 'Rohstoff',
-    movedToStockAndLogged: 'Rohstoff in Bestand übernommen und im Einkauf erfasst',
-    ingredientAddedToBudget: 'Rohstoff zum Projektbudget hinzugefügt',
-    budgetItemAdded: 'Posten zum Budget hinzugefügt',
-    purchaseLogged: 'Einkauf im Journal erfasst',
-    fallbackPurchaseRecord: 'Einkaufseintrag',
-    zoomOutAria: 'Seite verkleinern',
-    zoomSliderAria: 'Seitenzoom-Regler',
-    zoomInAria: 'Seite vergrößern',
-    languageSelected: 'Oberflächensprache: Deutsch',
-    currencyUpdated: (cur) => `Währung: ${cur}`,
-    themeColorUpdated: 'Akzentfarbe aktualisiert',
-    resetDemoLabel: 'Auf Demodaten zurücksetzen',
-    confirmResetTitle: 'Auf Demodaten zurücksetzen?',
-    confirmDeleteTitle: 'Löschen bestätigen',
-    confirmResetDesc:
-      'Alle lokalen Änderungen werden durch die anfänglichen Beispielprojekte und Rohstoffe ersetzt. Erstellen Sie ggf. vorher ein Backup.',
-    confirmDeleteDesc: (label) =>
-      `Möchten Sie "${label}" wirklich löschen? Sie können dies später mit Rückgängig widerrufen.`,
-    resetBtn: 'Zurücksetzen',
-    deleteBtn: 'Löschen',
-    cancelBtn: 'Abbrechen',
-  },
+  
+  
+  
+  
 };
 
 function readInitialAppSettings(): AppSettings {
@@ -697,11 +414,12 @@ export default function App() {
   const [projectTabById, setProjectTabById] = useState<Record<string, ProjectTab>>({});
   const [fileBackstageOpen, setFileBackstageOpen] = useState(true);
   const [fileBackstageTab, setFileBackstageTab] = useState<BackstageTab>('home');
-  const [activeWorkspaceApp, setActiveWorkspaceApp] = useState<'perfumery' | 'scenars'>(() => {
+  const [activeWorkspaceApp, setActiveWorkspaceApp] = useState<
+    'perfumery' | 'scenars' | 'diary'
+  >(() => {
     try {
-      return localStorage.getItem('atelier_essences_active_workspace_v1') === 'scenars'
-        ? 'scenars'
-        : 'perfumery';
+      const saved = localStorage.getItem('atelier_essences_active_workspace_v1');
+      return saved === 'scenars' || saved === 'diary' ? saved : 'perfumery';
     } catch {
       return 'perfumery';
     }
@@ -927,10 +645,10 @@ export default function App() {
         setToastMessage(
           tr(appSettings.language, {
             ru: 'Данные успешно сохранены в хранилище браузера.',
-            en: 'Studio data saved successfully to browser storage.',
-            it: 'Dati dello studio salvati nel browser.',
-            es: 'Datos del taller guardados en el navegador.',
-            de: 'Atelierdaten wurden im Browser gespeichert.',
+            
+            
+            
+            
           })
         );
       } else {
@@ -1799,10 +1517,10 @@ export default function App() {
     setToastMessage(
       tr(lang, {
         ru: `Создан проект ${code} из формулы «${formula.title[lang]}»`,
-        en: `Created project ${code} from "${formula.title[lang]}"`,
-        it: `Creato progetto ${code} da "${formula.title[lang]}"`,
-        es: `Creado proyecto ${code} desde "${formula.title[lang]}"`,
-        de: `Projekt ${code} aus „${formula.title[lang]}“ erstellt`,
+        
+        
+        
+        
       })
     );
   };
@@ -1869,10 +1587,10 @@ export default function App() {
     setToastMessage(
       tr(lang, {
         ru: `«${formula.title[lang]}» добавлено в проект ${targetProject.code}`,
-        en: `Added "${formula.title[lang]}" to ${targetProject.code}`,
-        it: `Aggiunto "${formula.title[lang]}" a ${targetProject.code}`,
-        es: `Añadido "${formula.title[lang]}" a ${targetProject.code}`,
-        de: `„${formula.title[lang]}“ zu ${targetProject.code} hinzugefügt`,
+        
+        
+        
+        
       })
     );
   };
@@ -2612,10 +2330,10 @@ export default function App() {
       setToastMessage(
         tr(appSettings.language, {
           ru: `Удалено позиций сметы: ${confirmState.count}`,
-          en: `Budget items removed: ${confirmState.count}`,
-          it: `Voci di budget rimosse: ${confirmState.count}`,
-          es: `Partidas eliminadas: ${confirmState.count}`,
-          de: `Budgetpositionen entfernt: ${confirmState.count}`,
+          
+          
+          
+          
         })
       );
     } else if (confirmState.type === 'purchase') {
@@ -2666,10 +2384,10 @@ export default function App() {
       setToastMessage(
         tr(appSettings.language, {
           ru: 'Все ингредиенты удалены из формулы (Ctrl+Z — отменить)',
-          en: 'All ingredients removed from formula (Ctrl+Z to undo)',
-          it: 'Tutti gli ingredienti rimossi dalla formula (Ctrl+Z per annullare)',
-          es: 'Todos los ingredientes eliminados (Ctrl+Z para deshacer)',
-          de: 'Alle Rohstoffe entfernt (Ctrl+Z zum Rückgängigmachen)',
+          
+          
+          
+          
         })
       );
     }
@@ -2833,10 +2551,10 @@ export default function App() {
           estimatedUnitPrice: unitPrice,
           notes: tr(appSettings.language, {
             ru: 'Автоматически добавлено из статуса «Заказано»',
-            en: 'Automatically added from "Ordered" status',
-            it: 'Aggiunto automaticamente dallo stato "Ordinato"',
-            es: 'Añadido automáticamente desde el estado "Pedido"',
-            de: 'Automatisch aus dem Status „Bestellt“ hinzugefügt',
+            
+            
+            
+            
           }),
         });
       }
@@ -2943,10 +2661,10 @@ export default function App() {
       setToastMessage(
         tr(appSettings.language, {
           ru: `«${targetName}» добавлен в корзину`,
-          en: `"${targetName}" added to cart`,
-          it: `"${targetName}" aggiunto al carrello`,
-          es: `"${targetName}" añadido al carrito`,
-          de: `„${targetName}“ in den Warenkorb gelegt`,
+          
+          
+          
+          
         })
       );
     },
@@ -3109,6 +2827,10 @@ export default function App() {
             setActiveWorkspaceApp('scenars');
             setShowStartupLauncher(false);
           }}
+          onOpenDiary={() => {
+            setActiveWorkspaceApp('diary');
+            setShowStartupLauncher(false);
+          }}
           onOpenProject={handleOpenStartProject}
           onOpenStudioSettings={() => {
             setShowStartupLauncher(false);
@@ -3117,6 +2839,21 @@ export default function App() {
             setFileBackstageOpen(true);
           }}
           onDismiss={() => setShowStartupLauncher(false)}
+        />
+      </div>
+    );
+  }
+
+  if (activeWorkspaceApp === 'diary') {
+    return (
+      <div
+        data-theme={appSettings.themeColor}
+        data-color-mode={appSettings.colorMode}
+        className="h-screen w-screen overflow-hidden bg-[#EAE9E7] text-[#252423]"
+      >
+        <DiaryApp
+          studioName={appSettings.studioName}
+          onReturnToStudio={() => setActiveWorkspaceApp('perfumery')}
         />
       </div>
     );
@@ -3143,6 +2880,7 @@ export default function App() {
             }
             studioName={appSettings.studioName}
             onReturnToStudio={() => setActiveWorkspaceApp('perfumery')}
+            onOpenDiary={() => setActiveWorkspaceApp('diary')}
           />
         </Suspense>
       </div>
@@ -3168,26 +2906,26 @@ export default function App() {
                   {storageError.kind === 'quota'
                     ? tr(appSettings.language, {
                         ru: 'Хранилище браузера заполнено — изменения могут не сохраниться.',
-                        en: 'Browser storage is full — recent changes could not be saved.',
-                        it: 'Memoria del browser piena — le modifiche potrebbero non essere salvate.',
-                        es: 'Almacenamiento del navegador lleno — los cambios no se pudieron guardar.',
-                        de: 'Browser-Speicher ist voll — Änderungen konnten nicht gespeichert werden.',
+                        
+                        
+                        
+                        
                       })
                     : tr(appSettings.language, {
                         ru: 'Не удалось сохранить данные в хранилище браузера.',
-                        en: 'Could not save studio data to browser storage.',
-                        it: 'Impossibile salvare i dati nel browser.',
-                        es: 'No se pudieron guardar los datos en el navegador.',
-                        de: 'Atelierdaten konnten nicht im Browser gespeichert werden.',
+                        
+                        
+                        
+                        
                       })}
                 </span>{' '}
                 <span className="opacity-90">
                   {tr(appSettings.language, {
                     ru: 'Скачайте резервную копию (.json), чтобы не потерять работу, или освободите место на диске.',
-                    en: 'Download a JSON backup now to protect your work, or free disk space and retry.',
-                    it: 'Scarica subito un backup JSON per proteggere il lavoro o libera spazio su disco.',
-                    es: 'Descarga una copia JSON ahora para proteger tu trabajo o libera espacio en disco.',
-                    de: 'Laden Sie jetzt ein JSON-Backup herunter oder geben Sie Speicherplatz frei.',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </div>
@@ -3203,10 +2941,10 @@ export default function App() {
                 <span>
                   {tr(appSettings.language, {
                     ru: 'Скачать бэкап (.json)',
-                    en: 'Download backup (.json)',
-                    it: 'Scarica backup (.json)',
-                    es: 'Descargar copia (.json)',
-                    de: 'Backup laden (.json)',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </button>
@@ -3220,10 +2958,10 @@ export default function App() {
                 <span>
                   {tr(appSettings.language, {
                     ru: 'Повторить',
-                    en: 'Retry',
-                    it: 'Riprova',
-                    es: 'Reintentar',
-                    de: 'Wiederholen',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </button>
@@ -3232,10 +2970,10 @@ export default function App() {
                 onClick={() => setStorageErrorDismissed(true)}
                 aria-label={tr(appSettings.language, {
                   ru: 'Скрыть предупреждение',
-                  en: 'Dismiss warning',
-                  it: 'Chiudi avviso',
-                  es: 'Ocultar aviso',
-                  de: 'Hinweis schließen',
+                  
+                  
+                  
+                  
                 })}
                 className="rounded-md p-1 text-[#B91C1C] hover:bg-[#FEE2E2] transition-colors"
               >
@@ -3275,6 +3013,7 @@ export default function App() {
         onOpenScenars={
           appSettings.enableOtherTools ? () => setActiveWorkspaceApp('scenars') : undefined
         }
+        onOpenDiary={() => setActiveWorkspaceApp('diary')}
         onOpenBottleSettings={() => {
           setFileBackstageTab('settings');
           setFileBackstageOpen(true);
@@ -3595,10 +3334,10 @@ export default function App() {
                       setToastMessage(
                         tr(appSettings.language, {
                           ru: `«${ing.name}» заказан и автоматически добавлен в смету закупок`,
-                          en: `"${ing.name}" marked as ordered and added to procurement budget`,
-                          it: `"${ing.name}" ordinato e aggiunto automaticamente al budget`,
-                          es: `"${ing.name}" pedido y añadido automáticamente al presupuesto`,
-                          de: `„${ing.name}“ bestellt und automatisch zum Budget hinzugefügt`,
+                          
+                          
+                          
+                          
                         })
                       );
                     } else {
@@ -3623,10 +3362,10 @@ export default function App() {
                       setToastMessage(
                         tr(appSettings.language, {
                           ru: `«${ing.name}» заказан и автоматически добавлен в смету закупок`,
-                          en: `"${ing.name}" marked as ordered and added to procurement budget`,
-                          it: `"${ing.name}" ordinato e aggiunto automaticamente al budget`,
-                          es: `"${ing.name}" pedido y añadido automáticamente al presupuesto`,
-                          de: `„${ing.name}“ bestellt und automatisch zum Budget hinzugefügt`,
+                          
+                          
+                          
+                          
                         })
                       );
                     } else if (!options?.silent) {
@@ -3847,10 +3586,10 @@ export default function App() {
                   <span className="text-xs font-semibold text-[#181917] truncate">
                     {tr(appSettings.language, {
                       ru: 'История правок и варианты',
-                      en: 'Edit History & Variants',
-                      it: 'Cronologia Modifiche e Varianti',
-                      es: 'Historial de Cambios y Variantes',
-                      de: 'Änderungsverlauf & Varianten',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </div>
@@ -3914,10 +3653,10 @@ export default function App() {
                         <span>
                           {tr(appSettings.language, {
                             ru: 'История формулы',
-                            en: 'Formula History',
-                            it: 'Cronologia Formula',
-                            es: 'Historial Fórmula',
-                            de: 'Formelverlauf',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                       </button>
@@ -3935,10 +3674,10 @@ export default function App() {
                         <span>
                           {tr(appSettings.language, {
                             ru: 'Варианты (%)',
-                            en: 'Variants (%)',
-                            it: 'Varianti (%)',
-                            es: 'Variantes (%)',
-                            de: 'Varianten (%)',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                       </button>
@@ -3951,10 +3690,10 @@ export default function App() {
                   <div className="text-[10px] font-semibold uppercase tracking-wider text-[#605E5C]">
                     {tr(appSettings.language, {
                       ru: `Действия в текущей сессии (отмена: ${undoCount}, возврат: ${redoCount})`,
-                      en: `Session edits (undo: ${undoCount}, redo: ${redoCount})`,
-                      it: `Modifiche sessione (annulla: ${undoCount}, ripeti: ${redoCount})`,
-                      es: `Cambios de sesión (deshacer: ${undoCount}, rehacer: ${redoCount})`,
-                      de: `Sitzungsschritte (Rückgängig: ${undoCount}, Wiederholen: ${redoCount})`,
+                      
+                      
+                      
+                      
                     })}
                   </div>
 
@@ -3962,10 +3701,10 @@ export default function App() {
                     <div className="rounded border border-dashed border-[#D2D0CE] bg-[#FAF9F8] p-2.5 text-center text-[11px] text-[#605E5C]">
                       {tr(appSettings.language, {
                         ru: 'В текущей сессии правок пока не было. Любые изменения формул, вариантов или сырья появятся здесь.',
-                        en: 'No session edits yet. Any changes to formulas, variants, or ingredients will appear here.',
-                        it: 'Nessuna modifica nella sessione corrente.',
-                        es: 'Aún no hay cambios en la sesión actual.',
-                        de: 'Noch keine Änderungen in dieser Sitzung.',
+                        
+                        
+                        
+                        
                       })}
                     </div>
                   ) : (
@@ -3982,33 +3721,33 @@ export default function App() {
                         const label = changedProj && ingredientsChanged
                           ? `${tr(appSettings.language, {
                               ru: 'Сборка / списание со склада',
-                              en: 'Compounding & stock update',
-                              it: 'Composizione e scarico magazzino',
-                              es: 'Ensamblaje y descuento de stock',
-                              de: 'Herstellung & Lagerabbuchung',
+                              
+                              
+                              
+                              
                             })}: «${changedProj.title}»`
                           : changedProj
                           ? `${tr(appSettings.language, {
                               ru: 'Правка проекта',
-                              en: 'Project edit',
-                              it: 'Modifica progetto',
-                              es: 'Cambio en proyecto',
-                              de: 'Projektänderung',
+                              
+                              
+                              
+                              
                             })}: «${changedProj.title}»`
                           : ingredientsChanged
                           ? tr(appSettings.language, {
                               ru: 'Изменение в каталоге ингредиентов',
-                              en: 'Ingredient catalog change',
-                              it: 'Modifica catalogo ingredienti',
-                              es: 'Cambio en catálogo de ingredientes',
-                              de: 'Änderung im Rohstoffkatalog',
+                              
+                              
+                              
+                              
                             })
                           : tr(appSettings.language, {
                               ru: 'Изменение данных студии',
-                              en: 'Studio data edit',
-                              it: 'Modifica dati studio',
-                              es: 'Cambio de datos',
-                              de: 'Datenänderung',
+                              
+                              
+                              
+                              
                             });
 
                         return (
@@ -4025,10 +3764,10 @@ export default function App() {
                             <span className="shrink-0 font-mono text-[10px] text-[var(--theme-accent)]">
                               {tr(appSettings.language, {
                                 ru: 'Вернуть',
-                                en: 'Redo',
-                                it: 'Ripeti',
-                                es: 'Rehacer',
-                                de: 'Wiederholen',
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           </button>
@@ -4040,10 +3779,10 @@ export default function App() {
                           ●{' '}
                           {tr(appSettings.language, {
                             ru: 'Текущее состояние',
-                            en: 'Current state',
-                            it: 'Stato attuale',
-                            es: 'Estado actual',
-                            de: 'Aktueller Stand',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                         <span className="font-mono text-[10px]">Active</span>
@@ -4065,33 +3804,33 @@ export default function App() {
                         const label = changedProj && ingredientsChanged
                           ? `${tr(appSettings.language, {
                               ru: 'Сборка / списание со склада',
-                              en: 'Compounding & stock update',
-                              it: 'Composizione e scarico magazzino',
-                              es: 'Ensamblaje y descuento de stock',
-                              de: 'Herstellung & Lagerabbuchung',
+                              
+                              
+                              
+                              
                             })}: «${changedProj.title}»`
                           : changedProj
                           ? `${tr(appSettings.language, {
                               ru: 'Правка проекта',
-                              en: 'Project edit',
-                              it: 'Modifica progetto',
-                              es: 'Cambio en proyecto',
-                              de: 'Projektänderung',
+                              
+                              
+                              
+                              
                             })}: «${changedProj.title}» (${changedProj.components.length} комп.)`
                           : ingredientsChanged
                           ? tr(appSettings.language, {
                               ru: 'Изменение в каталоге ингредиентов',
-                              en: 'Ingredient catalog change',
-                              it: 'Modifica catalogo ingredienti',
-                              es: 'Cambio en catálogo de ingredientes',
-                              de: 'Änderung im Rohstoffkatalog',
+                              
+                              
+                              
+                              
                             })
                           : tr(appSettings.language, {
                               ru: 'Изменение данных студии',
-                              en: 'Studio data edit',
-                              it: 'Modifica dati studio',
-                              es: 'Cambio de datos',
-                              de: 'Datenänderung',
+                              
+                              
+                              
+                              
                             });
 
                         return (
@@ -4110,10 +3849,10 @@ export default function App() {
                             <span className="shrink-0 font-mono text-[10px] text-[var(--theme-accent)]">
                               {tr(appSettings.language, {
                                 ru: 'Откатить сюда',
-                                en: 'Revert here',
-                                it: 'Ripristina',
-                                es: 'Revertir aquí',
-                                de: 'Hierhin zurück',
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           </button>
@@ -4128,10 +3867,10 @@ export default function App() {
                   <div className="text-[10px] font-semibold uppercase tracking-wider text-[#605E5C]">
                     {tr(appSettings.language, {
                       ru: 'Сохранённые версии и варианты проектов',
-                      en: 'Saved Project Revisions & Variants',
-                      it: 'Versioni e Varianti Salvate',
-                      es: 'Versiones y Variantes Guardadas',
-                      de: 'Gespeicherte Projektversionen & Varianten',
+                      
+                      
+                      
+                      
                     })}
                   </div>
                   <div className="space-y-1">
@@ -4182,10 +3921,10 @@ export default function App() {
               }`}
               title={tr(appSettings.language, {
                 ru: 'Нажмите, чтобы посмотреть историю правок и варианты',
-                en: 'Click to view edit history and formula variants',
-                it: 'Clicca per vedere la cronologia modifiche e le varianti',
-                es: 'Haz clic para ver el historial de cambios y variantes',
-                de: 'Klicken, um Änderungsverlauf und Varianten anzuzeigen',
+                
+                
+                
+                
               })}
             >
               <History className="h-3 w-3" />
@@ -4208,17 +3947,17 @@ export default function App() {
               const compactActive = Boolean(viewSettings.compactMode);
               const disabledHint = tr(appSettings.language, {
                 ru: 'Компактный вид доступен только для полей: Ингредиенты, Мацерация, Смета проекта и Разбавление',
-                en: 'Compact view is only available for: Ingredients, Maceration, Project Estimate, and Dilution',
-                it: 'La vista compatta è disponibile solo per: Ingredienti, Macerazione, Preventivo progetto e Diluizione',
-                es: 'La vista compacta solo está disponible para: Ingredientes, Maceración, Presupuesto del proyecto y Dilución',
-                de: 'Kompaktansicht ist nur verfügbar für: Inhaltsstoffe, Mazeration, Projektkalkulation und Verdünnung',
+                
+                
+                
+                
               });
               const activeHint = tr(appSettings.language, {
                 ru: 'Переключить между обычным и компактным (табличным) видом',
-                en: 'Switch between standard and compact (tabular) view',
-                it: 'Passa dalla vista normale alla vista compatta (tabella)',
-                es: 'Cambiar entre vista normal y vista compacta (tabla)',
-                de: 'Zwischen normaler und kompakter (Tabellen-)Ansicht wechseln',
+                
+                
+                
+                
               });
 
               return (
@@ -4246,10 +3985,10 @@ export default function App() {
                       isCompactViewSupported
                         ? tr(appSettings.language, {
                             ru: 'Обычный вид',
-                            en: 'Standard view',
-                            it: 'Vista normale',
-                            es: 'Vista normal',
-                            de: 'Standardansicht',
+                            
+                            
+                            
+                            
                           })
                         : disabledHint
                     }
@@ -4258,10 +3997,10 @@ export default function App() {
                     <span className="hidden lg:inline">
                       {tr(appSettings.language, {
                         ru: 'Обычный',
-                        en: 'Standard',
-                        it: 'Normale',
-                        es: 'Normal',
-                        de: 'Normal',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </button>
@@ -4283,10 +4022,10 @@ export default function App() {
                       isCompactViewSupported
                         ? tr(appSettings.language, {
                             ru: 'Компактный вид (таблица)',
-                            en: 'Compact view (table)',
-                            it: 'Vista compatta (tabella)',
-                            es: 'Vista compacta (tabla)',
-                            de: 'Kompaktansicht (Tabelle)',
+                            
+                            
+                            
+                            
                           })
                         : disabledHint
                     }
@@ -4295,10 +4034,10 @@ export default function App() {
                     <span>
                       {tr(appSettings.language, {
                         ru: 'Компактный вид',
-                        en: 'Compact view',
-                        it: 'Vista compatta',
-                        es: 'Vista compacta',
-                        de: 'Kompaktansicht',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </button>
@@ -4310,10 +4049,10 @@ export default function App() {
               <span className="px-1 text-[#605E5C]">
                 {tr(appSettings.language, {
                   ru: 'Масштаб:',
-                  en: 'Zoom:',
-                  it: 'Zoom:',
-                  es: 'Zoom:',
-                  de: 'Zoom:',
+                  
+                  
+                  
+                  
                 })}
               </span>
               {[80, 100, 120, 140].map((z) => (
@@ -4448,32 +4187,20 @@ export default function App() {
                       updatedCount > 0
                         ? `Автоссылки (${storeLabel}) включены — добавлено для ${updatedCount} ингр.`
                         : `Автоссылки (${storeLabel}) включены`,
-                    en:
-                      updatedCount > 0
-                        ? `Auto-links (${storeLabel}) enabled — filled for ${updatedCount} materials`
-                        : `Auto-links (${storeLabel}) enabled`,
-                    it:
-                      updatedCount > 0
-                        ? `Link automatici (${storeLabel}) attivi (${updatedCount} aggiornati)`
-                        : `Link automatici (${storeLabel}) attivi`,
-                    es:
-                      updatedCount > 0
-                        ? `Enlaces automáticos (${storeLabel}) activados (${updatedCount} completados)`
-                        : `Enlaces automáticos (${storeLabel}) activados`,
-                    de:
-                      updatedCount > 0
-                        ? `Automatische Links (${storeLabel}) aktiv (${updatedCount} ergänzt)`
-                        : `Automatische Links (${storeLabel}) aktiv`,
+                    
+                    
+                    
+                    
                   })
                 );
               } else {
                 setToastMessage(
                   tr(appSettings.language, {
                     ru: 'Автоподстановка ссылок магазина выключена',
-                    en: 'Store auto-links disabled',
-                    it: 'Link automatici negozio disattivati',
-                    es: 'Enlaces automáticos tienda desactivados',
-                    de: 'Automatische Shop-Links deaktiviert',
+                    
+                    
+                    
+                    
                   })
                 );
               }
@@ -4565,10 +4292,10 @@ export default function App() {
                 setToastMessage(
                   tr(appSettings.language, {
                     ru: `«${ing.name}» заказан и автоматически добавлен в смету закупок`,
-                    en: `"${ing.name}" marked as ordered and added to procurement budget`,
-                    it: `"${ing.name}" ordinato e aggiunto automaticamente al budget`,
-                    es: `"${ing.name}" pedido y añadido automáticamente al presupuesto`,
-                    de: `„${ing.name}“ bestellt und automatisch zum Budget hinzugefügt`,
+                    
+                    
+                    
+                    
                   })
                 );
               } else {
@@ -4590,10 +4317,10 @@ export default function App() {
                 setToastMessage(
                   tr(appSettings.language, {
                     ru: `«${ing.name}» заказан и автоматически добавлен в смету закупок`,
-                    en: `"${ing.name}" marked as ordered and added to procurement budget`,
-                    it: `"${ing.name}" ordinato e aggiunto automaticamente al budget`,
-                    es: `"${ing.name}" pedido y añadido automáticamente al presupuesto`,
-                    de: `„${ing.name}“ bestellt und automatisch zum Budget hinzugefügt`,
+                    
+                    
+                    
+                    
                   })
                 );
               }
@@ -4683,17 +4410,17 @@ export default function App() {
                 enabled
                   ? tr(appSettings.language, {
                       ru: 'Другие инструменты активированы — стартовое меню выбора и Сценариум доступны',
-                      en: 'Other tools enabled — startup selector and Scenarium are now available',
-                      it: 'Altri strumenti attivati — menu iniziale e Scenarium disponibili',
-                      es: 'Otras herramientas activadas — menú de inicio y Scenarium disponibles',
-                      de: 'Weitere Werkzeuge aktiviert — Startmenü und Scenarium verfügbar',
+                      
+                      
+                      
+                      
                     })
                   : tr(appSettings.language, {
                       ru: 'Другие инструменты отключены — запуск сразу в парфюмерной мастерской',
-                      en: 'Other tools disabled — app starts directly in the perfumery studio',
-                      it: 'Altri strumenti disattivati — avvio diretto nel laboratorio di profumeria',
-                      es: 'Otras herramientas desactivadas — inicio directo en el taller de perfumería',
-                      de: 'Weitere Werkzeuge deaktiviert — direkter Start im Parfümatelier',
+                      
+                      
+                      
+                      
                     })
               );
             }}
@@ -4735,10 +4462,10 @@ export default function App() {
                           setToastMessage(
                             tr(appSettings.language, {
                               ru: `«${ing.name}» заказан и автоматически добавлен в смету закупок`,
-                              en: `"${ing.name}" marked as ordered and added to procurement budget`,
-                              it: `"${ing.name}" ordinato e aggiunto automaticamente al budget`,
-                              es: `"${ing.name}" pedido y añadido automáticamente al presupuesto`,
-                              de: `„${ing.name}“ bestellt und automatisch zum Budget hinzugefügt`,
+                              
+                              
+                              
+                              
                             })
                           );
                         } else {
@@ -4760,10 +4487,10 @@ export default function App() {
                           setToastMessage(
                             tr(appSettings.language, {
                               ru: `«${ing.name}» заказан и автоматически добавлен в смету закупок`,
-                              en: `"${ing.name}" marked as ordered and added to procurement budget`,
-                              it: `"${ing.name}" ordinato e aggiunto автоматически al budget`,
-                              es: `"${ing.name}" pedido y añadido automáticamente al presupuesto`,
-                              de: `„${ing.name}“ bestellt und автоматически zum Budget hinzugefügt`,
+                              
+                              
+                              
+                              
                             })
                           );
                         } else {
@@ -4858,18 +4585,18 @@ export default function App() {
             : confirmState?.type === 'clear_formula'
               ? tr(appSettings.language, {
                   ru: `Удалить все ингредиенты из формулы «${confirmState.label}»? Действие можно отменить кнопкой «Отменить» (Ctrl+Z).`,
-                  en: `Remove all ingredients from formula "${confirmState.label}"? You can undo this with Undo (Ctrl+Z).`,
-                  it: `Rimuovere tutti gli ingredienti dalla formula "${confirmState.label}"? Puoi annullare con Ctrl+Z.`,
-                  es: `¿Eliminar todos los ingredientes de la fórmula "${confirmState.label}"? Puedes deshacer con Ctrl+Z.`,
-                  de: `Alle Rohstoffe aus der Formel „${confirmState.label}“ entfernen? Kann mit Strg+Z rückgängig gemacht werden.`,
+                  
+                  
+                  
+                  
                 })
               : confirmState?.type === 'estimate_all'
                 ? tr(appSettings.language, {
                     ru: `Удалить все позиции сметы проекта «${confirmState.label}» (${confirmState.count})? Действие можно отменить через Ctrl+Z.`,
-                    en: `Delete all budget items of project "${confirmState.label}" (${confirmState.count})? You can undo with Ctrl+Z.`,
-                    it: `Eliminare tutte le voci di budget del progetto "${confirmState.label}" (${confirmState.count})? Puoi annullare con Ctrl+Z.`,
-                    es: `¿Eliminar todas las partidas del presupuesto del proyecto "${confirmState.label}" (${confirmState.count})? Puedes deshacer con Ctrl+Z.`,
-                    de: `Alle Budgetpositionen des Projekts „${confirmState.label}“ löschen (${confirmState.count})? Kann mit Strg+Z rückgängig gemacht werden.`,
+                    
+                    
+                    
+                    
                   })
                 : t.confirmDeleteDesc(confirmState?.label || '')
         }

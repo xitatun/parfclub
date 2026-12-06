@@ -28,14 +28,14 @@ import {
 function localizeLongevity(val: string, lang: AppLanguage): string {
   if (!val || lang === "ru") return val;
   let res = val;
-  const hours: Record<AppLanguage, string> = { ru: "часов", en: "hours", it: "ore", es: "horas", de: "Stunden" };
-  const days: Record<AppLanguage, string> = { ru: "дней", en: "days", it: "giorni", es: "días", de: "Tage" };
-  const weeks: Record<AppLanguage, string> = { ru: "недель", en: "weeks", it: "settimane", es: "semanas", de: "Wochen" };
-  const months: Record<AppLanguage, string> = { ru: "месяцев", en: "months", it: "mesi", es: "meses", de: "Monate" };
+  const hours: Record<AppLanguage, string> = { ru: "часов",    };
+  const days: Record<AppLanguage, string> = { ru: "дней",    };
+  const weeks: Record<AppLanguage, string> = { ru: "недель",    };
+  const months: Record<AppLanguage, string> = { ru: "месяцев",    };
   const minutes: Record<AppLanguage, string> = { ru: "мин", en: "min", it: "min", it_short: "min", es: "min", de: "Min" } as Record<AppLanguage, string>;
-  const over: Record<AppLanguage, string> = { ru: "более ", en: "over ", it: "oltre ", es: "más de ", de: "über " };
-  const approx: Record<AppLanguage, string> = { ru: "около ", en: "approx. ", it: "circa ", es: "aprox. ", de: "ca. " };
-  const upTo: Record<AppLanguage, string> = { ru: "до ", en: "up to ", it: "fino a ", es: "hasta ", de: "bis zu " };
+  const over: Record<AppLanguage, string> = { ru: "более ",    };
+  const approx: Record<AppLanguage, string> = { ru: "около ",    };
+  const upTo: Record<AppLanguage, string> = { ru: "до ",    };
 
   res = res
     .replace(/более\s+|больше\s+/giu, over[lang])

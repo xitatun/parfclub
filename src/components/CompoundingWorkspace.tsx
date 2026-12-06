@@ -473,10 +473,10 @@ export function CompoundingWorkspace({
     onToast?.(
       tr(language, {
         ru: `Партия пересчитана под перелив ${row.comp.name}: ×${ratio.toFixed(2)} → ${formatGrams(nextBatch, 2, language)}`,
-        en: `Batch rescaled for ${row.comp.name} over-pour: ×${ratio.toFixed(2)} → ${formatGrams(nextBatch, 2, language)}`,
-        it: `Lotto ricalcolato per eccesso di ${row.comp.name}: ×${ratio.toFixed(2)} → ${formatGrams(nextBatch, 2, language)}`,
-        es: `Lote reescalado por exceso de ${row.comp.name}: ×${ratio.toFixed(2)} → ${formatGrams(nextBatch, 2, language)}`,
-        de: `Charge an Überdosierung von ${row.comp.name} angepasst: ×${ratio.toFixed(2)} → ${formatGrams(nextBatch, 2, language)}`,
+        
+        
+        
+        
       })
     );
   };
@@ -494,10 +494,10 @@ export function CompoundingWorkspace({
     onToast?.(
       tr(language, {
         ru: 'Сессия сборки сброшена',
-        en: 'Compounding session reset',
-        it: 'Sessione di composizione azzerata',
-        es: 'Sesión de mezcla restablecida',
-        de: 'Mischsitzung zurückgesetzt',
+        
+        
+        
+        
       })
     );
   };
@@ -525,10 +525,10 @@ export function CompoundingWorkspace({
       summaryActions.push(
         tr(language, {
           ru: `списано ${metrics.deductions.length} поз. (${formatGrams(metrics.deductibleTotalGrams, 2, language)})`,
-          en: `deducted ${metrics.deductions.length} items (${formatGrams(metrics.deductibleTotalGrams, 2, language)})`,
-          it: `scaricati ${metrics.deductions.length} materiali`,
-          es: `descontados ${metrics.deductions.length} ítems`,
-          de: `${metrics.deductions.length} Pos. abgebucht`,
+          
+          
+          
+          
         })
       );
     }
@@ -550,10 +550,10 @@ export function CompoundingWorkspace({
         durationDays: Math.max(1, Math.min(365, Math.round(macerationDays) || 14)),
         notes: tr(language, {
           ru: `Собрано на весах: ${formatGrams(metrics.totalWeighed, 2, language)} (${weighedRows.length}/${metrics.totalCount} комп.)`,
-          en: `Compounded on scale: ${formatGrams(metrics.totalWeighed, 2, language)} (${weighedRows.length}/${metrics.totalCount} items)`,
-          it: `Composto su bilancia: ${formatGrams(metrics.totalWeighed, 2, language)}`,
-          es: `Mezclado en báscula: ${formatGrams(metrics.totalWeighed, 2, language)}`,
-          de: `Abgewogen: ${formatGrams(metrics.totalWeighed, 2, language)}`,
+          
+          
+          
+          
         }),
         acknowledged: false,
         variantId: activeVariant?.id,
@@ -561,10 +561,10 @@ export function CompoundingWorkspace({
           ? activeVariant.name
           : tr(language, {
               ru: 'Основная формула',
-              en: 'Main Formula',
-              it: 'Formula principale',
-              es: 'Fórmula principal',
-              de: 'Hauptformel',
+              
+              
+              
+              
             }),
         components: actualBatchComponents,
       };
@@ -572,10 +572,10 @@ export function CompoundingWorkspace({
       summaryActions.push(
         tr(language, {
           ru: `мацерация ${macBatch.durationDays} дн.`,
-          en: `maceration ${macBatch.durationDays}d`,
-          it: `macerazione ${macBatch.durationDays}g`,
-          es: `maceración ${macBatch.durationDays}d`,
-          de: `Mazeration ${macBatch.durationDays}T`,
+          
+          
+          
+          
         })
       );
     }
@@ -595,40 +595,40 @@ export function CompoundingWorkspace({
         date: today,
         trialLabel: `${tr(language, {
           ru: 'Сборка',
-          en: 'Batch',
-          it: 'Lotto',
-          es: 'Lote',
-          de: 'Charge',
+          
+          
+          
+          
         })}: ${labelText}`,
         verdict: 'promising',
         sectionId: 'trials',
         formulaSnapshotSummary: `${formatGrams(metrics.totalWeighed, 2, language)} · ${activeConcentration} · ${weighedRows.length} ${tr(
           language,
-          { ru: 'комп.', en: 'items', it: 'comp.', es: 'comp.', de: 'Komp.' }
+          { ru: 'комп.',    }
         )}`,
         content: [
           `${tr(language, {
             ru: 'Режим сборки:',
-            en: 'Compounding mode:',
-            it: 'Modalità:',
-            es: 'Modo:',
-            de: 'Modus:',
+            
+            
+            
+            
           })} ${
             mode === 'concentrate'
-              ? tr(language, { ru: 'Концентрат', en: 'Concentrate', it: 'Concentrato', es: 'Concentrado', de: 'Konzentrat' })
-              : tr(language, { ru: 'Готовый парфюм', en: 'Full Perfume', it: 'Profumo completo', es: 'Perfume completo', de: 'Fertiges Parfüm' })
+              ? tr(language, { ru: 'Концентрат',    })
+              : tr(language, { ru: 'Готовый парфюм',    })
           } · ${tr(language, {
             ru: 'Цель:',
-            en: 'Target:',
-            it: 'Target:',
-            es: 'Meta:',
-            de: 'Ziel:',
+            
+            
+            
+            
           })} ${formatGrams(metrics.totalTarget, 2, language)} → ${tr(language, {
             ru: 'Факт:',
-            en: 'Actual:',
-            it: 'Effettivo:',
-            es: 'Real:',
-            de: 'Ist:',
+            
+            
+            
+            
           })} ${formatGrams(metrics.totalWeighed, 3, language)}`,
           '',
           ...lines,
@@ -639,10 +639,10 @@ export function CompoundingWorkspace({
       summaryActions.push(
         tr(language, {
           ru: 'запись в журнале',
-          en: 'journal logged',
-          it: 'registrato in note',
-          es: 'registrado en notas',
-          de: 'Notiz erstellt',
+          
+          
+          
+          
         })
       );
     }
@@ -666,10 +666,10 @@ export function CompoundingWorkspace({
       summaryActions.push(
         tr(language, {
           ru: 'формула обновлена',
-          en: 'formula updated',
-          it: 'formula aggiornata',
-          es: 'fórmula actualizada',
-          de: 'Formel aktualisiert',
+          
+          
+          
+          
         })
       );
     }
@@ -692,10 +692,10 @@ export function CompoundingWorkspace({
     onToast?.(
       `${tr(language, {
         ru: 'Сборка завершена',
-        en: 'Compounding completed',
-        it: 'Composizione completata',
-        es: 'Mezcla completada',
-        de: 'Mischung abgeschlossen',
+        
+        
+        
+        
       })}${summaryActions.length > 0 ? `: ${summaryActions.join(' · ')}` : ''}`
     );
   };
@@ -710,15 +710,15 @@ export function CompoundingWorkspace({
             onChange={(e) => onSelectVariantId(e.target.value === 'main' ? null : e.target.value)}
             aria-label={tr(language, {
               ru: 'Вариант формулы',
-              en: 'Formula variant',
-              it: 'Variante formula',
-              es: 'Variante de fórmula',
-              de: 'Formelvariante',
+              
+              
+              
+              
             })}
             className="rounded border border-[#D2D0CE] bg-white px-2 py-1 text-xs font-medium text-[#323130] focus:border-[var(--theme-accent)] focus:outline-none max-w-[140px]"
           >
             <option value="main">
-              {tr(language, { ru: 'Основная', en: 'Main', it: 'Principale', es: 'Principal', de: 'Hauptformel' })}
+              {tr(language, { ru: 'Основная',    })}
             </option>
             {variants.map((v, i) => (
               <option key={v.id} value={v.id}>
@@ -744,7 +744,7 @@ export function CompoundingWorkspace({
           >
             <FlaskConical className="h-3 w-3" />
             <span>
-              {tr(language, { ru: 'Концентрат', en: 'Concentrate', it: 'Concentrato', es: 'Concentrado', de: 'Konzentrat' })}
+              {tr(language, { ru: 'Концентрат',    })}
             </span>
           </button>
           <button
@@ -758,7 +758,7 @@ export function CompoundingWorkspace({
           >
             <Droplets className="h-3 w-3" />
             <span>
-              {tr(language, { ru: 'Готовый парфюм', en: 'Full Perfume', it: 'Profumo', es: 'Perfume', de: 'Parfüm' })}
+              {tr(language, { ru: 'Готовый парфюм',    })}
             </span>
           </button>
         </div>
@@ -766,7 +766,7 @@ export function CompoundingWorkspace({
         {/* Batch Target Mass Input + Quick Presets */}
         <div className="flex items-center gap-1 shrink-0">
           <span className="text-[11px] font-medium text-[#605E5C] whitespace-nowrap">
-            {tr(language, { ru: 'Партия:', en: 'Batch:', it: 'Lotto:', es: 'Lote:', de: 'Charge:' })}
+            {tr(language, { ru: 'Партия:',    })}
           </span>
           <NumericDraftInput
             showStepper
@@ -786,10 +786,10 @@ export function CompoundingWorkspace({
             className="font-semibold text-[var(--theme-accent)]"
             aria-label={tr(language, {
               ru: 'Целевая масса партии',
-              en: 'Target batch weight',
-              it: 'Peso target lotto',
-              es: 'Peso objetivo lote',
-              de: 'Zielgewicht Charge',
+              
+              
+              
+              
             })}
           />
           <span className="text-[11px] text-[#605E5C]">{gUnit}</span>
@@ -821,27 +821,27 @@ export function CompoundingWorkspace({
           }
           aria-label={tr(language, {
             ru: 'Порядок взвешивания',
-            en: 'Weighing order',
-            it: 'Ordine di pesatura',
-            es: 'Orden de pesaje',
-            de: 'Wiege-Reihenfolge',
+            
+            
+            
+            
           })}
           className="rounded border border-[#D2D0CE] bg-white px-2 py-1 text-xs font-medium text-[#323130] focus:border-[var(--theme-accent)] focus:outline-none"
         >
           <option value="base_to_top">
-            {tr(language, { ru: 'База → Сердце → Верх', en: 'Base → Heart → Top', it: 'Fondo → Cuore → Testa', es: 'Fondo → Corazón → Salida', de: 'Basis → Herz → Kopf' })}
+            {tr(language, { ru: 'База → Сердце → Верх',    })}
           </option>
           <option value="top_to_base">
-            {tr(language, { ru: 'Верх → Сердце → База', en: 'Top → Heart → Base', it: 'Testa → Cuore → Fondo', es: 'Salida → Corazón → Fondo', de: 'Kopf → Herz → Basis' })}
+            {tr(language, { ru: 'Верх → Сердце → База',    })}
           </option>
           <option value="heavy_to_light">
-            {tr(language, { ru: 'От большего к меньшему', en: 'Heaviest first', it: 'Più pesanti prima', es: 'Mayor a menor', de: 'Größte zuerst' })}
+            {tr(language, { ru: 'От большего к меньшему',    })}
           </option>
           <option value="light_to_heavy">
-            {tr(language, { ru: 'Микродозы сначала', en: 'Micro-doses first', it: 'Microdosi prima', es: 'Microdosis primero', de: 'Mikrodosen zuerst' })}
+            {tr(language, { ru: 'Микродозы сначала',    })}
           </option>
           <option value="formula">
-            {tr(language, { ru: 'Порядок формулы', en: 'Formula order', it: 'Ordine formula', es: 'Orden de fórmula', de: 'Formelreihenfolge' })}
+            {tr(language, { ru: 'Порядок формулы',    })}
           </option>
         </UnifiedSelect>
 
@@ -851,10 +851,10 @@ export function CompoundingWorkspace({
           role="group"
           title={tr(language, {
             ru: 'Тара — обнулять весы после каждого шага; Накопит. — видеть суммарное показание на весах',
-            en: 'Tare — zero scale each step; Cumulative — running scale total without taring',
-            it: 'Tara — azzera a ogni passo; Cumulativo — peso totale progressivo',
-            es: 'Tara — poner a cero en cada paso; Acumulado — peso total progresivo',
-            de: 'Tara — pro Schritt nullen; Kumulativ — laufendes Gesamtgewicht',
+            
+            
+            
+            
           })}
         >
           <button
@@ -866,7 +866,7 @@ export function CompoundingWorkspace({
                 : 'text-[#575955] hover:text-[#181917]'
             }`}
           >
-            {tr(language, { ru: 'Тара', en: 'Tare', it: 'Tara', es: 'Tara', de: 'Tara' })}
+            {tr(language, { ru: 'Тара',    })}
           </button>
           <button
             type="button"
@@ -877,7 +877,7 @@ export function CompoundingWorkspace({
                 : 'text-[#575955] hover:text-[#181917]'
             }`}
           >
-            {tr(language, { ru: 'Накопит.', en: 'Cumulative', it: 'Cumulativo', es: 'Acumulado', de: 'Kumulativ' })}
+            {tr(language, { ru: 'Накопит.',    })}
           </button>
         </div>
 
@@ -889,7 +889,7 @@ export function CompoundingWorkspace({
           className="inline-flex items-center gap-1 rounded border border-[#D2D0CE] bg-white px-2 py-1 text-xs font-medium text-[#575955] hover:bg-[#F3F2F1] hover:text-[#181917] disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
         >
           <RotateCcw className="h-3.5 w-3.5" />
-          <span>{tr(language, { ru: 'Сбросить', en: 'Reset', it: 'Azzera', es: 'Reiniciar', de: 'Zurücksetzen' })}</span>
+          <span>{tr(language, { ru: 'Сбросить',    })}</span>
         </button>
       </RibbonToolbarPortal>
 
@@ -902,19 +902,19 @@ export function CompoundingWorkspace({
           <h3 className="text-base font-semibold text-[#181917]">
             {tr(language, {
               ru: 'Нет компонентов для сборки',
-              en: 'No components ready for compounding',
-              it: 'Nessun componente pronto per la composizione',
-              es: 'No hay componentes listos para mezclar',
-              de: 'Keine Rohstoffe zum Mischen vorhanden',
+              
+              
+              
+              
             })}
           </h3>
           <p className="mx-auto max-w-md text-xs leading-relaxed text-[#6B6D68]">
             {tr(language, {
               ru: 'Добавьте ароматические компоненты во вкладке «Ингредиенты» с ненулевой массой, чтобы перейти к пошаговому взвешиванию на весах.',
-              en: 'Add aromatic materials with a positive mass in the Ingredients tab to start guided step-by-step compounding on your scale.',
-              it: 'Aggiungi materie prime nella scheda Ingredienti per avviare la pesatura guidata.',
-              es: 'Añade materiales en la pestaña Ingredientes para iniciar el pesaje guiado.',
-              de: 'Füge Rohstoffe im Tab Rohstoffe hinzu, um das schrittweise Abwiegen zu starten.',
+              
+              
+              
+              
             })}
           </p>
           <div className="pt-1">
@@ -927,10 +927,10 @@ export function CompoundingWorkspace({
               <span>
                 {tr(language, {
                   ru: 'Перейти к ингредиентам',
-                  en: 'Go to Ingredients',
-                  it: 'Vai agli Ingredienti',
-                  es: 'Ir a Ingredientes',
-                  de: 'Zu den Rohstoffen',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -946,10 +946,10 @@ export function CompoundingWorkspace({
                   <span>
                     {tr(language, {
                       ru: 'Прогресс сборки',
-                      en: 'Compounding progress',
-                      it: 'Avanzamento',
-                      es: 'Progreso de mezcla',
-                      de: 'Mischfortschritt',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                   <span className="font-mono font-semibold text-[var(--theme-accent)] tabular-nums">
@@ -972,10 +972,10 @@ export function CompoundingWorkspace({
                 <div className="text-[11px] text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Цель партии',
-                    en: 'Target batch',
-                    it: 'Lotto target',
-                    es: 'Meta del lote',
-                    de: 'Zielcharge',
+                    
+                    
+                    
+                    
                   })}
                 </div>
                 <div className="flex items-baseline gap-1.5 font-mono tabular-nums">
@@ -993,10 +993,10 @@ export function CompoundingWorkspace({
                 <div className="text-[11px] text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Отмерено на весах',
-                    en: 'Weighed on scale',
-                    it: 'Pesato su bilancia',
-                    es: 'Pesado en báscula',
-                    de: 'Auf Waage abgewogen',
+                    
+                    
+                    
+                    
                   })}
                 </div>
                 <div className="flex items-baseline gap-1.5 font-mono tabular-nums">
@@ -1010,7 +1010,7 @@ export function CompoundingWorkspace({
                     <span className="text-[#787A74]">—</span>
                   ) : Math.abs(metrics.totalDelta) < 0.005 ? (
                     <span className="text-[#15803D]">
-                      {tr(language, { ru: 'Точно по рецепту', en: 'On target', it: 'Preciso', es: 'Exacto', de: 'Exakt' })}
+                      {tr(language, { ru: 'Точно по рецепту',    })}
                     </span>
                   ) : (
                     <span className="text-[#B45309]">
@@ -1025,10 +1025,10 @@ export function CompoundingWorkspace({
                 <div className="text-[11px] text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Готовность склада',
-                    en: 'Inventory readiness',
-                    it: 'Disponibilità magazzino',
-                    es: 'Disponibilidad stock',
-                    de: 'Lagerbereitschaft',
+                    
+                    
+                    
+                    
                   })}
                 </div>
                 {metrics.shortageCount > 0 ? (
@@ -1038,20 +1038,20 @@ export function CompoundingWorkspace({
                       <span>
                         {tr(language, {
                           ru: `Нехватка: ${metrics.shortageCount} поз.`,
-                          en: `Shortage: ${metrics.shortageCount} items`,
-                          it: `Carenza: ${metrics.shortageCount} voci`,
-                          es: `Déficit: ${metrics.shortageCount} ítems`,
-                          de: `Engpass: ${metrics.shortageCount} Pos.`,
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </div>
                     <div className="text-[11px] text-[#6B6D68]">
                       {tr(language, {
                         ru: 'Проверьте выделенные строки ниже',
-                        en: 'Check highlighted rows below',
-                        it: 'Verifica le righe evidenziate',
-                        es: 'Revisa las filas marcadas',
-                        de: 'Markierte Zeilen unten prüfen',
+                        
+                        
+                        
+                        
                       })}
                     </div>
                   </>
@@ -1062,10 +1062,10 @@ export function CompoundingWorkspace({
                       <span>
                         {tr(language, {
                           ru: 'Сырьё готово',
-                          en: 'Materials ready',
-                          it: 'Materiali pronti',
-                          es: 'Materiales listos',
-                          de: 'Rohstoffe bereit',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </div>
@@ -1073,17 +1073,17 @@ export function CompoundingWorkspace({
                       {metrics.missingCatalogCount > 0
                         ? tr(language, {
                             ru: `${metrics.missingCatalogCount} без привязки к складу`,
-                            en: `${metrics.missingCatalogCount} not linked to stock`,
-                            it: `${metrics.missingCatalogCount} non collegati`,
-                            es: `${metrics.missingCatalogCount} sin vincular`,
-                            de: `${metrics.missingCatalogCount} nicht verknüpft`,
+                            
+                            
+                            
+                            
                           })
                         : tr(language, {
                             ru: 'Все позиции есть на складе',
-                            en: 'All linked items in stock',
-                            it: 'Tutti in magazzino',
-                            es: 'Todos en stock',
-                            de: 'Alle Positionen vorrätig',
+                            
+                            
+                            
+                            
                           })}
                     </div>
                   </>
@@ -1103,10 +1103,10 @@ export function CompoundingWorkspace({
                       <span className="font-mono font-semibold text-[var(--theme-accent)]">
                         {tr(language, {
                           ru: `Шаг ${activeRow.stepIdx + 1} из ${compoundingRows.length}`,
-                          en: `Step ${activeRow.stepIdx + 1} of ${compoundingRows.length}`,
-                          it: `Passo ${activeRow.stepIdx + 1} di ${compoundingRows.length}`,
-                          es: `Paso ${activeRow.stepIdx + 1} de ${compoundingRows.length}`,
-                          de: `Schritt ${activeRow.stepIdx + 1} von ${compoundingRows.length}`,
+                          
+                          
+                          
+                          
                         })}
                       </span>
                       <span aria-hidden="true">·</span>
@@ -1140,10 +1140,10 @@ export function CompoundingWorkspace({
                             activeRow.deficitGrams > 0 ? 'font-semibold text-[#B91C1C]' : 'text-[#6B6D68]'
                           }`}
                         >
-                          {tr(language, { ru: 'Остаток:', en: 'Stock:', it: 'Stock:', es: 'Stock:', de: 'Bestand:' })}{' '}
+                          {tr(language, { ru: 'Остаток:',    })}{' '}
                           {formatGrams(activeRow.availableGrams, 2, language)}
                           {activeRow.deficitGrams > 0 &&
-                            ` (${tr(language, { ru: 'не хватает', en: 'short', it: 'mancano', es: 'falta', de: 'fehlt' })} ${formatGrams(
+                            ` (${tr(language, { ru: 'не хватает',    })} ${formatGrams(
                               activeRow.deficitGrams,
                               2,
                               language
@@ -1157,7 +1157,7 @@ export function CompoundingWorkspace({
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#15803D] shrink-0">
                       <CheckCircle2 className="h-4 w-4" />
                       <span>
-                        {tr(language, { ru: 'Отмерено', en: 'Weighed', it: 'Pesato', es: 'Pesado', de: 'Abgewogen' })}
+                        {tr(language, { ru: 'Отмерено',    })}
                       </span>
                     </span>
                   )}
@@ -1170,17 +1170,17 @@ export function CompoundingWorkspace({
                       {scaleMode === 'cumulative'
                         ? tr(language, {
                             ru: 'Довести показание весов до',
-                            en: 'Pour until scale reads',
-                            it: 'Porta la bilancia a',
-                            es: 'Verter hasta que la báscula marque',
-                            de: 'Auffüllen bis Waage anzeigt',
+                            
+                            
+                            
+                            
                           })
                         : tr(language, {
                             ru: 'Целевая навеска (после тары)',
-                            en: 'Target weight (after tare)',
-                            it: 'Peso target (dopo tara)',
-                            es: 'Peso objetivo (tras tara)',
-                            de: 'Zielgewicht (nach Tara)',
+                            
+                            
+                            
+                            
                           })}
                     </div>
                     <div className="flex items-baseline gap-1.5 font-mono tabular-nums">
@@ -1195,14 +1195,14 @@ export function CompoundingWorkspace({
                       {scaleMode === 'cumulative'
                         ? `+${activeRow.targetGrams.toFixed(3)} ${gUnit} · ~${activeRow.approxDrops} ${tr(
                             language,
-                            { ru: 'кап.', en: 'drops', it: 'gocce', es: 'gotas', de: 'Tr.' }
+                            { ru: 'кап.',    }
                           )}`
                         : `~${activeRow.approxDrops} ${tr(language, {
                             ru: 'капель (ориентир)',
-                            en: 'drops (approx.)',
-                            it: 'gocce (circa)',
-                            es: 'gotas (aprox.)',
-                            de: 'Tropfen (ca.)',
+                            
+                            
+                            
+                            
                           })}`}
                     </div>
                   </div>
@@ -1211,10 +1211,10 @@ export function CompoundingWorkspace({
                     <label className="block text-[11px] font-medium text-[#6B6D68]">
                       {tr(language, {
                         ru: 'Фактически отмерено на весах',
-                        en: 'Actual weighed on scale',
-                        it: 'Peso effettivo su bilancia',
-                        es: 'Peso real en báscula',
-                        de: 'Tatsächlich abgewogen',
+                        
+                        
+                        
+                        
                       })}
                     </label>
                     <div className="flex items-center gap-2">
@@ -1241,7 +1241,7 @@ export function CompoundingWorkspace({
                           onClick={() => handleSetActual(activeRow.comp.id, activeRow.targetGrams, true, true)}
                           className="text-[11px] font-medium text-[#6B6D68] hover:text-[var(--theme-accent)] underline underline-offset-2"
                         >
-                          {tr(language, { ru: 'Точно', en: 'Exact', it: 'Esatto', es: 'Exacto', de: 'Exakt' })}
+                          {tr(language, { ru: 'Точно',    })}
                         </button>
                         )}
                     </div>
@@ -1250,7 +1250,7 @@ export function CompoundingWorkspace({
                     {activeRow.hasActual && activeRow.actualGrams > activeRow.targetGrams * 1.005 && (
                       <div className="pt-1 flex flex-wrap items-center gap-2">
                         <span className="font-mono text-[11px] font-medium text-[#B45309] tabular-nums">
-                          {tr(language, { ru: 'Перелив', en: 'Over-pour', it: 'Eccesso', es: 'Exceso', de: 'Überdos.' })}{' '}
+                          {tr(language, { ru: 'Перелив',    })}{' '}
                           +{activeRow.deltaGrams.toFixed(3)} {gUnit}
                         </span>
                         <button
@@ -1265,22 +1265,10 @@ export function CompoundingWorkspace({
                                 targetBatchGrams *
                                 (activeRow.actualGrams / activeRow.targetGrams)
                               ).toFixed(1)} ${gUnit})`,
-                              en: `Rescale batch (→ ${(
-                                targetBatchGrams *
-                                (activeRow.actualGrams / activeRow.targetGrams)
-                              ).toFixed(1)} ${gUnit})`,
-                              it: `Adatta lotto (→ ${(
-                                targetBatchGrams *
-                                (activeRow.actualGrams / activeRow.targetGrams)
-                              ).toFixed(1)} ${gUnit})`,
-                              es: `Ajustar lote (→ ${(
-                                targetBatchGrams *
-                                (activeRow.actualGrams / activeRow.targetGrams)
-                              ).toFixed(1)} ${gUnit})`,
-                              de: `Charge anpassen (→ ${(
-                                targetBatchGrams *
-                                (activeRow.actualGrams / activeRow.targetGrams)
-                              ).toFixed(1)} ${gUnit})`,
+                              
+                              
+                              
+                              
                             })}
                           </span>
                         </button>
@@ -1304,7 +1292,7 @@ export function CompoundingWorkspace({
                     className="inline-flex items-center gap-1.5 rounded border border-[#D2D0CE] bg-white px-3 py-1.5 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1] disabled:opacity-40 transition-colors"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" />
-                    <span>{tr(language, { ru: 'Назад', en: 'Previous', it: 'Indietro', es: 'Anterior', de: 'Zurück' })}</span>
+                    <span>{tr(language, { ru: 'Назад',    })}</span>
                   </button>
 
                   <div className="flex items-center gap-2">
@@ -1314,7 +1302,7 @@ export function CompoundingWorkspace({
                       disabled={activeRow.stepIdx >= compoundingRows.length - 1}
                       className="inline-flex items-center gap-1 rounded border border-[#D2D0CE] bg-white px-3 py-1.5 text-xs font-medium text-[#575955] hover:bg-[#F3F2F1] hover:text-[#181917] disabled:opacity-40 transition-colors"
                     >
-                      <span>{tr(language, { ru: 'Пропустить', en: 'Skip', it: 'Salta', es: 'Omitir', de: 'Überspringen' })}</span>
+                      <span>{tr(language, { ru: 'Пропустить',    })}</span>
                       <ArrowRight className="h-3.5 w-3.5" />
                     </button>
 
@@ -1326,8 +1314,8 @@ export function CompoundingWorkspace({
                       <Check className="h-3.5 w-3.5" />
                       <span>
                         {activeRow.stepIdx >= compoundingRows.length - 1
-                          ? tr(language, { ru: 'Отмерил', en: 'Mark Weighed', it: 'Pesato', es: 'Pesado', de: 'Abgewogen' })
-                          : tr(language, { ru: 'Отмерил · Далее', en: 'Weighed · Next', it: 'Pesato · Avanti', es: 'Pesado · Siguiente', de: 'Abgewogen · Weiter' })}
+                          ? tr(language, { ru: 'Отмерил',    })
+                          : tr(language, { ru: 'Отмерил · Далее',    })}
                       </span>
                     </button>
                   </div>
@@ -1341,19 +1329,19 @@ export function CompoundingWorkspace({
                 <h3 className="text-xs font-semibold text-[#181917]">
                   {tr(language, {
                     ru: 'Завершение сборки партии',
-                    en: 'Finalize Compounded Batch',
-                    it: 'Completa lotto',
-                    es: 'Finalizar lote mezclado',
-                    de: 'Charge abschließen',
+                    
+                    
+                    
+                    
                   })}
                 </h3>
                 <p className="mt-0.5 text-[11px] text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Списание остатков, таймер мацерации и запись в журнал одним действием',
-                    en: 'Deduct inventory, start maceration timer, and log batch notes in one step',
-                    it: 'Scarica scorte, avvia macerazione e registra note',
-                    es: 'Descuenta stock, inicia maceración y guarda notas',
-                    de: 'Bestand abbuchen, Mazeration starten & protokollieren',
+                    
+                    
+                    
+                    
                   })}
                 </p>
               </div>
@@ -1362,10 +1350,10 @@ export function CompoundingWorkspace({
                 <label className="block text-[11px] font-medium text-[#575955] mb-1">
                   {tr(language, {
                     ru: 'Подпись флакона / партии',
-                    en: 'Bottle / batch label',
-                    it: 'Etichetta flacone / lotto',
-                    es: 'Etiqueta de frasco / lote',
-                    de: 'Flakon- / Chargenbezeichnung',
+                    
+                    
+                    
+                    
                   })}
                 </label>
                 <input
@@ -1399,17 +1387,17 @@ export function CompoundingWorkspace({
                         <span>
                           {tr(language, {
                             ru: 'Списать отмеренное со склада',
-                            en: 'Deduct weighed stock',
-                            it: 'Scarica dal magazzino',
-                            es: 'Descontar del stock',
-                            de: 'Vom Lager abbuchen',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                       </span>
                       {metrics.deductions.length > 0 && (
                         <span className="block text-[10.5px] font-mono text-[#6B6D68] tabular-nums">
                           {metrics.deductions.length}{' '}
-                          {tr(language, { ru: 'поз.', en: 'items', it: 'voci', es: 'ítems', de: 'Pos.' })} ·{' '}
+                          {tr(language, { ru: 'поз.',    })} ·{' '}
                           {formatGrams(metrics.deductibleTotalGrams, 2, language)}
                         </span>
                       )}
@@ -1431,10 +1419,10 @@ export function CompoundingWorkspace({
                     <span className="font-medium">
                       {tr(language, {
                         ru: 'Запустить таймер мацерации',
-                        en: 'Start maceration timer',
-                        it: 'Avvia timer macerazione',
-                        es: 'Iniciar temporizador de maceración',
-                        de: 'Mazerations-Timer starten',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </label>
@@ -1457,7 +1445,7 @@ export function CompoundingWorkspace({
                         wrapperClassName="w-20"
                       />
                       <span className="text-[11px] text-[#6B6D68]">
-                        {tr(language, { ru: 'дн.', en: 'days', it: 'gg', es: 'días', de: 'Tage' })}
+                        {tr(language, { ru: 'дн.',    })}
                       </span>
                       {[7, 14, 30].map((d) => (
                         <button
@@ -1490,10 +1478,10 @@ export function CompoundingWorkspace({
                   <span className="font-medium">
                     {tr(language, {
                       ru: 'Создать запись в «Записях»',
-                      en: 'Log batch in Notes',
-                      it: 'Salva nelle Note',
-                      es: 'Registrar en Notas',
-                      de: 'In Notizen protokollieren',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </label>
@@ -1511,10 +1499,10 @@ export function CompoundingWorkspace({
                   <span>
                     {tr(language, {
                       ru: 'Обновить веса формулы по факту',
-                      en: 'Sync formula to actual weights',
-                      it: 'Aggiorna formula con pesi reali',
-                      es: 'Sincronizar fórmula al peso real',
-                      de: 'Formel an Ist-Gewichte anpassen',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </label>
@@ -1530,10 +1518,10 @@ export function CompoundingWorkspace({
                 <span>
                   {tr(language, {
                     ru: `Завершить сборку (${metrics.doneCount}/${metrics.totalCount})`,
-                    en: `Complete Batch (${metrics.doneCount}/${metrics.totalCount})`,
-                    it: `Completa lotto (${metrics.doneCount}/${metrics.totalCount})`,
-                    es: `Completar mezcla (${metrics.doneCount}/${metrics.totalCount})`,
-                    de: `Mischung abschließen (${metrics.doneCount}/${metrics.totalCount})`,
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </button>
@@ -1551,24 +1539,24 @@ export function CompoundingWorkspace({
                     <th className="py-2 px-2">
                       {tr(language, {
                         ru: 'Компонент · Флакон · Хранение',
-                        en: 'Component · Bottle · Storage',
-                        it: 'Componente · Flacone · Posizione',
-                        es: 'Componente · Frasco · Almacén',
-                        de: 'Rohstoff · Flasche · Lagerort',
+                        
+                        
+                        
+                        
                       })}
                     </th>
-                    <th className="py-2 px-2">{tr(language, { ru: 'Нота', en: 'Tier', it: 'Nota', es: 'Nota', de: 'Note' })}</th>
-                    <th className="py-2 px-2 text-right">{tr(language, { ru: 'Разв.', en: 'Dil.', it: 'Dil.', es: 'Dil.', de: 'Verd.' })}</th>
+                    <th className="py-2 px-2">{tr(language, { ru: 'Нота',    })}</th>
+                    <th className="py-2 px-2 text-right">{tr(language, { ru: 'Разв.',    })}</th>
                     <th className="py-2 px-2 text-right">
-                      {tr(language, { ru: `Цель (${gUnit})`, en: `Target (${gUnit})`, it: `Target (${gUnit})`, es: `Meta (${gUnit})`, de: `Ziel (${gUnit})` })}
+                      {tr(language, { ru: `Цель (${gUnit})`,    })}
                     </th>
                     {scaleMode === 'cumulative' && (
                       <th className="py-2 px-2 text-right text-[var(--theme-accent)]">
-                        {tr(language, { ru: `На весах (${gUnit})`, en: `Scale (${gUnit})`, it: `Bilancia (${gUnit})`, es: `Báscula (${gUnit})`, de: `Waage (${gUnit})` })}
+                        {tr(language, { ru: `На весах (${gUnit})`,    })}
                       </th>
                     )}
                     <th className="py-2 px-2 text-right">
-                      {tr(language, { ru: `Факт (${gUnit})`, en: `Actual (${gUnit})`, it: `Reale (${gUnit})`, es: `Real (${gUnit})`, de: `Ist (${gUnit})` })}
+                      {tr(language, { ru: `Факт (${gUnit})`,    })}
                     </th>
                     <th className="py-2 pl-2 pr-3 text-right">Δ</th>
                   </tr>
@@ -1599,10 +1587,10 @@ export function CompoundingWorkspace({
                             type="button"
                             aria-label={tr(language, {
                               ru: `Отметить ${row.comp.name}`,
-                              en: `Toggle ${row.comp.name}`,
-                              it: `Segna ${row.comp.name}`,
-                              es: `Marcar ${row.comp.name}`,
-                              de: `${row.comp.name} abhaken`,
+                              
+                              
+                              
+                              
                             })}
                             className={`inline-flex h-5 w-5 items-center justify-center rounded border transition-colors ${
                               row.isChecked
@@ -1640,7 +1628,7 @@ export function CompoundingWorkspace({
                                 <span className="inline-flex items-center gap-1 font-medium text-[#B91C1C]">
                                   <AlertTriangle className="h-3 w-3 shrink-0" />
                                   <span>
-                                    {tr(language, { ru: 'Не хватает', en: 'Short', it: 'Mancano', es: 'Falta', de: 'Fehlt' })}{' '}
+                                    {tr(language, { ru: 'Не хватает',    })}{' '}
                                     {formatGrams(row.deficitGrams, 2, language)}
                                   </span>
                                 </span>
@@ -1707,10 +1695,10 @@ export function CompoundingWorkspace({
                     <td colSpan={5} className="py-2.5 pl-3 pr-2 text-[#575955]">
                       {tr(language, {
                         ru: `Итого (${metrics.doneCount} из ${metrics.totalCount} отмерено)`,
-                        en: `Total (${metrics.doneCount} of ${metrics.totalCount} weighed)`,
-                        it: `Totale (${metrics.doneCount} di ${metrics.totalCount} pesati)`,
-                        es: `Total (${metrics.doneCount} de ${metrics.totalCount} pesados)`,
-                        de: `Gesamt (${metrics.doneCount} von ${metrics.totalCount} abgewogen)`,
+                        
+                        
+                        
+                        
                       })}
                     </td>
                     <td className="py-2.5 px-2 text-right font-mono">

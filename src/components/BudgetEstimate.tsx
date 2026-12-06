@@ -294,434 +294,10 @@ const BUDGET_TEXT: Record<AppLanguage, BudgetText> = {
     generalStudioShort: 'Общее оснащение',
     noEqPurchases: 'Закупок оборудования, флаконов или упаковки пока нет.',
   },
-  en: {
-    notSpecified: 'Not specified',
-    pageTitle: 'Estimates & Purchase Journal',
-    pageDescription: 'Project budget planning, actual purchase tracking, and plan vs. actual reconciliation.',
-    tabEstimates: (n) => `Project Estimates (${n})`,
-    tabPurchases: (n) => `Purchase Journal (${n})`,
-    tabEquipmentBottles: (n) => `Equipment & Bottles (${n})`,
-    tabCalculator: 'Bottle Calculator',
-    tabDilution: 'Solvent Dilution',
-    kpiPlannedTitle: 'Planned estimates',
-    kpiEstimateItems: 'estimate items',
-    kpiActualTitle: 'Actual purchases',
-    kpiJournalRecords: 'journal records',
-    kpiVarianceTitle: 'Budget variance',
-    withinBudget: 'Within budget',
-    overBudget: 'Over planned budget',
-    reconciliationTitle: 'Estimates & Procurement Reconciliation',
-    filterEstimatesByProject: 'Filter estimates by project',
-    allProjects: 'All projects',
-    colProject: 'Project',
-    colIngredientItem: 'Ingredient / Item',
-    colPlanQty: 'Plan qty',
-    colPlanTotal: 'Plan total',
-    colBoughtActual: 'Bought (Actual)',
-    colRemainingDiff: 'Remaining / Diff',
-    colStatus: 'Status',
-    colActions: 'Actions',
-    atPricePrefix: '@',
-    needPrefix: 'Need',
-    completeStatus: 'Complete',
-    coveredStatus: 'Covered',
-    partialStatus: 'Partial',
-    pendingStatus: 'Pending',
-    logPurchaseBtn: 'Log purchase',
-    deleteItemAria: (name) => `Delete item ${name}`,
-    noEstimateItems: 'No estimate items yet. Add the first item below.',
-    quickPurchaseTitle: (name) => `Record actual purchase for estimate: ${name}`,
-    cancel: 'Cancel',
-    qtyWithUnit: (unit) => `Quantity (${unit})`,
-    pricePerUnit: (unit, sym) => `Price per 1 ${unit} (${sym})`,
-    supplier: 'Supplier',
-    storeNamePlaceholder: 'Store name...',
-    purchaseDate: 'Purchase date',
-    recordPurchaseBtn: 'Record purchase',
-    addEstimateTitle: 'Add item to project estimate',
-    selectProject: 'Select project...',
-    chooseFromCatalog: 'Choose from ingredient catalog...',
-    ingOrPackPlaceholder: 'Ingredient or packaging name...',
-    requiredLabel: 'Required',
-    unitLabel: 'Unit',
-    planPricePerUnit: (sym) => `Plan price/unit (${sym})`,
-    commentLabel: 'Comment',
-    notePlaceholder: 'Note...',
-    addBtn: 'Add',
-    recordActualTitle: 'Record Actual Purchase',
-    purchasedItemPlaceholder: 'Purchased item name *',
-    purchaseCategoryAria: 'Purchase category',
-    noProjectLink: 'No project link (general stock)',
-    linkToEstimate: 'Link to estimate item...',
-    quantityLabel: 'Quantity',
-    pricePerUnitShort: (sym) => `Price/unit (${sym})`,
-    storePlaceholder: 'Store...',
-    saveBtn: 'Save',
-    masterJournalTitle: 'Master Purchase Journal',
-    showingPurchases: (shown, total) => `Showing ${shown} of ${total} purchases · Filtered total: `,
-    ingredientSearchPlaceholder: 'Ingredient...',
-    filterBySupplierAria: 'Filter by supplier',
-    allSuppliers: 'All suppliers',
-    filterByProjectAria: 'Filter by project',
-    fromLabel: 'From',
-    toLabel: 'To',
-    colDate: 'Date',
-    colIngredient: 'Ingredient',
-    colSupplier: 'Supplier',
-    colQty: 'Qty',
-    colPriceUnit: 'Price/unit',
-    colTotal: 'Total',
-    generalStock: 'General stock',
-    deletePurchaseAria: (name) => `Delete purchase record ${name}`,
-    noPurchasesMatch: 'No purchases match the selected filters.',
-    bottlesVialsTitle: 'Bottles & Vials',
-    scalesEquipmentTitle: 'Scales & Lab Equipment',
-    packagingCapsTitle: 'Packaging, Caps & Labels',
-    purchasesCountWord: 'purchases',
-    logEqBottleTitle: 'Log Equipment or Bottle Purchase',
-    categoryAria: 'Category',
-    eqNamePlaceholder: 'e.g., 30 ml spray bottles, 0.001 g scale *',
-    generalStudioOption: 'General studio / All projects',
-    pricePerPiece: (sym) => `Price/unit (${sym})`,
-    supplierStoreLabel: 'Supplier',
-    supplierPlaceholder: 'Store...',
-    eqNotesPlaceholder: 'Details (neck size 18/415, atomizer color, scale precision...)',
-    plannedEqTitle: 'Planned Bottles & Equipment in Estimates',
-    planWord: 'Plan',
-    boughtWord: 'bought',
-    fillFormBtn: 'Fill form',
-    eqJournalTitle: 'Equipment, Bottles & Packaging Journal',
-    showingRecords: (shown, total) => `Showing ${shown} of ${total} records · Total: `,
-    filterAll: 'All',
-    filterBottles: 'Bottles',
-    filterEquipment: 'Equipment',
-    filterPackaging: 'Packaging',
-    searchEqPlaceholder: 'Search bottles, scales, boxes...',
-    colItemCategory: 'Item & Category',
-    generalStudioShort: 'General studio',
-    noEqPurchases: 'No equipment or bottle purchases recorded yet.',
-  },
-  it: {
-    notSpecified: 'Non specificato',
-    pageTitle: 'Preventivi e Registro Acquisti',
-    pageDescription: 'Pianificazione del budget dei progetti, tracciamento acquisti e confronto previsto/effettivo.',
-    tabEstimates: (n) => `Preventivi progetti (${n})`,
-    tabPurchases: (n) => `Registro acquisti (${n})`,
-    tabEquipmentBottles: (n) => `Attrezzature e Flaconi (${n})`,
-    tabCalculator: 'Calcolatore Flacone',
-    tabDilution: 'Diluizione Solvente',
-    kpiPlannedTitle: 'Preventivo pianificato',
-    kpiEstimateItems: 'voci in preventivo',
-    kpiActualTitle: 'Acquisti effettivi',
-    kpiJournalRecords: 'voci a registro',
-    kpiVarianceTitle: 'Scostamento budget',
-    withinBudget: 'Entro il budget',
-    overBudget: 'Oltre il preventivo',
-    reconciliationTitle: 'Preventivi e Riconciliazione Acquisti',
-    filterEstimatesByProject: 'Filtra preventivi per progetto',
-    allProjects: 'Tutti i progetti',
-    colProject: 'Progetto',
-    colIngredientItem: 'Ingrediente / Voce',
-    colPlanQty: 'Qtà prevista',
-    colPlanTotal: 'Totale previsto',
-    colBoughtActual: 'Acquistato (Reale)',
-    colRemainingDiff: 'Residuo / Diff.',
-    colStatus: 'Stato',
-    colActions: 'Azioni',
-    atPricePrefix: 'a',
-    needPrefix: 'Mancano',
-    completeStatus: 'Completo',
-    coveredStatus: 'Coperto',
-    partialStatus: 'Parziale',
-    pendingStatus: 'In attesa',
-    logPurchaseBtn: 'Registra acquisto',
-    deleteItemAria: (name) => `Elimina voce ${name}`,
-    noEstimateItems: 'Nessuna voce in preventivo. Aggiungi la prima voce qui sotto.',
-    quickPurchaseTitle: (name) => `Registra acquisto effettivo per preventivo: ${name}`,
-    cancel: 'Annulla',
-    qtyWithUnit: (unit) => `Quantità (${unit})`,
-    pricePerUnit: (unit, sym) => `Prezzo per 1 ${unit} (${sym})`,
-    supplier: 'Fornitore',
-    storeNamePlaceholder: 'Nome negozio...',
-    purchaseDate: 'Data acquisto',
-    recordPurchaseBtn: 'Salva acquisto',
-    addEstimateTitle: 'Aggiungi voce al preventivo del progetto',
-    selectProject: 'Seleziona progetto...',
-    chooseFromCatalog: 'Scegli dal catalogo ingredienti...',
-    ingOrPackPlaceholder: 'Nome ingrediente o flacone...',
-    requiredLabel: 'Richiesto',
-    unitLabel: 'Unità',
-    planPricePerUnit: (sym) => `Prezzo prev./unità (${sym})`,
-    commentLabel: 'Commento',
-    notePlaceholder: 'Nota...',
-    addBtn: 'Aggiungi',
-    recordActualTitle: 'Registra Acquisto Effettivo',
-    purchasedItemPlaceholder: 'Nome articolo acquistato *',
-    purchaseCategoryAria: 'Categoria acquisto',
-    noProjectLink: 'Nessun progetto (scorta generale)',
-    linkToEstimate: 'Collega a voce di preventivo...',
-    quantityLabel: 'Quantità',
-    pricePerUnitShort: (sym) => `Prezzo/unità (${sym})`,
-    storePlaceholder: 'Negozio...',
-    saveBtn: 'Salva',
-    masterJournalTitle: 'Registro Generale Acquisti',
-    showingPurchases: (shown, total) => `Mostrati ${shown} di ${total} acquisti · Totale filtro: `,
-    ingredientSearchPlaceholder: 'Ingrediente...',
-    filterBySupplierAria: 'Filtra per fornitore',
-    allSuppliers: 'Tutti i fornitori',
-    filterByProjectAria: 'Filtra per progetto',
-    fromLabel: 'Da',
-    toLabel: 'A',
-    colDate: 'Data',
-    colIngredient: 'Ingrediente',
-    colSupplier: 'Fornitore',
-    colQty: 'Qtà',
-    colPriceUnit: 'Prezzo/u.',
-    colTotal: 'Totale',
-    generalStock: 'Scorta generale',
-    deletePurchaseAria: (name) => `Elimina acquisto ${name}`,
-    noPurchasesMatch: 'Nessun acquisto corrisponde ai filtri selezionati.',
-    bottlesVialsTitle: 'Flaconi e Fiale',
-    scalesEquipmentTitle: 'Bilance e Attrezzature',
-    packagingCapsTitle: 'Packaging, Tappi ed Etichette',
-    purchasesCountWord: 'acquisti',
-    logEqBottleTitle: 'Registra Acquisto Attrezzature o Flaconi',
-    categoryAria: 'Categoria',
-    eqNamePlaceholder: 'Es. Flaconi spray 30 ml, bilancia 0.001 g *',
-    generalStudioOption: 'Generale laboratorio / Tutti i progetti',
-    pricePerPiece: (sym) => `Prezzo/unità (${sym})`,
-    supplierStoreLabel: 'Fornitore',
-    supplierPlaceholder: 'Negozio...',
-    eqNotesPlaceholder: 'Dettagli (collo 18/415, colore spray, calibrazione...)',
-    plannedEqTitle: 'Flaconi e Attrezzature Pianificati nei Preventivi',
-    planWord: 'Piano',
-    boughtWord: 'acquistato',
-    fillFormBtn: 'Compila modulo',
-    eqJournalTitle: 'Registro Attrezzature, Flaconi e Packaging',
-    showingRecords: (shown, total) => `Mostrate ${shown} di ${total} voci · Totale: `,
-    filterAll: 'Tutti',
-    filterBottles: 'Flaconi',
-    filterEquipment: 'Attrezzature',
-    filterPackaging: 'Packaging',
-    searchEqPlaceholder: 'Cerca flaconi, bilance, scatole...',
-    colItemCategory: 'Voce e Categoria',
-    generalStudioShort: 'Laboratorio generale',
-    noEqPurchases: 'Nessun acquisto di attrezzature o flaconi registrato.',
-  },
-  es: {
-    notSpecified: 'No especificado',
-    pageTitle: 'Presupuestos y Registro de Compras',
-    pageDescription: 'Planificación del presupuesto del proyecto, seguimiento de compras reales y conciliación plan/real.',
-    tabEstimates: (n) => `Presupuestos (${n})`,
-    tabPurchases: (n) => `Registro de compras (${n})`,
-    tabEquipmentBottles: (n) => `Equipos y Frascos (${n})`,
-    tabCalculator: 'Calculadora de Frasco',
-    tabDilution: 'Dilución de Solvente',
-    kpiPlannedTitle: 'Presupuesto planificado',
-    kpiEstimateItems: 'partidas en presupuesto',
-    kpiActualTitle: 'Compras reales',
-    kpiJournalRecords: 'registros en diario',
-    kpiVarianceTitle: 'Desviación presupuestaria',
-    withinBudget: 'Dentro del presupuesto',
-    overBudget: 'Por encima del plan',
-    reconciliationTitle: 'Presupuestos y Conciliación de Compras',
-    filterEstimatesByProject: 'Filtrar presupuestos por proyecto',
-    allProjects: 'Todos los proyectos',
-    colProject: 'Proyecto',
-    colIngredientItem: 'Ingrediente / Artículo',
-    colPlanQty: 'Cant. plan',
-    colPlanTotal: 'Total plan',
-    colBoughtActual: 'Comprado (Real)',
-    colRemainingDiff: 'Restante / Dif.',
-    colStatus: 'Estado',
-    colActions: 'Acciones',
-    atPricePrefix: 'a',
-    needPrefix: 'Faltan',
-    completeStatus: 'Completo',
-    coveredStatus: 'Cubierto',
-    partialStatus: 'Parcial',
-    pendingStatus: 'Pendiente',
-    logPurchaseBtn: 'Registrar compra',
-    deleteItemAria: (name) => `Eliminar partida ${name}`,
-    noEstimateItems: 'Aún no hay partidas en el presupuesto. Añade la primera abajo.',
-    quickPurchaseTitle: (name) => `Registrar compra real para presupuesto: ${name}`,
-    cancel: 'Cancelar',
-    qtyWithUnit: (unit) => `Cantidad (${unit})`,
-    pricePerUnit: (unit, sym) => `Precio por 1 ${unit} (${sym})`,
-    supplier: 'Proveedor',
-    storeNamePlaceholder: 'Nombre de tienda...',
-    purchaseDate: 'Fecha de compra',
-    recordPurchaseBtn: 'Guardar compra',
-    addEstimateTitle: 'Añadir partida al presupuesto del proyecto',
-    selectProject: 'Seleccionar proyecto...',
-    chooseFromCatalog: 'Elegir del catálogo de ingredientes...',
-    ingOrPackPlaceholder: 'Nombre de ingrediente o envase...',
-    requiredLabel: 'Requerido',
-    unitLabel: 'Unidad',
-    planPricePerUnit: (sym) => `Precio plan/u. (${sym})`,
-    commentLabel: 'Comentario',
-    notePlaceholder: 'Nota...',
-    addBtn: 'Añadir',
-    recordActualTitle: 'Registrar Compra Real',
-    purchasedItemPlaceholder: 'Nombre del artículo comprado *',
-    purchaseCategoryAria: 'Categoría de compra',
-    noProjectLink: 'Sin proyecto (stock general)',
-    linkToEstimate: 'Vincular a partida del presupuesto...',
-    quantityLabel: 'Cantidad',
-    pricePerUnitShort: (sym) => `Precio/u. (${sym})`,
-    storePlaceholder: 'Tienda...',
-    saveBtn: 'Guardar',
-    masterJournalTitle: 'Registro General de Compras',
-    showingPurchases: (shown, total) => `Mostrando ${shown} de ${total} compras · Total filtrado: `,
-    ingredientSearchPlaceholder: 'Ingrediente...',
-    filterBySupplierAria: 'Filtrar por proveedor',
-    allSuppliers: 'Todos los proveedores',
-    filterByProjectAria: 'Filtrar por proyecto',
-    fromLabel: 'Desde',
-    toLabel: 'Hasta',
-    colDate: 'Fecha',
-    colIngredient: 'Ingrediente',
-    colSupplier: 'Proveedor',
-    colQty: 'Cant.',
-    colPriceUnit: 'Precio/u.',
-    colTotal: 'Total',
-    generalStock: 'Stock general',
-    deletePurchaseAria: (name) => `Eliminar compra ${name}`,
-    noPurchasesMatch: 'Ninguna compra coincide con los filtros.',
-    bottlesVialsTitle: 'Frascos y Viales',
-    scalesEquipmentTitle: 'Básculas y Equipos',
-    packagingCapsTitle: 'Packaging, Tapones y Etiquetas',
-    purchasesCountWord: 'compras',
-    logEqBottleTitle: 'Registrar Compra de Equipo o Frascos',
-    categoryAria: 'Categoría',
-    eqNamePlaceholder: 'Ej.: Frascos spray 30 ml, báscula 0.001 g *',
-    generalStudioOption: 'Estudio general / Todos los proyectos',
-    pricePerPiece: (sym) => `Precio/u. (${sym})`,
-    supplierStoreLabel: 'Proveedor',
-    supplierPlaceholder: 'Tienda...',
-    eqNotesPlaceholder: 'Detalles (rosca 18/415, color spray, precisión...)',
-    plannedEqTitle: 'Frascos y Equipos Planificados en Presupuestos',
-    planWord: 'Plan',
-    boughtWord: 'comprado',
-    fillFormBtn: 'Rellenar formulario',
-    eqJournalTitle: 'Registro de Equipos, Frascos y Packaging',
-    showingRecords: (shown, total) => `Mostrando ${shown} de ${total} registros · Total: `,
-    filterAll: 'Todos',
-    filterBottles: 'Frascos',
-    filterEquipment: 'Equipos',
-    filterPackaging: 'Packaging',
-    searchEqPlaceholder: 'Buscar frascos, básculas, cajas...',
-    colItemCategory: 'Artículo y Categoría',
-    generalStudioShort: 'Estudio general',
-    noEqPurchases: 'Aún no hay compras de equipos o frascos.',
-  },
-  de: {
-    notSpecified: 'Nicht angegeben',
-    pageTitle: 'Budget & Einkaufsjournal',
-    pageDescription: 'Projektbudgetplanung, Erfassung tatsächlicher Einkäufe und Soll-Ist-Abgleich.',
-    tabEstimates: (n) => `Projektbudgets (${n})`,
-    tabPurchases: (n) => `Einkaufsjournal (${n})`,
-    tabEquipmentBottles: (n) => `Ausrüstung & Flakons (${n})`,
-    tabCalculator: 'Flakon-Rechner',
-    tabDilution: 'Lösungsmittel-Rechner',
-    kpiPlannedTitle: 'Geplantes Budget',
-    kpiEstimateItems: 'Budgetpositionen',
-    kpiActualTitle: 'Tatsächliche Einkäufe',
-    kpiJournalRecords: 'Journaleinträge',
-    kpiVarianceTitle: 'Budgetabweichung',
-    withinBudget: 'Im Budgetrahmen',
-    overBudget: 'Über dem Budget',
-    reconciliationTitle: 'Budgets & Einkaufsabgleich',
-    filterEstimatesByProject: 'Budgets nach Projekt filtern',
-    allProjects: 'Alle Projekte',
-    colProject: 'Projekt',
-    colIngredientItem: 'Inhaltsstoff / Position',
-    colPlanQty: 'Soll-Menge',
-    colPlanTotal: 'Soll-Summe',
-    colBoughtActual: 'Gekauft (Ist)',
-    colRemainingDiff: 'Rest / Diff.',
-    colStatus: 'Status',
-    colActions: 'Aktionen',
-    atPricePrefix: 'à',
-    needPrefix: 'Noch',
-    completeStatus: 'Vollständig',
-    coveredStatus: 'Gedeckt',
-    partialStatus: 'Teilweise',
-    pendingStatus: 'Ausstehend',
-    logPurchaseBtn: 'Kauf erfassen',
-    deleteItemAria: (name) => `Position ${name} löschen`,
-    noEstimateItems: 'Noch keine Budgetpositionen. Unten erste Position hinzufügen.',
-    quickPurchaseTitle: (name) => `Tatsächlichen Kauf für Budget erfassen: ${name}`,
-    cancel: 'Abbrechen',
-    qtyWithUnit: (unit) => `Menge (${unit})`,
-    pricePerUnit: (unit, sym) => `Preis pro 1 ${unit} (${sym})`,
-    supplier: 'Lieferant',
-    storeNamePlaceholder: 'Shopname...',
-    purchaseDate: 'Kaufdatum',
-    recordPurchaseBtn: 'Kauf speichern',
-    addEstimateTitle: 'Position zum Projektbudget hinzufügen',
-    selectProject: 'Projekt wählen...',
-    chooseFromCatalog: 'Aus Zutatenkatalog wählen...',
-    ingOrPackPlaceholder: 'Name der Zutat / Verpackung...',
-    requiredLabel: 'Benötigt',
-    unitLabel: 'Einheit',
-    planPricePerUnit: (sym) => `Soll-Preis/Einh. (${sym})`,
-    commentLabel: 'Kommentar',
-    notePlaceholder: 'Notiz...',
-    addBtn: 'Hinzufügen',
-    recordActualTitle: 'Tatsächlichen Kauf erfassen',
-    purchasedItemPlaceholder: 'Name des gekauften Artikels *',
-    purchaseCategoryAria: 'Einkaufskategorie',
-    noProjectLink: 'Kein Projektbezug (Allg. Bestand)',
-    linkToEstimate: 'Mit Budgetposition verknüpfen...',
-    quantityLabel: 'Menge',
-    pricePerUnitShort: (sym) => `Preis/Einh. (${sym})`,
-    storePlaceholder: 'Shop...',
-    saveBtn: 'Speichern',
-    masterJournalTitle: 'Gesamtes Einkaufsjournal',
-    showingPurchases: (shown, total) => `${shown} von ${total} Einkäufen angezeigt · Filter-Summe: `,
-    ingredientSearchPlaceholder: 'Inhaltsstoff...',
-    filterBySupplierAria: 'Nach Lieferant filtern',
-    allSuppliers: 'Alle Lieferanten',
-    filterByProjectAria: 'Nach Projekt filtern',
-    fromLabel: 'Von',
-    toLabel: 'Bis',
-    colDate: 'Datum',
-    colIngredient: 'Inhaltsstoff',
-    colSupplier: 'Lieferant',
-    colQty: 'Menge',
-    colPriceUnit: 'Preis/Einh.',
-    colTotal: 'Gesamt',
-    generalStock: 'Allgemeiner Bestand',
-    deletePurchaseAria: (name) => `Kaufeintrag ${name} löschen`,
-    noPurchasesMatch: 'Keine Einkäufe entsprechen den Filtern.',
-    bottlesVialsTitle: 'Flakons & Phiolen',
-    scalesEquipmentTitle: 'Waagen & Laborausrüstung',
-    packagingCapsTitle: 'Verpackung, Kappen & Etiketten',
-    purchasesCountWord: 'Einkäufe',
-    logEqBottleTitle: 'Ausrüstung oder Flakons erfassen',
-    categoryAria: 'Kategorie',
-    eqNamePlaceholder: 'z. B. 30 ml Sprühflakons, 0,001 g Waage *',
-    generalStudioOption: 'Allgemeines Studio / Alle Projekte',
-    pricePerPiece: (sym) => `Preis/Stk. (${sym})`,
-    supplierStoreLabel: 'Lieferant / Shop',
-    supplierPlaceholder: 'Shop...',
-    eqNotesPlaceholder: 'Details (Gewinde 18/415, Zerstäuberfarbe, Kalibrierung...)',
-    plannedEqTitle: 'Geplante Flakons & Ausrüstung in Budgets',
-    planWord: 'Plan',
-    boughtWord: 'gekauft',
-    fillFormBtn: 'Formular füllen',
-    eqJournalTitle: 'Journal für Ausrüstung, Flakons & Verpackung',
-    showingRecords: (shown, total) => `${shown} von ${total} Einträgen · Gesamt: `,
-    filterAll: 'Alle',
-    filterBottles: 'Flakons',
-    filterEquipment: 'Ausrüstung',
-    filterPackaging: 'Verpackung',
-    searchEqPlaceholder: 'Flakons, Waagen, Schachteln suchen...',
-    colItemCategory: 'Artikel & Kategorie',
-    generalStudioShort: 'Allgemeines Studio',
-    noEqPurchases: 'Noch keine Käufe von Ausrüstung oder Flakons erfasst.',
-  },
+  
+  
+  
+  
 };
 
 export function BudgetEstimate({
@@ -854,10 +430,10 @@ export function BudgetEstimate({
         kind: 'in_transit',
         label: tr(language, {
           ru: 'В пути',
-          en: 'In transit',
-          it: 'In transito',
-          es: 'En camino',
-          de: 'Unterwegs',
+          
+          
+          
+          
         }),
       };
     }
@@ -866,10 +442,10 @@ export function BudgetEstimate({
         kind: 'pending',
         label: tr(language, {
           ru: 'Ожидает закупки',
-          en: 'Pending purchase',
-          it: 'In attesa di acquisto',
-          es: 'Pendiente de compra',
-          de: 'Ausstehender Kauf',
+          
+          
+          
+          
         }),
       };
     }
@@ -877,10 +453,10 @@ export function BudgetEstimate({
       kind: 'in_stock',
       label: tr(language, {
         ru: 'На складе',
-        en: 'In stock',
-        it: 'In magazzino',
-        es: 'En almacén',
-        de: 'Auf Lager',
+        
+        
+        
+        
       }),
     };
   };
@@ -1126,10 +702,10 @@ export function BudgetEstimate({
       onToast?.(
         tr(language, {
           ru: 'Нет записей для экспорта в Excel',
-          en: 'No purchase records to export',
-          it: 'Nessun acquisto da esportare',
-          es: 'No hay compras para exportar',
-          de: 'Keine Einkäufe zum Exportieren',
+          
+          
+          
+          
         })
       );
       return;
@@ -1161,10 +737,10 @@ export function BudgetEstimate({
     rows.push({
       [t.colProject]: tr(language, {
         ru: 'ИТОГО',
-        en: 'TOTAL',
-        it: 'TOTALE',
-        es: 'TOTAL',
-        de: 'GESAMT',
+        
+        
+        
+        
       }),
       [t.colDate]: '',
       [t.colIngredient]: `${filteredPurchases.length}`,
@@ -1198,20 +774,20 @@ export function BudgetEstimate({
       sheet,
       tr(language, {
         ru: 'Журнал покупок',
-        en: 'Purchase Journal',
-        it: 'Registro Acquisti',
-        es: 'Diario Compras',
-        de: 'Einkaufsjournal',
+        
+        
+        
+        
       }).slice(0, 31)
     );
     void saveWorkbookFile(wb, `purchase-journal-${todayIsoDate()}.xlsx`);
     onToast?.(
       tr(language, {
         ru: 'Журнал покупок сохранён в Excel (.xlsx)',
-        en: 'Purchase journal exported to Excel (.xlsx)',
-        it: 'Registro acquisti esportato in Excel (.xlsx)',
-        es: 'Diario de compras exportado a Excel (.xlsx)',
-        de: 'Einkaufsjournal als Excel (.xlsx) exportiert',
+        
+        
+        
+        
       })
     );
   };
@@ -1221,10 +797,10 @@ export function BudgetEstimate({
       onToast?.(
         tr(language, {
           ru: 'Нет позиций сметы для экспорта',
-          en: 'No estimate items to export',
-          it: 'Nessuna voce preventivo da esportare',
-          es: 'No hay partidas para exportar',
-          de: 'Keine Budgetpositionen zum Exportieren',
+          
+          
+          
+          
         })
       );
       return;
@@ -1256,10 +832,10 @@ export function BudgetEstimate({
         : isInTransit
           ? tr(language, {
               ru: 'В пути / Частично',
-              en: 'In transit / Partial',
-              it: 'In transito / Parziale',
-              es: 'En camino / Parcial',
-              de: 'Unterwegs / Teilweise',
+              
+              
+              
+              
             })
           : t.pendingStatus;
 
@@ -1296,20 +872,20 @@ export function BudgetEstimate({
       sheet,
       tr(language, {
         ru: 'Сметы проектов',
-        en: 'Project Estimates',
-        it: 'Preventivi',
-        es: 'Presupuestos',
-        de: 'Projektbudgets',
+        
+        
+        
+        
       }).slice(0, 31)
     );
     void saveWorkbookFile(wb, `project-estimates-${todayIsoDate()}.xlsx`);
     onToast?.(
       tr(language, {
         ru: 'Смета сохранена в Excel (.xlsx)',
-        en: 'Project estimates exported to Excel (.xlsx)',
-        it: 'Preventivo esportato in Excel (.xlsx)',
-        es: 'Presupuesto exportado a Excel (.xlsx)',
-        de: 'Projektbudget als Excel (.xlsx) exportiert',
+        
+        
+        
+        
       })
     );
   };
@@ -1333,10 +909,10 @@ export function BudgetEstimate({
           onToast?.(
             tr(language, {
               ru: 'PDF для печати успешно сформирован и скачан',
-              en: 'Printable PDF generated and downloaded',
-              it: 'PDF pronto per la stampa scaricato',
-              es: 'PDF para imprimir generado y descargado',
-              de: 'Druckfähiges PDF erstellt und heruntergeladen',
+              
+              
+              
+              
             })
           );
         }
@@ -1345,10 +921,10 @@ export function BudgetEstimate({
           onToast?.(
             tr(language, {
               ru: 'Не удалось сформировать PDF. Попробуйте ещё раз.',
-              en: 'Failed to generate PDF. Please try again.',
-              it: 'Impossibile generare il PDF. Riprova.',
-              es: 'No se pudo generar el PDF. Inténtalo de nuevo.',
-              de: 'PDF konnte nicht erstellt werden. Bitte erneut versuchen.',
+              
+              
+              
+              
             })
           );
         }
@@ -1374,10 +950,10 @@ export function BudgetEstimate({
       onToast?.(
         tr(language, {
           ru: 'Нет записей для экспорта в PDF',
-          en: 'No rows available to export to PDF',
-          it: 'Nessuna riga da esportare in PDF',
-          es: 'No hay filas para exportar a PDF',
-          de: 'Keine Einträge für den PDF-Export',
+          
+          
+          
+          
         })
       );
       return;
@@ -1573,10 +1149,10 @@ export function BudgetEstimate({
             <span>
               {tr(language, {
                 ru: 'Графики',
-                en: 'Charts',
-                it: 'Grafici',
-                es: 'Gráficos',
-                de: 'Diagramme',
+                
+                
+                
+                
               })}
             </span>
           </button>
@@ -1650,10 +1226,10 @@ export function BudgetEstimate({
                   <span>
                     {tr(language, {
                       ru: 'Компактная таблица',
-                      en: 'Compact table',
-                      it: 'Tabella compatta',
-                      es: 'Tabla compacta',
-                      de: 'Kompakte Tabelle',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </button>
@@ -1678,17 +1254,17 @@ export function BudgetEstimate({
                     {exportingPdf && pdfExportTarget === 'estimates'
                       ? tr(language, {
                           ru: 'PDF...',
-                          en: 'PDF...',
-                          it: 'PDF...',
-                          es: 'PDF...',
-                          de: 'PDF...',
+                          
+                          
+                          
+                          
                         })
                       : tr(language, {
                           ru: 'PDF / Печать',
-                          en: 'PDF / Print',
-                          it: 'PDF / Stampa',
-                          es: 'PDF / Imprimir',
-                          de: 'PDF / Drucken',
+                          
+                          
+                          
+                          
                         })}
                   </span>
                 </button>
@@ -1762,10 +1338,10 @@ export function BudgetEstimate({
                           : 'pending';
                       const inStockLabel = tr(language, {
                         ru: 'В наличии',
-                        en: 'In stock',
-                        it: 'In stock',
-                        es: 'En stock',
-                        de: 'Auf Lager',
+                        
+                        
+                        
+                        
                       });
                       const statusTitle =
                         f.status === 'bought'
@@ -1773,18 +1349,18 @@ export function BudgetEstimate({
                           : f.status === 'in_stock'
                             ? `${inStockLabel} (${tr(language, {
                                 ru: 'На складе',
-                                en: 'In warehouse',
-                                it: 'In magazzino',
-                                es: 'En almacén',
-                                de: 'Auf Lager',
+                                
+                                
+                                
+                                
                               })})`
                             : f.status === 'partial' || f.status === 'ordered'
                               ? tr(language, {
                                   ru: 'Заказано / Частично закуплено',
-                                  en: 'Ordered / Partially bought',
-                                  it: 'Ordinato / Parziale',
-                                  es: 'Pedido / Parcial',
-                                  de: 'Bestellt / Teilweise',
+                                  
+                                  
+                                  
+                                  
                                 })
                               : t.pendingStatus;
                       const unitLabel = formatUnit(item.unit, language);
@@ -1957,20 +1533,20 @@ export function BudgetEstimate({
                 <Truck className="h-3.5 w-3.5 text-[#B45309]" />
                 {tr(language, {
                   ru: 'В пути / Частично',
-                  en: 'In transit / Partial',
-                  it: 'In transito / Parziale',
-                  es: 'En camino / Parcial',
-                  de: 'Unterwegs / Teilweise',
+                  
+                  
+                  
+                  
                 })}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <PackageCheck className="h-3.5 w-3.5 text-[#15803D]" />
                 {tr(language, {
                   ru: 'На складе / Закрыто',
-                  en: 'In stock / Covered',
-                  it: 'In magazzino / Coperto',
-                  es: 'En almacén / Cubierto',
-                  de: 'Auf Lager / Abgedeckt',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </div>
@@ -2436,10 +2012,10 @@ export function BudgetEstimate({
                   <span>
                     {tr(language, {
                       ru: 'Компактная таблица',
-                      en: 'Compact table',
-                      it: 'Tabella compatta',
-                      es: 'Tabla compacta',
-                      de: 'Kompakte Tabelle',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </button>
@@ -2464,17 +2040,17 @@ export function BudgetEstimate({
                     {exportingPdf && pdfExportTarget === 'purchases'
                       ? tr(language, {
                           ru: 'PDF...',
-                          en: 'PDF...',
-                          it: 'PDF...',
-                          es: 'PDF...',
-                          de: 'PDF...',
+                          
+                          
+                          
+                          
                         })
                       : tr(language, {
                           ru: 'PDF / Печать',
-                          en: 'PDF / Print',
-                          it: 'PDF / Stampa',
-                          es: 'PDF / Imprimir',
-                          de: 'PDF / Drucken',
+                          
+                          
+                          
+                          
                         })}
                   </span>
                 </button>
@@ -2717,20 +2293,20 @@ export function BudgetEstimate({
                 <Truck className="h-3.5 w-3.5 text-[#B45309]" />
                 {tr(language, {
                   ru: 'В пути',
-                  en: 'In transit',
-                  it: 'In transito',
-                  es: 'En camino',
-                  de: 'Unterwegs',
+                  
+                  
+                  
+                  
                 })}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <PackageCheck className="h-3.5 w-3.5 text-[#15803D]" />
                 {tr(language, {
                   ru: 'На складе',
-                  en: 'In stock',
-                  it: 'In magazzino',
-                  es: 'En almacén',
-                  de: 'Auf Lager',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </div>
@@ -3336,10 +2912,10 @@ export function BudgetEstimate({
                       <div className="text-[#605E5C]">
                         {tr(language, {
                           ru: 'Итого',
-                          en: 'Total',
-                          it: 'Totale',
-                          es: 'Total',
-                          de: 'Gesamt',
+                          
+                          
+                          
+                          
                         })}
                         :
                       </div>

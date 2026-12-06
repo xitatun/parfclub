@@ -458,626 +458,10 @@ const PROJECT_DETAIL_TEXT: Record<AppLanguage, ProjectDetailText> = {
     estPricePerUnit: (sym) => `Предполагаемая цена/ед. (${sym})`,
     addToEstimateBtn: 'В смету проекта',
   },
-  en: {
-    trialPrefix: 'Trial #',
-    defaultEthanolName: 'Perfumer’s Ethanol 96%',
-    autoCalculatedNote: (conc, pct) => `Auto-calculated for ${conc} (${pct}%)`,
-    snapshotSummary: (grams, pct, count) => `${grams} · ${pct} pure conc. · ${count} comp.`,
-    macConcentrateDefault: 'Concentrate maturation',
-    macPerfumeDefault: (conc) => `${conc} bottle maceration`,
-    macCheckConcentrate: 'Concentrate check',
-    macCheckPerfume: 'Perfume check',
-    fromFormula: 'From formula',
-    importedFromFormula: 'Imported from formula',
-    notSpecified: 'Not specified',
-    allProjectsBack: 'All projects',
-    updatedLabel: 'Updated',
-    saveAsPdf: 'Save as PDF',
-    historyBtn: (n) => (n > 0 ? `Revision History (${n})` : 'Revision History'),
-    deleteCurrentProjectTitle: 'Delete current project',
-    deleteProjectBtn: 'Delete project',
-    projectCodeAria: 'Project code',
-    projectStatusAria: 'Project status',
-    targetConcAria: 'Target concentration',
-    bottleLabel: 'Bottle:',
-    fragranceTitlePlaceholder: 'Fragrance title...',
-    projectTitleAria: 'Project title',
-    batchWeightLabel: 'Batch weight',
-    pureConcentrateLabel: 'Pure concentrate',
-    materialCostLabel: 'Material cost',
-    tabFormula: 'Idea & Formula',
-    tabIngredients: (n) => `Ingredients (${n})`,
-    tabOlfactory: 'Olfactory Map',
-    tabJournal: (n) => `Notes (${n})`,
-    tabCost: (n) => `Project Estimate (${n})`,
-    tabDilution: 'Dilution',
-    macerationFinishedAlert: (n) => `Maceration finished (${n}) — click to review`,
-    macerationTimersCount: (n) => `Maceration timers: ${n}`,
-    ideaConceptLabel: 'Fragrance Idea & Concept',
-    ideaPlaceholder: 'Describe the imagery, character, and goal of the composition...',
-    inspirationLabel: 'Inspiration, Season & References',
-    inspirationPlaceholder: 'Associations, materials, weather, mood...',
-    formulaSectionTitle: 'Formula Composition & Ratios',
-    pureAromaticBaseLabel: 'Pure aromatic base:',
-    solventLabel: 'Solvent:',
-    pyramidBalanceLabel: 'Pyramid balance (T/H/B):',
-    targetMassAria: 'Target mass in grams',
-    scaleBtn: 'Scale',
-    matchAlcoholTitle: (pct) => `Calculate ethanol weight for ${pct}% concentration`,
-    matchAlcoholBtn: (conc, pct) => `Match alcohol to ${conc} (${pct}%)`,
-    topLabel: 'Top:',
-    heartLabel: 'Heart:',
-    baseLabel: 'Base:',
-    colComponent: 'Component',
-    colTier: 'Tier',
-    colFamily: 'Family',
-    colDilution: 'Dil. %',
-    colMassG: (unit) => `Mass (${unit})`,
-    colPureMat: 'Pure mat.',
-    colPctFormula: '% formula',
-    colPctConc: '% conc.',
-    colCost: 'Cost',
-    exceedsIfra: (limit) => `Exceeds IFRA limit (${limit}%)`,
-    deleteComponentAria: (name) => `Delete component ${name}`,
-    emptyFormula: 'Formula is empty. Add the first ingredient below.',
-    addComponentTitle: 'Add component to formula',
-    chooseFromCatalogAria: 'Choose from ingredient catalog',
-    chooseFromCatalogOption: 'Choose from ingredient catalog...',
-    manualNamePlaceholder: 'Or enter name manually...',
-    massGLabel: (unit) => `Mass (${unit})`,
-    dilutionPctLabel: 'Dilution (%)',
-    pricePerGramLabel: (unit, sym) => `Price per 1 ${unit} (${sym})`,
-    noteLabel: 'Note',
-    roleInFormulaPlaceholder: 'Role in formula...',
-    addBtn: 'Add',
-    macSectionTitle: 'Concentrate & Perfume Maceration Timers',
-    macSectionDesc: 'When a timer finishes, the program shows a notification on File → Home and at the top ribbon.',
-    readyForTrial: (n) => `${n} ready for trial`,
-    macStageConcentrate: 'Concentrate',
-    macStagePerfume: 'Perfume',
-    daysShort: 'd',
-    deleteTimerAria: 'Delete timer',
-    macFinishedToday: 'Finished today!',
-    macFinishedDaysAgo: (d) => `Finished ${d} d ago`,
-    macCheckedCompleted: 'Checked & completed',
-    macDaysLeft: (rem, el, tot) => `${rem} d left (${el}/${tot} d)`,
-    logTrialNoteBtn: 'Log Trial Note',
-    markCheckedBtn: 'Mark Checked',
-    stageLabel: 'Stage',
-    finishedPerfumeOption: 'Finished Perfume',
-    batchLabel: 'Batch label',
-    batchPlaceholderConcentrate: 'e.g., Neat base #2',
-    batchPlaceholderPerfume: 'e.g., EDP 15% bottle',
-    startDateLabel: 'Start date',
-    daysLabel: 'Days',
-    storageNotePlaceholder: 'Storage note...',
-    startTimerBtn: 'Start Timer',
-    newNoteTitle: 'New Project Note',
-    dateLabel: 'Date',
-    verdictLabel: 'Verdict / outcome',
-    trialTitleLabel: 'Trial / stage title',
-    trialPlaceholder: 'e.g., Trial #2 (maceration day 7)',
-    observationsLabel: 'Blotter & skin observations',
-    observationsPlaceholder: 'Opening after 15 mins, heart balance, adjustments for next trial...',
-    attachSnapshotLabel: (grams) => `Attach current formula metrics (${grams})`,
-    recordEvolutionLabel: 'Record scent evolution over time (top / heart / base)',
-    ptsShort: 'pts',
-    optionalLabel: 'Optional',
-    saveEntryBtn: 'Save Entry',
-    labJournalTitle: 'Lab Trials Journal',
-    allFilter: 'All',
-    noJournalEntries: 'No entries yet. Add your first lab note on the left.',
-    focusChartBtn: 'Focus chart',
-    addEvolutionBtn: '+ Evolution',
-    deleteEntryAria: (label) => `Delete entry ${label}`,
-    batchRawCostLabel: 'Batch raw cost',
-    perMassPrefix: 'per',
-    oneBottleLabel: (ml, mlUnit) => `1 bottle (${ml} ${mlUnit} + packaging)`,
-    packagingLabel: 'Packaging:',
-    plannedEstimateCard: 'Planned estimate',
-    itemsWord: 'items',
-    actuallyPurchasedCard: 'Actually purchased',
-    variancePrefix: 'Variance:',
-    procurementTitle: 'Project Procurement Estimate & Reconciliation',
-    procurementDesc: 'Plan required raw materials and record actual purchases directly against estimate lines',
-    pullFromFormulaBtn: 'Pull components from formula',
-    colItemIngredient: 'Item / Ingredient',
-    colCategory: 'Category',
-    colRequiredPlan: 'Required (Plan)',
-    colUnitPrice: 'Unit price',
-    colPlanCurrency: (sym) => `Plan (${sym})`,
-    colBoughtActual: 'Bought (Actual)',
-    colStatus: 'Status',
-    colActions: 'Actions',
-    statusCovered: 'Covered',
-    statusInStock: 'In stock',
-    statusOrdered: 'Ordered',
-    statusPartial: 'Partial',
-    statusNotBought: 'Not bought',
-    toBuyPrefix: 'To buy:',
-    buyBtn: 'Buy',
-    deleteItemAria: (name) => `Delete item ${name}`,
-    emptyProjectEstimate: 'This project estimate is empty. Add needed materials below or click «Pull components from formula».',
-    logActualPurchaseTitle: 'Log actual purchase:',
-    cancelBtn: 'Cancel',
-    qtyWithUnit: (unit) => `Quantity (${unit})`,
-    pricePerUnit: (unit, sym) => `Price per 1 ${unit} (${sym})`,
-    supplierLabel: 'Supplier',
-    storeNamePlaceholder: 'Store name...',
-    savePurchaseBtn: 'Save purchase',
-    addEstimateItemTitle: 'Add item to project estimate',
-    ingOrBottlePlaceholder: 'Ingredient or bottle name...',
-    noteShortPlaceholder: 'Note...',
-    requiredLabel: 'Required',
-    unitLabel: 'Unit',
-    estPricePerUnit: (sym) => `Estimated price/unit (${sym})`,
-    addToEstimateBtn: 'Add to Estimate',
-  },
-  it: {
-    trialPrefix: 'Prova n.',
-    defaultEthanolName: 'Etanolo per profumeria 96%',
-    autoCalculatedNote: (conc, pct) => `Calcolo automatico per ${conc} (${pct}%)`,
-    snapshotSummary: (grams, pct, count) => `${grams} · ${pct} conc. puro · ${count} comp.`,
-    macConcentrateDefault: 'Maturazione concentrato',
-    macPerfumeDefault: (conc) => `Macerazione profumo (${conc})`,
-    macCheckConcentrate: 'Verifica concentrato',
-    macCheckPerfume: 'Verifica profumo',
-    fromFormula: 'Dalla formula',
-    importedFromFormula: 'Importato dalla formula',
-    notSpecified: 'Non specificato',
-    allProjectsBack: 'Tutti i progetti',
-    updatedLabel: 'Aggiornato',
-    saveAsPdf: 'Salva in PDF',
-    historyBtn: (n) => (n > 0 ? `Cronologia (${n})` : 'Cronologia'),
-    deleteCurrentProjectTitle: 'Elimina progetto corrente',
-    deleteProjectBtn: 'Elimina progetto',
-    projectCodeAria: 'Codice progetto',
-    projectStatusAria: 'Stato progetto',
-    targetConcAria: 'Concentrazione target',
-    bottleLabel: 'Flacone:',
-    fragranceTitlePlaceholder: 'Nome della fragranza...',
-    projectTitleAria: 'Titolo progetto',
-    batchWeightLabel: 'Peso lotto',
-    pureConcentrateLabel: 'Concentrato puro',
-    materialCostLabel: 'Costo materie',
-    tabFormula: 'Idea e Formula',
-    tabIngredients: (n) => `Ingredienti (${n})`,
-    tabOlfactory: 'Mappa Olfattiva',
-    tabJournal: (n) => `Note (${n})`,
-    tabCost: (n) => `Preventivo Progetto (${n})`,
-    tabDilution: 'Diluizione',
-    macerationFinishedAlert: (n) => `Macerazione terminata (${n}) — clicca per verificare`,
-    macerationTimersCount: (n) => `Timer macerazione: ${n}`,
-    ideaConceptLabel: 'Idea e Concetto della Fragranza',
-    ideaPlaceholder: 'Descrivi immaginario, carattere e obiettivo della composizione...',
-    inspirationLabel: 'Ispirazione, Stagione e Riferimenti',
-    inspirationPlaceholder: 'Associazioni, materiali, clima, atmosfera...',
-    formulaSectionTitle: 'Composizione e Rapporti della Formula',
-    pureAromaticBaseLabel: 'Base aromatica pura:',
-    solventLabel: 'Solvente:',
-    pyramidBalanceLabel: 'Equilibrio piramide (T/C/F):',
-    targetMassAria: 'Massa target in grammi',
-    scaleBtn: 'Scala',
-    matchAlcoholTitle: (pct) => `Calcola peso alcol per concentrazione ${pct}%`,
-    matchAlcoholBtn: (conc, pct) => `Adatta alcol a ${conc} (${pct}%)`,
-    topLabel: 'Testa:',
-    heartLabel: 'Cuore:',
-    baseLabel: 'Fondo:',
-    colComponent: 'Componente',
-    colTier: 'Nota',
-    colFamily: 'Famiglia',
-    colDilution: 'Dil. %',
-    colMassG: (unit) => `Massa (${unit})`,
-    colPureMat: 'Mat. pura',
-    colPctFormula: '% formula',
-    colPctConc: '% conc.',
-    colCost: 'Costo',
-    exceedsIfra: (limit) => `Supera limite IFRA (${limit}%)`,
-    deleteComponentAria: (name) => `Elimina componente ${name}`,
-    emptyFormula: 'La formula è vuota. Aggiungi il primo ingrediente qui sotto.',
-    addComponentTitle: 'Aggiungi componente alla formula',
-    chooseFromCatalogAria: 'Scegli dal catalogo ingredienti',
-    chooseFromCatalogOption: 'Scegli dal catalogo ingredienti...',
-    manualNamePlaceholder: 'Oppure inserisci nome manualmente...',
-    massGLabel: (unit) => `Massa (${unit})`,
-    dilutionPctLabel: 'Diluizione (%)',
-    pricePerGramLabel: (unit, sym) => `Prezzo per 1 ${unit} (${sym})`,
-    noteLabel: 'Nota',
-    roleInFormulaPlaceholder: 'Ruolo nella formula...',
-    addBtn: 'Aggiungi',
-    macSectionTitle: 'Timer Macerazione Concentrato e Profumo',
-    macSectionDesc: 'Al termine del timer, appare una notifica in File → Home e nella barra superiore.',
-    readyForTrial: (n) => `${n} pronti per prova`,
-    macStageConcentrate: 'Concentrato',
-    macStagePerfume: 'Profumo',
-    daysShort: 'gg',
-    deleteTimerAria: 'Elimina timer',
-    macFinishedToday: 'Terminata oggi!',
-    macFinishedDaysAgo: (d) => `Terminata ${d} gg fa`,
-    macCheckedCompleted: 'Verificata e completata',
-    macDaysLeft: (rem, el, tot) => `${rem} gg rimasti (${el}/${tot} gg)`,
-    logTrialNoteBtn: 'Registra Prova',
-    markCheckedBtn: 'Segna Verificato',
-    stageLabel: 'Fase',
-    finishedPerfumeOption: 'Profumo Finito',
-    batchLabel: 'Nome lotto',
-    batchPlaceholderConcentrate: 'Es. Base pura #2',
-    batchPlaceholderPerfume: 'Es. Flacone EDP 15%',
-    startDateLabel: 'Data inizio',
-    daysLabel: 'Giorni',
-    storageNotePlaceholder: 'Note conservazione...',
-    startTimerBtn: 'Avvia Timer',
-    newNoteTitle: 'Nuova Nota Progetto',
-    dateLabel: 'Data',
-    verdictLabel: 'Valutazione / esito',
-    trialTitleLabel: 'Titolo prova / fase',
-    trialPlaceholder: 'Es. Prova n.2 (giorno 7 macerazione)',
-    observationsLabel: 'Osservazioni su mouillette e pelle',
-    observationsPlaceholder: 'Apertura dopo 15 min, equilibrio del cuore, modifiche per la prossima prova...',
-    attachSnapshotLabel: (grams) => `Allega metriche formula attuale (${grams})`,
-    recordEvolutionLabel: 'Registra evoluzione olfattiva nel tempo (testa / cuore / fondo)',
-    ptsShort: 'pt',
-    optionalLabel: 'Opzionale',
-    saveEntryBtn: 'Salva Nota',
-    labJournalTitle: 'Diario Prove di Laboratorio',
-    allFilter: 'Tutti',
-    noJournalEntries: 'Nessuna nota ancora. Aggiungi la prima nota a sinistra.',
-    focusChartBtn: 'Mostra grafico',
-    addEvolutionBtn: '+ Evoluzione',
-    deleteEntryAria: (label) => `Elimina nota ${label}`,
-    batchRawCostLabel: 'Costo materie lotto',
-    perMassPrefix: 'per',
-    oneBottleLabel: (ml, mlUnit) => `1 flacone (${ml} ${mlUnit} + packaging)`,
-    packagingLabel: 'Packaging:',
-    plannedEstimateCard: 'Preventivo pianificato',
-    itemsWord: 'voci',
-    actuallyPurchasedCard: 'Effettivamente acquistato',
-    variancePrefix: 'Scostamento:',
-    procurementTitle: 'Preventivo Acquisti Progetto e Riconciliazione',
-    procurementDesc: 'Pianifica le materie prime necessarie e registra gli acquisti reali sulle voci di preventivo',
-    pullFromFormulaBtn: 'Importa componenti dalla formula',
-    colItemIngredient: 'Voce / Ingrediente',
-    colCategory: 'Categoria',
-    colRequiredPlan: 'Richiesto (Piano)',
-    colUnitPrice: 'Prezzo u.',
-    colPlanCurrency: (sym) => `Piano (${sym})`,
-    colBoughtActual: 'Acquistato (Reale)',
-    colStatus: 'Stato',
-    colActions: 'Azioni',
-    statusCovered: 'Coperto',
-    statusInStock: 'In stock',
-    statusOrdered: 'Ordinato',
-    statusPartial: 'Parziale',
-    statusNotBought: 'Non acquistato',
-    toBuyPrefix: 'Da comprare:',
-    buyBtn: 'Acquista',
-    deleteItemAria: (name) => `Elimina voce ${name}`,
-    emptyProjectEstimate: 'Il preventivo è vuoto. Aggiungi materiali sotto o clicca «Importa componenti dalla formula».',
-    logActualPurchaseTitle: 'Registra acquisto effettivo:',
-    cancelBtn: 'Annulla',
-    qtyWithUnit: (unit) => `Quantità (${unit})`,
-    pricePerUnit: (unit, sym) => `Prezzo per 1 ${unit} (${sym})`,
-    supplierLabel: 'Fornitore',
-    storeNamePlaceholder: 'Nome negozio...',
-    savePurchaseBtn: 'Salva acquisto',
-    addEstimateItemTitle: 'Aggiungi voce al preventivo',
-    ingOrBottlePlaceholder: 'Nome ingrediente o flacone...',
-    noteShortPlaceholder: 'Nota...',
-    requiredLabel: 'Richiesto',
-    unitLabel: 'Unità',
-    estPricePerUnit: (sym) => `Prezzo stimato/u. (${sym})`,
-    addToEstimateBtn: 'Aggiungi al Preventivo',
-  },
-  es: {
-    trialPrefix: 'Prueba n.º ',
-    defaultEthanolName: 'Etanol de perfumería 96%',
-    autoCalculatedNote: (conc, pct) => `Cálculo automático para ${conc} (${pct}%)`,
-    snapshotSummary: (grams, pct, count) => `${grams} · ${pct} conc. puro · ${count} comp.`,
-    macConcentrateDefault: 'Maduración de concentrado',
-    macPerfumeDefault: (conc) => `Maceración de perfume (${conc})`,
-    macCheckConcentrate: 'Revisión de concentrado',
-    macCheckPerfume: 'Revisión de perfume',
-    fromFormula: 'De la fórmula',
-    importedFromFormula: 'Importado de la fórmula',
-    notSpecified: 'No especificado',
-    allProjectsBack: 'Todos los proyectos',
-    updatedLabel: 'Actualizado',
-    saveAsPdf: 'Guardar en PDF',
-    historyBtn: (n) => (n > 0 ? `Historial (${n})` : 'Historial'),
-    deleteCurrentProjectTitle: 'Eliminar proyecto actual',
-    deleteProjectBtn: 'Eliminar proyecto',
-    projectCodeAria: 'Código del proyecto',
-    projectStatusAria: 'Estado del proyecto',
-    targetConcAria: 'Concentración objetivo',
-    bottleLabel: 'Frasco:',
-    fragranceTitlePlaceholder: 'Nombre de la fragancia...',
-    projectTitleAria: 'Título del proyecto',
-    batchWeightLabel: 'Peso del lote',
-    pureConcentrateLabel: 'Concentrado puro',
-    materialCostLabel: 'Coste de materias',
-    tabFormula: 'Idea y Fórmula',
-    tabIngredients: (n) => `Ingredientes (${n})`,
-    tabOlfactory: 'Mapa Olfativo',
-    tabJournal: (n) => `Notas (${n})`,
-    tabCost: (n) => `Presupuesto (${n})`,
-    tabDilution: 'Dilución',
-    macerationFinishedAlert: (n) => `Maceración terminada (${n}) — clic para revisar`,
-    macerationTimersCount: (n) => `Temporizadores de maceración: ${n}`,
-    ideaConceptLabel: 'Idea y Concepto de la Fragancia',
-    ideaPlaceholder: 'Describe el imaginario, carácter y objetivo de la composición...',
-    inspirationLabel: 'Inspiración, Temporada y Referencias',
-    inspirationPlaceholder: 'Asociaciones, materiales, clima, estado de ánimo...',
-    formulaSectionTitle: 'Composición y Proporciones de la Fórmula',
-    pureAromaticBaseLabel: 'Base aromática pura:',
-    solventLabel: 'Solvente:',
-    pyramidBalanceLabel: 'Balance pirámide (S/C/F):',
-    targetMassAria: 'Masa objetivo en gramos',
-    scaleBtn: 'Escalar',
-    matchAlcoholTitle: (pct) => `Calcular peso de alcohol para concentración del ${pct}%`,
-    matchAlcoholBtn: (conc, pct) => `Ajustar alcohol a ${conc} (${pct}%)`,
-    topLabel: 'Salida:',
-    heartLabel: 'Corazón:',
-    baseLabel: 'Fondo:',
-    colComponent: 'Componente',
-    colTier: 'Nivel',
-    colFamily: 'Familia',
-    colDilution: 'Dil. %',
-    colMassG: (unit) => `Masa (${unit})`,
-    colPureMat: 'Mat. pura',
-    colPctFormula: '% fórmula',
-    colPctConc: '% conc.',
-    colCost: 'Coste',
-    exceedsIfra: (limit) => `Supera límite IFRA (${limit}%)`,
-    deleteComponentAria: (name) => `Eliminar componente ${name}`,
-    emptyFormula: 'La fórmula está vacía. Añade el primer ingrediente abajo.',
-    addComponentTitle: 'Añadir componente a la fórmula',
-    chooseFromCatalogAria: 'Elegir del catálogo de ingredientes',
-    chooseFromCatalogOption: 'Elegir del catálogo de ingredientes...',
-    manualNamePlaceholder: 'O escribe el nombre manualmente...',
-    massGLabel: (unit) => `Masa (${unit})`,
-    dilutionPctLabel: 'Dilución (%)',
-    pricePerGramLabel: (unit, sym) => `Precio por 1 ${unit} (${sym})`,
-    noteLabel: 'Nota',
-    roleInFormulaPlaceholder: 'Rol en la fórmula...',
-    addBtn: 'Añadir',
-    macSectionTitle: 'Temporizadores de Maceración de Concentrado y Perfume',
-    macSectionDesc: 'Cuando termina un temporizador, aparece una notificación en Archivo → Inicio y en la barra superior.',
-    readyForTrial: (n) => `${n} listos para prueba`,
-    macStageConcentrate: 'Concentrado',
-    macStagePerfume: 'Perfume',
-    daysShort: 'd',
-    deleteTimerAria: 'Eliminar temporizador',
-    macFinishedToday: '¡Terminó hoy!',
-    macFinishedDaysAgo: (d) => `Terminó hace ${d} d`,
-    macCheckedCompleted: 'Revisado y completado',
-    macDaysLeft: (rem, el, tot) => `${rem} d restantes (${el}/${tot} d)`,
-    logTrialNoteBtn: 'Registrar Prueba',
-    markCheckedBtn: 'Marcar Revisado',
-    stageLabel: 'Etapa',
-    finishedPerfumeOption: 'Perfume Terminado',
-    batchLabel: 'Etiqueta del lote',
-    batchPlaceholderConcentrate: 'Ej. Base pura n.º 2',
-    batchPlaceholderPerfume: 'Ej. Frasco EDP 15%',
-    startDateLabel: 'Fecha inicio',
-    daysLabel: 'Días',
-    storageNotePlaceholder: 'Nota de almacenamiento...',
-    startTimerBtn: 'Iniciar',
-    newNoteTitle: 'Nueva Nota del Proyecto',
-    dateLabel: 'Fecha',
-    verdictLabel: 'Veredicto / resultado',
-    trialTitleLabel: 'Título de prueba / etapa',
-    trialPlaceholder: 'Ej. Prueba n.º 2 (día 7 maceración)',
-    observationsLabel: 'Observaciones en secante y piel',
-    observationsPlaceholder: 'Apertura tras 15 min, equilibrio del corazón, ajustes para la próxima prueba...',
-    attachSnapshotLabel: (grams) => `Adjuntar métricas actuales (${grams})`,
-    recordEvolutionLabel: 'Registrar evolución del aroma en el tiempo (salida / corazón / fondo)',
-    ptsShort: 'pts',
-    optionalLabel: 'Opcional',
-    saveEntryBtn: 'Guardar Nota',
-    labJournalTitle: 'Diario de Pruebas de Laboratorio',
-    allFilter: 'Todos',
-    noJournalEntries: 'Aún no hay notas. Añade la primera nota a la izquierda.',
-    focusChartBtn: 'Ver gráfico',
-    addEvolutionBtn: '+ Evolución',
-    deleteEntryAria: (label) => `Eliminar nota ${label}`,
-    batchRawCostLabel: 'Coste materias del lote',
-    perMassPrefix: 'por',
-    oneBottleLabel: (ml, mlUnit) => `1 frasco (${ml} ${mlUnit} + envase)`,
-    packagingLabel: 'Envase:',
-    plannedEstimateCard: 'Presupuesto planificado',
-    itemsWord: 'partidas',
-    actuallyPurchasedCard: 'Comprado realmente',
-    variancePrefix: 'Desviación:',
-    procurementTitle: 'Presupuesto del Proyecto y Conciliación de Compras',
-    procurementDesc: 'Planifica materias primas requeridas y registra compras reales sobre las partidas',
-    pullFromFormulaBtn: 'Importar componentes de la fórmula',
-    colItemIngredient: 'Artículo / Ingrediente',
-    colCategory: 'Categoría',
-    colRequiredPlan: 'Requerido (Plan)',
-    colUnitPrice: 'Precio u.',
-    colPlanCurrency: (sym) => `Plan (${sym})`,
-    colBoughtActual: 'Comprado (Real)',
-    colStatus: 'Estado',
-    colActions: 'Acciones',
-    statusCovered: 'Cubierto',
-    statusInStock: 'En stock',
-    statusOrdered: 'Pedido',
-    statusPartial: 'Parcial',
-    statusNotBought: 'No comprado',
-    toBuyPrefix: 'Por comprar:',
-    buyBtn: 'Comprar',
-    deleteItemAria: (name) => `Eliminar partida ${name}`,
-    emptyProjectEstimate: 'Este presupuesto está vacío. Añade materiales abajo o pulsa «Importar componentes de la fórmula».',
-    logActualPurchaseTitle: 'Registrar compra real:',
-    cancelBtn: 'Cancelar',
-    qtyWithUnit: (unit) => `Cantidad (${unit})`,
-    pricePerUnit: (unit, sym) => `Precio por 1 ${unit} (${sym})`,
-    supplierLabel: 'Proveedor',
-    storeNamePlaceholder: 'Nombre de tienda...',
-    savePurchaseBtn: 'Guardar compra',
-    addEstimateItemTitle: 'Añadir partida al presupuesto',
-    ingOrBottlePlaceholder: 'Nombre de ingrediente o frasco...',
-    noteShortPlaceholder: 'Nota...',
-    requiredLabel: 'Requerido',
-    unitLabel: 'Unidad',
-    estPricePerUnit: (sym) => `Precio estimado/u. (${sym})`,
-    addToEstimateBtn: 'Añadir al Presupuesto',
-  },
-  de: {
-    trialPrefix: 'Probe Nr. ',
-    defaultEthanolName: 'Parfümerie-Ethanol 96%',
-    autoCalculatedNote: (conc, pct) => `Automatisch berechnet für ${conc} (${pct}%)`,
-    snapshotSummary: (grams, pct, count) => `${grams} · ${pct} reine Konz. · ${count} Komp.`,
-    macConcentrateDefault: 'Reifung Konzentrat',
-    macPerfumeDefault: (conc) => `Mazeration Parfüm (${conc})`,
-    macCheckConcentrate: 'Konzentrat-Prüfung',
-    macCheckPerfume: 'Parfüm-Prüfung',
-    fromFormula: 'Aus Formel',
-    importedFromFormula: 'Aus Formel importiert',
-    notSpecified: 'Nicht angegeben',
-    allProjectsBack: 'Alle Projekte',
-    updatedLabel: 'Aktualisiert',
-    saveAsPdf: 'Als PDF speichern',
-    historyBtn: (n) => (n > 0 ? `Verlauf (${n})` : 'Verlauf'),
-    deleteCurrentProjectTitle: 'Aktuelles Projekt löschen',
-    deleteProjectBtn: 'Projekt löschen',
-    projectCodeAria: 'Projektcode',
-    projectStatusAria: 'Projektstatus',
-    targetConcAria: 'Zielkonzentration',
-    bottleLabel: 'Flakon:',
-    fragranceTitlePlaceholder: 'Duftname...',
-    projectTitleAria: 'Projekttitel',
-    batchWeightLabel: 'Chargengewicht',
-    pureConcentrateLabel: 'Reines Konzentrat',
-    materialCostLabel: 'Materialkosten',
-    tabFormula: 'Idee & Formel',
-    tabIngredients: (n) => `Rohstoffe (${n})`,
-    tabOlfactory: 'Duftkarte',
-    tabJournal: (n) => `Notizen (${n})`,
-    tabCost: (n) => `Projektbudget (${n})`,
-    tabDilution: 'Verdünnung',
-    macerationFinishedAlert: (n) => `Mazeration beendet (${n}) — zum Prüfen klicken`,
-    macerationTimersCount: (n) => `Mazerations-Timer: ${n}`,
-    ideaConceptLabel: 'Duftidee & Konzept',
-    ideaPlaceholder: 'Beschreiben Sie Bildsprache, Charakter und Ziel der Komposition...',
-    inspirationLabel: 'Inspiration, Saison & Referenzen',
-    inspirationPlaceholder: 'Assoziationen, Materialien, Wetter, Stimmung...',
-    formulaSectionTitle: 'Formelzusammensetzung & Anteile',
-    pureAromaticBaseLabel: 'Reine Duftbasis:',
-    solventLabel: 'Lösungsmittel:',
-    pyramidBalanceLabel: 'Pyramiden-Balance (K/H/B):',
-    targetMassAria: 'Zielmasse in Gramm',
-    scaleBtn: 'Skalieren',
-    matchAlcoholTitle: (pct) => `Alkoholgewicht für ${pct}% Konzentration berechnen`,
-    matchAlcoholBtn: (conc, pct) => `Alkohol auf ${conc} (${pct}%) abstimmen`,
-    topLabel: 'Kopf:',
-    heartLabel: 'Herz:',
-    baseLabel: 'Basis:',
-    colComponent: 'Komponente',
-    colTier: 'Note',
-    colFamily: 'Familie',
-    colDilution: 'Verd. %',
-    colMassG: (unit) => `Masse (${unit})`,
-    colPureMat: 'Reinstoff',
-    colPctFormula: '% Formel',
-    colPctConc: '% Konz.',
-    colCost: 'Kosten',
-    exceedsIfra: (limit) => `Überschreitet IFRA-Limit (${limit}%)`,
-    deleteComponentAria: (name) => `Komponente ${name} löschen`,
-    emptyFormula: 'Formel ist leer. Unten erste Zutat hinzufügen.',
-    addComponentTitle: 'Komponente zur Formel hinzufügen',
-    chooseFromCatalogAria: 'Aus Zutatenkatalog wählen',
-    chooseFromCatalogOption: 'Aus Zutatenkatalog wählen...',
-    manualNamePlaceholder: 'Oder Namen manuell eingeben...',
-    massGLabel: (unit) => `Masse (${unit})`,
-    dilutionPctLabel: 'Verdünnung (%)',
-    pricePerGramLabel: (unit, sym) => `Preis pro 1 ${unit} (${sym})`,
-    noteLabel: 'Notiz',
-    roleInFormulaPlaceholder: 'Rolle in der Formel...',
-    addBtn: 'Hinzufügen',
-    macSectionTitle: 'Mazerations-Timer für Konzentrat & Parfüm',
-    macSectionDesc: 'Wenn ein Timer abläuft, erscheint ein Hinweis unter Datei → Start und in der oberen Leiste.',
-    readyForTrial: (n) => `${n} bereit zur Probe`,
-    macStageConcentrate: 'Konzentrat',
-    macStagePerfume: 'Parfüm',
-    daysShort: 'T',
-    deleteTimerAria: 'Timer löschen',
-    macFinishedToday: 'Heute beendet!',
-    macFinishedDaysAgo: (d) => `Vor ${d} T beendet`,
-    macCheckedCompleted: 'Geprüft & abgeschlossen',
-    macDaysLeft: (rem, el, tot) => `${rem} T übrig (${el}/${tot} T)`,
-    logTrialNoteBtn: 'Probe erfassen',
-    markCheckedBtn: 'Als geprüft markieren',
-    stageLabel: 'Phase',
-    finishedPerfumeOption: 'Fertiges Parfüm',
-    batchLabel: 'Chargenname',
-    batchPlaceholderConcentrate: 'z. B. Reine Basis #2',
-    batchPlaceholderPerfume: 'z. B. EDP 15% Flakon',
-    startDateLabel: 'Startdatum',
-    daysLabel: 'Tage',
-    storageNotePlaceholder: 'Lagerhinweis...',
-    startTimerBtn: 'Timer starten',
-    newNoteTitle: 'Neue Projektnotiz',
-    dateLabel: 'Datum',
-    verdictLabel: 'Bewertung / Ergebnis',
-    trialTitleLabel: 'Proben- / Phasentitel',
-    trialPlaceholder: 'z. B. Probe Nr. 2 (Tag 7 Mazeration)',
-    observationsLabel: 'Beobachtungen auf Streifen & Haut',
-    observationsPlaceholder: 'Auftakt nach 15 Min., Herzbalance, Anpassungen für die nächste Probe...',
-    attachSnapshotLabel: (grams) => `Aktuelle Formeldaten anhängen (${grams})`,
-    recordEvolutionLabel: 'Duftverlauf über Zeit erfassen (Kopf / Herz / Basis)',
-    ptsShort: 'Pkt',
-    optionalLabel: 'Optional',
-    saveEntryBtn: 'Eintrag speichern',
-    labJournalTitle: 'Labor-Probenjournal',
-    allFilter: 'Alle',
-    noJournalEntries: 'Noch keine Einträge. Links erste Labornotiz hinzufügen.',
-    focusChartBtn: 'Im Diagramm',
-    addEvolutionBtn: '+ Verlauf',
-    deleteEntryAria: (label) => `Eintrag ${label} löschen`,
-    batchRawCostLabel: 'Rohstoffkosten Charge',
-    perMassPrefix: 'pro',
-    oneBottleLabel: (ml, mlUnit) => `1 Flakon (${ml} ${mlUnit} + Verpackung)`,
-    packagingLabel: 'Verpackung:',
-    plannedEstimateCard: 'Geplantes Budget',
-    itemsWord: 'Positionen',
-    actuallyPurchasedCard: 'Tatsächlich gekauft',
-    variancePrefix: 'Abweichung:',
-    procurementTitle: 'Projektbudget & Einkaufsabgleich',
-    procurementDesc: 'Benötigte Rohstoffe planen und tatsächliche Einkäufe direkt verbuchen',
-    pullFromFormulaBtn: 'Komponenten aus Formel übernehmen',
-    colItemIngredient: 'Position / Zutat',
-    colCategory: 'Kategorie',
-    colRequiredPlan: 'Benötigt (Plan)',
-    colUnitPrice: 'Stückpreis',
-    colPlanCurrency: (sym) => `Plan (${sym})`,
-    colBoughtActual: 'Gekauft (Ist)',
-    colStatus: 'Status',
-    colActions: 'Aktionen',
-    statusCovered: 'Gedeckt',
-    statusInStock: 'Auf Lager',
-    statusOrdered: 'Bestellt',
-    statusPartial: 'Teilweise',
-    statusNotBought: 'Nicht gekauft',
-    toBuyPrefix: 'Noch zu kaufen:',
-    buyBtn: 'Kaufen',
-    deleteItemAria: (name) => `Position ${name} löschen`,
-    emptyProjectEstimate: 'Dieses Projektbudget ist leer. Unten Material hinzufügen oder «Komponenten aus Formel übernehmen» klicken.',
-    logActualPurchaseTitle: 'Tatsächlichen Kauf erfassen:',
-    cancelBtn: 'Abbrechen',
-    qtyWithUnit: (unit) => `Menge (${unit})`,
-    pricePerUnit: (unit, sym) => `Preis pro 1 ${unit} (${sym})`,
-    supplierLabel: 'Lieferant',
-    storeNamePlaceholder: 'Shopname...',
-    savePurchaseBtn: 'Kauf speichern',
-    addEstimateItemTitle: 'Position zum Projektbudget hinzufügen',
-    ingOrBottlePlaceholder: 'Name der Zutat oder des Flakons...',
-    noteShortPlaceholder: 'Notiz...',
-    requiredLabel: 'Benötigt',
-    unitLabel: 'Einheit',
-    estPricePerUnit: (sym) => `Geschätzter Preis/Einh. (${sym})`,
-    addToEstimateBtn: 'Zum Budget hinzufügen',
-  },
+  
+  
+  
+  
 };
 
 export function ProjectDetail({
@@ -1393,10 +777,10 @@ export function ProjectDetail({
     onToast?.(
       tr(language, {
         ru: `Спирт подобран: ${formatGrams(neededSolventWeight, 2, language)} под ${label} (${targetPct}%)`,
-        en: `Alcohol matched: ${formatGrams(neededSolventWeight, 2, language)} for ${label} (${targetPct}%)`,
-        it: `Alcol adattato: ${formatGrams(neededSolventWeight, 2, language)} per ${label} (${targetPct}%)`,
-        es: `Alcohol ajustado: ${formatGrams(neededSolventWeight, 2, language)} para ${label} (${targetPct}%)`,
-        de: `Alkohol angepasst: ${formatGrams(neededSolventWeight, 2, language)} für ${label} (${targetPct}%)`,
+        
+        
+        
+        
       })
     );
   };
@@ -1512,26 +896,10 @@ export function ProjectDetail({
             2,
             language
           )}, ×${macerationStockPreview.scale})`,
-          en: `Deducted from stock: ${deductions.length} items (${formatGrams(
-            macerationStockPreview.totalDeductibleGrams,
-            2,
-            language
-          )}, ×${macerationStockPreview.scale})`,
-          it: `Scaricato da magazzino: ${deductions.length} voci (${formatGrams(
-            macerationStockPreview.totalDeductibleGrams,
-            2,
-            language
-          )})`,
-          es: `Descontado del stock: ${deductions.length} ítems (${formatGrams(
-            macerationStockPreview.totalDeductibleGrams,
-            2,
-            language
-          )})`,
-          de: `Vom Lager abgebucht: ${deductions.length} Pos. (${formatGrams(
-            macerationStockPreview.totalDeductibleGrams,
-            2,
-            language
-          )})`,
+          
+          
+          
+          
         });
         finalNotes = finalNotes ? `${finalNotes} · ${deductTag}` : deductTag;
         onToast?.(deductTag);
@@ -1540,10 +908,10 @@ export function ProjectDetail({
 
     const mainFormulaName = tr(language, {
       ru: 'Основная формула',
-      en: 'Main Formula',
-      it: 'Formula principale',
-      es: 'Fórmula principal',
-      de: 'Hauptformel',
+      
+      
+      
+      
     });
     const pickedVariant =
       macVariantId !== 'main'
@@ -1637,10 +1005,10 @@ export function ProjectDetail({
     const nextDays = Math.max(1, Math.min(365, Math.round(Number(editMacDays) || 14)));
     const mainFormulaName = tr(language, {
       ru: 'Основная формула',
-      en: 'Main Formula',
-      it: 'Formula principale',
-      es: 'Fórmula principal',
-      de: 'Hauptformel',
+      
+      
+      
+      
     });
     const pickedVariant =
       editMacVariantId !== 'main'
@@ -2068,10 +1436,10 @@ export function ProjectDetail({
       desiredLines.push(
         `• ${tr(language, {
           ru: 'Верхние ноты',
-          en: 'Top Notes',
-          it: 'Note di Testa',
-          es: 'Notas de Salida',
-          de: 'Kopfnoten',
+          
+          
+          
+          
         })}: ${nextDesired.top.trim()}`
       );
     }
@@ -2079,10 +1447,10 @@ export function ProjectDetail({
       desiredLines.push(
         `• ${tr(language, {
           ru: 'Ноты сердца',
-          en: 'Heart Notes',
-          it: 'Note di Cuore',
-          es: 'Notas de Corazón',
-          de: 'Herznoten',
+          
+          
+          
+          
         })}: ${nextDesired.heart.trim()}`
       );
     }
@@ -2090,10 +1458,10 @@ export function ProjectDetail({
       desiredLines.push(
         `• ${tr(language, {
           ru: 'Базовые ноты',
-          en: 'Base Notes',
-          it: 'Note di Fondo',
-          es: 'Notas de Fondo',
-          de: 'Basisnoten',
+          
+          
+          
+          
         })}: ${nextDesired.base.trim()}`
       );
     }
@@ -2101,10 +1469,10 @@ export function ProjectDetail({
       blocks.push(
         `${tr(language, {
           ru: 'Желаемые ноты композиции',
-          en: 'Desired Notes',
-          it: 'Note desiderate',
-          es: 'Notas deseadas',
-          de: 'Gewünschte Duftnoten',
+          
+          
+          
+          
         })}:\n${desiredLines.join('\n')}`
       );
     }
@@ -2141,10 +1509,10 @@ export function ProjectDetail({
       date: project.createdAt || today,
       trialLabel: tr(language, {
         ru: 'Идея, вдохновение и референсы',
-        en: 'Idea, Inspiration & References',
-        it: 'Idea, Ispirazione e Riferimenti',
-        es: 'Idea, Inspiración y Referencias',
-        de: 'Idee, Inspiration & Referenzen',
+        
+        
+        
+        
       }),
       verdict: 'promising',
       sectionId: 'ideas',
@@ -2218,10 +1586,10 @@ export function ProjectDetail({
     onToast?.(
       tr(language, {
         ru: 'Желаемые ноты заполнены из ольфакторной карты',
-        en: 'Desired notes imported from Olfactory Map',
-        it: 'Note desiderate importate dalla mappa olfattiva',
-        es: 'Notas deseadas importadas del mapa olfativo',
-        de: 'Wunschnoten aus der Duftpyramide übernommen',
+        
+        
+        
+        
       })
     );
   };
@@ -2299,10 +1667,10 @@ export function ProjectDetail({
               <span>
                 {tr(language, {
                   ru: 'Теги:',
-                  en: 'Tags:',
-                  it: 'Tag:',
-                  es: 'Etiquetas:',
-                  de: 'Tags:',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </span>
@@ -2359,10 +1727,10 @@ export function ProjectDetail({
                     className="rounded p-0.2 hover:text-[#B91C1C]"
                     aria-label={tr(language, {
                       ru: `Удалить тег ${customTag}`,
-                      en: `Remove tag ${customTag}`,
-                      it: `Rimuovi tag ${customTag}`,
-                      es: `Quitar etiqueta ${customTag}`,
-                      de: `Tag ${customTag} entfernen`,
+                      
+                      
+                      
+                      
                     })}
                   >
                     <X className="h-2.5 w-2.5" />
@@ -2409,10 +1777,10 @@ export function ProjectDetail({
                   }}
                   placeholder={tr(language, {
                     ru: 'Свой тег...',
-                    en: 'Custom tag...',
-                    it: 'Tag...',
-                    es: 'Etiqueta...',
-                    de: 'Eigener Tag...',
+                    
+                    
+                    
+                    
                   })}
                   className="w-28 rounded-md border border-[var(--theme-accent)] bg-white px-2 py-0.5 text-[11px] text-[#181917] focus:outline-none"
                 />
@@ -2443,10 +1811,10 @@ export function ProjectDetail({
                 <span>
                   {tr(language, {
                     ru: 'Тег',
-                    en: 'Tag',
-                    it: 'Tag',
-                    es: 'Etiqueta',
-                    de: 'Tag',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </button>
@@ -2472,10 +1840,10 @@ export function ProjectDetail({
                 <div className="text-[11px] text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Концентрат (план)',
-                    en: 'Concentrate (target)',
-                    it: 'Concentrato (target)',
-                    es: 'Concentrado (objetivo)',
-                    de: 'Konzentrat (Ziel)',
+                    
+                    
+                    
+                    
                   })}
                 </div>
                 <div className="mt-0.5 font-mono text-lg font-semibold tabular-nums text-[#181917]">
@@ -2507,19 +1875,19 @@ export function ProjectDetail({
                 <h2 className="font-serif text-xl font-semibold text-[#181917]">
                   {tr(language, {
                     ru: 'Идея, концепция и желаемые ноты',
-                    en: 'Idea, Concept & Desired Notes',
-                    it: 'Idea, Concetto e Note Desiderate',
-                    es: 'Idea, Concepto y Notas Deseadas',
-                    de: 'Idee, Konzept & Wunschnoten',
+                    
+                    
+                    
+                    
                   })}
                 </h2>
                 <p className="mt-0.5 text-[11px] text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Все изменения автоматически сохраняются на отдельной странице в «Записях» (раздел «Идеи и заметки»).',
-                    en: 'All edits automatically sync to a dedicated page in Notes (Ideas & Notes section).',
-                    it: 'Tutte le modifiche si sincronizzano automaticamente in Note (sezione Idee e note).',
-                    es: 'Todos los cambios se sincronizan automáticamente en Notas (sección Ideas y notas).',
-                    de: 'Alle Änderungen werden automatisch in Notizen (Abschnitt Ideen & Notizen) gespeichert.',
+                    
+                    
+                    
+                    
                   })}
                 </p>
               </div>
@@ -2534,10 +1902,10 @@ export function ProjectDetail({
                   >
                     {tr(language, {
                       ru: 'Подтянуть ноты из карты',
-                      en: 'Import from Olfactory Map',
-                      it: 'Importa dalla mappa',
-                      es: 'Importar del mapa',
-                      de: 'Aus Duftkarte laden',
+                      
+                      
+                      
+                      
                     })}
                   </button>
                 )}
@@ -2550,10 +1918,10 @@ export function ProjectDetail({
                   <span>
                     {tr(language, {
                       ru: 'Открыть в «Записях»',
-                      en: 'Open in Notes',
-                      it: 'Apri in Note',
-                      es: 'Abrir en Notas',
-                      de: 'In Notizen öffnen',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </button>
@@ -2600,19 +1968,19 @@ export function ProjectDetail({
                 <div className="text-xs font-semibold text-[#181917]">
                   {tr(language, {
                     ru: 'Желаемые ноты композиции',
-                    en: 'Desired Notes (Target Brief)',
-                    it: 'Note desiderate (Brief)',
-                    es: 'Notas deseadas (Brief)',
-                    de: 'Gewünschte Duftnoten',
+                    
+                    
+                    
+                    
                   })}
                 </div>
                 <p className="text-[11px] text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Укажите ноты через запятую — совпадения с формулой и картой отметятся автоматически.',
-                    en: 'List target notes separated by commas — matches with your formula are highlighted automatically.',
-                    it: 'Elenca le note separate da virgola — le corrispondenze nella formula si evidenziano automaticamente.',
-                    es: 'Enumera notas separadas por comas — las coincidencias con la fórmula se marcan automáticamente.',
-                    de: 'Noten kommagetrennt angeben — Treffer in der Formel werden automatisch markiert.',
+                    
+                    
+                    
+                    
                   })}
                 </p>
               </div>
@@ -2624,72 +1992,72 @@ export function ProjectDetail({
                       key: 'top' as const,
                       label: tr(language, {
                         ru: 'Верхние ноты',
-                        en: 'Top Notes',
-                        it: 'Note di Testa',
-                        es: 'Notas de Salida',
-                        de: 'Kopfnoten',
+                        
+                        
+                        
+                        
                       }),
                       role: tr(language, {
                         ru: 'Старт',
-                        en: 'Opening',
-                        it: 'Apertura',
-                        es: 'Salida',
-                        de: 'Auftakt',
+                        
+                        
+                        
+                        
                       }),
                       placeholder: tr(language, {
                         ru: 'Бергамот, розовый перец, петитгрейн, юзу...',
-                        en: 'Bergamot, pink pepper, petitgrain, yuzu...',
-                        it: 'Bergamotto, pepe rosa, petitgrain...',
-                        es: 'Bergamota, pimienta rosa, petitgrain...',
-                        de: 'Bergamotte, rosa Pfeffer, Petitgrain...',
+                        
+                        
+                        
+                        
                       }),
                     },
                     {
                       key: 'heart' as const,
                       label: tr(language, {
                         ru: 'Ноты сердца',
-                        en: 'Heart Notes',
-                        it: 'Note di Cuore',
-                        es: 'Notas de Corazón',
-                        de: 'Herznoten',
+                        
+                        
+                        
+                        
                       }),
                       role: tr(language, {
                         ru: 'Характер',
-                        en: 'Core',
-                        it: 'Cuore',
-                        es: 'Cuerpo',
-                        de: 'Herz',
+                        
+                        
+                        
+                        
                       }),
                       placeholder: tr(language, {
                         ru: 'Дамасская роза, инжир, чёрный чай, ирис...',
-                        en: 'Damask rose, fig, black tea, iris...',
-                        it: 'Rosa damascena, fico, tè nero, iris...',
-                        es: 'Rosa de Damasco, higo, té negro, iris...',
-                        de: 'Damaszener-Rose, Feige, Schwarztee, Iris...',
+                        
+                        
+                        
+                        
                       }),
                     },
                     {
                       key: 'base' as const,
                       label: tr(language, {
                         ru: 'Базовые ноты',
-                        en: 'Base Notes',
-                        it: 'Note di Fondo',
-                        es: 'Notas de Fondo',
-                        de: 'Basisnoten',
+                        
+                        
+                        
+                        
                       }),
                       role: tr(language, {
                         ru: 'Шлейф',
-                        en: 'Drydown',
-                        it: 'Fondo',
-                        es: 'Fondo',
-                        de: 'Basis',
+                        
+                        
+                        
+                        
                       }),
                       placeholder: tr(language, {
                         ru: 'Сандал, ветивер, амброксан, белый мускус...',
-                        en: 'Sandalwood, vetiver, ambroxan, white musk...',
-                        it: 'Sandalo, vetiver, ambroxan, muschio bianco...',
-                        es: 'Sándalo, vetiver, ambroxan, almizcle blanco...',
-                        de: 'Sandelholz, Vetiver, Ambroxan, weißer Moschus...',
+                        
+                        
+                        
+                        
                       }),
                     },
                   ] as const
@@ -2732,10 +2100,10 @@ export function ProjectDetail({
                                   tag.matched
                                     ? tr(language, {
                                         ru: 'Уже присутствует в формуле или карте',
-                                        en: 'Present in formula or map',
-                                        it: 'Presente nella formula o mappa',
-                                        es: 'Presente en la fórmula o mapa',
-                                        de: 'In Formel oder Duftkarte enthalten',
+                                        
+                                        
+                                        
+                                        
                                       })
                                     : undefined
                                 }
@@ -2760,19 +2128,19 @@ export function ProjectDetail({
                 <h2 className="font-serif text-xl font-semibold text-[#181917]">
                   {tr(language, {
                     ru: 'Пирамида состава',
-                    en: 'Formula Pyramid',
-                    it: 'Piramide della Formula',
-                    es: 'Pirámide de Fórmula',
-                    de: 'Formel-Pyramide',
+                    
+                    
+                    
+                    
                   })}
                 </h2>
                 <p className="mt-0.5 text-[11px] text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Расчёт по компонентам формулы',
-                    en: 'Live breakdown from active formula',
-                    it: 'Calcolo automatico dai componenti',
-                    es: 'Desglose en vivo desde la fórmula',
-                    de: 'Live-Aufteilung aus den Komponenten',
+                    
+                    
+                    
+                    
                   })}
                 </p>
               </div>
@@ -2784,10 +2152,10 @@ export function ProjectDetail({
                 >
                   {tr(language, {
                     ru: 'Состав',
-                    en: 'Formula',
-                    it: 'Formula',
-                    es: 'Fórmula',
-                    de: 'Formel',
+                    
+                    
+                    
+                    
                   })}
                 </button>
                 <button
@@ -2798,10 +2166,10 @@ export function ProjectDetail({
                   <span>
                     {tr(language, {
                       ru: 'Карта',
-                      en: 'Map',
-                      it: 'Mappa',
-                      es: 'Mapa',
-                      de: 'Karte',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                   <ArrowRight className="h-3 w-3" />
@@ -2814,10 +2182,10 @@ export function ProjectDetail({
                 <p className="text-xs text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Добавьте ароматические компоненты во вкладке «Ингредиенты» — пирамида построится автоматически.',
-                    en: 'Add aromatic components in the Ingredients tab to build the live pyramid automatically.',
-                    it: 'Aggiungi componenti aromatici nella scheda Ingredienti per generare la piramide.',
-                    es: 'Añade componentes aromáticos en la pestaña Ingredientes para generar la pirámide.',
-                    de: 'Füge Duftkomponenten im Tab „Rohstoffe“ hinzu, um die Pyramide automatisch zu erzeugen.',
+                    
+                    
+                    
+                    
                   })}
                 </p>
                 <button
@@ -2829,10 +2197,10 @@ export function ProjectDetail({
                   <span>
                     {tr(language, {
                       ru: 'Добавить компонент',
-                      en: 'Add component',
-                      it: 'Aggiungi componente',
-                      es: 'Añadir componente',
-                      de: 'Komponente hinzufügen',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </button>
@@ -2876,10 +2244,10 @@ export function ProjectDetail({
                         key: 'top' as const,
                         label: tr(language, {
                           ru: 'Верхние ноты',
-                          en: 'Top Notes',
-                          it: 'Note di Testa',
-                          es: 'Notas de Salida',
-                          de: 'Kopfnoten',
+                          
+                          
+                          
+                          
                         }),
                         massPct: summary.tierPercentOfPure.top,
                         impactPct: homeOverview.tierImpactPercent.top,
@@ -2888,10 +2256,10 @@ export function ProjectDetail({
                         key: 'heart' as const,
                         label: tr(language, {
                           ru: 'Ноты сердца',
-                          en: 'Heart Notes',
-                          it: 'Note di Cuore',
-                          es: 'Notas de Corazón',
-                          de: 'Herznoten',
+                          
+                          
+                          
+                          
                         }),
                         massPct: summary.tierPercentOfPure.heart,
                         impactPct: homeOverview.tierImpactPercent.heart,
@@ -2900,10 +2268,10 @@ export function ProjectDetail({
                         key: 'base' as const,
                         label: tr(language, {
                           ru: 'Базовые ноты',
-                          en: 'Base Notes',
-                          it: 'Note di Fondo',
-                          es: 'Notas de Fondo',
-                          de: 'Basisnoten',
+                          
+                          
+                          
+                          
                         }),
                         massPct: summary.tierPercentOfPure.base,
                         impactPct: homeOverview.tierImpactPercent.base,
@@ -2920,9 +2288,9 @@ export function ProjectDetail({
                             {tierRow.label}
                           </span>
                           <span className="font-mono text-[11px] text-[#6B6D68] tabular-nums">
-                            {tr(language, { ru: 'Масса', en: 'Mass', it: 'Massa', es: 'Masa', de: 'Masse' })}{' '}
+                            {tr(language, { ru: 'Масса',    })}{' '}
                             {Math.round(tierRow.massPct)}% ·{' '}
-                            {tr(language, { ru: 'Звуч.', en: 'Imp.', it: 'Imp.', es: 'Imp.', de: 'Wirk.' })}{' '}
+                            {tr(language, { ru: 'Звуч.',    })}{' '}
                             <strong className="text-[#181917] font-semibold">
                               {Math.round(tierRow.impactPct)}%
                             </strong>
@@ -2933,10 +2301,10 @@ export function ProjectDetail({
                           <div className="text-xs text-[#8B8D87]">
                             {tr(language, {
                               ru: 'Нет компонентов этого яруса',
-                              en: 'No components in this tier',
-                              it: 'Nessun componente',
-                              es: 'Sin componentes',
-                              de: 'Keine Komponenten',
+                              
+                              
+                              
+                              
                             })}
                           </div>
                         ) : (
@@ -2968,10 +2336,10 @@ export function ProjectDetail({
                                 +{hiddenCount}{' '}
                                 {tr(language, {
                                   ru: 'ещё в составе',
-                                  en: 'more in formula',
-                                  it: 'altri nella formula',
-                                  es: 'más en fórmula',
-                                  de: 'weitere in Formel',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </button>
                             )}
@@ -2989,19 +2357,19 @@ export function ProjectDetail({
                       <span className="font-semibold text-[#181917]">
                         {tr(language, {
                           ru: 'Главные грани звучания',
-                          en: 'Leading Scent Facets',
-                          it: 'Sfaccettature principali',
-                          es: 'Facetas principales',
-                          de: 'Haupt-Duftfacetten',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                       <span className="font-mono text-[11px] text-[#6B6D68] tabular-nums">
                         {tr(language, {
                           ru: `Растворитель: ${Math.round(homeOverview.solventSharePercent)}%`,
-                          en: `Solvent: ${Math.round(homeOverview.solventSharePercent)}%`,
-                          it: `Solvente: ${Math.round(homeOverview.solventSharePercent)}%`,
-                          es: `Disolvente: ${Math.round(homeOverview.solventSharePercent)}%`,
-                          de: `Lösungsm.: ${Math.round(homeOverview.solventSharePercent)}%`,
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </div>
@@ -3084,10 +2452,10 @@ export function ProjectDetail({
                   <span>
                     {tr(language, {
                       ru: 'Выровнять спирт',
-                      en: 'Match Alcohol',
-                      it: 'Allinea alcol',
-                      es: 'Ajustar alcohol',
-                      de: 'Alkohol anpassen',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </button>
@@ -3106,10 +2474,10 @@ export function ProjectDetail({
               <span>
                 {tr(language, {
                   ru: `Состав (${project.components.length})`,
-                  en: `Formula (${project.components.length})`,
-                  it: `Formula (${project.components.length})`,
-                  es: `Fórmula (${project.components.length})`,
-                  de: `Formel (${project.components.length})`,
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -3121,10 +2489,10 @@ export function ProjectDetail({
               <span>
                 {tr(language, {
                   ru: 'Карта',
-                  en: 'Map',
-                  it: 'Mappa',
-                  es: 'Mapa',
-                  de: 'Karte',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -3136,10 +2504,10 @@ export function ProjectDetail({
               <span>
                 {tr(language, {
                   ru: `Записи (${project.journal.length})`,
-                  en: `Notes (${project.journal.length})`,
-                  it: `Note (${project.journal.length})`,
-                  es: `Notas (${project.journal.length})`,
-                  de: `Notizen (${project.journal.length})`,
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -3151,10 +2519,10 @@ export function ProjectDetail({
               <span>
                 {tr(language, {
                   ru: `Мацерация (${projectMacerations.length})`,
-                  en: `Maceration (${projectMacerations.length})`,
-                  it: `Macerazione (${projectMacerations.length})`,
-                  es: `Maceración (${projectMacerations.length})`,
-                  de: `Mazeration (${projectMacerations.length})`,
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -3166,10 +2534,10 @@ export function ProjectDetail({
               <span>
                 {tr(language, {
                   ru: `Смета (${projectEstimates.length})`,
-                  en: `Budget (${projectEstimates.length})`,
-                  it: `Budget (${projectEstimates.length})`,
-                  es: `Presupuesto (${projectEstimates.length})`,
-                  de: `Budget (${projectEstimates.length})`,
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -3181,10 +2549,10 @@ export function ProjectDetail({
               <span>
                 {tr(language, {
                   ru: 'Разбавление',
-                  en: 'Dilution',
-                  it: 'Diluizione',
-                  es: 'Dilución',
-                  de: 'Verdünnung',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -3196,19 +2564,19 @@ export function ProjectDetail({
                 <h2 className="text-lg font-bold tracking-tight text-[#181917]">
                   {tr(language, {
                     ru: 'Управление проектом и готовность',
-                    en: 'Project Stage & Diagnostics',
-                    it: 'Gestione Progetto e Stato',
-                    es: 'Gestión y Estado del Proyecto',
-                    de: 'Projektsteuerung & Status',
+                    
+                    
+                    
+                    
                   })}
                 </h2>
                 <p className="mt-0.5 text-xs text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Контроль концентрации, IFRA-ограничения и обеспеченность сырьём по проекту',
-                    en: 'Concentration check, IFRA compliance and stock readiness overview',
-                    it: 'Controllo concentrazione, conformità IFRA e disponibilità scorte',
-                    es: 'Control de concentración, límites IFRA y disponibilidad de stock',
-                    de: 'Konzentrationsprüfung, IFRA-Konformität und Lagerbestand',
+                    
+                    
+                    
+                    
                   })}
                 </p>
               </div>
@@ -3216,10 +2584,10 @@ export function ProjectDetail({
                 <span className="text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Стадия:',
-                    en: 'Stage:',
-                    it: 'Fase:',
-                    es: 'Etapa:',
-                    de: 'Phase:',
+                    
+                    
+                    
+                    
                   })}
                 </span>
                 <strong className="text-[var(--theme-accent)]">
@@ -3252,10 +2620,10 @@ export function ProjectDetail({
                     >
                       {tr(language, {
                         ru: 'Выровнять',
-                        en: 'Match',
-                        it: 'Allinea',
-                        es: 'Ajustar',
-                        de: 'Anpassen',
+                        
+                        
+                        
+                        
                       })}
                     </button>
                   )}
@@ -3277,10 +2645,10 @@ export function ProjectDetail({
                     <span className="text-[#B91C1C]">
                       {tr(language, {
                         ru: `Риск: ${homeOverview.ifraWarnings}`,
-                        en: `Over: ${homeOverview.ifraWarnings}`,
-                        it: `Oltre: ${homeOverview.ifraWarnings}`,
-                        es: `Exceso: ${homeOverview.ifraWarnings}`,
-                        de: `Über: ${homeOverview.ifraWarnings}`,
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   ) : (
@@ -3300,10 +2668,10 @@ export function ProjectDetail({
                 <div className="text-[10px] font-semibold uppercase tracking-wide text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Сырьё в наличии',
-                    en: 'Stock Ready',
-                    it: 'Scorte Pronte',
-                    es: 'Stock Listo',
-                    de: 'Lagerstatus',
+                    
+                    
+                    
+                    
                   })}
                 </div>
                 <div className="mt-1 font-mono text-sm font-bold tabular-nums text-[#181917]">
@@ -3458,10 +2826,10 @@ export function ProjectDetail({
                   <span>
                     {tr(language, {
                       ru: 'Вариант:',
-                      en: 'Variant:',
-                      it: 'Variante:',
-                      es: 'Variante:',
-                      de: 'Variante:',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </span>
@@ -3476,10 +2844,10 @@ export function ProjectDetail({
                 >
                   {tr(language, {
                     ru: `Основная (${project.components.length})`,
-                    en: `Main (${project.components.length})`,
-                    it: `Principale (${project.components.length})`,
-                    es: `Principal (${project.components.length})`,
-                    de: `Hauptformel (${project.components.length})`,
+                    
+                    
+                    
+                    
                   })}
                 </button>
                 {project.variants?.map((v) => (
@@ -3523,10 +2891,10 @@ export function ProjectDetail({
                     <span>
                       {tr(language, {
                         ru: 'Состав',
-                        en: 'Formula',
-                        it: 'Formula',
-                        es: 'Fórmula',
-                        de: 'Formel',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </button>
@@ -3544,10 +2912,10 @@ export function ProjectDetail({
                     <span>
                       {tr(language, {
                         ru: 'Склад',
-                        en: 'Stock',
-                        it: 'Magazzino',
-                        es: 'Stock',
-                        de: 'Lager',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                     {stockAlertCount > 0 && (
@@ -3567,10 +2935,10 @@ export function ProjectDetail({
                     onChange={(e) => setProjIngSearch(e.target.value)}
                     placeholder={tr(language, {
                       ru: 'Поиск по составу...',
-                      en: 'Filter formula...',
-                      it: 'Filtra formula...',
-                      es: 'Filtrar fórmula...',
-                      de: 'Formel filtern...',
+                      
+                      
+                      
+                      
                     })}
                     className="w-full rounded border border-[#D2D0CE] bg-white py-1 pl-8 pr-6 text-xs text-[#181917] placeholder:text-[#8A8886] focus:border-[var(--theme-accent)] focus:outline-none"
                   />
@@ -3600,7 +2968,7 @@ export function ProjectDetail({
                       }`}
                     >
                       {tierKey === 'all'
-                        ? tr(language, { ru: 'Все', en: 'All', it: 'Tutti', es: 'Todos', de: 'Alle' })
+                        ? tr(language, { ru: 'Все',    })
                         : getNoteTierShort(tierKey, language)}
                     </button>
                   ))}
@@ -3617,10 +2985,10 @@ export function ProjectDetail({
                   }`}
                   title={tr(language, {
                     ru: 'Сортировать ингредиенты по весу (по убыванию / по возрастанию / исходный порядок)',
-                    en: 'Sort ingredients by weight (descending / ascending / default order)',
-                    it: 'Ordina ingredienti per peso (decrescente / crescente / predefinito)',
-                    es: 'Ordenar ingredientes por peso (descendente / ascendente / orden original)',
-                    de: 'Rohstoffe nach Gewicht sortieren (absteigend / aufsteigend / Standard)',
+                    
+                    
+                    
+                    
                   })}
                 >
                   {projIngWeightSort === 'desc' ? (
@@ -3634,25 +3002,25 @@ export function ProjectDetail({
                     {projIngWeightSort === 'desc'
                       ? tr(language, {
                           ru: 'Вес: больше → меньше',
-                          en: 'Weight: high → low',
-                          it: 'Peso: alto → basso',
-                          es: 'Peso: mayor → menor',
-                          de: 'Gewicht: hoch → niedrig',
+                          
+                          
+                          
+                          
                         })
                       : projIngWeightSort === 'asc'
                         ? tr(language, {
                             ru: 'Вес: меньше → больше',
-                            en: 'Weight: low → high',
-                            it: 'Peso: basso → alto',
-                            es: 'Peso: menor → mayor',
-                            de: 'Gewicht: niedrig → hoch',
+                            
+                            
+                            
+                            
                           })
                         : tr(language, {
                             ru: 'По весу',
-                            en: 'By weight',
-                            it: 'Per peso',
-                            es: 'Por peso',
-                            de: 'Nach Gewicht',
+                            
+                            
+                            
+                            
                           })}
                   </span>
                 </button>
@@ -3664,10 +3032,10 @@ export function ProjectDetail({
                   <span>
                     {tr(language, {
                       ru: 'Конц.:',
-                      en: 'Conc.:',
-                      it: 'Conc.:',
-                      es: 'Conc.:',
-                      de: 'Konz.:',
+                      
+                      
+                      
+                      
                     })}{' '}
                     <strong className="font-mono text-[#181917]">
                       {formatGrams(activeSummary.aromaticMixtureGrams, 2, language)}
@@ -3695,16 +3063,16 @@ export function ProjectDetail({
                       >
                         {tr(language, {
                           ru: `Подогнать к ${activeConcentrateGrams} г`,
-                          en: `Fit ${activeConcentrateGrams} g`,
-                          it: `Adatta ${activeConcentrateGrams} g`,
-                          es: `Ajustar ${activeConcentrateGrams} g`,
-                          de: `Auf ${activeConcentrateGrams} g`,
+                          
+                          
+                          
+                          
                         })}
                       </button>
                     )}
                   <span aria-hidden="true">·</span>
                   <span>
-                    {tr(language, { ru: 'Всего:', en: 'Total:', it: 'Tot.:', es: 'Total:', de: 'Ges.:' })}{' '}
+                    {tr(language, { ru: 'Всего:',    })}{' '}
                     <strong className="font-mono text-[#181917]">
                       {formatGrams(activeSummary.totalWeightGrams, 2, language)}
                     </strong>
@@ -3719,20 +3087,20 @@ export function ProjectDetail({
                     className="ml-1 inline-flex items-center gap-1 rounded border border-[#D2D0CE] bg-white px-2 py-0.5 text-[11px] font-medium text-[#181917] hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)] transition-colors whitespace-nowrap"
                     title={tr(language, {
                       ru: 'Сравнить основную формулу, варианты и сохранённые ревизии (A / B)',
-                      en: 'Compare main formula, parallel variants, and saved revisions (A / B)',
-                      it: 'Confronta formula principale, varianti e revisioni (A / B)',
-                      es: 'Comparar fórmula principal, variantes y revisiones (A / B)',
-                      de: 'Hauptformel, Varianten und Revisionen vergleichen (A / B)',
+                      
+                      
+                      
+                      
                     })}
                   >
                     <GitCompareArrows className="h-3 w-3 text-[var(--theme-accent)]" />
                     <span>
                       {tr(language, {
                         ru: 'Сравнить A/B',
-                        en: 'Compare A/B',
-                        it: 'Confronta A/B',
-                        es: 'Comparar A/B',
-                        de: 'Vergleich A/B',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </button>
@@ -3775,10 +3143,10 @@ export function ProjectDetail({
                   <span className="text-[#605E5C] font-medium mr-1">
                     {tr(language, {
                       ru: 'Семейства:',
-                      en: 'Families:',
-                      it: 'Famiglie:',
-                      es: 'Familias:',
-                      de: 'Familien:',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                   <button
@@ -3790,7 +3158,7 @@ export function ProjectDetail({
                         : 'bg-[#FAF9F8] border border-[#E4E4E0] text-[#575955] hover:text-[#181917]'
                     }`}
                   >
-                    {tr(language, { ru: 'Все', en: 'All', it: 'Tutte', es: 'Todas', de: 'Alle' })}
+                    {tr(language, { ru: 'Все',    })}
                   </button>
                   {activeFormulaFamilies.map((item) => {
                     const isActive = projIngFamilyFilter === item.family;
@@ -3808,10 +3176,10 @@ export function ProjectDetail({
                         }`}
                         title={tr(language, {
                           ru: `Фильтровать состав по семейству «${getOlfactoryFamilyShort(item.family, language)}» (${item.count} комп.)`,
-                          en: `Filter formula by ${getOlfactoryFamilyShort(item.family, language)} (${item.count} items)`,
-                          it: `Filtra per ${getOlfactoryFamilyShort(item.family, language)} (${item.count})`,
-                          es: `Filtrar por ${getOlfactoryFamilyShort(item.family, language)} (${item.count})`,
-                          de: `Filtern nach ${getOlfactoryFamilyShort(item.family, language)} (${item.count})`,
+                          
+                          
+                          
+                          
                         })}
                       >
                         <span
@@ -3844,10 +3212,10 @@ export function ProjectDetail({
                       <span>
                         {tr(language, {
                           ru: 'Сброс',
-                          en: 'Reset',
-                          it: 'Reset',
-                          es: 'Restablecer',
-                          de: 'Zurücksetzen',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </button>
@@ -3861,20 +3229,20 @@ export function ProjectDetail({
                       className="inline-flex items-center gap-1 rounded border border-[#E4E4E0] bg-[#FAF9F8] px-2 py-0.5 font-mono text-[10.5px] text-[#575955]"
                       title={tr(language, {
                         ru: 'Средневзвешенная субстантивность (стойкость на блоттере) ароматического концентрата',
-                        en: 'Weighted average substantivity (longevity on blotter) of the aromatic concentrate',
-                        it: 'Sostantività media ponderata del concentrato aromatico',
-                        es: 'Sustantividad media ponderada del concentrado aromático',
-                        de: 'Gewichtete durchschnittliche Substantivität des Duftkonzentrats',
+                        
+                        
+                        
+                        
                       })}
                     >
                       <Clock className="h-3 w-3 text-[var(--theme-accent)]" />
                       <span>
                         {tr(language, {
                           ru: `Стойкость ~${avgSubstantivityHours}ч`,
-                          en: `Longevity ~${avgSubstantivityHours}h`,
-                          it: `Durata ~${avgSubstantivityHours}h`,
-                          es: `Duración ~${avgSubstantivityHours}h`,
-                          de: `Haltbarkeit ~${avgSubstantivityHours}Std.`,
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </span>
@@ -3890,20 +3258,20 @@ export function ProjectDetail({
                       }`}
                       title={tr(language, {
                         ru: 'Нажмите, чтобы отфильтровать компоненты с превышением лимита IFRA 51 (Кат. 4)',
-                        en: 'Click to filter components exceeding IFRA 51 Category 4 limits',
-                        it: 'Clicca per filtrare i componenti oltre i limiti IFRA 51 Cat. 4',
-                        es: 'Haz clic para filtrar componentes que superan IFRA 51 Cat. 4',
-                        de: 'Klicken, um Komponenten über dem IFRA-51-Limit (Kat. 4) zu filtern',
+                        
+                        
+                        
+                        
                       })}
                     >
                       <AlertTriangle className="h-3 w-3 shrink-0" />
                       <span>
                         {tr(language, {
                           ru: `IFRA 51: ${ifraExceededCount} прев.`,
-                          en: `IFRA 51: ${ifraExceededCount} alert${ifraExceededCount > 1 ? 's' : ''}`,
-                          it: `IFRA 51: ${ifraExceededCount} avvisi`,
-                          es: `IFRA 51: ${ifraExceededCount} alertas`,
-                          de: `IFRA 51: ${ifraExceededCount} Warn.`,
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </button>
@@ -3912,10 +3280,10 @@ export function ProjectDetail({
                       className="inline-flex items-center gap-1 rounded border border-[#BBF7D0] bg-[#F0FDF4] px-2 py-0.5 text-[10.5px] font-medium text-[#15803D]"
                       title={tr(language, {
                         ru: 'Все компоненты формулы укладываются в лимиты IFRA 51 (Категория 4)',
-                        en: 'All formula components comply with IFRA 51 Category 4 limits',
-                        it: 'Tutti i componenti rispettano i limiti IFRA 51 Categoria 4',
-                        es: 'Todos los componentes cumplen los límites IFRA 51 Categoría 4',
-                        de: 'Alle Komponenten entsprechen den IFRA-51-Grenzwerten (Kategorie 4)',
+                        
+                        
+                        
+                        
                       })}
                     >
                       <CheckCircle2 className="h-3 w-3 shrink-0" />
@@ -3980,10 +3348,10 @@ export function ProjectDetail({
                             }`}
                             title={tr(language, {
                               ru: 'Сортировать по весу',
-                              en: 'Sort by weight',
-                              it: 'Ordina per peso',
-                              es: 'Ordenar por peso',
-                              de: 'Nach Gewicht sortieren',
+                              
+                              
+                              
+                              
                             })}
                           >
                             <span>{t.colMassG(formatUnit('г', language))}</span>
@@ -4003,18 +3371,18 @@ export function ProjectDetail({
                           className="py-2 px-2 text-right text-[var(--theme-accent)]"
                           title={tr(language, {
                             ru: 'Реальное ощущаемое звучание в формуле (с учетом Odor Impact и летучести)',
-                            en: 'Actual perceived scent impact in the formula (weighted by Odor Impact)',
-                            it: 'Impatto olfattivo percepito reale nella formula (ponderato per Odor Impact)',
-                            es: 'Impacto olfativo percibido real en la fórmula (ponderado por Odor Impact)',
-                            de: 'Tatsächliche Duftwirkung in der Formel (gewichtet nach Odor Impact)',
+                            
+                            
+                            
+                            
                           })}
                         >
                           {tr(language, {
                             ru: 'Звучание %',
-                            en: 'Scent Impact %',
-                            it: 'Impatto %',
-                            es: 'Impacto %',
-                            de: 'Duftwirkung %',
+                            
+                            
+                            
+                            
                           })}
                         </th>
                         {showFormulaPrices && (
@@ -4125,7 +3493,7 @@ export function ProjectDetail({
                                         .join(' · ')}
                                     </span>
                                     <span className="font-mono text-[#575955]">
-                                      · {tr(language, { ru: 'Импакт', en: 'Impact', it: 'Impatto', es: 'Impacto', de: 'Impact' })} {passport.odorImpact} · ~{passport.substantivityHours}{tr(language, { ru: 'ч', en: 'h', it: 'h', es: 'h', de: 'Std.' })}
+                                      · {tr(language, { ru: 'Импакт',    })} {passport.odorImpact} · ~{passport.substantivityHours}{tr(language, { ru: 'ч',    })}
                                     </span>
                                   </div>
                                 )}
@@ -4144,10 +3512,10 @@ export function ProjectDetail({
                                           {isBanned
                                             ? tr(language, {
                                                 ru: 'Запрещено IFRA / ЕС (0%)',
-                                                en: 'Prohibited IFRA / EU (0%)',
-                                                it: 'Vietato IFRA / UE (0%)',
-                                                es: 'Prohibido IFRA / UE (0%)',
-                                                de: 'Verboten IFRA / EU (0%)',
+                                                
+                                                
+                                                
+                                                
                                               })
                                             : t.exceedsIfra(ifraLimit)}
                                         </span>
@@ -4242,10 +3610,10 @@ export function ProjectDetail({
                                         onToast?.(
                                           tr(language, {
                                             ru: `${comp.name}: +${formatGrams(concentrateDeficit, 3, language)} → концентрат ${formatGrams(activeConcentrateGrams, 2, language)}`,
-                                            en: `${comp.name}: +${formatGrams(concentrateDeficit, 3, language)} → concentrate ${formatGrams(activeConcentrateGrams, 2, language)}`,
-                                            it: `${comp.name}: +${formatGrams(concentrateDeficit, 3, language)} → concentrato ${formatGrams(activeConcentrateGrams, 2, language)}`,
-                                            es: `${comp.name}: +${formatGrams(concentrateDeficit, 3, language)} → concentrado ${formatGrams(activeConcentrateGrams, 2, language)}`,
-                                            de: `${comp.name}: +${formatGrams(concentrateDeficit, 3, language)} → Konzentrat ${formatGrams(activeConcentrateGrams, 2, language)}`,
+                                            
+                                            
+                                            
+                                            
                                           })
                                         );
                                       }}
@@ -4253,25 +3621,25 @@ export function ProjectDetail({
                                         canTopUp
                                           ? tr(language, {
                                               ru: `Довести до максимума концентрата (${formatGrams(activeConcentrateGrams, 2, language)}): +${formatGrams(concentrateDeficit, 3, language)} → ${formatGrams(nextMass, 3, language)}`,
-                                              en: `Top up concentrate to ${formatGrams(activeConcentrateGrams, 2, language)}: +${formatGrams(concentrateDeficit, 3, language)} → ${formatGrams(nextMass, 3, language)}`,
-                                              it: `Porta il concentrato a ${formatGrams(activeConcentrateGrams, 2, language)}: +${formatGrams(concentrateDeficit, 3, language)} → ${formatGrams(nextMass, 3, language)}`,
-                                              es: `Completar concentrado a ${formatGrams(activeConcentrateGrams, 2, language)}: +${formatGrams(concentrateDeficit, 3, language)} → ${formatGrams(nextMass, 3, language)}`,
-                                              de: `Konzentrat auf ${formatGrams(activeConcentrateGrams, 2, language)} auffüllen: +${formatGrams(concentrateDeficit, 3, language)} → ${formatGrams(nextMass, 3, language)}`,
+                                              
+                                              
+                                              
+                                              
                                             })
                                           : tr(language, {
                                               ru: `Концентрат уже составляет ${formatGrams(activeSummary.aromaticMixtureGrams, 2, language)} / ${formatGrams(activeConcentrateGrams, 2, language)}`,
-                                              en: `Concentrate is already at ${formatGrams(activeSummary.aromaticMixtureGrams, 2, language)} / ${formatGrams(activeConcentrateGrams, 2, language)}`,
-                                              it: `Il concentrato è già a ${formatGrams(activeSummary.aromaticMixtureGrams, 2, language)} / ${formatGrams(activeConcentrateGrams, 2, language)}`,
-                                              es: `El concentrado ya está en ${formatGrams(activeSummary.aromaticMixtureGrams, 2, language)} / ${formatGrams(activeConcentrateGrams, 2, language)}`,
-                                              de: `Konzentrat liegt bereits bei ${formatGrams(activeSummary.aromaticMixtureGrams, 2, language)} / ${formatGrams(activeConcentrateGrams, 2, language)}`,
+                                              
+                                              
+                                              
+                                              
                                             })
                                       }
                                       aria-label={tr(language, {
                                         ru: `Довести ${comp.name} до максимума концентрата`,
-                                        en: `Top up ${comp.name} to target concentrate`,
-                                        it: `Completa ${comp.name} fino al concentrato`,
-                                        es: `Completar ${comp.name} hasta concentrado`,
-                                        de: `${comp.name} auf Konzentrat auffüllen`,
+                                        
+                                        
+                                        
+                                        
                                       })}
                                       className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded border transition-colors ${
                                         canTopUp
@@ -4322,10 +3690,10 @@ export function ProjectDetail({
                                     <span className="text-[10px] text-[#787A74]">
                                       {tr(language, {
                                         ru: `чист. ${formatPercent(pctConcentratePure, 1)}`,
-                                        en: `pure ${formatPercent(pctConcentratePure, 1)}`,
-                                        it: `puro ${formatPercent(pctConcentratePure, 1)}`,
-                                        es: `puro ${formatPercent(pctConcentratePure, 1)}`,
-                                        de: `rein ${formatPercent(pctConcentratePure, 1)}`,
+                                        
+                                        
+                                        
+                                        
                                       })}
                                     </span>
                                   )}
@@ -4346,10 +3714,10 @@ export function ProjectDetail({
                                         className="rounded bg-[#FEF3C7] px-1 py-0.2 text-[10px] font-semibold text-[#B45309]"
                                         title={tr(language, {
                                           ru: 'Высокоимпактный материал: звучит заметно громче своей доли по массе',
-                                          en: 'High-impact material: smells significantly stronger than its mass share',
-                                          it: 'Materiale ad alto impatto: odora più forte della sua quota in massa',
-                                          es: 'Material de alto impacto: huele más fuerte que su porcentaje en masa',
-                                          de: 'High-Impact-Material: riecht deutlich stärker als sein Masseanteil',
+                                          
+                                          
+                                          
+                                          
                                         })}
                                       >
                                         {compPerceived.impactRatio.toFixed(1)}×
@@ -4411,17 +3779,17 @@ export function ProjectDetail({
                                     }`}
                                     title={tr(language, {
                                       ru: 'Нет на складе — добавить ингредиент в корзину (список покупок и смета)',
-                                      en: 'Missing from stock — add to cart (shopping list & budget)',
-                                      it: 'Non in magazzino — aggiungi al carrello',
-                                      es: 'Sin stock — añadir al carrito',
-                                      de: 'Nicht auf Lager — in den Warenkorb',
+                                      
+                                      
+                                      
+                                      
                                     })}
                                     aria-label={tr(language, {
                                       ru: `Добавить ${comp.name} в корзину`,
-                                      en: `Add ${comp.name} to cart`,
-                                      it: `Aggiungi ${comp.name} al carrello`,
-                                      es: `Añadir ${comp.name} al carrito`,
-                                      de: `${comp.name} in den Warenkorb`,
+                                      
+                                      
+                                      
+                                      
                                     })}
                                   >
                                     {isCompInCart ? (
@@ -4433,17 +3801,17 @@ export function ProjectDetail({
                                       {isCompInCart
                                         ? tr(language, {
                                             ru: 'В корзине',
-                                            en: 'In cart',
-                                            it: 'Nel carrello',
-                                            es: 'En carrito',
-                                            de: 'Im Korb',
+                                            
+                                            
+                                            
+                                            
                                           })
                                         : tr(language, {
                                             ru: 'В корзину',
-                                            en: 'To cart',
-                                            it: 'Carrello',
-                                            es: 'Carrito',
-                                            de: 'Warenkorb',
+                                            
+                                            
+                                            
+                                            
                                           })}
                                     </span>
                                   </button>
@@ -4471,20 +3839,20 @@ export function ProjectDetail({
                             {activeComponents.length === 0 ? (
                               tr(language, {
                                 ru: 'В формуле пока нет компонентов — нажмите «+» на верхней ленте, чтобы добавить аромат из библиотеки или склада.',
-                                en: 'No components yet — use "+" on the top ribbon to search and add materials.',
-                                it: 'Nessun componente ancora — usa "+" sulla barra in alto per aggiungere essenze.',
-                                es: 'Sin componentes aún — usa "+" en la cinta superior para añadir aromas.',
-                                de: 'Noch keine Rohstoffe — oben im Menüband über "+" suchen und hinzufügen.',
+                                
+                                
+                                
+                                
                               })
                             ) : (
                               <div className="flex flex-col items-center gap-2">
                                 <span>
                                   {tr(language, {
                                     ru: 'По заданному фильтру ничего не найдено.',
-                                    en: 'No matching components for current filters.',
-                                    it: 'Nessun componente corrispondente ai filtri.',
-                                    es: 'Ningún componente coincide con el filtro.',
-                                    de: 'Keine passenden Rohstoffe gefunden.',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 </span>
                                 <button
@@ -4499,10 +3867,10 @@ export function ProjectDetail({
                                 >
                                   {tr(language, {
                                     ru: 'Сбросить все фильтры',
-                                    en: 'Reset all filters',
-                                    it: 'Ripristina filtri',
-                                    es: 'Restablecer filtros',
-                                    de: 'Filter zurücksetzen',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 </button>
                               </div>
@@ -4517,10 +3885,10 @@ export function ProjectDetail({
                           <td colSpan={4} className="py-2.5 pl-3 pr-2 text-[#575955]">
                             {tr(language, {
                               ru: `Итого (${activeComponents.length} комп.${isFiltered ? `, показано ${displayComponents.length}` : ''} · концентрат ${formatGrams(activeConcentrateGrams, 2, language)})`,
-                              en: `Total (${activeComponents.length} items${isFiltered ? `, ${displayComponents.length} shown` : ''} · concentrate ${formatGrams(activeConcentrateGrams, 2, language)})`,
-                              it: `Totale (${activeComponents.length} comp.${isFiltered ? `, mostrati ${displayComponents.length}` : ''} · concentrato ${formatGrams(activeConcentrateGrams, 2, language)})`,
-                              es: `Total (${activeComponents.length} comp.${isFiltered ? `, ${displayComponents.length} vis.` : ''} · concentrado ${formatGrams(activeConcentrateGrams, 2, language)})`,
-                              de: `Gesamt (${activeComponents.length} Pos.${isFiltered ? `, ${displayComponents.length} gefiltert` : ''} · Konzentrat ${formatGrams(activeConcentrateGrams, 2, language)})`,
+                              
+                              
+                              
+                              
                             })}
                           </td>
                           <td className="py-2.5 px-2 text-right font-mono">
@@ -4563,16 +3931,16 @@ export function ProjectDetail({
                     <thead className="bg-[#FAF9F8] border-b border-[#E4E4E0] text-[11px] font-semibold text-[#605E5C]">
                       <tr>
                         <th className="py-2 pl-3 pr-2">
-                          {tr(language, { ru: 'Компонент', en: 'Component', it: 'Componente', es: 'Componente', de: 'Rohstoff' })}
+                          {tr(language, { ru: 'Компонент',    })}
                         </th>
                         <th className="py-2 px-2 min-w-[200px]">
-                          {tr(language, { ru: 'Подпись на бутылке', en: 'Bottle Label', it: 'Etichetta flacone', es: 'Etiqueta frasco', de: 'Flaschenbeschriftung' })}
+                          {tr(language, { ru: 'Подпись на бутылке',    })}
                         </th>
                         <th className="py-2 px-2">
-                          {tr(language, { ru: 'Ярус · Семейство', en: 'Tier · Family', it: 'Nota · Famiglia', es: 'Nota · Familia', de: 'Note · Familie' })}
+                          {tr(language, { ru: 'Ярус · Семейство',    })}
                         </th>
                         <th className="py-2 px-2 text-right">
-                          {tr(language, { ru: 'Развед.', en: 'Dilution', it: 'Diluizione', es: 'Dilución', de: 'Verdünn.' })}
+                          {tr(language, { ru: 'Развед.',    })}
                         </th>
                         <th className="py-2 px-2 text-right">
                           <button
@@ -4583,14 +3951,14 @@ export function ProjectDetail({
                             }`}
                             title={tr(language, {
                               ru: 'Сортировать по весу',
-                              en: 'Sort by weight',
-                              it: 'Ordina per peso',
-                              es: 'Ordenar por peso',
-                              de: 'Nach Gewicht sortieren',
+                              
+                              
+                              
+                              
                             })}
                           >
                             <span>
-                              {tr(language, { ru: 'Нужно в формуле', en: 'Required', it: 'Richiesto', es: 'Requerido', de: 'Benötigt' })}
+                              {tr(language, { ru: 'Нужно в формуле',    })}
                             </span>
                             {projIngWeightSort === 'desc' ? (
                               <ArrowDown className="h-3 w-3 shrink-0" />
@@ -4602,14 +3970,14 @@ export function ProjectDetail({
                           </button>
                         </th>
                         <th className="py-2 px-2 text-right">
-                          {tr(language, { ru: 'Остаток на складе', en: 'In Stock', it: 'In magazzino', es: 'En stock', de: 'Lagerbestand' })}
+                          {tr(language, { ru: 'Остаток на складе',    })}
                         </th>
                         <th className="py-2 px-2 text-right">
-                          {tr(language, { ru: 'Достаточность', en: 'Availability', it: 'Disponibilità', es: 'Disponibilidad', de: 'Verfügbarkeit' })}
+                          {tr(language, { ru: 'Достаточность',    })}
                         </th>
                         {showFormulaPrices && (
                           <th className="py-2 pl-2 pr-3 text-right">
-                            {tr(language, { ru: 'Стоимость', en: 'Cost', it: 'Costo', es: 'Coste', de: 'Kosten' })}
+                            {tr(language, { ru: 'Стоимость',    })}
                           </th>
                         )}
                       </tr>
@@ -4661,17 +4029,17 @@ export function ProjectDetail({
                                   matched
                                     ? tr(language, {
                                         ru: 'Подпись на флаконе...',
-                                        en: 'Bottle signature...',
-                                        it: 'Firma sul flacone...',
-                                        es: 'Firma en frasco...',
-                                        de: 'Flaschenbeschriftung...',
+                                        
+                                        
+                                        
+                                        
                                       })
                                     : tr(language, {
                                         ru: 'Не привязан к складу',
-                                        en: 'Not in catalog',
-                                        it: 'Non nel catalogo',
-                                        es: 'No vinculado',
-                                        de: 'Nicht verknüpft',
+                                        
+                                        
+                                        
+                                        
                                       })
                                 }
                                 className="w-full rounded border border-[#E1DFDD] bg-white px-2 py-1 text-xs text-[#181917] placeholder:text-[#8A8886] focus:border-[var(--theme-accent)] focus:outline-none disabled:bg-[#F3F2F1] disabled:text-[#8A8886]"
@@ -4721,7 +4089,7 @@ export function ProjectDetail({
                                 )
                               ) : (
                                 <span className="text-[#8A8886] text-[10.5px]">
-                                  {tr(language, { ru: 'ручной', en: 'manual', it: 'manuale', es: 'manual', de: 'manuell' })}
+                                  {tr(language, { ru: 'ручной',    })}
                                 </span>
                               )}
                             </td>
@@ -4745,21 +4113,21 @@ export function ProjectDetail({
                                   <span className="text-[#8A8886]">
                                     {tr(language, {
                                       ru: 'Нет на складе',
-                                      en: 'Not in stock',
-                                      it: 'Non in stock',
-                                      es: 'Sin stock',
-                                      de: 'Nicht vorrätig',
+                                      
+                                      
+                                      
+                                      
                                     })}
                                   </span>
                                 ) : isWishlist ? (
                                   <span className="text-[#B45309] font-medium">
-                                    {tr(language, { ru: 'Нужно купить', en: 'To buy', it: 'Da comprare', es: 'Por comprar', de: 'Kaufen' })}
+                                    {tr(language, { ru: 'Нужно купить',    })}
                                   </span>
                                 ) : isShortage ? (
                                   <span className="inline-flex items-center gap-1 rounded bg-[#FEF2F2] px-1.5 py-0.5 text-[11px] font-semibold text-[#B91C1C]">
                                     <AlertTriangle className="h-3 w-3 shrink-0" />
                                     <span>
-                                      {tr(language, { ru: 'Не хватает', en: 'Short', it: 'Mancano', es: 'Falta', de: 'Fehlt' })}{' '}
+                                      {tr(language, { ru: 'Не хватает',    })}{' '}
                                       {formatGrams(deficit, 2, language)}
                                     </span>
                                   </span>
@@ -4767,7 +4135,7 @@ export function ProjectDetail({
                                   <span className="inline-flex items-center gap-1 text-[#15803D]">
                                     <Check className="h-3 w-3 shrink-0" />
                                     <span>
-                                      {tr(language, { ru: 'Ост.', en: 'Left', it: 'Res.', es: 'Rest.', de: 'Rest' })}{' '}
+                                      {tr(language, { ru: 'Ост.',    })}{' '}
                                       {formatGrams(remainingAfter, 1, language)}
                                     </span>
                                   </span>
@@ -4816,17 +4184,17 @@ export function ProjectDetail({
                                           {isStockCompInCart
                                             ? tr(language, {
                                                 ru: 'В корзине',
-                                                en: 'In cart',
-                                                it: 'Nel carrello',
-                                                es: 'En carrito',
-                                                de: 'Im Korb',
+                                                
+                                                
+                                                
+                                                
                                               })
                                             : tr(language, {
                                                 ru: 'В корзину',
-                                                en: 'Add to cart',
-                                                it: 'Al carrello',
-                                                es: 'Al carrito',
-                                                de: 'In Warenkorb',
+                                                
+                                                
+                                                
+                                                
                                               })}
                                         </span>
                                       </button>
@@ -4854,17 +4222,17 @@ export function ProjectDetail({
                             {activeComponents.length === 0
                               ? tr(language, {
                                   ru: 'В формуле пока нет компонентов — добавьте их через «+» на верхней ленте.',
-                                  en: 'No components yet — use "+" on the top ribbon to add materials.',
-                                  it: 'Nessun componente ancora — usa "+" sulla barra in alto.',
-                                  es: 'Sin componentes aún — usa "+" en la cinta superior.',
-                                  de: 'Noch keine Rohstoffe — über "+" im Menüband hinzufügen.',
+                                  
+                                  
+                                  
+                                  
                                 })
                               : tr(language, {
                                   ru: 'По заданному фильтру ничего не найдено.',
-                                  en: 'No matching components for current filters.',
-                                  it: 'Nessun componente corrispondente.',
-                                  es: 'Ningún componente coincide.',
-                                  de: 'Keine passenden Rohstoffe.',
+                                  
+                                  
+                                  
+                                  
                                 })}
                           </td>
                         </tr>
@@ -4877,17 +4245,17 @@ export function ProjectDetail({
                             {stockAlertCount === 0
                               ? tr(language, {
                                   ru: 'Наличие проверено — все привязанные материалы готовы',
-                                  en: 'Stock verified — all linked materials ready',
-                                  it: 'Scorte verificate — materiali pronti',
-                                  es: 'Stock verificado — materiales listos',
-                                  de: 'Bestand geprüft — alle verknüpften Rohstoffe bereit',
+                                  
+                                  
+                                  
+                                  
                                 })
                               : tr(language, {
                                   ru: `Требуют внимания (нехватка / малый остаток / к покупке): ${stockAlertCount}`,
-                                  en: `Attention needed (shortage / low stock / wishlist): ${stockAlertCount}`,
-                                  it: `Richiedono attenzione: ${stockAlertCount}`,
-                                  es: `Requieren atención: ${stockAlertCount}`,
-                                  de: `Aufmerksamkeit erforderlich: ${stockAlertCount}`,
+                                  
+                                  
+                                  
+                                  
                                 })}
                           </td>
                           <td className="py-2.5 px-2 text-right font-mono">
@@ -4984,10 +4352,10 @@ export function ProjectDetail({
               <div className="inline-flex items-center rounded border border-[#E1DFDD] bg-[#F7F7F5] p-0.5 shrink-0">
                 {(
                   [
-                    ['all', tr(language, { ru: 'Все', en: 'All', it: 'Tutti', es: 'Todos', de: 'Alle' })],
-                    ['active', tr(language, { ru: 'В процессе', en: 'Active', it: 'Attivi', es: 'Activos', de: 'Aktiv' })],
-                    ['ready', tr(language, { ru: 'Готовые', en: 'Ready', it: 'Pronti', es: 'Listos', de: 'Fertig' })],
-                    ['acknowledged', tr(language, { ru: 'Проверенные', en: 'Checked', it: 'Verificati', es: 'Revisados', de: 'Geprüft' })],
+                    ['all', tr(language, { ru: 'Все',    })],
+                    ['active', tr(language, { ru: 'В процессе',    })],
+                    ['ready', tr(language, { ru: 'Готовые',    })],
+                    ['acknowledged', tr(language, { ru: 'Проверенные',    })],
                   ] as const
                 ).map(([key, label]) => (
                   <button
@@ -5053,10 +4421,10 @@ export function ProjectDetail({
                   <span>
                     {tr(language, {
                       ru: 'Списать со склада',
-                      en: 'Deduct stock',
-                      it: 'Scarica stock',
-                      es: 'Descontar stock',
-                      de: 'Lager abbuchen',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </button>
@@ -5071,10 +4439,10 @@ export function ProjectDetail({
                     onToast?.(
                       tr(language, {
                         ru: `Скачан календарь (.ics) для всех партий (${projectMacerations.length})`,
-                        en: `Downloaded calendar (.ics) for all batches (${projectMacerations.length})`,
-                        it: `Calendario (.ics) scaricato per tutti i lotti (${projectMacerations.length})`,
-                        es: `Calendario (.ics) descargado para todos los lotes (${projectMacerations.length})`,
-                        de: `Kalenderdatei (.ics) für alle Chargen (${projectMacerations.length}) geladen`,
+                        
+                        
+                        
+                        
                       })
                     );
                   }}
@@ -5084,10 +4452,10 @@ export function ProjectDetail({
                   <span>
                     {tr(language, {
                       ru: 'Календарь (.ics)',
-                      en: 'Calendar (.ics)',
-                      it: 'Calendario (.ics)',
-                      es: 'Calendario (.ics)',
-                      de: 'Kalender (.ics)',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </button>
@@ -5107,10 +4475,10 @@ export function ProjectDetail({
                 <span>
                   {tr(language, {
                     ru: 'Новая партия',
-                    en: 'New Batch',
-                    it: 'Nuovo Lotto',
-                    es: 'Nuevo Lote',
-                    de: 'Neue Charge',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </button>
@@ -5122,10 +4490,10 @@ export function ProjectDetail({
                 <div className="text-xs text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Всего партий',
-                    en: 'Total batches',
-                    it: 'Lotti totali',
-                    es: 'Lotes totales',
-                    de: 'Chargen gesamt',
+                    
+                    
+                    
+                    
                   })}
                 </div>
                 <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#181917]">
@@ -5136,10 +4504,10 @@ export function ProjectDetail({
                 <div className="text-xs text-[#6B6D68]">
                   {tr(language, {
                     ru: 'На мацерации сейчас',
-                    en: 'In progress',
-                    it: 'In corso',
-                    es: 'En curso',
-                    de: 'Aktiv',
+                    
+                    
+                    
+                    
                   })}
                 </div>
                 <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[var(--theme-accent)]">
@@ -5156,10 +4524,10 @@ export function ProjectDetail({
                 <div className="text-xs text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Готовы к пробе',
-                    en: 'Ready for trial',
-                    it: 'Pronte alla prova',
-                    es: 'Listas para prueba',
-                    de: 'Bereit zum Test',
+                    
+                    
+                    
+                    
                   })}
                 </div>
                 <div
@@ -5174,10 +4542,10 @@ export function ProjectDetail({
                 <div className="text-xs text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Проверено',
-                    en: 'Checked',
-                    it: 'Verificati',
-                    es: 'Revisados',
-                    de: 'Geprüft',
+                    
+                    
+                    
+                    
                   })}
                 </div>
                 <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#181917]">
@@ -5226,10 +4594,10 @@ export function ProjectDetail({
                     <label className="block text-[11px] text-[#6B6D68] mb-1">
                       {tr(language, {
                         ru: 'Название партии / подпись на флаконе',
-                        en: 'Batch / bottle label',
-                        it: 'Etichetta flacone / lotto',
-                        es: 'Etiqueta del frasco / lote',
-                        de: 'Chargenname / Flakon-Etikett',
+                        
+                        
+                        
+                        
                       })}
                     </label>
                     <input
@@ -5302,20 +4670,20 @@ export function ProjectDetail({
                     onChange={(e) => setMacVariantId(e.target.value)}
                     aria-label={tr(language, {
                       ru: 'Вариант формулы',
-                      en: 'Formula variant',
-                      it: 'Variante formula',
-                      es: 'Variante de fórmula',
-                      de: 'Formelvariante',
+                      
+                      
+                      
+                      
                     })}
                     className="rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none sm:max-w-[220px]"
                   >
                     <option value="main">
                       {tr(language, {
                         ru: 'Основная формула',
-                        en: 'Main Formula',
-                        it: 'Formula principale',
-                        es: 'Fórmula principal',
-                        de: 'Hauptformel',
+                        
+                        
+                        
+                        
                       })}
                     </option>
                     {(project.variants || []).map((v) => (
@@ -5348,10 +4716,10 @@ export function ProjectDetail({
                         <span>
                           {tr(language, {
                             ru: 'Списать компоненты формулы со склада при запуске партии',
-                            en: 'Deduct formula ingredients from inventory stock',
-                            it: 'Scarica i componenti della formula dal magazzino',
-                            es: 'Descontar los componentes de la fórmula del inventario',
-                            de: 'Formelkomponenten automatisch vom Lagerbestand abbuchen',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                       </label>
@@ -5361,10 +4729,10 @@ export function ProjectDetail({
                           <span className="text-[#6B6D68]">
                             {tr(language, {
                               ru: 'Масштаб партии:',
-                              en: 'Batch scale:',
-                              it: 'Scala lotto:',
-                              es: 'Escala lote:',
-                              de: 'Chargenfaktor:',
+                              
+                              
+                              
+                              
                             })}
                           </span>
                           {[0.5, 1, 2, 5].map((mult) => (
@@ -5404,36 +4772,20 @@ export function ProjectDetail({
                                 2,
                                 language
                               )} (${macerationStockPreview.rows.filter((r) => r.canDeduct).length} поз. на складе)`,
-                              en: `Will deduct: ${formatGrams(
-                                macerationStockPreview.totalDeductibleGrams,
-                                2,
-                                language
-                              )} (${macerationStockPreview.rows.filter((r) => r.canDeduct).length} in-stock items)`,
-                              it: `Scarico previsto: ${formatGrams(
-                                macerationStockPreview.totalDeductibleGrams,
-                                2,
-                                language
-                              )}`,
-                              es: `A descontar: ${formatGrams(
-                                macerationStockPreview.totalDeductibleGrams,
-                                2,
-                                language
-                              )}`,
-                              de: `Abbuchung: ${formatGrams(
-                                macerationStockPreview.totalDeductibleGrams,
-                                2,
-                                language
-                              )}`,
+                              
+                              
+                              
+                              
                             })}
                           </span>
                           {macerationStockPreview.deficitCount > 0 && (
                             <span className="font-semibold text-[#B91C1C]">
                               {tr(language, {
                                 ru: `Нехватка по ${macerationStockPreview.deficitCount} поз. (обнулится до 0)`,
-                                en: `Shortage on ${macerationStockPreview.deficitCount} items (clamped to 0)`,
-                                it: `Carenza su ${macerationStockPreview.deficitCount} voci`,
-                                es: `Déficit en ${macerationStockPreview.deficitCount} ítems`,
-                                de: `Fehlbestand bei ${macerationStockPreview.deficitCount} Pos.`,
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           )}
@@ -5445,37 +4797,37 @@ export function ProjectDetail({
                                 <th className="py-1 px-2.5 text-left">
                                   {tr(language, {
                                     ru: 'Компонент',
-                                    en: 'Component',
-                                    it: 'Componente',
-                                    es: 'Componente',
-                                    de: 'Komponente',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 </th>
                                 <th className="py-1 px-2 text-right">
                                   {tr(language, {
                                     ru: 'Расход',
-                                    en: 'Required',
-                                    it: 'Richiesto',
-                                    es: 'Requerido',
-                                    de: 'Bedarf',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 </th>
                                 <th className="py-1 px-2 text-right">
                                   {tr(language, {
                                     ru: 'На складе',
-                                    en: 'In stock',
-                                    it: 'Disponibile',
-                                    es: 'En stock',
-                                    de: 'Bestand',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 </th>
                                 <th className="py-1 px-2.5 text-right">
                                   {tr(language, {
                                     ru: 'Останется',
-                                    en: 'Remaining',
-                                    it: 'Residuo',
-                                    es: 'Restante',
-                                    de: 'Rest',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 </th>
                               </tr>
@@ -5497,10 +4849,10 @@ export function ProjectDetail({
                                       ? formatGrams(row.availableGrams, 2, language)
                                       : tr(language, {
                                           ru: 'Нет на складе',
-                                          en: 'Not in stock',
-                                          it: 'Non in stock',
-                                          es: 'Sin stock',
-                                          de: 'Nicht im Lager',
+                                          
+                                          
+                                          
+                                          
                                         })}
                                   </td>
                                   <td
@@ -5517,10 +4869,10 @@ export function ProjectDetail({
                                       : row.deficitGrams > 0
                                         ? `0 (${tr(language, {
                                             ru: 'дефицит',
-                                            en: 'short',
-                                            it: 'manc.',
-                                            es: 'falta',
-                                            de: 'fehlt',
+                                            
+                                            
+                                            
+                                            
                                           })} ${formatGrams(row.deficitGrams, 2, language)})`
                                         : formatGrams(row.remainingAfter ?? 0, 2, language)}
                                   </td>
@@ -5562,20 +4914,20 @@ export function ProjectDetail({
                 <div className="rounded-lg border border-dashed border-[#D4D4CE] bg-[#FAFBF9] p-8 text-center text-sm text-[#787A74]">
                   {tr(language, {
                     ru: 'Таймеров мацерации по этому проекту пока нет. Запустите первый таймер выше или через кнопку «Масштабировать → ОК».',
-                    en: 'No maceration timers for this project yet. Start your first timer above or via Scale → OK.',
-                    it: 'Nessun timer di macerazione per questo progetto. Avviane uno sopra o tramite Scala → OK.',
-                    es: 'Aún no hay temporizadores de maceración. Inicia uno arriba o mediante Escalar → OK.',
-                    de: 'Noch keine Mazerationstimer für dieses Projekt. Starte oben den ersten Timer oder über Skalieren → OK.',
+                    
+                    
+                    
+                    
                   })}
                 </div>
               ) : filteredMacerations.length === 0 ? (
                 <p className="py-6 text-center text-xs text-[#787A74]">
                   {tr(language, {
                     ru: 'Нет партий, подходящих под выбранный фильтр.',
-                    en: 'No batches match the selected filter.',
-                    it: 'Nessun lotto corrisponde al filtro.',
-                    es: 'Ningún lote coincide con el filtro.',
-                    de: 'Keine Chargen für diesen Filter gefunden.',
+                    
+                    
+                    
+                    
                   })}
                 </p>
               ) : isCompactMode ? (
@@ -5627,10 +4979,10 @@ export function ProjectDetail({
                           <label className="block text-[10.5px] text-[#6B6D68] mb-0.5">
                             {tr(language, {
                               ru: 'Подпись на флаконе / партия',
-                              en: 'Bottle label / batch',
-                              it: 'Etichetta flacone',
-                              es: 'Etiqueta del frasco',
-                              de: 'Flakon-Etikett',
+                              
+                              
+                              
+                              
                             })}
                           </label>
                           <input
@@ -5646,10 +4998,10 @@ export function ProjectDetail({
                           <label className="block text-[10.5px] text-[#6B6D68] mb-0.5">
                             {tr(language, {
                               ru: 'Вариант формулы',
-                              en: 'Formula variant',
-                              it: 'Variante formula',
-                              es: 'Variante de fórmula',
-                              de: 'Formelvariante',
+                              
+                              
+                              
+                              
                             })}
                           </label>
                           <UnifiedSelect
@@ -5660,10 +5012,10 @@ export function ProjectDetail({
                             <option value="main">
                               {tr(language, {
                                 ru: 'Основная формула',
-                                en: 'Main Formula',
-                                it: 'Formula principale',
-                                es: 'Fórmula principal',
-                                de: 'Hauptformel',
+                                
+                                
+                                
+                                
                               })}
                             </option>
                             {(project.variants || []).map((v) => (
@@ -5700,10 +5052,10 @@ export function ProjectDetail({
                             <span>
                               {tr(language, {
                                 ru: 'Сохранить',
-                                en: 'Save',
-                                it: 'Salva',
-                                es: 'Guardar',
-                                de: 'Speichern',
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           </button>
@@ -5717,10 +5069,10 @@ export function ProjectDetail({
                   language={language}
                   sheetName={tr(language, {
                     ru: 'Мацерация',
-                    en: 'Maceration',
-                    it: 'Macerazione',
-                    es: 'Maceración',
-                    de: 'Mazeration',
+                    
+                    
+                    
+                    
                   })}
                   filePrefix={`${project.code}-maceration`}
                   minTableWidthClass="min-w-[960px]"
@@ -5728,7 +5080,7 @@ export function ProjectDetail({
                   columns={[
                     {
                       key: 'label',
-                      label: tr(language, { ru: 'Партия', en: 'Batch', it: 'Lotto', es: 'Lote', de: 'Charge' }),
+                      label: tr(language, { ru: 'Партия',    }),
                       minWidth: 'min-w-[180px]',
                       exportWidth: 26,
                       getValue: (b) => b.label,
@@ -5736,7 +5088,7 @@ export function ProjectDetail({
                     },
                     {
                       key: 'variant',
-                      label: tr(language, { ru: 'Вариант формулы', en: 'Formula Variant', it: 'Variante', es: 'Variante', de: 'Variante' }),
+                      label: tr(language, { ru: 'Вариант формулы',    }),
                       minWidth: 'min-w-[140px]',
                       exportWidth: 20,
                       getValue: (b) => {
@@ -5748,10 +5100,10 @@ export function ProjectDetail({
                           b.variantName ||
                           tr(language, {
                             ru: 'Основная формула',
-                            en: 'Main Formula',
-                            it: 'Formula principale',
-                            es: 'Fórmula principal',
-                            de: 'Hauptformel',
+                            
+                            
+                            
+                            
                           })
                         );
                       },
@@ -5784,7 +5136,7 @@ export function ProjectDetail({
                     },
                     {
                       key: 'endDate',
-                      label: tr(language, { ru: 'Готовность', en: 'Ready Date', it: 'Fine', es: 'Fin', de: 'Fertig am' }),
+                      label: tr(language, { ru: 'Готовность',    }),
                       mono: true,
                       computed: true,
                       minWidth: 'min-w-[100px]',
@@ -5794,7 +5146,7 @@ export function ProjectDetail({
                     },
                     {
                       key: 'progress',
-                      label: tr(language, { ru: 'Прогресс %', en: 'Progress %', it: 'Avanzamento %', es: 'Progreso %', de: 'Fortschritt %' }),
+                      label: tr(language, { ru: 'Прогресс %',    }),
                       align: 'right',
                       mono: true,
                       computed: true,
@@ -5812,29 +5164,29 @@ export function ProjectDetail({
                     },
                     {
                       key: 'status',
-                      label: tr(language, { ru: 'Статус', en: 'Status', it: 'Stato', es: 'Estado', de: 'Status' }),
+                      label: tr(language, { ru: 'Статус',    }),
                       minWidth: 'min-w-[125px]',
                       exportWidth: 16,
                       getValue: (b) => {
                         const st = getMacerationStatus(b, todayIso);
                         if (st.isComplete && b.acknowledged) {
-                          return tr(language, { ru: 'Проверено', en: 'Checked', it: 'Verificato', es: 'Revisado', de: 'Geprüft' });
+                          return tr(language, { ru: 'Проверено',    });
                         }
                         if (st.isComplete) {
-                          return tr(language, { ru: 'Готово к пробе', en: 'Ready', it: 'Pronto', es: 'Listo', de: 'Bereit' });
+                          return tr(language, { ru: 'Готово к пробе',    });
                         }
                         return tr(language, {
                           ru: `Осталось ${st.remainingDays} дн.`,
-                          en: `${st.remainingDays}d left`,
-                          it: `${st.remainingDays}g rimasti`,
-                          es: `Faltan ${st.remainingDays}d`,
-                          de: `Noch ${st.remainingDays}T`,
+                          
+                          
+                          
+                          
                         });
                       },
                     },
                     {
                       key: 'notes',
-                      label: tr(language, { ru: 'Примечание', en: 'Notes', it: 'Note', es: 'Notas', de: 'Notiz' }),
+                      label: tr(language, { ru: 'Примечание',    }),
                       minWidth: 'min-w-[160px]',
                       exportWidth: 26,
                       getValue: (b) => b.notes || '—',
@@ -5855,10 +5207,10 @@ export function ProjectDetail({
                         }`}
                         title={tr(language, {
                           ru: 'Правка формулы / смена варианта',
-                          en: 'Adjust formula / switch variant',
-                          it: 'Modifica formula / variante',
-                          es: 'Ajustar fórmula / variante',
-                          de: 'Formel / Variante anpassen',
+                          
+                          
+                          
+                          
                         })}
                       >
                         <FlaskConical className="h-3 w-3" />
@@ -5867,7 +5219,7 @@ export function ProjectDetail({
                         type="button"
                         onClick={() => handleStartEditMaceration(batch)}
                         className="rounded border border-[#D2D0CE] bg-white p-1 text-[#787A74] hover:text-[#181917]"
-                        title={tr(language, { ru: 'Редактировать', en: 'Edit', it: 'Modifica', es: 'Editar', de: 'Bearbeiten' })}
+                        title={tr(language, { ru: 'Редактировать',    })}
                       >
                         <Pencil className="h-3 w-3" />
                       </button>
@@ -5932,10 +5284,10 @@ export function ProjectDetail({
                               <label className="block text-[10.5px] text-[#6B6D68] mb-0.5">
                                 {tr(language, {
                                   ru: 'Подпись на флаконе / партия',
-                                  en: 'Bottle label / batch',
-                                  it: 'Etichetta flacone',
-                                  es: 'Etiqueta del frasco',
-                                  de: 'Flakon-Etikett',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </label>
                               <input
@@ -5949,10 +5301,10 @@ export function ProjectDetail({
                               <label className="block text-[10.5px] text-[#6B6D68] mb-0.5">
                                 {tr(language, {
                                   ru: 'Вариант формулы',
-                                  en: 'Formula variant',
-                                  it: 'Variante formula',
-                                  es: 'Variante de fórmula',
-                                  de: 'Formelvariante',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </label>
                               <UnifiedSelect
@@ -5963,10 +5315,10 @@ export function ProjectDetail({
                                 <option value="main">
                                   {tr(language, {
                                     ru: 'Основная формула',
-                                    en: 'Main Formula',
-                                    it: 'Formula principale',
-                                    es: 'Fórmula principal',
-                                    de: 'Hauptformel',
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 </option>
                                 {(project.variants || []).map((v) => (
@@ -6017,10 +5369,10 @@ export function ProjectDetail({
                               <span>
                                 {tr(language, {
                                   ru: 'Сохранить',
-                                  en: 'Save',
-                                  it: 'Salva',
-                                  es: 'Guardar',
-                                  de: 'Speichern',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </span>
                             </button>
@@ -6064,10 +5416,10 @@ export function ProjectDetail({
                                     batch.variantName ||
                                     tr(language, {
                                       ru: 'Основная формула',
-                                      en: 'Main Formula',
-                                      it: 'Formula principale',
-                                      es: 'Fórmula principal',
-                                      de: 'Hauptformel',
+                                      
+                                      
+                                      
+                                      
                                     })}
                                 </span>
                               </span>
@@ -6086,10 +5438,10 @@ export function ProjectDetail({
                                   ·{' '}
                                   {tr(language, {
                                     ru: `правок: ${batch.adjustments.length}`,
-                                    en: `tweaks: ${batch.adjustments.length}`,
-                                    it: `modifiche: ${batch.adjustments.length}`,
-                                    es: `ajustes: ${batch.adjustments.length}`,
-                                    de: `Anpassungen: ${batch.adjustments.length}`,
+                                    
+                                    
+                                    
+                                    
                                   })}
                                 </span>
                               )}
@@ -6102,10 +5454,10 @@ export function ProjectDetail({
                               className="rounded p-1 text-[#787A74] hover:bg-white hover:text-[#181917]"
                               aria-label={tr(language, {
                                 ru: 'Редактировать таймер',
-                                en: 'Edit timer',
-                                it: 'Modifica timer',
-                                es: 'Editar temporizador',
-                                de: 'Timer bearbeiten',
+                                
+                                
+                                
+                                
                               })}
                             >
                               <Pencil className="h-3.5 w-3.5" />
@@ -6131,10 +5483,10 @@ export function ProjectDetail({
                               <span className="font-medium text-[#181917] truncate">
                                 {tr(language, {
                                   ru: 'Последняя правка:',
-                                  en: 'Latest tweak:',
-                                  it: 'Ultima modifica:',
-                                  es: 'Último ajuste:',
-                                  de: 'Letzte Anpassung:',
+                                  
+                                  
+                                  
+                                  
                                 })}{' '}
                                 <span className="font-mono font-normal">
                                   {batch.adjustments[0].summary}
@@ -6215,10 +5567,10 @@ export function ProjectDetail({
                             <span>
                               {tr(language, {
                                 ru: 'Правка формулы',
-                                en: 'Tweak formula',
-                                it: 'Modifica formula',
-                                es: 'Ajustar fórmula',
-                                de: 'Formel anpassen',
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           </button>
@@ -6236,20 +5588,20 @@ export function ProjectDetail({
                               onToast?.(
                                 tr(language, {
                                   ru: `Скачан файл календаря (.ics) для «${batch.label}»`,
-                                  en: `Downloaded calendar reminder (.ics) for "${batch.label}"`,
-                                  it: `Promemoria calendario (.ics) scaricato per "${batch.label}"`,
-                                  es: `Evento de calendario (.ics) descargado para "${batch.label}"`,
-                                  de: `Kalenderdatei (.ics) für „${batch.label}“ heruntergeladen`,
+                                  
+                                  
+                                  
+                                  
                                 })
                               );
                             }}
                             className="inline-flex items-center gap-1 rounded-md border border-[#E4E4E0] bg-white px-2 py-1 text-xs font-medium text-[#3F413D] hover:bg-[#F3F2F1]"
                             title={tr(language, {
                               ru: 'Скачать напоминание для Google / Apple / Outlook Календаря (.ics)',
-                              en: 'Download reminder for Google / Apple / Outlook Calendar (.ics)',
-                              it: 'Scarica promemoria per calendario (.ics)',
-                              es: 'Descargar recordatorio para calendario (.ics)',
-                              de: 'Kalendererinnerung herunterladen (.ics)',
+                              
+                              
+                              
+                              
                             })}
                           >
                             <CalendarPlus className="h-3 w-3 text-[var(--theme-accent)]" />
@@ -6274,10 +5626,10 @@ export function ProjectDetail({
                               <span>
                                 {tr(language, {
                                   ru: 'Вернуть в активные',
-                                  en: 'Reopen',
-                                  it: 'Riapri',
-                                  es: 'Reabrir',
-                                  de: 'Wieder öffnen',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </span>
                             </button>
@@ -6302,10 +5654,10 @@ export function ProjectDetail({
               <span className="whitespace-nowrap">
                 {tr(language, {
                   ru: 'Флакон/упак.:',
-                  en: 'Packaging:',
-                  it: 'Flacone:',
-                  es: 'Envase:',
-                  de: 'Verpackung:',
+                  
+                  
+                  
+                  
                 })}
               </span>
               <input
@@ -6347,10 +5699,10 @@ export function ProjectDetail({
               <span>
                 {tr(language, {
                   ru: 'Удалить все',
-                  en: 'Delete all',
-                  it: 'Elimina tutto',
-                  es: 'Eliminar todo',
-                  de: 'Alle löschen',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -6369,10 +5721,10 @@ export function ProjectDetail({
               <span>
                 {tr(language, {
                   ru: 'Позиция в смету',
-                  en: 'Add Budget Item',
-                  it: 'Aggiungi voce',
-                  es: 'Añadir partida',
-                  de: 'Position hinzufügen',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -6382,14 +5734,14 @@ export function ProjectDetail({
             {/* Compact Plan / Fact Totals */}
             <div className="inline-flex items-center gap-2 text-xs text-[#605E5C] tabular-nums whitespace-nowrap shrink-0">
               <span>
-                {tr(language, { ru: 'План:', en: 'Plan:', it: 'Piano:', es: 'Plan:', de: 'Plan:' })}{' '}
+                {tr(language, { ru: 'План:',    })}{' '}
                 <strong className="font-mono text-[#181917]">
                   {formatCurrencyRub(estimateTotals.plannedCost, language, currency)}
                 </strong>
               </span>
               <span aria-hidden="true" className="text-[#D2D0CE]">·</span>
               <span>
-                {tr(language, { ru: 'Факт:', en: 'Actual:', it: 'Reale:', es: 'Real:', de: 'Ist:' })}{' '}
+                {tr(language, { ru: 'Факт:',    })}{' '}
                 <strong className="font-mono text-[var(--theme-accent)]">
                   {formatCurrencyRub(estimateTotals.matchedPurchaseCost, language, currency)}
                 </strong>
@@ -6543,10 +5895,10 @@ export function ProjectDetail({
                     language={language}
                     sheetName={tr(language, {
                       ru: 'Смета проекта',
-                      en: 'Project Estimate',
-                      it: 'Preventivo progetto',
-                      es: 'Presupuesto del proyecto',
-                      de: 'Projektkalkulation',
+                      
+                      
+                      
+                      
                     })}
                     filePrefix={`${project.code}-estimate`}
                     minTableWidthClass="min-w-[980px]"
@@ -6630,10 +5982,10 @@ export function ProjectDetail({
                         key: 'diff',
                         label: tr(language, {
                           ru: 'Разница',
-                          en: 'Variance',
-                          it: 'Scarto',
-                          es: 'Diferencia',
-                          de: 'Differenz',
+                          
+                          
+                          
+                          
                         }),
                         align: 'right',
                         mono: true,
@@ -7096,10 +6448,10 @@ export function ProjectDetail({
               <span>
                 {tr(language, {
                   ru: 'Концентрат:',
-                  en: 'Concentrate:',
-                  it: 'Concentrato:',
-                  es: 'Concentrado:',
-                  de: 'Konzentrat:',
+                  
+                  
+                  
+                  
                 })}{' '}
                 <strong className="font-mono text-[#181917]">
                   {formatGrams(activeSummary.aromaticMixtureGrams, 2, language)}
@@ -7108,10 +6460,10 @@ export function ProjectDetail({
               <span>
                 {tr(language, {
                   ru: 'Растворитель / спирт:',
-                  en: 'Solvent / alcohol:',
-                  it: 'Solvente / alcol:',
-                  es: 'Disolvente / alcohol:',
-                  de: 'Lösungsmittel / Alkohol:',
+                  
+                  
+                  
+                  
                 })}{' '}
                 <strong className="font-mono text-[#181917]">
                   {formatGrams(
@@ -7124,10 +6476,10 @@ export function ProjectDetail({
               <span>
                 {tr(language, {
                   ru: 'Текущая концентрация:',
-                  en: 'Current concentration:',
-                  it: 'Concentrazione attuale:',
-                  es: 'Concentración actual:',
-                  de: 'Aktuelle Konzentration:',
+                  
+                  
+                  
+                  
                 })}{' '}
                 <strong className="font-mono text-[var(--theme-accent)]">
                   {formatPercent(activeSummary.pureConcentrationPercent, 1)}
@@ -7221,10 +6573,10 @@ export function ProjectDetail({
                     language={language}
                     sheetName={tr(language, {
                       ru: 'Матрица разбавления',
-                      en: 'Dilution Matrix',
-                      it: 'Matrice diluizione',
-                      es: 'Matriz de dilución',
-                      de: 'Verdünnungsmatrix',
+                      
+                      
+                      
+                      
                     })}
                     filePrefix={`${project.code}-dilution-matrix`}
                     minTableWidthClass="min-w-[940px]"
@@ -7234,10 +6586,10 @@ export function ProjectDetail({
                         key: 'type',
                         label: tr(language, {
                           ru: 'Концентрация',
-                          en: 'Concentration',
-                          it: 'Concentrazione',
-                          es: 'Concentración',
-                          de: 'Konzentration',
+                          
+                          
+                          
+                          
                         }),
                         minWidth: 'min-w-[175px]',
                         exportWidth: 24,
@@ -7248,10 +6600,10 @@ export function ProjectDetail({
                         key: 'pct',
                         label: tr(language, {
                           ru: 'Цель (%)',
-                          en: 'Target (%)',
-                          it: 'Target (%)',
-                          es: 'Meta (%)',
-                          de: 'Ziel (%)',
+                          
+                          
+                          
+                          
                         }),
                         align: 'right',
                         mono: true,
@@ -7266,10 +6618,10 @@ export function ProjectDetail({
                         key: 'concentrate',
                         label: `${tr(language, {
                           ru: 'Концентрат',
-                          en: 'Concentrate',
-                          it: 'Concentrato',
-                          es: 'Concentrado',
-                          de: 'Konzentrat',
+                          
+                          
+                          
+                          
                         })} (${unitG})`,
                         align: 'right',
                         mono: true,
@@ -7282,10 +6634,10 @@ export function ProjectDetail({
                         key: 'ethanolG',
                         label: `${tr(language, {
                           ru: 'Спирт 96%',
-                          en: 'Ethanol 96%',
-                          it: 'Etanolo 96%',
-                          es: 'Etanol 96%',
-                          de: 'Ethanol 96%',
+                          
+                          
+                          
+                          
                         })} (${unitG})`,
                         align: 'right',
                         mono: true,
@@ -7304,10 +6656,10 @@ export function ProjectDetail({
                         key: 'ethanolMl',
                         label: `${tr(language, {
                           ru: 'Спирт 96%',
-                          en: 'Ethanol 96%',
-                          it: 'Etanolo 96%',
-                          es: 'Etanol 96%',
-                          de: 'Ethanol 96%',
+                          
+                          
+                          
+                          
                         })} (${unitMl})`,
                         align: 'right',
                         mono: true,
@@ -7322,10 +6674,10 @@ export function ProjectDetail({
                         key: 'totalG',
                         label: `${tr(language, {
                           ru: 'Итого масса',
-                          en: 'Total mass',
-                          it: 'Massa tot.',
-                          es: 'Masa total',
-                          de: 'Gesamtmasse',
+                          
+                          
+                          
+                          
                         })} (${unitG})`,
                         align: 'right',
                         mono: true,
@@ -7340,10 +6692,10 @@ export function ProjectDetail({
                         key: 'totalMl',
                         label: `${tr(language, {
                           ru: 'Итого объём',
-                          en: 'Total vol.',
-                          it: 'Volume tot.',
-                          es: 'Vol. total',
-                          de: 'Gesamtvol.',
+                          
+                          
+                          
+                          
                         })} (${unitMl})`,
                         align: 'right',
                         mono: true,
@@ -7358,10 +6710,10 @@ export function ProjectDetail({
                         key: 'ratio',
                         label: tr(language, {
                           ru: 'Пропорция',
-                          en: 'Ratio',
-                          it: 'Rapporto',
-                          es: 'Proporción',
-                          de: 'Verhältnis',
+                          
+                          
+                          
+                          
                         }),
                         align: 'center',
                         mono: true,
@@ -7381,10 +6733,10 @@ export function ProjectDetail({
                         <span>
                           {tr(language, {
                             ru: 'Применить',
-                            en: 'Apply',
-                            it: 'Applica',
-                            es: 'Aplicar',
-                            de: 'Anwenden',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                       </button>
@@ -7397,19 +6749,19 @@ export function ProjectDetail({
                     language={language}
                     sheetName={tr(language, {
                       ru: 'Разбавление компонентов',
-                      en: 'Component Dilutions',
-                      it: 'Diluizioni componenti',
-                      es: 'Diluciones de componentes',
-                      de: 'Komponenten-Verdünnung',
+                      
+                      
+                      
+                      
                     })}
                     filePrefix={`${project.code}-components-dilution`}
                     minTableWidthClass="min-w-[920px]"
                     emptyText={tr(language, {
                       ru: 'В формуле пока нет компонентов.',
-                      en: 'No components in formula yet.',
-                      it: 'Nessun componente nella formula.',
-                      es: 'Aún no hay componentes en la fórmula.',
-                      de: 'Noch keine Komponenten in der Formel.',
+                      
+                      
+                      
+                      
                     })}
                     onToast={onToast}
                     columns={[
@@ -7454,10 +6806,10 @@ export function ProjectDetail({
                         key: 'pure',
                         label: `${tr(language, {
                           ru: 'Чистое 100%',
-                          en: 'Pure 100%',
-                          it: 'Puro 100%',
-                          es: 'Puro 100%',
-                          de: 'Rein 100%',
+                          
+                          
+                          
+                          
                         })} (${unitG})`,
                         align: 'right',
                         mono: true,
@@ -7478,10 +6830,10 @@ export function ProjectDetail({
                         key: 'solventIn',
                         label: `${tr(language, {
                           ru: 'Растворитель',
-                          en: 'Solvent inside',
-                          it: 'Solvente',
-                          es: 'Disolvente',
-                          de: 'Lösungsmittel',
+                          
+                          
+                          
+                          
                         })} (${unitG})`,
                         align: 'right',
                         mono: true,
@@ -7497,10 +6849,10 @@ export function ProjectDetail({
                         key: 'pctConc',
                         label: tr(language, {
                           ru: '% в конц.',
-                          en: '% in conc.',
-                          it: '% nel conc.',
-                          es: '% en conc.',
-                          de: '% im Konz.',
+                          
+                          
+                          
+                          
                         }),
                         align: 'right',
                         mono: true,
@@ -7516,10 +6868,10 @@ export function ProjectDetail({
                         key: 'pctFinal',
                         label: tr(language, {
                           ru: '% в духах',
-                          en: '% in perfume',
-                          it: '% nel profumo',
-                          es: '% en perfume',
-                          de: '% im Parfüm',
+                          
+                          
+                          
+                          
                         }),
                         align: 'right',
                         mono: true,

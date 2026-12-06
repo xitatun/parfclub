@@ -77,10 +77,10 @@ export function FormulaDiffModal({
         id: 'main',
         label: tr(language, {
           ru: `Основная формула (${project.targetConcentration})`,
-          en: `Main Formula (${project.targetConcentration})`,
-          it: `Formula principale (${project.targetConcentration})`,
-          es: `Fórmula principal (${project.targetConcentration})`,
-          de: `Hauptformel (${project.targetConcentration})`,
+          
+          
+          
+          
         }),
         kind: 'main',
         components: project.components,
@@ -93,10 +93,10 @@ export function FormulaDiffModal({
         id: `variant:${v.id}`,
         label: `${tr(language, {
           ru: 'Вариант',
-          en: 'Variant',
-          it: 'Variante',
-          es: 'Variante',
-          de: 'Variante',
+          
+          
+          
+          
         })}: ${v.name} (${v.targetConcentration})`,
         kind: 'variant',
         components: v.components,
@@ -272,10 +272,10 @@ export function FormulaDiffModal({
               <h2 className="text-base font-bold text-[#181917]">
                 {tr(language, {
                   ru: 'Сравнение формул (A / B)',
-                  en: 'Formula A / B Comparison',
-                  it: 'Confronto formule (A / B)',
-                  es: 'Comparación de fórmulas (A / B)',
-                  de: 'Formelvergleich (A / B)',
+                  
+                  
+                  
+                  
                 })}
               </h2>
               <p className="text-xs text-[#605E5C]">
@@ -299,10 +299,10 @@ export function FormulaDiffModal({
               <label className="block text-[11px] font-semibold uppercase tracking-wide text-[#605E5C] mb-1">
                 {tr(language, {
                   ru: 'Базовая версия (A)',
-                  en: 'Baseline (A)',
-                  it: 'Versione base (A)',
-                  es: 'Base (A)',
-                  de: 'Basis (A)',
+                  
+                  
+                  
+                  
                 })}
               </label>
               <UnifiedSelect
@@ -327,10 +327,10 @@ export function FormulaDiffModal({
               className="inline-flex items-center justify-center rounded-lg border border-[#E1DFDD] bg-[#FAFBF9] p-2 text-[#575955] hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)]"
               title={tr(language, {
                 ru: 'Поменять местами A и B',
-                en: 'Swap A and B',
-                it: 'Scambia A e B',
-                es: 'Intercambiar A y B',
-                de: 'A und B tauschen',
+                
+                
+                
+                
               })}
             >
               <ArrowLeftRight className="h-4 w-4" />
@@ -340,10 +340,10 @@ export function FormulaDiffModal({
               <label className="block text-[11px] font-semibold uppercase tracking-wide text-[#605E5C] mb-1">
                 {tr(language, {
                   ru: 'Сравниваемая версия (B)',
-                  en: 'Compared (B)',
-                  it: 'Confrontata (B)',
-                  es: 'Comparada (B)',
-                  de: 'Vergleich (B)',
+                  
+                  
+                  
+                  
                 })}
               </label>
               <UnifiedSelect
@@ -364,10 +364,10 @@ export function FormulaDiffModal({
             <p className="mt-2 text-xs text-[#B45309]">
               {tr(language, {
                 ru: 'Чтобы сравнить две разные версии, сохраните ревизию (v1, v2...) или создайте параллельный вариант формулы.',
-                en: 'Save a revision or create a parallel variant to compare two different formula versions.',
-                it: 'Salva una revisione o crea una variante per confrontare due formule diverse.',
-                es: 'Guarda una revisión o crea una variante para comparar dos fórmulas distintas.',
-                de: 'Speichern Sie eine Revision oder Variante, um zwei Versionen zu vergleichen.',
+                
+                
+                
+                
               })}
             </p>
           )}
@@ -381,10 +381,10 @@ export function FormulaDiffModal({
               {
                 label: tr(language, {
                   ru: 'Общая масса',
-                  en: 'Total Mass',
-                  it: 'Massa totale',
-                  es: 'Masa total',
-                  de: 'Gesamtmasse',
+                  
+                  
+                  
+                  
                 }),
                 valA: formatGrams(analysis.sumA.totalWeightGrams, 2, language),
                 valB: formatGrams(analysis.sumB.totalWeightGrams, 2, language),
@@ -398,10 +398,10 @@ export function FormulaDiffModal({
               {
                 label: tr(language, {
                   ru: 'Чистая концентрация',
-                  en: 'Pure Concentration',
-                  it: 'Concentrazione pura',
-                  es: 'Concentración pura',
-                  de: 'Reine Konzentration',
+                  
+                  
+                  
+                  
                 }),
                 valA: formatPercent(analysis.sumA.pureConcentrationPercent, 1),
                 valB: formatPercent(analysis.sumB.pureConcentrationPercent, 1),
@@ -416,10 +416,10 @@ export function FormulaDiffModal({
               {
                 label: tr(language, {
                   ru: 'Себестоимость',
-                  en: 'Formula Cost',
-                  it: 'Costo formula',
-                  es: 'Costo fórmula',
-                  de: 'Formelkosten',
+                  
+                  
+                  
+                  
                 }),
                 valA: formatCurrencyDecimal(analysis.sumA.totalFormulaCost, language, currency),
                 valB: formatCurrencyDecimal(analysis.sumB.totalFormulaCost, language, currency),
@@ -435,10 +435,10 @@ export function FormulaDiffModal({
               {
                 label: tr(language, {
                   ru: 'Изменения состава',
-                  en: 'Composition Diff',
-                  it: 'Modifiche',
-                  es: 'Cambios',
-                  de: 'Änderungen',
+                  
+                  
+                  
+                  
                 }),
                 valA: `${leftSource.components.length}`,
                 valB: `${rightSource.components.length}`,
@@ -491,10 +491,10 @@ export function FormulaDiffModal({
               <span>
                 {tr(language, {
                   ru: 'Показать только отличия',
-                  en: 'Show only differences',
-                  it: 'Mostra solo differenze',
-                  es: 'Mostrar solo diferencias',
-                  de: 'Nur Unterschiede anzeigen',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </label>
@@ -508,10 +508,10 @@ export function FormulaDiffModal({
                   <th className="py-2.5 px-3 text-left">
                     {tr(language, {
                       ru: 'Компонент',
-                      en: 'Component',
-                      it: 'Componente',
-                      es: 'Componente',
-                      de: 'Komponente',
+                      
+                      
+                      
+                      
                     })}
                   </th>
                   <th className="py-2.5 px-2 text-right">A</th>
@@ -521,10 +521,10 @@ export function FormulaDiffModal({
                   <th className="py-2.5 px-3 text-right">
                     {tr(language, {
                       ru: 'Δ Цена',
-                      en: 'Δ Cost',
-                      it: 'Δ Costo',
-                      es: 'Δ Costo',
-                      de: 'Δ Kosten',
+                      
+                      
+                      
+                      
                     })}
                   </th>
                 </tr>
@@ -535,10 +535,10 @@ export function FormulaDiffModal({
                     <td colSpan={6} className="py-8 text-center text-xs text-[#605E5C]">
                       {tr(language, {
                         ru: 'Отличий между выбранными версиями не найдено.',
-                        en: 'No differences found between selected versions.',
-                        it: 'Nessuna differenza trovata.',
-                        es: 'No se encontraron diferencias.',
-                        de: 'Keine Unterschiede gefunden.',
+                        
+                        
+                        
+                        
                       })}
                     </td>
                   </tr>
@@ -573,10 +573,10 @@ export function FormulaDiffModal({
                               <div className="text-[10px] text-[#B45309] font-mono">
                                 {tr(language, {
                                   ru: `Разведение: ${row.dilutionA}% → ${row.dilutionB}%`,
-                                  en: `Dilution: ${row.dilutionA}% → ${row.dilutionB}%`,
-                                  it: `Diluizione: ${row.dilutionA}% → ${row.dilutionB}%`,
-                                  es: `Dilución: ${row.dilutionA}% → ${row.dilutionB}%`,
-                                  de: `Verdünnung: ${row.dilutionA}% → ${row.dilutionB}%`,
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </div>
                             )}
@@ -632,10 +632,10 @@ export function FormulaDiffModal({
               <div className="text-xs font-semibold text-[#181917]">
                 {tr(language, {
                   ru: 'Сдвиг ольфакторного профиля (A → B)',
-                  en: 'Olfactory Profile Shift (A → B)',
-                  it: 'Variazione profilo olfattivo (A → B)',
-                  es: 'Cambio en el perfil olfativo (A → B)',
-                  de: 'Verschiebung des Duftprofils (A → B)',
+                  
+                  
+                  
+                  
                 })}
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">

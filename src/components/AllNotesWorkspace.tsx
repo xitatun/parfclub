@@ -47,10 +47,10 @@ function getDefaultJournalSections(language: AppLanguage): JournalSection[] {
       id: 'trials',
       name: tr(language, {
         ru: 'Пробы и тесты',
-        en: 'Trials & Tests',
-        it: 'Prove e test',
-        es: 'Pruebas y tests',
-        de: 'Proben & Tests',
+        
+        
+        
+        
       }),
       color: '#7719AA',
     },
@@ -58,10 +58,10 @@ function getDefaultJournalSections(language: AppLanguage): JournalSection[] {
       id: 'blotter',
       name: tr(language, {
         ru: 'Блоттер и кожа',
-        en: 'Blotter & Skin',
-        it: 'Mouillette e pelle',
-        es: 'Secante y piel',
-        de: 'Streifen & Haut',
+        
+        
+        
+        
       }),
       color: '#185ABD',
     },
@@ -69,10 +69,10 @@ function getDefaultJournalSections(language: AppLanguage): JournalSection[] {
       id: 'ideas',
       name: tr(language, {
         ru: 'Идеи и заметки',
-        en: 'Ideas & Notes',
-        it: 'Idee e note',
-        es: 'Ideas y notas',
-        de: 'Ideen & Notizen',
+        
+        
+        
+        
       }),
       color: '#038387',
     },
@@ -80,10 +80,10 @@ function getDefaultJournalSections(language: AppLanguage): JournalSection[] {
       id: 'adjustments',
       name: tr(language, {
         ru: 'Корректировки',
-        en: 'Adjustments',
-        it: 'Correzioni',
-        es: 'Ajustes',
-        de: 'Anpassungen',
+        
+        
+        
+        
       }),
       color: '#B45309',
     },
@@ -366,10 +366,10 @@ export function AllNotesWorkspace({
     onToast?.(
       tr(language, {
         ru: 'Запись удалена',
-        en: 'Note deleted',
-        it: 'Nota eliminata',
-        es: 'Nota eliminada',
-        de: 'Notiz gelöscht',
+        
+        
+        
+        
       })
     );
   };
@@ -387,10 +387,10 @@ export function AllNotesWorkspace({
       onToast?.(
         tr(language, {
           ru: 'Текст записи скопирован',
-          en: 'Note copied to clipboard',
-          it: 'Testo copiato',
-          es: 'Nota copiada',
-          de: 'Notiz kopiert',
+          
+          
+          
+          
         })
       );
     } catch {
@@ -455,10 +455,10 @@ export function AllNotesWorkspace({
       newTitle.trim() ||
       tr(language, {
         ru: `Запись от ${newDate}`,
-        en: `Note ${newDate}`,
-        it: `Nota ${newDate}`,
-        es: `Nota ${newDate}`,
-        de: `Notiz ${newDate}`,
+        
+        
+        
+        
       });
     const entry: JournalEntry = {
       id: generateId('jr'),
@@ -493,10 +493,10 @@ export function AllNotesWorkspace({
     onToast?.(
       tr(language, {
         ru: `Запись добавлена в проект «${composerProject.title}»`,
-        en: `Note added to "${composerProject.title}"`,
-        it: `Nota aggiunta a "${composerProject.title}"`,
-        es: `Nota añadida a "${composerProject.title}"`,
-        de: `Notiz zu „${composerProject.title}“ hinzugefügt`,
+        
+        
+        
+        
       })
     );
   };
@@ -514,19 +514,19 @@ export function AllNotesWorkspace({
           <h1 className="text-2xl sm:text-3xl font-bold text-[#181917]">
             {tr(language, {
               ru: 'Все записи',
-              en: 'All Notes',
-              it: 'Tutte le note',
-              es: 'Todas las notas',
-              de: 'Alle Notizen',
+              
+              
+              
+              
             })}
           </h1>
           <p className="mt-1 text-sm text-[#605E5C]">
             {tr(language, {
               ru: 'Единый журнал всех проб, идей, наблюдений с блоттера и корректировок по всем проектам мастерской.',
-              en: 'Unified studio notebook of all trial logs, ideas, blotter impressions, and formula adjustments across every project.',
-              it: 'Diario unificato di tutte le prove, idee, test su mouillette e correzioni di tutti i progetti.',
-              es: 'Cuaderno unificado de todas las pruebas, ideas, notas de secante y ajustes de todos los proyectos.',
-              de: 'Einheitliches Notizbuch aller Proben, Ideen, Riechstreifen-Notizen und Anpassungen über alle Projekte.',
+              
+              
+              
+              
             })}
           </p>
         </div>
@@ -542,10 +542,10 @@ export function AllNotesWorkspace({
               <span>
                 {tr(language, {
                   ru: 'Новая запись',
-                  en: 'New Note',
-                  it: 'Nuova nota',
-                  es: 'Nueva nota',
-                  de: 'Neue Notiz',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -559,10 +559,10 @@ export function AllNotesWorkspace({
           <div className="text-xs text-[#605E5C]">
             {tr(language, {
               ru: 'Всего записей',
-              en: 'Total notes',
-              it: 'Note totali',
-              es: 'Notas totales',
-              de: 'Notizen gesamt',
+              
+              
+              
+              
             })}
           </div>
           <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#181917]">
@@ -574,10 +574,10 @@ export function AllNotesWorkspace({
           <div className="text-xs text-[#605E5C]">
             {tr(language, {
               ru: 'Проектов с записями',
-              en: 'Projects with notes',
-              it: 'Progetti con note',
-              es: 'Proyectos con notas',
-              de: 'Projekte mit Notizen',
+              
+              
+              
+              
             })}
           </div>
           <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#181917]">
@@ -599,10 +599,10 @@ export function AllNotesWorkspace({
             <span>
               {tr(language, {
                 ru: 'Закреплённые',
-                en: 'Pinned',
-                it: 'Fissate',
-                es: 'Fijadas',
-                de: 'Angeheftet',
+                
+                
+                
+                
               })}
             </span>
             <Pin className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
@@ -616,10 +616,10 @@ export function AllNotesWorkspace({
           <div className="text-xs text-[#605E5C]">
             {tr(language, {
               ru: 'Одобрено / Правки',
-              en: 'Approved / Needs work',
-              it: 'Approvate / Da rivedere',
-              es: 'Aprobadas / Ajustar',
-              de: 'Freigegeben / Offen',
+              
+              
+              
+              
             })}
           </div>
           <div className="mt-1 flex items-baseline gap-2 font-mono text-2xl font-bold tabular-nums">
@@ -642,10 +642,10 @@ export function AllNotesWorkspace({
               <span>
                 {tr(language, {
                   ru: 'Новая запись в журнал проекта',
-                  en: 'New project journal note',
-                  it: 'Nuova nota nel diario del progetto',
-                  es: 'Nueva nota en el diario del proyecto',
-                  de: 'Neue Notiz im Projektjournal',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </h2>
@@ -655,10 +655,10 @@ export function AllNotesWorkspace({
               className="rounded-md p-1 text-[#605E5C] hover:bg-[#F3F2F1] hover:text-[#181917]"
               aria-label={tr(language, {
                 ru: 'Закрыть',
-                en: 'Close',
-                it: 'Chiudi',
-                es: 'Cerrar',
-                de: 'Schließen',
+                
+                
+                
+                
               })}
             >
               <X className="h-4 w-4" />
@@ -670,10 +670,10 @@ export function AllNotesWorkspace({
               <label className="block text-[11px] font-medium text-[#605E5C] mb-1">
                 {tr(language, {
                   ru: 'Проект',
-                  en: 'Project',
-                  it: 'Progetto',
-                  es: 'Proyecto',
-                  de: 'Projekt',
+                  
+                  
+                  
+                  
                 })}
               </label>
               <UnifiedSelect
@@ -696,10 +696,10 @@ export function AllNotesWorkspace({
               <label className="block text-[11px] font-medium text-[#605E5C] mb-1">
                 {tr(language, {
                   ru: 'Раздел',
-                  en: 'Section',
-                  it: 'Sezione',
-                  es: 'Sección',
-                  de: 'Abschnitt',
+                  
+                  
+                  
+                  
                 })}
               </label>
               <UnifiedSelect
@@ -719,10 +719,10 @@ export function AllNotesWorkspace({
               <label className="block text-[11px] font-medium text-[#605E5C] mb-1">
                 {tr(language, {
                   ru: 'Дата',
-                  en: 'Date',
-                  it: 'Data',
-                  es: 'Fecha',
-                  de: 'Datum',
+                  
+                  
+                  
+                  
                 })}
               </label>
               <input
@@ -737,10 +737,10 @@ export function AllNotesWorkspace({
               <label className="block text-[11px] font-medium text-[#605E5C] mb-1">
                 {tr(language, {
                   ru: 'Статус пробы',
-                  en: 'Verdict',
-                  it: 'Esito',
-                  es: 'Resultado',
-                  de: 'Bewertung',
+                  
+                  
+                  
+                  
                 })}
               </label>
               <UnifiedSelect
@@ -763,10 +763,10 @@ export function AllNotesWorkspace({
             onChange={(e) => setNewTitle(e.target.value)}
             placeholder={tr(language, {
               ru: 'Заголовок записи (например: Проба №4 — день 7 на блоттере)',
-              en: 'Note title (e.g. Trial #4 — Day 7 blotter check)',
-              it: 'Titolo nota (es. Prova #4 — Giorno 7 su mouillette)',
-              es: 'Título de la nota (ej. Prueba #4 — Día 7 en secante)',
-              de: 'Notiztitel (z. B. Probe #4 — Tag 7 auf Riechstreifen)',
+              
+              
+              
+              
             })}
             className="w-full rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] px-3 py-2 text-sm font-medium text-[#181917] placeholder:text-[#8A8886] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
           />
@@ -777,10 +777,10 @@ export function AllNotesWorkspace({
             onChange={(e) => setNewContent(e.target.value)}
             placeholder={tr(language, {
               ru: 'Опишите впечатления, баланс нот, стойкость или идеи правок...',
-              en: 'Describe scent impressions, note balance, longevity, or adjustment ideas...',
-              it: 'Descrivi impressioni, equilibrio delle note, persistenza o idee...',
-              es: 'Describe impresiones, equilibrio de notas, duración o ajustes...',
-              de: 'Beschreibe Dufteindrücke, Balance, Haltbarkeit oder Anpassungsideen...',
+              
+              
+              
+              
             })}
             className="w-full rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] px-3 py-2 text-sm leading-relaxed text-[#181917] placeholder:text-[#8A8886] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
           />
@@ -793,10 +793,10 @@ export function AllNotesWorkspace({
             >
               {tr(language, {
                 ru: 'Отмена',
-                en: 'Cancel',
-                it: 'Annulla',
-                es: 'Cancelar',
-                de: 'Abbrechen',
+                
+                
+                
+                
               })}
             </button>
             <button
@@ -807,10 +807,10 @@ export function AllNotesWorkspace({
               <span>
                 {tr(language, {
                   ru: 'Сохранить запись',
-                  en: 'Save Note',
-                  it: 'Salva nota',
-                  es: 'Guardar nota',
-                  de: 'Notiz speichern',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -828,10 +828,10 @@ export function AllNotesWorkspace({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={tr(language, {
               ru: 'Поиск по всем записям, проектам, задачам...',
-              en: 'Search all notes, projects, tasks...',
-              it: 'Cerca tra tutte le note, progetti, attività...',
-              es: 'Buscar en todas las notas, proyectos, tareas...',
-              de: 'Alle Notizen, Projekte, Aufgaben durchsuchen...',
+              
+              
+              
+              
             })}
             className="w-full rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] pl-8 pr-8 py-1.5 text-xs text-[#181917] placeholder:text-[#8A8886] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
           />
@@ -842,10 +842,10 @@ export function AllNotesWorkspace({
               className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#797775] hover:bg-[#EDEBE9] hover:text-[#181917]"
               aria-label={tr(language, {
                 ru: 'Очистить поиск',
-                en: 'Clear search',
-                it: 'Cancella ricerca',
-                es: 'Limpiar búsqueda',
-                de: 'Suche leeren',
+                
+                
+                
+                
               })}
             >
               <X className="h-3.5 w-3.5" />
@@ -859,19 +859,19 @@ export function AllNotesWorkspace({
           className="rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] px-2.5 py-1.5 text-xs text-[#181917] max-w-[220px]"
           aria-label={tr(language, {
             ru: 'Фильтр по проекту',
-            en: 'Filter by project',
-            it: 'Filtra per progetto',
-            es: 'Filtrar por proyecto',
-            de: 'Nach Projekt filtern',
+            
+            
+            
+            
           })}
         >
           <option value="all">
             {tr(language, {
               ru: `Все проекты (${projects.length})`,
-              en: `All projects (${projects.length})`,
-              it: `Tutti i progetti (${projects.length})`,
-              es: `Todos los proyectos (${projects.length})`,
-              de: `Alle Projekte (${projects.length})`,
+              
+              
+              
+              
             })}
           </option>
           {projects.map((p) => (
@@ -887,19 +887,19 @@ export function AllNotesWorkspace({
           className="rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] px-2.5 py-1.5 text-xs text-[#181917]"
           aria-label={tr(language, {
             ru: 'Фильтр по разделу',
-            en: 'Filter by section',
-            it: 'Filtra per sezione',
-            es: 'Filtrar por sección',
-            de: 'Nach Abschnitt filtern',
+            
+            
+            
+            
           })}
         >
           <option value="all">
             {tr(language, {
               ru: 'Все разделы',
-              en: 'All sections',
-              it: 'Tutte le sezioni',
-              es: 'Todas las secciones',
-              de: 'Alle Abschnitte',
+              
+              
+              
+              
             })}
           </option>
           {allSectionOptions.map((sec) => (
@@ -915,19 +915,19 @@ export function AllNotesWorkspace({
           className="rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] px-2.5 py-1.5 text-xs text-[#181917]"
           aria-label={tr(language, {
             ru: 'Фильтр по статусу',
-            en: 'Filter by verdict',
-            it: 'Filtra per esito',
-            es: 'Filtrar por resultado',
-            de: 'Nach Bewertung filtern',
+            
+            
+            
+            
           })}
         >
           <option value="all">
             {tr(language, {
               ru: 'Все статусы',
-              en: 'All verdicts',
-              it: 'Tutti gli esiti',
-              es: 'Todos los estados',
-              de: 'Alle Bewertungen',
+              
+              
+              
+              
             })}
           </option>
           {(Object.keys(JOURNAL_VERDICT_LABELS) as JournalVerdict[]).map((v) => (
@@ -943,10 +943,10 @@ export function AllNotesWorkspace({
           className="inline-flex items-center gap-1.5 rounded-lg border border-[#E1DFDD] bg-white px-2.5 py-1.5 text-xs font-medium text-[#323130] hover:bg-[#FAF9F8] whitespace-nowrap"
           title={tr(language, {
             ru: 'Порядок сортировки по дате',
-            en: 'Sort order by date',
-            it: 'Ordine per data',
-            es: 'Ordenar por fecha',
-            de: 'Nach Datum sortieren',
+            
+            
+            
+            
           })}
         >
           <ArrowUpDown className="h-3.5 w-3.5 text-[#605E5C]" />
@@ -954,17 +954,17 @@ export function AllNotesWorkspace({
             {sortOrder === 'desc'
               ? tr(language, {
                   ru: 'Сначала новые',
-                  en: 'Newest first',
-                  it: 'Più recenti',
-                  es: 'Más recientes',
-                  de: 'Neueste zuerst',
+                  
+                  
+                  
+                  
                 })
               : tr(language, {
                   ru: 'Сначала ранние',
-                  en: 'Oldest first',
-                  it: 'Più vecchie',
-                  es: 'Más antiguas',
-                  de: 'Älteste zuerst',
+                  
+                  
+                  
+                  
                 })}
           </span>
         </button>
@@ -979,10 +979,10 @@ export function AllNotesWorkspace({
             <span>
               {tr(language, {
                 ru: 'Сбросить',
-                en: 'Reset',
-                it: 'Ripristina',
-                es: 'Restablecer',
-                de: 'Zurücksetzen',
+                
+                
+                
+                
               })}
             </span>
           </button>
@@ -997,19 +997,19 @@ export function AllNotesWorkspace({
             <p className="text-sm font-semibold text-[#181917]">
               {tr(language, {
                 ru: 'Записей пока нет',
-                en: 'No notes yet',
-                it: 'Nessuna nota ancora',
-                es: 'Aún no hay notas',
-                de: 'Noch keine Notizen',
+                
+                
+                
+                
               })}
             </p>
             <p className="text-xs text-[#605E5C] max-w-md mx-auto">
               {tr(language, {
                 ru: 'Добавьте первую запись пробы, идею или заметку с блоттера — все записи из всех проектов будут автоматически собираться здесь.',
-                en: 'Create your first trial note, idea, or blotter impression — notes from every project will automatically appear here.',
-                it: 'Crea la tua prima nota o idea: le note di tutti i progetti appariranno automaticamente qui.',
-                es: 'Crea tu primera nota de prueba o idea: todas las notas de tus proyectos aparecerán aquí.',
-                de: 'Erstelle deine erste Probennotiz oder Idee – alle Notizen aus allen Projekten erscheinen hier.',
+                
+                
+                
+                
               })}
             </p>
           </div>
@@ -1023,10 +1023,10 @@ export function AllNotesWorkspace({
               <span>
                 {tr(language, {
                   ru: 'Создать первую запись',
-                  en: 'Create first note',
-                  it: 'Crea la prima nota',
-                  es: 'Crear primera nota',
-                  de: 'Erste Notiz erstellen',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -1041,10 +1041,10 @@ export function AllNotesWorkspace({
                 <span>
                   {tr(language, {
                     ru: 'Создать проект',
-                    en: 'Create project',
-                    it: 'Crea progetto',
-                    es: 'Crear proyecto',
-                    de: 'Projekt erstellen',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </button>
@@ -1057,10 +1057,10 @@ export function AllNotesWorkspace({
           <p className="text-sm font-medium text-[#181917]">
             {tr(language, {
               ru: 'По выбранным фильтрам записей не найдено',
-              en: 'No notes match the current filters',
-              it: 'Nessuna nota corrisponde ai filtri',
-              es: 'No se encontraron notas con los filtros actuales',
-              de: 'Keine Notizen für diese Filter gefunden',
+              
+              
+              
+              
             })}
           </p>
           <button
@@ -1072,10 +1072,10 @@ export function AllNotesWorkspace({
             <span>
               {tr(language, {
                 ru: 'Сбросить фильтры',
-                en: 'Reset filters',
-                it: 'Ripristina filtri',
-                es: 'Restablecer filtros',
-                de: 'Filter zurücksetzen',
+                
+                
+                
+                
               })}
             </span>
           </button>
@@ -1089,10 +1089,10 @@ export function AllNotesWorkspace({
                 <span className="text-xs font-semibold text-[#181917] tabular-nums">
                   {tr(language, {
                     ru: `Записи (${filteredNotes.length})`,
-                    en: `Notes (${filteredNotes.length})`,
-                    it: `Note (${filteredNotes.length})`,
-                    es: `Notas (${filteredNotes.length})`,
-                    de: `Notizen (${filteredNotes.length})`,
+                    
+                    
+                    
+                    
                   })}
                 </span>
                 <button
@@ -1101,10 +1101,10 @@ export function AllNotesWorkspace({
                   className="hidden lg:inline-flex items-center gap-1 rounded px-1.5 py-1 text-[11px] text-[#605E5C] hover:bg-[#EDEBE9] hover:text-[#181917] transition-colors"
                   title={tr(language, {
                     ru: 'Свернуть список записей',
-                    en: 'Collapse notes list',
-                    it: 'Comprimi elenco note',
-                    es: 'Contraer lista de notas',
-                    de: 'Notizliste einklappen',
+                    
+                    
+                    
+                    
                   })}
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
@@ -1155,10 +1155,10 @@ export function AllNotesWorkspace({
                         {item.entry.trialLabel ||
                           tr(language, {
                             ru: 'Без заголовка',
-                            en: 'Untitled',
-                            it: 'Senza titolo',
-                            es: 'Sin título',
-                            de: 'Ohne Titel',
+                            
+                            
+                            
+                            
                           })}
                       </div>
 
@@ -1219,20 +1219,20 @@ export function AllNotesWorkspace({
                       className="inline-flex items-center gap-1 rounded-md border border-[#E1DFDD] bg-white px-2 py-1 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1]"
                       title={tr(language, {
                         ru: 'Показать список записей',
-                        en: 'Show notes list',
-                        it: 'Mostra elenco note',
-                        es: 'Mostrar lista de notas',
-                        de: 'Notizliste einblenden',
+                        
+                        
+                        
+                        
                       })}
                     >
                       <ChevronRight className="h-3.5 w-3.5" />
                       <span className="hidden sm:inline">
                         {tr(language, {
                           ru: 'Список',
-                          en: 'List',
-                          it: 'Elenco',
-                          es: 'Lista',
-                          de: 'Liste',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </button>
@@ -1244,10 +1244,10 @@ export function AllNotesWorkspace({
                     className="inline-flex items-center gap-1.5 rounded-md border border-[#E1DFDD] bg-white px-2.5 py-1 text-xs font-medium text-[#181917] hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)] transition-colors max-w-[260px]"
                     title={tr(language, {
                       ru: 'Открыть запись в проекте',
-                      en: 'Open note in project',
-                      it: 'Apri nota nel progetto',
-                      es: 'Abrir nota en el proyecto',
-                      de: 'Notiz im Projekt öffnen',
+                      
+                      
+                      
+                      
                     })}
                   >
                     <span className="font-mono font-semibold text-[var(--theme-accent)] shrink-0">
@@ -1300,17 +1300,17 @@ export function AllNotesWorkspace({
                         activeItem.entry.pinned
                           ? tr(language, {
                               ru: 'Открепить запись',
-                              en: 'Unpin note',
-                              it: 'Rimuovi fissaggio',
-                              es: 'Desfijar nota',
-                              de: 'Notiz lösen',
+                              
+                              
+                              
+                              
                             })
                           : tr(language, {
                               ru: 'Закрепить запись',
-                              en: 'Pin note',
-                              it: 'Fissa nota',
-                              es: 'Fijar nota',
-                              de: 'Notiz anheften',
+                              
+                              
+                              
+                              
                             })
                       }
                     >
@@ -1324,10 +1324,10 @@ export function AllNotesWorkspace({
                     className="rounded-md p-1.5 text-[#605E5C] hover:bg-[#EDEBE9] hover:text-[#181917] transition-colors"
                     title={tr(language, {
                       ru: 'Копировать текст записи',
-                      en: 'Copy note text',
-                      it: 'Copia testo',
-                      es: 'Copiar nota',
-                      de: 'Notiztext kopieren',
+                      
+                      
+                      
+                      
                     })}
                   >
                     <Copy className="h-3.5 w-3.5" />
@@ -1343,10 +1343,10 @@ export function AllNotesWorkspace({
                         >
                           {tr(language, {
                             ru: 'Удалить',
-                            en: 'Delete',
-                            it: 'Elimina',
-                            es: 'Eliminar',
-                            de: 'Löschen',
+                            
+                            
+                            
+                            
                           })}
                         </button>
                         <button
@@ -1356,10 +1356,10 @@ export function AllNotesWorkspace({
                         >
                           {tr(language, {
                             ru: 'Отмена',
-                            en: 'Cancel',
-                            it: 'Annulla',
-                            es: 'Cancelar',
-                            de: 'Abbrechen',
+                            
+                            
+                            
+                            
                           })}
                         </button>
                       </div>
@@ -1370,10 +1370,10 @@ export function AllNotesWorkspace({
                         className="rounded-md p-1.5 text-[#605E5C] hover:bg-[#FEF2F2] hover:text-[#B91C1C] transition-colors"
                         title={tr(language, {
                           ru: 'Удалить запись',
-                          en: 'Delete note',
-                          it: 'Elimina nota',
-                          es: 'Eliminar nota',
-                          de: 'Notiz löschen',
+                          
+                          
+                          
+                          
                         })}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -1393,10 +1393,10 @@ export function AllNotesWorkspace({
                       onChange={(e) => patchActiveEntry({ trialLabel: e.target.value })}
                       placeholder={tr(language, {
                         ru: 'Заголовок записи',
-                        en: 'Note title',
-                        it: 'Titolo nota',
-                        es: 'Título de la nota',
-                        de: 'Notiztitel',
+                        
+                        
+                        
+                        
                       })}
                       className="w-full border-b border-[#EDEBE9] pb-2 text-xl sm:text-2xl font-bold text-[#181917] placeholder:text-[#A19F9D] bg-transparent focus:border-[var(--theme-accent)] focus:outline-none"
                     />
@@ -1460,10 +1460,10 @@ export function AllNotesWorkspace({
                     onChange={(e) => patchActiveEntry({ content: e.target.value })}
                     placeholder={tr(language, {
                       ru: 'Напишите заметку, наблюдения с блоттера или план следующей правки...',
-                      en: 'Write your notes, blotter impressions, or next adjustment plan...',
-                      it: 'Scrivi appunti, impressioni su mouillette o prossime correzioni...',
-                      es: 'Escribe notas, impresiones en secante o plan de ajustes...',
-                      de: 'Notizen, Riechstreifen-Eindrücke oder nächste Anpassungen eingeben...',
+                      
+                      
+                      
+                      
                     })}
                     className="w-full min-h-[240px] resize-none bg-transparent text-sm leading-[1.75] text-[#181917] placeholder:text-[#A19F9D] focus:outline-none"
                   />
@@ -1482,10 +1482,10 @@ export function AllNotesWorkspace({
                       <span>
                         {tr(language, {
                           ru: 'Задачи по записи',
-                          en: 'Note checklist',
-                          it: 'Attività della nota',
-                          es: 'Lista de tareas',
-                          de: 'Aufgaben zur Notiz',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </div>
@@ -1523,10 +1523,10 @@ export function AllNotesWorkspace({
                                 className="opacity-0 group-hover:opacity-100 rounded p-0.5 text-[#797775] hover:text-[#B91C1C]"
                                 aria-label={tr(language, {
                                   ru: 'Удалить задачу',
-                                  en: 'Delete task',
-                                  it: 'Elimina attività',
-                                  es: 'Eliminar tarea',
-                                  de: 'Aufgabe löschen',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               >
                                 <X className="h-3 w-3" />
@@ -1545,10 +1545,10 @@ export function AllNotesWorkspace({
                           onChange={(e) => setNewTodoText(e.target.value)}
                           placeholder={tr(language, {
                             ru: 'Добавить задачу...',
-                            en: 'Add checklist item...',
-                            it: 'Aggiungi attività...',
-                            es: 'Añadir tarea...',
-                            de: 'Aufgabe hinzufügen...',
+                            
+                            
+                            
+                            
                           })}
                           className="flex-1 rounded-md border border-[#E1DFDD] bg-[#FAF9F8] px-2.5 py-1.5 text-xs text-[#181917] placeholder:text-[#8A8886] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
                         />
@@ -1561,10 +1561,10 @@ export function AllNotesWorkspace({
                           <span>
                             {tr(language, {
                               ru: 'Добавить',
-                              en: 'Add',
-                              it: 'Aggiungi',
-                              es: 'Añadir',
-                              de: 'Hinzufügen',
+                              
+                              
+                              
+                              
                             })}
                           </span>
                         </button>
@@ -1580,10 +1580,10 @@ export function AllNotesWorkspace({
                       <span className="text-xs font-semibold text-[#605E5C]">
                         {tr(language, {
                           ru: 'Кривая раскрытия аромата',
-                          en: 'Scent evolution curve',
-                          it: 'Curva di evoluzione olfattiva',
-                          es: 'Curva de evolución olfativa',
-                          de: 'Duftverlaufskurve',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                       <button
@@ -1596,10 +1596,10 @@ export function AllNotesWorkspace({
                         <span>
                           {tr(language, {
                             ru: 'Открыть редактор в проекте',
-                            en: 'Open editor in project',
-                            it: 'Apri editor nel progetto',
-                            es: 'Abrir editor en el proyecto',
-                            de: 'Editor im Projekt öffnen',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                         <ArrowRight className="h-3 w-3" />

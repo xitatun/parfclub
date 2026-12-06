@@ -88,7 +88,7 @@ export function BottleCostCalculator({
 }: BottleCostCalculatorProps) {
   const gUnit = language === 'ru' ? 'г' : 'g';
   const mlUnit = language === 'ru' ? 'мл' : 'ml';
-  const pcsUnit = tr(language, { ru: 'шт.', en: 'pcs', it: 'pz', es: 'uds', de: 'Stk.' });
+  const pcsUnit = tr(language, { ru: 'шт.',    });
   const currencySymbol = getCurrencySymbol(currency);
 
   const [selectedProjectId, setSelectedProjectId] = useState<string>(
@@ -247,10 +247,10 @@ export function BottleCostCalculator({
     onAppliedToast?.(
       tr(language, {
         ru: `Данные проекта «${activeProject.title}» обновлены из калькулятора`,
-        en: `Updated "${activeProject.title}" formula & packaging from calculator`,
-        it: `Formula e confezionamento di "${activeProject.title}" aggiornati dal calcolatore`,
-        es: `Fórmula y envase de "${activeProject.title}" actualizados desde la calculadora`,
-        de: `Formel & Verpackung von "${activeProject.title}" über den Rechner aktualisiert`,
+        
+        
+        
+        
       })
     );
   };
@@ -342,19 +342,19 @@ export function BottleCostCalculator({
             <h2 className="font-serif text-2xl font-semibold text-[#181917]">
               {tr(language, {
                 ru: 'Интерактивный калькулятор стоимости флакона',
-                en: 'Interactive Bottle Cost Calculator',
-                it: 'Calcolatore interattivo costo flacone',
-                es: 'Calculadora interactiva de costo por frasco',
-                de: 'Interaktiver Flakonkosten-Rechner',
+                
+                
+                
+                
               })}
             </h2>
             <p className="mt-0.5 text-xs text-[#6B6D68]">
               {tr(language, {
                 ru: 'Меняйте объёмы ингредиентов, цены компонентов, формат флакона и тару — себестоимость флакона пересчитывается мгновенно.',
-                en: 'Adjust component volumes, raw material prices, bottle size, and packaging — bottle cost recalculates instantly.',
-                it: 'Modifica quantità, prezzi delle materie prime, formato del flacone e packaging: il costo unitario si aggiorna all’istante.',
-                es: 'Ajusta volúmenes, precios de ingredientes, formato del frasco y envase: el costo se recalcula al instante.',
-                de: 'Passe Mengen, Rohstoffpreise, Flakongröße und Verpackung an — die Flakonkosten werden sofort neu berechnet.',
+                
+                
+                
+                
               })}
             </p>
           </div>
@@ -367,20 +367,20 @@ export function BottleCostCalculator({
               onChange={(e) => handleSelectProject(e.target.value)}
               aria-label={tr(language, {
                 ru: 'Выбрать проект для расчёта',
-                en: 'Select project for calculation',
-                it: 'Seleziona progetto per il calcolo',
-                es: 'Seleccionar proyecto para el cálculo',
-                de: 'Projekt für Berechnung wählen',
+                
+                
+                
+                
               })}
               className="rounded-lg border border-[#E4E4E0] bg-[#FAFBF9] px-3 py-2 text-xs font-medium text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
             >
               <option value="">
                 {tr(language, {
                   ru: 'Свободный расчёт (с нуля)',
-                  en: 'Custom formula (scratch)',
-                  it: 'Calcolo libero (da zero)',
-                  es: 'Cálculo libre (desde cero)',
-                  de: 'Freie Berechnung (von Grund auf)',
+                  
+                  
+                  
+                  
                 })}
               </option>
               {projects.map((p) => (
@@ -401,10 +401,10 @@ export function BottleCostCalculator({
               <span>
                 {tr(language, {
                   ru: 'Сбросить',
-                  en: 'Reset to project',
-                  it: 'Ripristina progetto',
-                  es: 'Restablecer',
-                  de: 'Zurücksetzen',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -420,10 +420,10 @@ export function BottleCostCalculator({
               <span>
                 {tr(language, {
                   ru: 'Применить к проекту',
-                  en: 'Apply to project',
-                  it: 'Applica al progetto',
-                  es: 'Aplicar al proyecto',
-                  de: 'Auf Projekt anwenden',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -434,10 +434,10 @@ export function BottleCostCalculator({
               <Check className="h-3.5 w-3.5" />
               {tr(language, {
                 ru: 'Сохранено в проекте',
-                en: 'Saved to project',
-                it: 'Salvato nel progetto',
-                es: 'Guardado en el proyecto',
-                de: 'Im Projekt gespeichert',
+                
+                
+                
+                
               })}
             </span>
           )}
@@ -449,19 +449,19 @@ export function BottleCostCalculator({
           <div className="text-xs font-medium text-[#575955]">
             {tr(language, {
               ru: `Себестоимость 1 флакона (${bottleMl} ${mlUnit})`,
-              en: `Total Cost per 1 Bottle (${bottleMl} ${mlUnit})`,
-              it: `Costo totale per 1 flacone (${bottleMl} ${mlUnit})`,
-              es: `Costo total por 1 frasco (${bottleMl} ${mlUnit})`,
-              de: `Gesamtkosten pro Flakon (${bottleMl} ${mlUnit})`,
+              
+              
+              
+              
             })}
           </div>
           <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[var(--theme-accent)]">
             {formatCurrencyDecimal(calc.totalBottleCost, language, currency)}
           </div>
           <div className="mt-1.5 text-[11px] text-[#575955] tabular-nums">
-            {tr(language, { ru: 'Сырьё', en: 'Liquid', it: 'Liquido', es: 'Líquido', de: 'Flüssigkeit' })}
+            {tr(language, { ru: 'Сырьё',    })}
             : {formatPercent(calc.liquidSharePct, 0)} ·{' '}
-            {tr(language, { ru: 'Тара', en: 'Packaging', it: 'Packaging', es: 'Envase', de: 'Verpackung' })}
+            {tr(language, { ru: 'Тара',    })}
             : {formatPercent(calc.packagingSharePct, 0)}
           </div>
         </div>
@@ -470,10 +470,10 @@ export function BottleCostCalculator({
           <div className="text-xs text-[#6B6D68]">
             {tr(language, {
               ru: 'Ароматическая смесь (жидкость)',
-              en: 'Liquid / Fragrance Cost',
-              it: 'Miscela aromatica (liquido)',
-              es: 'Mezcla aromática (líquido)',
-              de: 'Duftmischung (Flüssigkeit)',
+              
+              
+              
+              
             })}
           </div>
           <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#181917]">
@@ -482,7 +482,7 @@ export function BottleCostCalculator({
           <div className="mt-1.5 text-[11px] text-[#6B6D68] tabular-nums">
             {calc.bottleLiquidGrams.toFixed(2)} {gUnit} ·{' '}
             {formatCurrencyDecimal(calc.costPerMl, language, currency)}/{mlUnit} ·{' '}
-            {tr(language, { ru: 'конц.', en: 'conc.', it: 'conc.', es: 'conc.', de: 'Konz.' })}{' '}
+            {tr(language, { ru: 'конц.',    })}{' '}
             {formatPercent(calc.concentrationPct, 1)}
           </div>
         </div>
@@ -491,10 +491,10 @@ export function BottleCostCalculator({
           <div className="text-xs text-[#6B6D68]">
             {tr(language, {
               ru: `Себестоимость партии (${calc.safeBatchQty} ${pcsUnit})`,
-              en: `Batch Production (${calc.safeBatchQty} ${pcsUnit})`,
-              it: `Costo lotto (${calc.safeBatchQty} ${pcsUnit})`,
-              es: `Costo del lote (${calc.safeBatchQty} ${pcsUnit})`,
-              de: `Chargenkosten (${calc.safeBatchQty} ${pcsUnit})`,
+              
+              
+              
+              
             })}
           </div>
           <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#181917]">
@@ -503,10 +503,10 @@ export function BottleCostCalculator({
           <div className="mt-1.5 text-[11px] text-[#6B6D68] tabular-nums">
             {tr(language, {
               ru: 'Всего смеси',
-              en: 'Total mixture needed',
-              it: 'Miscela totale',
-              es: 'Mezcla total',
-              de: 'Gesamte Mischung',
+              
+              
+              
+              
             })}
             : {calc.totalBatchLiquidGrams.toFixed(1)} {gUnit}
           </div>
@@ -516,10 +516,10 @@ export function BottleCostCalculator({
           <div className="text-xs text-[#6B6D68]">
             {tr(language, {
               ru: 'Прибыль и маржа (при рознице)',
-              en: 'Net Profit & Margin (at retail)',
-              it: 'Utile netto e margine (al dettaglio)',
-              es: 'Beneficio neto y margen (venta)',
-              de: 'Gewinn & Marge (UVP)',
+              
+              
+              
+              
             })}
           </div>
           <div
@@ -531,9 +531,9 @@ export function BottleCostCalculator({
             {formatCurrencyRub(calc.profitPerBottle, language, currency)}
           </div>
           <div className="mt-1.5 text-[11px] text-[#6B6D68] tabular-nums">
-            {tr(language, { ru: 'Маржа', en: 'Margin', it: 'Margine', es: 'Margen', de: 'Marge' })}:{' '}
+            {tr(language, { ru: 'Маржа',    })}:{' '}
             {formatPercent(calc.marginPercent, 1)} ·{' '}
-            {tr(language, { ru: 'Наценка', en: 'Markup', it: 'Ricarico', es: 'Recargo', de: 'Aufschlag' })}
+            {tr(language, { ru: 'Наценка',    })}
             : {formatPercent(calc.markupPercent, 0)}
           </div>
         </div>
@@ -545,10 +545,10 @@ export function BottleCostCalculator({
             <div className="text-[11px] font-semibold text-[#6B6D68]">
               {tr(language, {
                 ru: 'Режим расчёта объёмов',
-                en: 'Calculation Mode',
-                it: 'Modalità di calcolo',
-                es: 'Modo de cálculo',
-                de: 'Berechnungsmodus',
+                
+                
+                
+                
               })}
             </div>
             <div className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-[#EEEEEC] p-1">
@@ -563,10 +563,10 @@ export function BottleCostCalculator({
               >
                 {tr(language, {
                   ru: 'Пропорционально объёму флакона (мл)',
-                  en: 'Scale proportionally to bottle (ml)',
-                  it: 'Scala proporzionalmente al flacone (ml)',
-                  es: 'Escalar proporcionalmente al frasco (ml)',
-                  de: 'Proportional auf Flakonvolumen (ml) skalieren',
+                  
+                  
+                  
+                  
                 })}
               </button>
               <button
@@ -580,10 +580,10 @@ export function BottleCostCalculator({
               >
                 {tr(language, {
                   ru: 'Прямая сумма строк (введённые граммы)',
-                  en: 'Direct row sum (1 batch = 1 bottle)',
-                  it: 'Somma diretta righe (1 lotto = 1 flacone)',
-                  es: 'Suma directa de filas (1 lote = 1 frasco)',
-                  de: 'Direkte Zeilensumme (1 Ansatz = 1 Flakon)',
+                  
+                  
+                  
+                  
                 })}
               </button>
             </div>
@@ -593,10 +593,10 @@ export function BottleCostCalculator({
             <div className="text-[11px] font-semibold text-[#6B6D68]">
               {tr(language, {
                 ru: 'Быстрый выбор объёма флакона',
-                en: 'Quick Bottle Volume',
-                it: 'Formato rapido flacone',
-                es: 'Tamaño rápido de frasco',
-                de: 'Schnellwahl Flakongröße',
+                
+                
+                
+                
               })}
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -626,10 +626,10 @@ export function BottleCostCalculator({
             <label className="block text-[11px] text-[#6B6D68] mb-1">
               {tr(language, {
                 ru: 'Объём флакона (мл)',
-                en: 'Bottle Volume (ml)',
-                it: 'Volume flacone (ml)',
-                es: 'Volumen frasco (ml)',
-                de: 'Flakonvolumen (ml)',
+                
+                
+                
+                
               })}
             </label>
             <input
@@ -649,10 +649,10 @@ export function BottleCostCalculator({
             <label className="block text-[11px] text-[#6B6D68] mb-1">
               {tr(language, {
                 ru: 'Плотность (г/мл)',
-                en: 'Density (g/ml)',
-                it: 'Densità (g/ml)',
-                es: 'Densidad (g/ml)',
-                de: 'Dichte (g/ml)',
+                
+                
+                
+                
               })}
             </label>
             <input
@@ -670,10 +670,10 @@ export function BottleCostCalculator({
             <label className="block text-[11px] text-[#6B6D68] mb-1">
               {tr(language, {
                 ru: `Флакон и спрей (${currencySymbol})`,
-                en: `Bottle & Pump (${currencySymbol})`,
-                it: `Flacone e spray (${currencySymbol})`,
-                es: `Frasco y atomizador (${currencySymbol})`,
-                de: `Flakon & Zerstäuber (${currencySymbol})`,
+                
+                
+                
+                
               })}
             </label>
             <input
@@ -693,10 +693,10 @@ export function BottleCostCalculator({
             <label className="block text-[11px] text-[#6B6D68] mb-1">
               {tr(language, {
                 ru: `Коробка и этикетка (${currencySymbol})`,
-                en: `Box & Label (${currencySymbol})`,
-                it: `Scatola ed etichetta (${currencySymbol})`,
-                es: `Caja y etiqueta (${currencySymbol})`,
-                de: `Karton & Etikett (${currencySymbol})`,
+                
+                
+                
+                
               })}
             </label>
             <input
@@ -716,10 +716,10 @@ export function BottleCostCalculator({
             <label className="block text-[11px] text-[#6B6D68] mb-1">
               {tr(language, {
                 ru: 'Тираж (флаконов)',
-                en: 'Batch Qty (pcs)',
-                it: 'Lotto (pz)',
-                es: 'Lote (uds)',
-                de: 'Auflage (Stk.)',
+                
+                
+                
+                
               })}
             </label>
             <input
@@ -736,10 +736,10 @@ export function BottleCostCalculator({
             <label className="block text-[11px] text-[#6B6D68] mb-1">
               {tr(language, {
                 ru: `Цена продажи (${currencySymbol})`,
-                en: `Retail Price (${currencySymbol})`,
-                it: `Prezzo al pubblico (${currencySymbol})`,
-                es: `Precio de venta (${currencySymbol})`,
-                de: `Verkaufspreis (${currencySymbol})`,
+                
+                
+                
+                
               })}
             </label>
             <input
@@ -759,10 +759,10 @@ export function BottleCostCalculator({
           <div className="text-xs font-semibold text-[#181917]">
             {tr(language, {
               ru: `Компоненты расчёта (${rows.length}) — меняйте объём или цену прямо в таблице`,
-              en: `Formula Components (${rows.length}) — edit volumes or prices below`,
-              it: `Componenti del calcolo (${rows.length}) — modifica quantità o prezzi nella tabella`,
-              es: `Componentes del cálculo (${rows.length}) — edita volúmenes o precios abajo`,
-              de: `Berechnungskomponenten (${rows.length}) — Mengen oder Preise direkt bearbeiten`,
+              
+              
+              
+              
             })}
           </div>
           {rows.length > 0 && calc.formulaMass > 0 && (
@@ -773,10 +773,10 @@ export function BottleCostCalculator({
             >
               {tr(language, {
                 ru: `Подогнать граммовки строк под ${(bottleMl * density).toFixed(1)} ${gUnit} (${bottleMl} ${mlUnit})`,
-                en: `Normalize row weights to ${(bottleMl * density).toFixed(1)} ${gUnit} (${bottleMl} ${mlUnit})`,
-                it: `Adatta i pesi delle righe a ${(bottleMl * density).toFixed(1)} ${gUnit} (${bottleMl} ${mlUnit})`,
-                es: `Ajustar pesos de filas a ${(bottleMl * density).toFixed(1)} ${gUnit} (${bottleMl} ${mlUnit})`,
-                de: `Zeilengewichte auf ${(bottleMl * density).toFixed(1)} ${gUnit} (${bottleMl} ${mlUnit}) normieren`,
+                
+                
+                
+                
               })}
             </button>
           )}
@@ -789,63 +789,63 @@ export function BottleCostCalculator({
                 <th className="py-2.5 px-3">
                   {tr(language, {
                     ru: 'Компонент',
-                    en: 'Component',
-                    it: 'Componente',
-                    es: 'Componente',
-                    de: 'Komponente',
+                    
+                    
+                    
+                    
                   })}
                 </th>
                 <th className="py-2.5 px-2">
                   {tr(language, {
                     ru: 'Уровень',
-                    en: 'Tier',
-                    it: 'Livello',
-                    es: 'Nivel',
-                    de: 'Ebene',
+                    
+                    
+                    
+                    
                   })}
                 </th>
                 <th className="py-2.5 px-2 text-right">
                   {tr(language, {
                     ru: 'Объём / вес (г)',
-                    en: 'Formula Qty (g / ml)',
-                    it: 'Quantità (g / ml)',
-                    es: 'Cantidad (g / ml)',
-                    de: 'Menge (g / ml)',
+                    
+                    
+                    
+                    
                   })}
                 </th>
                 <th className="py-2.5 px-2 text-right">
                   {tr(language, {
                     ru: `Цена за 1 г (${currencySymbol})`,
-                    en: `Price / unit (${currencySymbol})`,
-                    it: `Prezzo / g (${currencySymbol})`,
-                    es: `Precio / g (${currencySymbol})`,
-                    de: `Preis / g (${currencySymbol})`,
+                    
+                    
+                    
+                    
                   })}
                 </th>
                 <th className="py-2.5 px-2 text-right">
                   {tr(language, {
                     ru: 'Доля %',
-                    en: 'Share %',
-                    it: 'Quota %',
-                    es: 'Cuota %',
-                    de: 'Anteil %',
+                    
+                    
+                    
+                    
                   })}
                 </th>
                 <th className="py-2.5 px-2 text-right">
                   {calcMode === 'proportional'
                     ? tr(language, {
                         ru: `В 1 флаконе (${bottleMl} ${mlUnit})`,
-                        en: `In 1 Bottle (${bottleMl} ${mlUnit})`,
-                        it: `In 1 flacone (${bottleMl} ${mlUnit})`,
-                        es: `En 1 frasco (${bottleMl} ${mlUnit})`,
-                        de: `Pro Flakon (${bottleMl} ${mlUnit})`,
+                        
+                        
+                        
+                        
                       })
                     : tr(language, {
                         ru: 'Стоимость',
-                        en: 'Line Cost',
-                        it: 'Costo riga',
-                        es: 'Costo línea',
-                        de: 'Zeilenkosten',
+                        
+                        
+                        
+                        
                       })}
                 </th>
                 <th className="py-2.5 px-2 text-right"></th>
@@ -896,7 +896,7 @@ export function BottleCostCalculator({
                             volumeOrGrams: Math.max(0, Number(e.target.value) || 0),
                           })
                         }
-                        aria-label={`${tr(language, { ru: 'Объём', en: 'Volume of', it: 'Volume di', es: 'Volumen de', de: 'Menge von' })} ${row.name}`}
+                        aria-label={`${tr(language, { ru: 'Объём',    })} ${row.name}`}
                         className="w-24 rounded border border-[#E4E4E0] bg-white px-2 py-1 text-right font-mono text-xs font-medium tabular-nums text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
                       />
                     </td>
@@ -911,7 +911,7 @@ export function BottleCostCalculator({
                             unitPrice: Math.max(0, Number(e.target.value) || 0),
                           })
                         }
-                        aria-label={`${tr(language, { ru: 'Цена', en: 'Price of', it: 'Prezzo di', es: 'Precio de', de: 'Preis von' })} ${row.name}`}
+                        aria-label={`${tr(language, { ru: 'Цена',    })} ${row.name}`}
                         className="w-24 rounded border border-[#E4E4E0] bg-white px-2 py-1 text-right font-mono text-xs tabular-nums text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
                       />
                     </td>
@@ -931,7 +931,7 @@ export function BottleCostCalculator({
                         type="button"
                         onClick={() => handleRemoveRow(row.id)}
                         className="rounded p-1.5 text-[#787A74] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
-                        aria-label={`${tr(language, { ru: 'Удалить', en: 'Remove', it: 'Rimuovi', es: 'Eliminar', de: 'Entfernen' })} ${row.name}`}
+                        aria-label={`${tr(language, { ru: 'Удалить',    })} ${row.name}`}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -945,10 +945,10 @@ export function BottleCostCalculator({
                   <td colSpan={7} className="py-6 text-center text-xs text-[#787A74]">
                     {tr(language, {
                       ru: 'Добавьте компоненты ниже или выберите проект выше, чтобы рассчитать стоимость флакона.',
-                      en: 'Add components below or select a project above to calculate bottle cost.',
-                      it: 'Aggiungi componenti qui sotto o seleziona un progetto sopra per calcolare il costo del flacone.',
-                      es: 'Añade componentes abajo o selecciona un proyecto arriba para calcular el costo del frasco.',
-                      de: 'Füge unten Komponenten hinzu oder wähle oben ein Projekt, um die Flakonkosten zu berechnen.',
+                      
+                      
+                      
+                      
                     })}
                   </td>
                 </tr>
@@ -960,10 +960,10 @@ export function BottleCostCalculator({
                   <td colSpan={2} className="py-2.5 px-3">
                     {tr(language, {
                       ru: 'Итого по сырью (жидкость)',
-                      en: 'Formula Subtotal (Liquid)',
-                      it: 'Subtotale formula (liquido)',
-                      es: 'Subtotal fórmula (líquido)',
-                      de: 'Zwischensumme Formel (Flüssigkeit)',
+                      
+                      
+                      
+                      
                     })}
                   </td>
                   <td className="py-2.5 px-2 text-right font-mono tabular-nums">
@@ -991,10 +991,10 @@ export function BottleCostCalculator({
             <label className="block text-[11px] text-[#6B6D68] mb-1">
               {tr(language, {
                 ru: 'Из базы ингредиентов',
-                en: 'From catalog (optional)',
-                it: 'Dal catalogo (opzionale)',
-                es: 'Del catálogo (opcional)',
-                de: 'Aus dem Katalog (optional)',
+                
+                
+                
+                
               })}
             </label>
             <UnifiedSelect
@@ -1005,10 +1005,10 @@ export function BottleCostCalculator({
               <option value="">
                 {tr(language, {
                   ru: 'Выбрать для подстановки цены...',
-                  en: 'Pick ingredient to fill price...',
-                  it: 'Scegli ingrediente per inserire il prezzo...',
-                  es: 'Elegir ingrediente para rellenar precio...',
-                  de: 'Rohstoff wählen, um Preis zu übernehmen...',
+                  
+                  
+                  
+                  
                 })}
               </option>
               {ingredients.map((i) => {
@@ -1028,10 +1028,10 @@ export function BottleCostCalculator({
             <label className="block text-[11px] text-[#6B6D68] mb-1">
               {tr(language, {
                 ru: 'Компонент *',
-                en: 'Component Name *',
-                it: 'Componente *',
-                es: 'Componente *',
-                de: 'Komponente *',
+                
+                
+                
+                
               })}
             </label>
             <input
@@ -1041,10 +1041,10 @@ export function BottleCostCalculator({
               onChange={(e) => setNewName(e.target.value)}
               placeholder={tr(language, {
                 ru: 'Напр.: Бергамот',
-                en: 'e.g. Bergamot',
-                it: 'es. Bergamotto',
-                es: 'ej. Bergamota',
-                de: 'z. B. Bergamotte',
+                
+                
+                
+                
               })}
               className="w-full rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-1.5 text-xs text-[#181917]"
             />
@@ -1054,10 +1054,10 @@ export function BottleCostCalculator({
             <label className="block text-[11px] text-[#6B6D68] mb-1">
               {tr(language, {
                 ru: 'Объём (г)',
-                en: 'Volume (g)',
-                it: 'Quantità (g)',
-                es: 'Volumen (g)',
-                de: 'Menge (g)',
+                
+                
+                
+                
               })}
             </label>
             <input
@@ -1074,10 +1074,10 @@ export function BottleCostCalculator({
             <label className="block text-[11px] text-[#6B6D68] mb-1">
               {tr(language, {
                 ru: `Цена (${currencySymbol}/${gUnit})`,
-                en: `Price (${currencySymbol}/${gUnit})`,
-                it: `Prezzo (${currencySymbol}/${gUnit})`,
-                es: `Precio (${currencySymbol}/${gUnit})`,
-                de: `Preis (${currencySymbol}/${gUnit})`,
+                
+                
+                
+                
               })}
             </label>
             <input
@@ -1098,10 +1098,10 @@ export function BottleCostCalculator({
             <span>
               {tr(language, {
                 ru: 'Добавить',
-                en: 'Add row',
-                it: 'Aggiungi',
-                es: 'Añadir',
-                de: 'Hinzufügen',
+                
+                
+                
+                
               })}
             </span>
           </button>

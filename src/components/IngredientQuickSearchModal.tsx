@@ -661,10 +661,10 @@ export function IngredientQuickSearchModal({
       key: 'all',
       label: tr(language, {
         ru: `Все материалы (${allUnifiedMaterials.length})`,
-        en: `All Materials (${allUnifiedMaterials.length})`,
-        it: `Tutti (${allUnifiedMaterials.length})`,
-        es: `Todos (${allUnifiedMaterials.length})`,
-        de: `Alle (${allUnifiedMaterials.length})`,
+        
+        
+        
+        
       }),
     },
     {
@@ -675,10 +675,10 @@ export function IngredientQuickSearchModal({
       key: 'studio',
       label: tr(language, {
         ru: `Палитра (${ingredients.length})`,
-        en: `Studio (${ingredients.length})`,
-        it: `Studio (${ingredients.length})`,
-        es: `Estudio (${ingredients.length})`,
-        de: `Studio (${ingredients.length})`,
+        
+        
+        
+        
       }),
     },
     {
@@ -689,20 +689,20 @@ export function IngredientQuickSearchModal({
       key: 'library',
       label: tr(language, {
         ru: `Энциклопедия (${library.length})`,
-        en: `Library (${library.length})`,
-        it: `Enciclopedia (${library.length})`,
-        es: `Biblioteca (${library.length})`,
-        de: `Bibliothek (${library.length})`,
+        
+        
+        
+        
       }),
     },
     {
       key: 'stores',
       label: tr(language, {
         ru: `Магазины (${storeUnifiedMaterials.length})`,
-        en: `Stores (${storeUnifiedMaterials.length})`,
-        it: `Negozi (${storeUnifiedMaterials.length})`,
-        es: `Tiendas (${storeUnifiedMaterials.length})`,
-        de: `Shops (${storeUnifiedMaterials.length})`,
+        
+        
+        
+        
       }),
     },
   ];
@@ -736,10 +736,10 @@ export function IngredientQuickSearchModal({
             <h2 id="quick-search-modal-title" className="sr-only">
               {tr(language, {
                 ru: 'Поиск парфюмерных материалов и паспортов Fraterworks',
-                en: 'Perfumery Material Search & Fraterworks Passports',
-                it: 'Ricerca Materie Prime e Passaporti Fraterworks',
-                es: 'Búsqueda de Materiales y Pasaportes Fraterworks',
-                de: 'Rohstoffsuche & Fraterworks-Passports',
+                
+                
+                
+                
               })}
             </h2>
             <input
@@ -752,10 +752,10 @@ export function IngredientQuickSearchModal({
               }}
               placeholder={tr(language, {
                 ru: 'Поиск по всем парфюмерным веществам (название, CAS, фасеты аромата, Iso E, Ambroxan, Javanol...)',
-                en: 'Search any perfumery material by name, CAS, scent facet, volatility, or supplier...',
-                it: 'Cerca qualsiasi materia prima per nome, CAS, sfaccettatura olfattiva o volatilità...',
-                es: 'Buscar cualquier material por nombre, CAS, faceta olfativa o volatilidad...',
-                de: 'Alle Parfümerie-Rohstoffe nach Name, CAS, Duftfacette oder Flüchtigkeit durchsuchen...',
+                
+                
+                
+                
               })}
               className="w-full bg-transparent text-sm text-[#181917] placeholder:text-[#797775] focus:outline-none"
             />
@@ -772,10 +772,10 @@ export function IngredientQuickSearchModal({
             >
               {tr(language, {
                 ru: 'Сбросить',
-                en: 'Clear',
-                it: 'Pulisci',
-                es: 'Limpiar',
-                de: 'Leeren',
+                
+                
+                
+                
               })}
             </button>
           )}
@@ -812,10 +812,10 @@ export function IngredientQuickSearchModal({
           <span className="text-xs text-[#605E5C] tabular-nums">
             {tr(language, {
               ru: `Показано: ${filtered.length} (всего в базе: ${allUnifiedMaterials.length})`,
-              en: `Showing ${filtered.length} of ${allUnifiedMaterials.length} materials`,
-              it: `Mostrati ${filtered.length} di ${allUnifiedMaterials.length} materiali`,
-              es: `Mostrando ${filtered.length} de ${allUnifiedMaterials.length} materiales`,
-              de: `${filtered.length} von ${allUnifiedMaterials.length} Rohstoffen`,
+              
+              
+              
+              
             })}
           </span>
         </div>
@@ -831,10 +831,10 @@ export function IngredientQuickSearchModal({
                     <p className="mt-3 text-sm font-medium text-[#181917]">
                       {tr(language, {
                         ru: 'Поиск в магазинах базы...',
-                        en: 'Searching store database...',
-                        it: 'Ricerca nei negozi...',
-                        es: 'Buscando en tiendas...',
-                        de: 'Suche in Shops...',
+                        
+                        
+                        
+                        
                       })}
                     </p>
                   </>
@@ -847,13 +847,10 @@ export function IngredientQuickSearchModal({
                           sourceFilter === 'stores' && query.trim().length < 2
                             ? 'Введите название или CAS (минимум 2 символа) для поиска по магазинам'
                             : 'Подходящие материалы не найдены',
-                        en:
-                          sourceFilter === 'stores' && query.trim().length < 2
-                            ? 'Type at least 2 characters to search stores'
-                            : 'No matching perfumery materials',
-                        it: 'Nessun materiale corrispondente',
-                        es: 'No hay materiales coincidentes',
-                        de: 'Keine passenden Rohstoffe gefunden',
+                        
+                        
+                        
+                        
                       })}
                     </p>
                     {storeSearchEntries.some((e) => e.status === 'offline') && (
@@ -870,10 +867,10 @@ export function IngredientQuickSearchModal({
                                 {off.storeName}:{' '}
                                 {tr(language, {
                                   ru: 'Нет соединения с магазином',
-                                  en: 'No connection to store',
-                                  it: 'Nessuna connessione',
-                                  es: 'Sin conexión',
-                                  de: 'Keine Verbindung',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </span>
                             </span>
@@ -891,10 +888,10 @@ export function IngredientQuickSearchModal({
                     >
                       {tr(language, {
                         ru: 'Сбросить поиск',
-                        en: 'Reset search',
-                        it: 'Ripristina ricerca',
-                        es: 'Restablecer búsqueda',
-                        de: 'Suche zurücksetzen',
+                        
+                        
+                        
+                        
                       })}
                     </button>
                   </>
@@ -961,10 +958,10 @@ export function IngredientQuickSearchModal({
                                 ? item.storeMeta?.storeName || 'Магазин'
                                 : tr(language, {
                                     ru: 'Библиотека',
-                                    en: 'Library',
-                                    it: 'Libreria',
-                                    es: 'Biblioteca',
-                                    de: 'Bibliothek',
+                                    
+                                    
+                                    
+                                    
                                   })}
                         </span>
                       </div>
@@ -1000,10 +997,10 @@ export function IngredientQuickSearchModal({
                               ? `${storePrice.toLocaleString('ru-RU')} ${currencySymbol}`
                               : tr(language, {
                                   ru: 'Магазин',
-                                  en: 'Store',
-                                  it: 'Negozio',
-                                  es: 'Tienda',
-                                  de: 'Shop',
+                                  
+                                  
+                                  
+                                  
                                 })}
                           </div>
                           <div className="text-[11px] text-[#605E5C]">
@@ -1014,24 +1011,24 @@ export function IngredientQuickSearchModal({
                                 : item.storeMeta?.product.inStock
                                   ? tr(language, {
                                       ru: 'В наличии',
-                                      en: 'In stock',
-                                      it: 'Disponibile',
-                                      es: 'En stock',
-                                      de: 'Vorrätig',
+                                      
+                                      
+                                      
+                                      
                                     })
                                   : tr(language, {
                                       ru: 'Нет в наличии',
-                                      en: 'Out of stock',
-                                      it: 'Esaurito',
-                                      es: 'Agotado',
-                                      de: 'Nicht vorrätig',
+                                      
+                                      
+                                      
+                                      
                                     })}
                           </div>
                         </>
                       ) : (
                         <>
                           <div className="text-xs font-semibold text-[#181917]">
-                            {tr(language, { ru: 'Импакт', en: 'Impact', it: 'Impatto', es: 'Impacto', de: 'Impact' })} {p.odorImpact}
+                            {tr(language, { ru: 'Импакт',    })} {p.odorImpact}
                           </div>
                           <div className="text-[11px] text-[#605E5C]">
                             ~{p.substantivityHours}h ·{' '}
@@ -1092,10 +1089,10 @@ export function IngredientQuickSearchModal({
                         <Sparkles className="h-3 w-3 text-[var(--theme-accent)]" />
                         {tr(language, {
                           ru: 'Разбор профиля (Scent Breakdown)',
-                          en: 'Scent Breakdown (Fraterworks)',
-                          it: 'Scent Breakdown (Fraterworks)',
-                          es: 'Desglose Olfativo (Fraterworks)',
-                          de: 'Duftprofil (Scent Breakdown)',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </div>
@@ -1143,10 +1140,10 @@ export function IngredientQuickSearchModal({
                           <Flame className="h-3 w-3 text-[#D97706]" />
                           {tr(language, {
                             ru: 'Сила (Impact)',
-                            en: 'Scent Strength',
-                            it: 'Forza odore',
-                            es: 'Fuerza (Impact)',
-                            de: 'Duftstärke',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                         <strong className="font-mono text-[#181917]">
@@ -1165,33 +1162,33 @@ export function IngredientQuickSearchModal({
                         {activeItem.passport.odorImpact >= 450
                           ? tr(language, {
                               ru: 'Ультра-мощный бустер',
-                              en: 'Ultra-high impact',
-                              it: 'Impatto estremo',
-                              es: 'Impacto extremo',
-                              de: 'Extrem stark',
+                              
+                              
+                              
+                              
                             })
                           : activeItem.passport.odorImpact >= 180
                             ? tr(language, {
                                 ru: 'Высокая интенсивность',
-                                en: 'High odor strength',
-                                it: 'Alta intensità',
-                                es: 'Alta intensidad',
-                                de: 'Hohe Intensität',
+                                
+                                
+                                
+                                
                               })
                             : activeItem.passport.odorImpact <= 80
                               ? tr(language, {
                                   ru: 'Прозрачный / блендер',
-                                  en: 'Transparent blender',
-                                  it: 'Blender trasparente',
-                                  es: 'Mezclador transparente',
-                                  de: 'Transparenter Blender',
+                                  
+                                  
+                                  
+                                  
                                 })
                               : tr(language, {
                                   ru: 'Средняя сила (100 = норма)',
-                                  en: 'Medium strength (100 = std)',
-                                  it: 'Forza media (100 = std)',
-                                  es: 'Fuerza media (100 = est.)',
-                                  de: 'Mittlere Stärke',
+                                  
+                                  
+                                  
+                                  
                                 })}
                       </div>
                     </div>
@@ -1202,10 +1199,10 @@ export function IngredientQuickSearchModal({
                           <Clock className="h-3 w-3 text-[var(--theme-accent)]" />
                           {tr(language, {
                             ru: 'Субстантивность',
-                            en: 'Substantivity',
-                            it: 'Sostantività',
-                            es: 'Sustantividad',
-                            de: 'Haltbarkeit',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                         <strong className="font-mono text-[#181917]">
@@ -1243,10 +1240,10 @@ export function IngredientQuickSearchModal({
                             <span>
                               {tr(language, {
                                 ru: 'Открыть товар',
-                                en: 'Open product',
-                                it: 'Apri prodotto',
-                                es: 'Abrir producto',
-                                de: 'Produkt öffnen',
+                                
+                                
+                                
+                                
                               })}
                             </span>
                             <ExternalLink className="h-3 w-3" />
@@ -1260,10 +1257,10 @@ export function IngredientQuickSearchModal({
                           <span>
                             {tr(language, {
                               ru: 'Загрузка характеристик из магазина...',
-                              en: 'Loading store details...',
-                              it: 'Caricamento dettagli...',
-                              es: 'Cargando detalles...',
-                              de: 'Shop-Details werden geladen...',
+                              
+                              
+                              
+                              
                             })}
                           </span>
                         </div>
@@ -1310,10 +1307,10 @@ export function IngredientQuickSearchModal({
                     <p className="text-xs text-[#797775] italic">
                       {tr(language, {
                         ru: 'Описание в библиотеке отсутствует — вы можете подгрузить его из магазинов базы ниже.',
-                        en: 'No description in library — load details from database stores below.',
-                        it: 'Nessuna descrizione in libreria — carica dai negozi qui sotto.',
-                        es: 'Sin descripción en biblioteca — carga desde las tiendas abajo.',
-                        de: 'Keine Bibliotheksbeschreibung — unten aus Shops laden.',
+                        
+                        
+                        
+                        
                       })}
                     </p>
                   )}
@@ -1326,10 +1323,10 @@ export function IngredientQuickSearchModal({
                           <span>
                             {tr(language, {
                               ru: 'Данные из магазинов базы',
-                              en: 'Store database info',
-                              it: 'Info dai negozi',
-                              es: 'Info de tiendas',
-                              de: 'Shop-Daten',
+                              
+                              
+                              
+                              
                             })}
                           </span>
                         </span>
@@ -1348,17 +1345,17 @@ export function IngredientQuickSearchModal({
                             {itemStoreMatches.length > 0
                               ? tr(language, {
                                   ru: 'Обновить',
-                                  en: 'Refresh',
-                                  it: 'Aggiorna',
-                                  es: 'Actualizar',
-                                  de: 'Aktualisieren',
+                                  
+                                  
+                                  
+                                  
                                 })
                               : tr(language, {
                                   ru: 'Найти в магазинах',
-                                  en: 'Find in stores',
-                                  it: 'Cerca nei negozi',
-                                  es: 'Buscar en tiendas',
-                                  de: 'In Shops suchen',
+                                  
+                                  
+                                  
+                                  
                                 })}
                           </span>
                         </button>
@@ -1370,10 +1367,10 @@ export function IngredientQuickSearchModal({
                           <span>
                             {tr(language, {
                               ru: `Информация из «${enrichedItemFeedback}» добавлена!`,
-                              en: `Details from "${enrichedItemFeedback}" added!`,
-                              it: `Dettagli da "${enrichedItemFeedback}" aggiunti!`,
-                              es: `¡Información de "${enrichedItemFeedback}" añadida!`,
-                              de: `Infos von „${enrichedItemFeedback}“ hinzugefügt!`,
+                              
+                              
+                              
+                              
                             })}
                           </span>
                         </div>
@@ -1407,10 +1404,10 @@ export function IngredientQuickSearchModal({
                                       ·{' '}
                                       {tr(language, {
                                         ru: 'Нет соединения с магазином',
-                                        en: 'No connection',
-                                        it: 'Nessuna connessione',
-                                        es: 'Sin conexión',
-                                        de: 'Keine Verbindung',
+                                        
+                                        
+                                        
+                                        
                                       })}
                                     </span>
                                   ) : entry.status === 'not_found' ? (
@@ -1418,10 +1415,10 @@ export function IngredientQuickSearchModal({
                                       ·{' '}
                                       {tr(language, {
                                         ru: 'Не найден',
-                                        en: 'Not found',
-                                        it: 'Non trovato',
-                                        es: 'No encontrado',
-                                        de: 'Nicht gefunden',
+                                        
+                                        
+                                        
+                                        
                                       })}
                                     </span>
                                   ) : bestProd ? (
@@ -1450,17 +1447,17 @@ export function IngredientQuickSearchModal({
                                         {activeItem.studioIngredient
                                           ? tr(language, {
                                               ru: 'Добавить инфо',
-                                              en: 'Add info',
-                                              it: 'Aggiungi info',
-                                              es: 'Añadir info',
-                                              de: 'Infos hinzufügen',
+                                              
+                                              
+                                              
+                                              
                                             })
                                           : tr(language, {
                                               ru: 'Сохранить с инфо',
-                                              en: 'Save with info',
-                                              it: 'Salva con info',
-                                              es: 'Guardar con info',
-                                              de: 'Mit Infos speichern',
+                                              
+                                              
+                                              
+                                              
                                             })}
                                       </span>
                                     </button>
@@ -1491,10 +1488,10 @@ export function IngredientQuickSearchModal({
                           <span className="text-[11px] text-[#797775]">
                             {tr(language, {
                               ru: 'IFRA 51 (Cat. 4)',
-                              en: 'IFRA 51 (Cat. 4)',
-                              it: 'IFRA 51 (Cat. 4)',
-                              es: 'IFRA 51 (Cat. 4)',
-                              de: 'IFRA 51 (Cat. 4)',
+                              
+                              
+                              
+                              
                             })}
                           </span>
                           <span
@@ -1510,27 +1507,27 @@ export function IngredientQuickSearchModal({
                             {isBanned
                               ? tr(language, {
                                   ru: 'Запрещён (0%)',
-                                  en: 'Prohibited (0%)',
-                                  it: 'Vietato (0%)',
-                                  es: 'Prohibido (0%)',
-                                  de: 'Verboten (0%)',
+                                  
+                                  
+                                  
+                                  
                                 })
                               : ifraStd?.status === 'exempt_fcf'
                                 ? tr(language, {
                                     ru: 'FCF (без лимита)',
-                                    en: 'FCF (exempt)',
-                                    it: 'FCF (esente)',
-                                    es: 'FCF (exento)',
-                                    de: 'FCF (befreit)',
+                                    
+                                    
+                                    
+                                    
                                   })
                                 : limitVal !== undefined
                                   ? `≤ ${limitVal}%`
                                   : tr(language, {
                                       ru: 'Не ограничен / не задан',
-                                      en: 'Not restricted / unset',
-                                      it: 'Non limitato',
-                                      es: 'Sin límite',
-                                      de: 'Nicht beschränkt',
+                                      
+                                      
+                                      
+                                      
                                     })}
                           </span>
                         </div>
@@ -1567,10 +1564,10 @@ export function IngredientQuickSearchModal({
                       <div className="text-[11px] font-medium text-[#605E5C]">
                         {tr(language, {
                           ru: 'Добавить вещество в формулу проекта',
-                          en: 'Add material to project formula',
-                          it: 'Aggiungi alla formula del progetto',
-                          es: 'Añadir a la fórmula del proyecto',
-                          de: 'Zur Projektformel hinzufügen',
+                          
+                          
+                          
+                          
                         })}
                       </div>
                       <div className="flex items-center gap-1.5">
@@ -1617,17 +1614,17 @@ export function IngredientQuickSearchModal({
                           {addedFeedback
                             ? tr(language, {
                                 ru: 'Добавлено в формулу!',
-                                en: 'Added to formula!',
-                                it: 'Aggiunto alla formula!',
-                                es: '¡Añadido a la fórmula!',
-                                de: 'Zur Formel hinzugefügt!',
+                                
+                                
+                                
+                                
                               })
                             : tr(language, {
                                 ru: 'Добавить в формулу проекта',
-                                en: 'Add to Formula',
-                                it: 'Aggiungi alla formula',
-                                es: 'Añadir a la fórmula',
-                                de: 'Zur Formel hinzufügen',
+                                
+                                
+                                
+                                
                               })}
                         </span>
                       </button>
@@ -1643,10 +1640,10 @@ export function IngredientQuickSearchModal({
                       <span>
                         {tr(language, {
                           ru: 'Открыть карточку на складе',
-                          en: 'Open in Studio Stock',
-                          it: 'Apri nel catalogo studio',
-                          es: 'Abrir en catálogo',
-                          de: 'Im Studiobestand öffnen',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                       <ArrowRight className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
@@ -1665,10 +1662,10 @@ export function IngredientQuickSearchModal({
                         <span>
                           {tr(language, {
                             ru: 'Сохранить в палитру ингредиентов студии',
-                            en: 'Save to Studio Ingredients Catalog',
-                            it: 'Salva nel catalogo ingredienti',
-                            es: 'Guardar en catálogo de ingredientes',
-                            de: 'In Studio-Rohstoffkatalog speichern',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                       </button>
@@ -1680,10 +1677,10 @@ export function IngredientQuickSearchModal({
               <div className="flex flex-1 items-center justify-center text-xs text-[#797775] text-center py-6">
                 {tr(language, {
                   ru: 'Выберите парфюмерный материал из списка, чтобы увидеть Fraterworks Scent Breakdown, силу и субстантивность.',
-                  en: 'Select a material to inspect its Fraterworks Scent Breakdown, odor impact, and substantivity.',
-                  it: 'Seleziona un materiale per vedere Scent Breakdown, impatto e sostantività.',
-                  es: 'Selecciona un material para ver su Scent Breakdown, impacto y sustantividad.',
-                  de: 'Wähle einen Rohstoff aus, um Scent Breakdown, Duftstärke und Haltbarkeit zu sehen.',
+                  
+                  
+                  
+                  
                 })}
               </div>
             )}
@@ -1696,10 +1693,10 @@ export function IngredientQuickSearchModal({
               <Activity className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
               {tr(language, {
                 ru: 'База: Склад + Библиотека 1300+ эссенций + Паспорта Fraterworks',
-                en: 'Unified Search: Studio Stock + 1300+ Library + Fraterworks Passports',
-                it: 'Ricerca Unificata: Studio + 1300+ Libreria + Fraterworks',
-                es: 'Búsqueda Unificada: Estudio + 1300+ Biblioteca + Fraterworks',
-                de: 'Suche: Studiobestand + 1300+ Bibliothek + Fraterworks',
+                
+                
+                
+                
               })}
             </span>
           </div>

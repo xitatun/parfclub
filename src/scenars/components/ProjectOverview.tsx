@@ -45,6 +45,7 @@ interface ProjectOverviewProps {
   onDeleteReference: (refId: string) => void;
   onOpenScript: () => void;
   onOpenExport: () => void;
+  onDeleteProject: () => void;
 }
 
 const NOTE_CATEGORY_OPTIONS = [
@@ -169,6 +170,7 @@ export function ProjectOverview({
   onDeleteReference,
   onOpenScript,
   onOpenExport,
+  onDeleteProject,
 }: ProjectOverviewProps) {
   const bible = useMemo(
     () => ({
@@ -182,6 +184,7 @@ export function ProjectOverview({
 
   const [activeAnchor, setActiveAnchor] = useState<string>('sec_passport');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deleteProjectArmed, setDeleteProjectArmed] = useState(false);
   const [confirmDeleteRefId, setConfirmDeleteRefId] = useState<string | null>(null);
 
   // References state
@@ -767,6 +770,27 @@ export function ProjectOverview({
             >
               <Download className="w-3.5 h-3.5 text-[#605E5C]" />
               Экспорт документа
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (!deleteProjectArmed) {
+                  setDeleteProjectArmed(true);
+                  return;
+                }
+                setDeleteProjectArmed(false);
+                onDeleteProject();
+              }}
+              onBlur={() => setDeleteProjectArmed(false)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border transition-colors whitespace-nowrap ${
+                deleteProjectArmed
+                  ? 'text-white bg-[#B91C1C] border-[#B91C1C] hover:bg-[#991B1B]'
+                  : 'text-[#B91C1C] bg-white border-[#D2D0CE] hover:bg-[#FEF2F2] hover:border-[#B91C1C]'
+              }`}
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              {deleteProjectArmed ? 'Точно удалить?' : 'Удалить проект'}
             </button>
           </div>
 

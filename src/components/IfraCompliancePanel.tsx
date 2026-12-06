@@ -85,30 +85,30 @@ export function IfraCompliancePanel({
               <span className="text-xs font-bold text-[#181917]">
                 {tr(language, {
                   ru: 'IFRA 51 · Суммарный контроль аллергенов',
-                  en: 'IFRA 51st · Cumulative Allergen Check',
-                  it: 'IFRA 51 · Controllo cumulativo allergeni',
-                  es: 'IFRA 51 · Control acumulado de alérgenos',
-                  de: 'IFRA 51 · Kumulative Allergenprüfung',
+                  
+                  
+                  
+                  
                 })}
               </span>
               {hasIssues ? (
                 <span className="text-[11px] font-semibold text-[#DC2626]">
                   {tr(language, {
                     ru: `Превышений: ${analysis.exceededCount}`,
-                    en: `Exceeded: ${analysis.exceededCount}`,
-                    it: `Superamenti: ${analysis.exceededCount}`,
-                    es: `Excesos: ${analysis.exceededCount}`,
-                    de: `Überschreitungen: ${analysis.exceededCount}`,
+                    
+                    
+                    
+                    
                   })}
                 </span>
               ) : hasWarnings ? (
                 <span className="text-[11px] font-semibold text-[#B45309]">
                   {tr(language, {
                     ru: `Близко к лимиту: ${analysis.warningCount}`,
-                    en: `Near limit: ${analysis.warningCount}`,
-                    it: `Vicino al limite: ${analysis.warningCount}`,
-                    es: `Cerca del límite: ${analysis.warningCount}`,
-                    de: `Nahe Limit: ${analysis.warningCount}`,
+                    
+                    
+                    
+                    
                   })}
                 </span>
               ) : (
@@ -117,10 +117,10 @@ export function IfraCompliancePanel({
                   <span>
                     {tr(language, {
                       ru: 'В пределах нормы',
-                      en: 'Compliant',
-                      it: 'Conforme',
-                      es: 'Conforme',
-                      de: 'Konform',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </span>
@@ -135,17 +135,17 @@ export function IfraCompliancePanel({
               {analysis.basisMode === 'actual_total_weight'
                 ? tr(language, {
                     ru: `Расчёт по фактическому весу готовой смеси (конц. ${analysis.effectiveConcentrationPercent.toFixed(1)}%)`,
-                    en: `Calculated on actual total weight (${analysis.effectiveConcentrationPercent.toFixed(1)}% conc.)`,
-                    it: `Calcolato sul peso totale reale (${analysis.effectiveConcentrationPercent.toFixed(1)}%)`,
-                    es: `Calculado sobre el peso total real (${analysis.effectiveConcentrationPercent.toFixed(1)}%)`,
-                    de: `Berechnet auf realem Gesamtgewicht (${analysis.effectiveConcentrationPercent.toFixed(1)}%)`,
+                    
+                    
+                    
+                    
                   })
                 : tr(language, {
                     ru: `Спирт ещё не добавлен — оценка для целевой концентрации ${targetConcentration} (${analysis.effectiveConcentrationPercent}%)`,
-                    en: `No solvent added yet — evaluated at target ${targetConcentration} (${analysis.effectiveConcentrationPercent}%)`,
-                    it: `Senza solvente — valutato per ${targetConcentration} (${analysis.effectiveConcentrationPercent}%)`,
-                    es: `Sin solvente — evaluado para ${targetConcentration} (${analysis.effectiveConcentrationPercent}%)`,
-                    de: `Ohne Lösungsmittel — bewertet für ${targetConcentration} (${analysis.effectiveConcentrationPercent}%)`,
+                    
+                    
+                    
+                    
                   })}
             </div>
           </div>
@@ -173,17 +173,17 @@ export function IfraCompliancePanel({
               {expanded
                 ? tr(language, {
                     ru: 'Скрыть детали',
-                    en: 'Hide details',
-                    it: 'Nascondi',
-                    es: 'Ocultar',
-                    de: 'Ausblenden',
+                    
+                    
+                    
+                    
                   })
                 : tr(language, {
                     ru: `Аллергены (${analysis.cumulativeAllergens.length})`,
-                    en: `Allergens (${analysis.cumulativeAllergens.length})`,
-                    it: `Allergeni (${analysis.cumulativeAllergens.length})`,
-                    es: `Alérgenos (${analysis.cumulativeAllergens.length})`,
-                    de: `Allergene (${analysis.cumulativeAllergens.length})`,
+                    
+                    
+                    
+                    
                   })}
             </span>
             {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -204,10 +204,10 @@ export function IfraCompliancePanel({
             <h4 className="text-xs font-semibold text-[#181917]">
               {tr(language, {
                 ru: 'Суммарные аллергены и ограниченные вещества (натуральные масла + синтетика)',
-                en: 'Cumulative Allergens & Restricted Substances (Natural Oils + Synthetics)',
-                it: 'Allergeni cumulativi e sostanze soggette a restrizione',
-                es: 'Alérgenos acumulados y sustancias restringidas',
-                de: 'Kumulative Allergene & beschränkte Stoffe',
+                
+                
+                
+                
               })}
             </h4>
 
@@ -215,10 +215,10 @@ export function IfraCompliancePanel({
               <p className="text-xs text-[#605E5C]">
                 {tr(language, {
                   ru: 'В текущей формуле не обнаружены отслеживаемые суммарные аллергены.',
-                  en: 'No tracked cumulative allergens detected in this formula.',
-                  it: 'Nessun allergene cumulativo rilevato.',
-                  es: 'No se detectaron alérgenos acumulados.',
-                  de: 'Keine kumulativen Allergene erkannt.',
+                  
+                  
+                  
+                  
                 })}
               </p>
             ) : (
@@ -302,10 +302,10 @@ export function IfraCompliancePanel({
               <h4 className="text-xs font-semibold text-[#181917]">
                 {tr(language, {
                   ru: `Индивидуальные ограничения IFRA (${analysis.categoryMeta.shortLabel[language]})`,
-                  en: `Individual IFRA Material Limits (${analysis.categoryMeta.shortLabel[language]})`,
-                  it: `Limiti individuali IFRA (${analysis.categoryMeta.shortLabel[language]})`,
-                  es: `Límites individuales IFRA (${analysis.categoryMeta.shortLabel[language]})`,
-                  de: `Individuelle IFRA-Grenzwerte (${analysis.categoryMeta.shortLabel[language]})`,
+                  
+                  
+                  
+                  
                 })}
               </h4>
               <div className="overflow-x-auto rounded-lg border border-[#EAEAE6]">
@@ -315,37 +315,37 @@ export function IfraCompliancePanel({
                       <th className="py-1.5 px-2.5 text-left">
                         {tr(language, {
                           ru: 'Материал',
-                          en: 'Material',
-                          it: 'Materiale',
-                          es: 'Material',
-                          de: 'Material',
+                          
+                          
+                          
+                          
                         })}
                       </th>
                       <th className="py-1.5 px-2 text-right">
                         {tr(language, {
                           ru: 'В продукте',
-                          en: 'In finished',
-                          it: 'Nel finito',
-                          es: 'En final',
-                          de: 'Im Endprodukt',
+                          
+                          
+                          
+                          
                         })}
                       </th>
                       <th className="py-1.5 px-2 text-right">
                         {tr(language, {
                           ru: 'Лимит категории',
-                          en: 'Category limit',
-                          it: 'Limite cat.',
-                          es: 'Límite cat.',
-                          de: 'Kat.-Limit',
+                          
+                          
+                          
+                          
                         })}
                       </th>
                       <th className="py-1.5 px-2.5 text-right">
                         {tr(language, {
                           ru: 'Статус',
-                          en: 'Status',
-                          it: 'Stato',
-                          es: 'Estado',
-                          de: 'Status',
+                          
+                          
+                          
+                          
                         })}
                       </th>
                     </tr>
@@ -367,30 +367,30 @@ export function IfraCompliancePanel({
                             <span className="text-[#DC2626]">
                               {tr(language, {
                                 ru: 'Запрещён',
-                                en: 'Prohibited',
-                                it: 'Vietato',
-                                es: 'Prohibido',
-                                de: 'Verboten',
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           ) : r.status === 'exceeded' ? (
                             <span className="text-[#DC2626]">
                               {tr(language, {
                                 ru: 'Превышен',
-                                en: 'Exceeded',
-                                it: 'Superato',
-                                es: 'Excedido',
-                                de: 'Überschritten',
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           ) : r.status === 'warning' ? (
                             <span className="text-[#B45309]">
                               {tr(language, {
                                 ru: '≥ 80% лимита',
-                                en: '≥ 80% limit',
-                                it: '≥ 80% limite',
-                                es: '≥ 80% límite',
-                                de: '≥ 80% Limit',
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           ) : (

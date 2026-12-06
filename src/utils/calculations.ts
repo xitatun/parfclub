@@ -172,19 +172,8 @@ export function deriveOlfactoryProfileFromFormula(
   return result;
 }
 
-export function getIntlLocale(lang: AppLanguage = 'ru'): string {
-  switch (lang) {
-    case 'en':
-      return 'en-US';
-    case 'it':
-      return 'it-IT';
-    case 'es':
-      return 'es-ES';
-    case 'de':
-      return 'de-DE';
-    default:
-      return 'ru-RU';
-  }
+export function getIntlLocale(_lang: AppLanguage = 'ru'): string {
+  return 'ru-RU';
 }
 
 export function formatCurrencyRub(
@@ -633,10 +622,10 @@ export function calculateFormulaReadiness(
   if (components.length === 0 || aromaticCount === 0) {
     const labels: Record<AppLanguage, string> = {
       ru: 'Черновик (нет нот)',
-      en: 'Draft (no notes)',
-      it: 'Bozza (nessuna nota)',
-      es: 'Borrador (sin notas)',
-      de: 'Entwurf (keine Noten)',
+      
+      
+      
+      
     };
     return {
       percent: 0,
@@ -685,38 +674,38 @@ export function calculateFormulaReadiness(
   const stageLabels: Record<FormulaReadiness['stageKey'], Record<AppLanguage, string>> = {
     draft: {
       ru: 'Черновик',
-      en: 'Draft',
-      it: 'Bozza',
-      es: 'Borrador',
-      de: 'Entwurf',
+      
+      
+      
+      
     },
     sketch: {
       ru: 'Начальный аккорд',
-      en: 'Initial Chord',
-      it: 'Accordo iniziale',
-      es: 'Acorde inicial',
-      de: 'Erster Akkord',
+      
+      
+      
+      
     },
     pyramid: {
       ru: 'Формирование пирамиды',
-      en: 'Pyramid In Progress',
-      it: 'Piramide in sviluppo',
-      es: 'Pirámide en proceso',
-      de: 'Duftpyramide im Aufbau',
+      
+      
+      
+      
     },
     tuning: {
       ru: 'Сбалансированная база',
-      en: 'Balanced Pyramid',
-      it: 'Piramide bilanciata',
-      es: 'Pirámide equilibrada',
-      de: 'Ausgewogene Pyramide',
+      
+      
+      
+      
     },
     complete: {
       ru: 'Гармоничная формула',
-      en: 'Harmonized Formula',
-      it: 'Formula armonizzata',
-      es: 'Fórmula armonizada',
-      de: 'Harmonisierte Formel',
+      
+      
+      
+      
     },
   };
 

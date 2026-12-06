@@ -296,10 +296,10 @@ export function ReorderIngredientModal({
     onToast?.(
       tr(language, {
         ru: `«${ingredient.name}» добавлен в Вишлист`,
-        en: `"${ingredient.name}" moved to Wishlist`,
-        it: `"${ingredient.name}" aggiunto alla Lista desideri`,
-        es: `"${ingredient.name}" añadido a la Lista de deseos`,
-        de: `„${ingredient.name}“ zur Wunschliste hinzugefügt`,
+        
+        
+        
+        
       })
     );
     onClose();
@@ -322,10 +322,10 @@ export function ReorderIngredientModal({
     onToast?.(
       tr(language, {
         ru: `Перезаказ оформлен: «${ingredient.name}» (${safeQty} ${unitLabel})`,
-        en: `Reorder placed: "${ingredient.name}" (${safeQty} ${unitLabel})`,
-        it: `Riordino registrato: "${ingredient.name}" (${safeQty} ${unitLabel})`,
-        es: `Reposición pedida: "${ingredient.name}" (${safeQty} ${unitLabel})`,
-        de: `Nachbestellung erfasst: „${ingredient.name}“ (${safeQty} ${unitLabel})`,
+        
+        
+        
+        
       })
     );
     onClose();
@@ -365,27 +365,27 @@ export function ReorderIngredientModal({
           supplier.trim() ||
           tr(language, {
             ru: 'Не указан',
-            en: 'Not set',
-            it: 'Non indicato',
-            es: 'No indicado',
-            de: 'Nicht angegeben',
+            
+            
+            
+            
           }),
         notes: tr(language, {
           ru: 'Повторная закупка (перезаказ)',
-          en: 'Restock purchase',
-          it: 'Riacquisto scorte',
-          es: 'Compra de reposición',
-          de: 'Nachkauf',
+          
+          
+          
+          
         }),
       });
     }
     onToast?.(
       tr(language, {
         ru: `«${ingredient.name}» пополнен на складе (+${safeQty} ${unitLabel})`,
-        en: `"${ingredient.name}" restocked (+${safeQty} ${unitLabel})`,
-        it: `"${ingredient.name}" rifornito in magazzino (+${safeQty} ${unitLabel})`,
-        es: `"${ingredient.name}" repuesto en stock (+${safeQty} ${unitLabel})`,
-        de: `„${ingredient.name}“ im Lager aufgefüllt (+${safeQty} ${unitLabel})`,
+        
+        
+        
+        
       })
     );
     onClose();
@@ -422,10 +422,10 @@ export function ReorderIngredientModal({
               <h2 className="text-base font-bold text-[#181917] truncate">
                 {tr(language, {
                   ru: 'Перезаказ ингредиента',
-                  en: 'Reorder Ingredient',
-                  it: 'Riordina Ingrediente',
-                  es: 'Reponer Ingrediente',
-                  de: 'Rohstoff nachbestellen',
+                  
+                  
+                  
+                  
                 })}
               </h2>
               {isDepleted ? (
@@ -434,10 +434,10 @@ export function ReorderIngredientModal({
                   <span>
                     {tr(language, {
                       ru: 'Закончился (0)',
-                      en: 'Out of stock (0)',
-                      it: 'Esaurito (0)',
-                      es: 'Agotado (0)',
-                      de: 'Aufgebraucht (0)',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </span>
@@ -468,7 +468,7 @@ export function ReorderIngredientModal({
             type="button"
             onClick={onClose}
             className="rounded-lg p-1.5 text-[#605E5C] hover:bg-[#EDEBE9] hover:text-[#181917] transition-colors shrink-0"
-            aria-label={tr(language, { ru: 'Закрыть', en: 'Close', it: 'Chiudi', es: 'Cerrar', de: 'Schließen' })}
+            aria-label={tr(language, { ru: 'Закрыть',    })}
           >
             <X className="h-4 w-4" />
           </button>
@@ -482,10 +482,10 @@ export function ReorderIngredientModal({
               <span>
                 {tr(language, {
                   ru: 'Ингредиент отмечен как закончившийся (остаток 0). Выберите магазин и оформите перезаказ или отправьте в Вишлист.',
-                  en: 'Marked as out of stock (0 remaining). Choose a supplier below to reorder or add to Wishlist.',
-                  it: 'Segnato come esaurito (0 rimasti). Scegli un fornitore qui sotto per riordinare o aggiungi ai desideri.',
-                  es: 'Marcado como agotado (0 restante). Elige una tienda abajo para reponer o añadir a la lista de deseos.',
-                  de: 'Als aufgebraucht markiert (0 Rest). Wählen Sie unten einen Shop zum Nachbestellen oder für die Wunschliste.',
+                  
+                  
+                  
+                  
                 })}
               </span>
               {onRestorePreviousRemaining && previousRemainingGrams !== undefined && previousRemainingGrams > 0 && (
@@ -499,10 +499,10 @@ export function ReorderIngredientModal({
                 >
                   {tr(language, {
                     ru: `Вернуть ${previousRemainingGrams} ${formatUnit(ingredient.unit, language)}`,
-                    en: `Restore ${previousRemainingGrams} ${formatUnit(ingredient.unit, language)}`,
-                    it: `Ripristina ${previousRemainingGrams} ${formatUnit(ingredient.unit, language)}`,
-                    es: `Restaurar ${previousRemainingGrams} ${formatUnit(ingredient.unit, language)}`,
-                    de: `${previousRemainingGrams} ${formatUnit(ingredient.unit, language)} wiederherstellen`,
+                    
+                    
+                    
+                    
                   })}
                 </button>
               )}
@@ -517,10 +517,10 @@ export function ReorderIngredientModal({
                 <span>
                   {tr(language, {
                     ru: 'Магазин и ссылка для перезаказа',
-                    en: 'Supplier & Product Link',
-                    it: 'Negozio e Link Prodotto',
-                    es: 'Tienda y Enlace del Producto',
-                    de: 'Shop & Produktlink',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </div>
@@ -540,10 +540,10 @@ export function ReorderIngredientModal({
                   <span>
                     {tr(language, {
                       ru: 'Найти фасовки и цены',
-                      en: 'Lookup store prices',
-                      it: 'Cerca prezzi nei negozi',
-                      es: 'Buscar precios en tiendas',
-                      de: 'Preise in Shops suchen',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </button>
@@ -576,7 +576,7 @@ export function ReorderIngredientModal({
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
               <div className="sm:col-span-4">
                 <label className="block text-[11px] font-medium text-[#605E5C] mb-1">
-                  {tr(language, { ru: 'Магазин', en: 'Store', it: 'Negozio', es: 'Tienda', de: 'Shop' })}
+                  {tr(language, { ru: 'Магазин',    })}
                 </label>
                 <input
                   type="text"
@@ -591,10 +591,10 @@ export function ReorderIngredientModal({
                 <label className="block text-[11px] font-medium text-[#605E5C] mb-1">
                   {tr(language, {
                     ru: 'Ссылка на товар или поиск',
-                    en: 'Product or search URL',
-                    it: 'URL prodotto o ricerca',
-                    es: 'URL de producto o búsqueda',
-                    de: 'Produkt- oder Such-URL',
+                    
+                    
+                    
+                    
                   })}
                 </label>
                 <div className="flex items-center gap-1.5">
@@ -616,10 +616,10 @@ export function ReorderIngredientModal({
                       <span>
                         {tr(language, {
                           ru: 'Открыть',
-                          en: 'Open',
-                          it: 'Apri',
-                          es: 'Abrir',
-                          de: 'Öffnen',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </a>
@@ -634,10 +634,10 @@ export function ReorderIngredientModal({
                 <div className="text-[11px] font-semibold text-[#605E5C]">
                   {tr(language, {
                     ru: 'Найденные варианты в магазинах:',
-                    en: 'Found store listings:',
-                    it: 'Risultati nei negozi:',
-                    es: 'Resultados en tiendas:',
-                    de: 'Gefundene Shop-Angebote:',
+                    
+                    
+                    
+                    
                   })}
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -659,7 +659,7 @@ export function ReorderIngredientModal({
                           <span className="truncate max-w-[200px]">{match.title}</span>
                           {match.minPrice > 0 && (
                             <span className="font-mono font-semibold tabular-nums">
-                              {tr(language, { ru: 'от', en: 'from', it: 'da', es: 'desde', de: 'ab' })}{' '}
+                              {tr(language, { ru: 'от',    })}{' '}
                               {formatCurrencyRub(match.minPrice, language, currency)}
                             </span>
                           )}
@@ -677,10 +677,10 @@ export function ReorderIngredientModal({
                 <div className="text-[11px] font-semibold text-[#605E5C]">
                   {tr(language, {
                     ru: 'Доступные фасовки:',
-                    en: 'Available packs:',
-                    it: 'Formati disponibili:',
-                    es: 'Envases disponibles:',
-                    de: 'Verfügbare Gebinde:',
+                    
+                    
+                    
+                    
                   })}
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -715,10 +715,10 @@ export function ReorderIngredientModal({
               <span className="text-xs font-semibold text-[#181917]">
                 {tr(language, {
                   ru: 'Фасовка и стоимость заказа',
-                  en: 'Order Pack Size & Price',
-                  it: 'Quantità e Prezzo Ordine',
-                  es: 'Tamaño y Precio del Pedido',
-                  de: 'Gebindegröße & Preis',
+                  
+                  
+                  
+                  
                 })}
               </span>
               {unitPrice > 0 && (
@@ -761,10 +761,10 @@ export function ReorderIngredientModal({
                 <label className="block text-[11px] font-medium text-[#605E5C] mb-1">
                   {tr(language, {
                     ru: 'Количество',
-                    en: 'Quantity',
-                    it: 'Quantità',
-                    es: 'Cantidad',
-                    de: 'Menge',
+                    
+                    
+                    
+                    
                   })}
                 </label>
                 <NumericDraftInput
@@ -780,7 +780,7 @@ export function ReorderIngredientModal({
 
               <div className="sm:col-span-3">
                 <label className="block text-[11px] font-medium text-[#605E5C] mb-1">
-                  {tr(language, { ru: 'Ед.', en: 'Unit', it: 'Unità', es: 'Unidad', de: 'Einheit' })}
+                  {tr(language, { ru: 'Ед.',    })}
                 </label>
                 <UnifiedSelect
                   value={unit}
@@ -799,10 +799,10 @@ export function ReorderIngredientModal({
                 <label className="block text-[11px] font-medium text-[#605E5C] mb-1">
                   {tr(language, {
                     ru: `Стоимость заказа (${currencySymbol})`,
-                    en: `Total price (${currencySymbol})`,
-                    it: `Prezzo totale (${currencySymbol})`,
-                    es: `Precio total (${currencySymbol})`,
-                    de: `Gesamtpreis (${currencySymbol})`,
+                    
+                    
+                    
+                    
                   })}
                 </label>
                 <NumericDraftInput
@@ -823,10 +823,10 @@ export function ReorderIngredientModal({
                 <label className="block text-[11px] font-medium text-[#605E5C] mb-1">
                   {tr(language, {
                     ru: 'Место хранения (при получении на склад)',
-                    en: 'Storage shelf (when restocked)',
-                    it: 'Posizione (al rientro in magazzino)',
-                    es: 'Ubicación (al reponer en stock)',
-                    de: 'Lagerort (bei Einlagerung)',
+                    
+                    
+                    
+                    
                   })}
                 </label>
                 <input
@@ -835,10 +835,10 @@ export function ReorderIngredientModal({
                   onChange={(e) => setStorageLocation(e.target.value)}
                   placeholder={tr(language, {
                     ru: 'Напр.: Шкаф Б · Полка 2',
-                    en: 'e.g., Shelf B2',
-                    it: 'Es.: Scaffale B2',
-                    es: 'Ej.: Estante B2',
-                    de: 'Z. B.: Regal B2',
+                    
+                    
+                    
+                    
                   })}
                   className="w-full rounded border border-[#D2D0CE] bg-white px-2.5 py-1.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
                 />
@@ -856,10 +856,10 @@ export function ReorderIngredientModal({
                     <span>
                       {tr(language, {
                         ru: 'Добавить в смету проекта',
-                        en: 'Add to project estimate',
-                        it: 'Aggiungi al budget progetto',
-                        es: 'Añadir al presupuesto del proyecto',
-                        de: 'Zum Projektbudget hinzufügen',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </label>
@@ -891,20 +891,20 @@ export function ReorderIngredientModal({
               className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-[#ECFDF5] px-3 py-1.5 text-xs font-medium text-[#15803D] hover:bg-emerald-100 transition-colors"
               title={tr(language, {
                 ru: 'Сразу зачислить новый объём на склад и записать покупку',
-                en: 'Immediately restock this pack and record purchase',
-                it: 'Rifornisci subito in magazzino e registra acquisto',
-                es: 'Reponer inmediatamente en stock y registrar compra',
-                de: 'Sofort ins Lager buchen und Einkauf erfassen',
+                
+                
+                
+                
               })}
             >
               <PackageCheck className="h-3.5 w-3.5 shrink-0" />
               <span>
                 {tr(language, {
                   ru: 'Уже куплено (На склад)',
-                  en: 'Already bought (Restock)',
-                  it: 'Già comprato (In magazzino)',
-                  es: 'Ya comprado (Al stock)',
-                  de: 'Bereits gekauft (Ins Lager)',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -920,10 +920,10 @@ export function ReorderIngredientModal({
               >
                 {tr(language, {
                   ru: 'Открыть Вишлист →',
-                  en: 'Open Wishlist →',
-                  it: 'Apri Lista desideri →',
-                  es: 'Abrir Lista de deseos →',
-                  de: 'Wunschliste öffnen →',
+                  
+                  
+                  
+                  
                 })}
               </button>
             )}
@@ -938,17 +938,17 @@ export function ReorderIngredientModal({
               {markedOutOfStock
                 ? tr(language, {
                     ru: 'Оставить 0 на складе',
-                    en: 'Keep 0 in stock',
-                    it: 'Lascia 0 in magazzino',
-                    es: 'Dejar 0 en stock',
-                    de: '0 auf Lager belassen',
+                    
+                    
+                    
+                    
                   })
                 : tr(language, {
                     ru: 'Отмена',
-                    en: 'Cancel',
-                    it: 'Annulla',
-                    es: 'Cancelar',
-                    de: 'Abbrechen',
+                    
+                    
+                    
+                    
                   })}
             </button>
 
@@ -961,10 +961,10 @@ export function ReorderIngredientModal({
               <span>
                 {tr(language, {
                   ru: 'В Вишлист',
-                  en: 'To Wishlist',
-                  it: 'In Lista desideri',
-                  es: 'A Lista de deseos',
-                  de: 'Auf Wunschliste',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -982,10 +982,10 @@ export function ReorderIngredientModal({
               <span>
                 {tr(language, {
                   ru: 'Перезаказать (Заказано)',
-                  en: 'Reorder (Ordered)',
-                  it: 'Riordina (Ordinato)',
-                  es: 'Reponer (Pedido)',
-                  de: 'Nachbestellen (Bestellt)',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>

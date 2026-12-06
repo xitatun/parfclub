@@ -221,20 +221,20 @@ export function IngredientUsageMap({
             <span>
               {tr(language, {
                 ru: 'Карта ингредиентов и дозировок',
-                en: 'Ingredients Usage & Dosage Map',
-                it: 'Mappa degli Ingredienti e Dosaggi',
-                es: 'Mapa de Ingredientes y Dosificación',
-                de: 'Rohstoff- & Dosierungskarte',
+                
+                
+                
+                
               })}
             </span>
           </h1>
           <p className="mt-1 text-sm text-[#605E5C]">
             {tr(language, {
               ru: `Статистический разбор всех ${usageMap.totalFormulas} формул и скетчей: встречаемость веществ, типичные рабочие коридоры дозировок, синергия и главные пары.`,
-              en: `Statistical analysis across ${usageMap.totalFormulas} formulas & sketches: material frequency, working dosage ranges, synergy lift, and key pairings.`,
-              it: `Analisi statistica su ${usageMap.totalFormulas} formule e bozze: frequenza, intervalli di dosaggio e abbinamenti.`,
-              es: `Análisis estadístico de ${usageMap.totalFormulas} fórmulas y bocetos: frecuencia, rangos de dosificación y sinergias.`,
-              de: `Statistische Auswertung von ${usageMap.totalFormulas} Formeln & Skizzen: Häufigkeit, Dosierbereiche und Synergien.`,
+              
+              
+              
+              
             })}
           </p>
         </div>
@@ -242,10 +242,10 @@ export function IngredientUsageMap({
         <div className="text-xs text-[#605E5C] tabular-nums">
           {tr(language, {
             ru: `Найдено веществ: ${filteredMaterials.length}`,
-            en: `Materials matched: ${filteredMaterials.length}`,
-            it: `Materiali: ${filteredMaterials.length}`,
-            es: `Materiales: ${filteredMaterials.length}`,
-            de: `Rohstoffe: ${filteredMaterials.length}`,
+            
+            
+            
+            
           })}
         </div>
       </div>
@@ -256,10 +256,10 @@ export function IngredientUsageMap({
           <div className="text-[11px] font-medium text-[#605E5C]">
             {tr(language, {
               ru: 'Проанализировано формул',
-              en: 'Formulas Analyzed',
-              it: 'Formule Analizzate',
-              es: 'Fórmulas Analizadas',
-              de: 'Analysierte Formeln',
+              
+              
+              
+              
             })}
           </div>
           <div className="mt-1 font-mono text-xl font-bold tabular-nums text-[#181917]">
@@ -271,10 +271,10 @@ export function IngredientUsageMap({
           <div className="text-[11px] font-medium text-[#605E5C]">
             {tr(language, {
               ru: 'Уникальных веществ',
-              en: 'Canonical Materials',
-              it: 'Materiali Unici',
-              es: 'Materiales Únicos',
-              de: 'Eindeutige Rohstoffe',
+              
+              
+              
+              
             })}
           </div>
           <div className="mt-1 font-mono text-xl font-bold tabular-nums text-[#181917]">
@@ -286,10 +286,10 @@ export function IngredientUsageMap({
           <div className="text-[11px] font-medium text-[#605E5C]">
             {tr(language, {
               ru: 'Медиана нот в формуле',
-              en: 'Median Materials / Formula',
-              it: 'Mediana Componenti',
-              es: 'Mediana Componentes',
-              de: 'Median Rohstoffe / Formel',
+              
+              
+              
+              
             })}
           </div>
           <div className="mt-1 font-mono text-xl font-bold tabular-nums text-[#181917]">
@@ -301,10 +301,10 @@ export function IngredientUsageMap({
           <div className="text-[11px] font-medium text-[#605E5C]">
             {tr(language, {
               ru: 'Из вашего склада в карте',
-              en: 'Your Stock Mapped',
-              it: 'Nel tuo magazzino',
-              es: 'De tu stock en el mapa',
-              de: 'Aus deinem Lager',
+              
+              
+              
+              
             })}
           </div>
           <div className="mt-1 font-mono text-xl font-bold tabular-nums text-[var(--theme-accent)]">
@@ -324,10 +324,10 @@ export function IngredientUsageMap({
               onChange={(e) => setSearch(e.target.value)}
               placeholder={tr(language, {
                 ru: 'Поиск вещества (Hedione, Bergamot, Ambroxan, Ванилин...)',
-                en: 'Search material (Hedione, Bergamot, Ambroxan, Vanillin...)',
-                it: 'Cerca materiale...',
-                es: 'Buscar material...',
-                de: 'Rohstoff suchen...',
+                
+                
+                
+                
               })}
               className="w-full rounded-lg border border-[#D2D0CE] bg-[#FAF9F8] py-1.5 pl-9 pr-3 text-xs text-[#181917] placeholder:text-[#8A8886] focus:border-[var(--theme-accent)] focus:bg-white focus:outline-none"
             />
@@ -341,10 +341,10 @@ export function IngredientUsageMap({
             <option value="all">
               {tr(language, {
                 ru: 'Все семейства формул',
-                en: 'All formula families',
-                it: 'Tutte le famiglie',
-                es: 'Todas las familias',
-                de: 'Alle Duftfamilien',
+                
+                
+                
+                
               })}
             </option>
             {OLFACTORY_FAMILIES.map((fam) => (
@@ -362,10 +362,10 @@ export function IngredientUsageMap({
             <option value="all">
               {tr(language, {
                 ru: 'Все ярусы нот',
-                en: 'All tiers',
-                it: 'Tutti i livelli',
-                es: 'Todas las notas',
-                de: 'Alle Ebenen',
+                
+                
+                
+                
               })}
             </option>
             {(['top', 'heart', 'base'] as NoteTier[]).map((t) => (
@@ -383,46 +383,46 @@ export function IngredientUsageMap({
             <option value="frequency">
               {tr(language, {
                 ru: 'Чаще используется ↓',
-                en: 'Most frequent ↓',
-                it: 'Più frequenti ↓',
-                es: 'Más frecuentes ↓',
-                de: 'Häufigste ↓',
+                
+                
+                
+                
               })}
             </option>
             <option value="median_desc">
               {tr(language, {
                 ru: 'Выше медианная доза ↓',
-                en: 'Highest median dosage ↓',
-                it: 'Dosaggio mediano ↓',
-                es: 'Mayor dosis mediana ↓',
-                de: 'Höchste Mediandosis ↓',
+                
+                
+                
+                
               })}
             </option>
             <option value="max_desc">
               {tr(language, {
                 ru: 'Выше максимальная доза ↓',
-                en: 'Highest peak dosage ↓',
-                it: 'Dosaggio massimo ↓',
-                es: 'Mayor dosis máxima ↓',
-                de: 'Höchste Maximaldosis ↓',
+                
+                
+                
+                
               })}
             </option>
             <option value="leader_desc">
               {tr(language, {
                 ru: 'Чаще главный компонент ↓',
-                en: 'Most often #1 lead ↓',
-                it: 'Più spesso #1 ↓',
-                es: 'Más veces #1 ↓',
-                de: 'Am häufigsten #1 ↓',
+                
+                
+                
+                
               })}
             </option>
             <option value="name_asc">
               {tr(language, {
                 ru: 'По алфавиту A–Z',
-                en: 'Name A–Z',
-                it: 'Nome A–Z',
-                es: 'Nombre A–Z',
-                de: 'Name A–Z',
+                
+                
+                
+                
               })}
             </option>
           </UnifiedSelect>
@@ -437,10 +437,10 @@ export function IngredientUsageMap({
             <span>
               {tr(language, {
                 ru: 'Только мои на складе',
-                en: 'In my stock only',
-                it: 'Solo in magazzino',
-                es: 'Solo en mi stock',
-                de: 'Nur mein Lager',
+                
+                
+                
+                
               })}
             </span>
           </label>
@@ -451,10 +451,10 @@ export function IngredientUsageMap({
           <span className="text-[11px] font-medium text-[#605E5C] mr-1">
             {tr(language, {
               ru: 'Ноты (тип):',
-              en: 'Note type:',
-              it: 'Note:',
-              es: 'Notas:',
-              de: 'Duftnote:',
+              
+              
+              
+              
             })}
           </span>
           <button
@@ -468,10 +468,10 @@ export function IngredientUsageMap({
           >
             {tr(language, {
               ru: 'Все ноты',
-              en: 'All notes',
-              it: 'Tutte',
-              es: 'Todas',
-              de: 'Alle',
+              
+              
+              
+              
             })}
           </button>
           {OLFACTORY_FAMILIES.map((fam) => {
@@ -512,10 +512,10 @@ export function IngredientUsageMap({
           <span className="text-[11px] font-medium text-[#605E5C] mr-1">
             {tr(language, {
               ru: 'Срез по базе:',
-              en: 'Dataset:',
-              it: 'Fonte:',
-              es: 'Base:',
-              de: 'Datenbasis:',
+              
+              
+              
+              
             })}
           </span>
           {SOURCE_OPTIONS.map((src) => (
@@ -532,10 +532,10 @@ export function IngredientUsageMap({
               {src === 'all'
                 ? tr(language, {
                     ru: 'Все 978 формул',
-                    en: 'All formulas',
-                    it: 'Tutte',
-                    es: 'Todas',
-                    de: 'Alle Formeln',
+                    
+                    
+                    
+                    
                   })
                 : getFormulaSourceLabel(src, language)}
             </button>
@@ -550,10 +550,10 @@ export function IngredientUsageMap({
           <div className="text-sm font-semibold text-[#181917]">
             {tr(language, {
               ru: 'По выбранным фильтрам веществ не найдено',
-              en: 'No materials match your filters',
-              it: 'Nessun materiale trovato',
-              es: 'Sin materiales coincidentes',
-              de: 'Keine Rohstoffe gefunden',
+              
+              
+              
+              
             })}
           </div>
           <button
@@ -570,10 +570,10 @@ export function IngredientUsageMap({
           >
             {tr(language, {
               ru: 'Сбросить фильтры',
-              en: 'Reset filters',
-              it: 'Reimposta filtri',
-              es: 'Restablecer filtros',
-              de: 'Filter zurücksetzen',
+              
+              
+              
+              
             })}
           </button>
         </div>
@@ -608,10 +608,10 @@ export function IngredientUsageMap({
                           className="h-3.5 w-3.5 text-[#15803D] shrink-0"
                           aria-label={tr(language, {
                             ru: 'Есть у вас на складе',
-                            en: 'In your stock',
-                            it: 'In magazzino',
-                            es: 'En tu stock',
-                            de: 'Auf Lager',
+                            
+                            
+                            
+                            
                           })}
                         />
                       )}
@@ -644,7 +644,7 @@ export function IngredientUsageMap({
                     <span>{getNoteTierShort(m.dominantTier, language)}</span>
                     <span aria-hidden="true">·</span>
                     <span className="font-mono tabular-nums">
-                      {tr(language, { ru: 'мед.', en: 'med.', it: 'med.', es: 'med.', de: 'Med.' })}{' '}
+                      {tr(language, { ru: 'мед.',    })}{' '}
                       <strong className="text-[#181917]">{formatPercent(m.medianPct)}</strong>
                     </span>
                     <span aria-hidden="true">·</span>
@@ -677,10 +677,10 @@ export function IngredientUsageMap({
               >
                 {tr(language, {
                   ru: 'Показать ещё 60',
-                  en: 'Show 60 more',
-                  it: 'Mostra altri 60',
-                  es: 'Mostrar 60 más',
-                  de: '60 weitere zeigen',
+                  
+                  
+                  
+                  
                 })}
               </button>
             </div>
@@ -709,10 +709,10 @@ export function IngredientUsageMap({
                     <span>
                       {tr(language, {
                         ru: 'Назад к карте',
-                        en: 'Back to Map',
-                        it: 'Torna alla Mappa',
-                        es: 'Volver al Mapa',
-                        de: 'Zurück zur Karte',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </button>
@@ -748,10 +748,10 @@ export function IngredientUsageMap({
                       <span>
                         {tr(language, {
                           ru: 'Открыть паспорт',
-                          en: 'Open Passport',
-                          it: 'Apri Passaporto',
-                          es: 'Abrir Ficha',
-                          de: 'Steckbrief öffnen',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </button>
@@ -765,10 +765,10 @@ export function IngredientUsageMap({
                     className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E1DFDD] bg-white text-[#605E5C] hover:bg-[#F3F2F1] hover:text-[#181917] shrink-0"
                     aria-label={tr(language, {
                       ru: 'Закрыть',
-                      en: 'Close',
-                      it: 'Chiudi',
-                      es: 'Cerrar',
-                      de: 'Schließen',
+                      
+                      
+                      
+                      
                     })}
                   >
                     <X className="h-4 w-4" />
@@ -798,10 +798,10 @@ export function IngredientUsageMap({
                           <CheckCircle2 className="h-3 w-3" />
                           {tr(language, {
                             ru: 'На складе',
-                            en: 'In stock',
-                            it: 'In magazzino',
-                            es: 'En stock',
-                            de: 'Auf Lager',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                       )}
@@ -811,20 +811,20 @@ export function IngredientUsageMap({
                       <span>
                         {tr(language, {
                           ru: `Встречается в ${activeMaterial.formulaCount} из ${usageMap.totalFormulas} формул (${activeMaterial.formulaSharePct.toFixed(1)}%)`,
-                          en: `Used in ${activeMaterial.formulaCount} of ${usageMap.totalFormulas} formulas (${activeMaterial.formulaSharePct.toFixed(1)}%)`,
-                          it: `Presente in ${activeMaterial.formulaCount} su ${usageMap.totalFormulas} formule`,
-                          es: `Presente en ${activeMaterial.formulaCount} de ${usageMap.totalFormulas} fórmulas`,
-                          de: `In ${activeMaterial.formulaCount} von ${usageMap.totalFormulas} Formeln`,
+                          
+                          
+                          
+                          
                         })}
                       </span>
                       <span aria-hidden="true">·</span>
                       <span>
                         {tr(language, {
                           ru: `Основа (№1): ${activeMaterial.leaderCount} раз`,
-                          en: `#1 lead: ${activeMaterial.leaderCount}x`,
-                          it: `Leader #1: ${activeMaterial.leaderCount}x`,
-                          es: `Líder #1: ${activeMaterial.leaderCount}x`,
-                          de: `#1 Hauptstoff: ${activeMaterial.leaderCount}x`,
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </div>
@@ -840,10 +840,10 @@ export function IngredientUsageMap({
                       <span>
                         {tr(language, {
                           ru: 'Открыть паспорт',
-                          en: 'Open Passport',
-                          it: 'Apri Passaporto',
-                          es: 'Abrir Ficha',
-                          de: 'Steckbrief öffnen',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </button>
@@ -858,20 +858,20 @@ export function IngredientUsageMap({
                       <span>
                         {tr(language, {
                           ru: 'Карта дозировок (% в концентрате)',
-                          en: 'Dosage Map (% in Concentrate)',
-                          it: 'Mappa dei Dosaggi (% nel concentrato)',
-                          es: 'Mapa de Dosificación (% en concentrado)',
-                          de: 'Dosierungskarte (% im Konzentrat)',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </div>
                     <span className="font-mono text-[11px] text-[#605E5C]">
                       {tr(language, {
                         ru: `С поправкой на разведение (чистое в-во): ~${formatPercent(activeMaterial.pureMedianPct)}`,
-                        en: `Pure-active median: ~${formatPercent(activeMaterial.pureMedianPct)}`,
-                        it: `Mediana puro: ~${formatPercent(activeMaterial.pureMedianPct)}`,
-                        es: `Mediana puro: ~${formatPercent(activeMaterial.pureMedianPct)}`,
-                        de: `Reinanteil-Median: ~${formatPercent(activeMaterial.pureMedianPct)}`,
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </div>
@@ -880,27 +880,27 @@ export function IngredientUsageMap({
                   <div className="grid grid-cols-5 gap-2">
                     {[
                       {
-                        label: tr(language, { ru: 'Мин.', en: 'Min', it: 'Min', es: 'Mín', de: 'Min' }),
+                        label: tr(language, { ru: 'Мин.',    }),
                         value: activeMaterial.minPct,
                         highlight: false,
                       },
                       {
-                        label: tr(language, { ru: '25% (лёгк.)', en: '25% (subtle)', it: '25%', es: '25%', de: '25%' }),
+                        label: tr(language, { ru: '25% (лёгк.)',    }),
                         value: activeMaterial.p25Pct,
                         highlight: false,
                       },
                       {
-                        label: tr(language, { ru: 'Медиана', en: 'Median', it: 'Mediana', es: 'Mediana', de: 'Median' }),
+                        label: tr(language, { ru: 'Медиана',    }),
                         value: activeMaterial.medianPct,
                         highlight: true,
                       },
                       {
-                        label: tr(language, { ru: '75% (каркас)', en: '75% (core)', it: '75%', es: '75%', de: '75%' }),
+                        label: tr(language, { ru: '75% (каркас)',    }),
                         value: activeMaterial.p75Pct,
                         highlight: false,
                       },
                       {
-                        label: tr(language, { ru: 'Макс.', en: 'Max', it: 'Max', es: 'Máx', de: 'Max' }),
+                        label: tr(language, { ru: 'Макс.',    }),
                         value: activeMaterial.maxPct,
                         highlight: false,
                       },
@@ -949,17 +949,17 @@ export function IngredientUsageMap({
                           formatter={(value) => [
                             `${value} ${tr(language, {
                               ru: 'форм.',
-                              en: 'formulas',
-                              it: 'form.',
-                              es: 'fórm.',
-                              de: 'Formeln',
+                              
+                              
+                              
+                              
                             })}`,
                             tr(language, {
                               ru: 'Частота',
-                              en: 'Frequency',
-                              it: 'Frequenza',
-                              es: 'Frecuencia',
-                              de: 'Häufigkeit',
+                              
+                              
+                              
+                              
                             }),
                           ]}
                           contentStyle={{
@@ -996,10 +996,10 @@ export function IngredientUsageMap({
                       <span>
                         {tr(language, {
                           ru: 'В каких направлениях чаще встречается',
-                          en: 'Most Common Formula Families',
-                          it: 'Famiglie più frequenti',
-                          es: 'Familias más frecuentes',
-                          de: 'Häufigste Duftfamilien',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </div>
@@ -1038,10 +1038,10 @@ export function IngredientUsageMap({
                       <span>
                         {tr(language, {
                           ru: 'Положение в пирамиде и базы',
-                          en: 'Pyramid Tier & Sources',
-                          it: 'Posizione in piramide e fonti',
-                          es: 'Nivel en pirámide y fuentes',
-                          de: 'Pyramidenposition & Quellen',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </div>
@@ -1097,10 +1097,10 @@ export function IngredientUsageMap({
                       <h3 className="text-sm font-semibold text-[#181917]">
                         {tr(language, {
                           ru: 'С какими ингредиентами сочетается (нажмите для перехода)',
-                          en: 'Co-Occurring Materials (click to explore)',
-                          it: 'Ingredienti abbinati più spesso',
-                          es: 'Ingredientes más combinados',
-                          de: 'Häufig kombinierte Rohstoffe',
+                          
+                          
+                          
+                          
                         })}
                       </h3>
                     </div>
@@ -1117,10 +1117,10 @@ export function IngredientUsageMap({
                       >
                         {tr(language, {
                           ru: 'Частые спутники',
-                          en: 'Most Frequent',
-                          it: 'Più frequenti',
-                          es: 'Más frecuentes',
-                          de: 'Am häufigsten',
+                          
+                          
+                          
+                          
                         })}
                       </button>
                       <button
@@ -1134,10 +1134,10 @@ export function IngredientUsageMap({
                       >
                         {tr(language, {
                           ru: 'Характерные связки (Lift)',
-                          en: 'Signature Synergy (Lift)',
-                          it: 'Sinergia (Lift)',
-                          es: 'Sinergia (Lift)',
-                          de: 'Synergie (Lift)',
+                          
+                          
+                          
+                          
                         })}
                       </button>
                     </div>
@@ -1147,10 +1147,10 @@ export function IngredientUsageMap({
                     <p className="text-xs text-[#605E5C]">
                       {tr(language, {
                         ru: 'Недостаточно совместных формул для расчёта связей.',
-                        en: 'Not enough shared formulas to compute companions.',
-                        it: 'Dati insufficienti.',
-                        es: 'Datos insuficientes.',
-                        de: 'Nicht genügend Daten.',
+                        
+                        
+                        
+                        
                       })}
                     </p>
                   ) : (
@@ -1177,10 +1177,10 @@ export function IngredientUsageMap({
                                 {co.jointCount}{' '}
                                 {tr(language, {
                                   ru: 'совм.',
-                                  en: 'shared',
-                                  it: 'com.',
-                                  es: 'com.',
-                                  de: 'gem.',
+                                  
+                                  
+                                  
+                                  
                                 })}{' '}
                                 ({co.coOccurrencePct.toFixed(0)}%)
                                 {companionMode === 'synergy' && (
@@ -1198,10 +1198,10 @@ export function IngredientUsageMap({
                               <div className="text-[10px] text-[#797775]">
                                 {tr(language, {
                                   ru: 'доза партн.',
-                                  en: 'partner med.',
-                                  it: 'dose part.',
-                                  es: 'dosis acomp.',
-                                  de: 'Partner-Dos.',
+                                  
+                                  
+                                  
+                                  
                                 })}
                               </div>
                             </div>
@@ -1220,10 +1220,10 @@ export function IngredientUsageMap({
                       <h3 className="text-sm font-semibold text-[#181917]">
                         {tr(language, {
                           ru: 'Формулы с максимальной долей',
-                          en: 'Formulas With Highest Dosage',
-                          it: 'Formule con dosaggio più alto',
-                          es: 'Fórmulas con mayor dosis',
-                          de: 'Formeln mit höchster Dosierung',
+                          
+                          
+                          
+                          
                         })}
                       </h3>
                     </div>

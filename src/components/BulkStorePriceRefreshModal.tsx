@@ -333,10 +333,10 @@ export function BulkStorePriceRefreshModal({
               <h2 className="text-base font-bold text-[#181917]">
                 {tr(language, {
                   ru: 'Массовое обновление цен в магазинах',
-                  en: 'Bulk Store Price & Stock Refresh',
-                  it: 'Aggiornamento prezzi dai negozi',
-                  es: 'Actualización masiva de precios',
-                  de: 'Massenaktualisierung der Shop-Preise',
+                  
+                  
+                  
+                  
                 })}
               </h2>
               <p className="text-xs text-[#605E5C]">
@@ -362,30 +362,30 @@ export function BulkStorePriceRefreshModal({
                   id: 'filtered',
                   label: tr(language, {
                     ru: `Текущий список (${filteredIngredients.length})`,
-                    en: `Current view (${filteredIngredients.length})`,
-                    it: `Vista corrente (${filteredIngredients.length})`,
-                    es: `Lista actual (${filteredIngredients.length})`,
-                    de: `Aktuelle Liste (${filteredIngredients.length})`,
+                    
+                    
+                    
+                    
                   }),
                 },
                 {
                   id: 'wishlist',
                   label: tr(language, {
                     ru: `Список желаемого (${ingredients.filter((i) => i.status === 'wishlist').length})`,
-                    en: `Wishlist (${ingredients.filter((i) => i.status === 'wishlist').length})`,
-                    it: `Desideri (${ingredients.filter((i) => i.status === 'wishlist').length})`,
-                    es: `Deseos (${ingredients.filter((i) => i.status === 'wishlist').length})`,
-                    de: `Wunschliste (${ingredients.filter((i) => i.status === 'wishlist').length})`,
+                    
+                    
+                    
+                    
                   }),
                 },
                 {
                   id: 'linked',
                   label: tr(language, {
                     ru: `Со ссылками (${ingredients.filter((i) => Boolean(toSafeHttpUrl(i.purchaseUrl))).length})`,
-                    en: `With links (${ingredients.filter((i) => Boolean(toSafeHttpUrl(i.purchaseUrl))).length})`,
-                    it: `Con link (${ingredients.filter((i) => Boolean(toSafeHttpUrl(i.purchaseUrl))).length})`,
-                    es: `Con enlace (${ingredients.filter((i) => Boolean(toSafeHttpUrl(i.purchaseUrl))).length})`,
-                    de: `Mit Link (${ingredients.filter((i) => Boolean(toSafeHttpUrl(i.purchaseUrl))).length})`,
+                    
+                    
+                    
+                    
                   }),
                 },
               ] as Array<{ id: RefreshScope; label: string }>
@@ -422,10 +422,10 @@ export function BulkStorePriceRefreshModal({
                 ? `${progressDone} / ${progressTotal}`
                 : tr(language, {
                     ru: 'Проверить цены',
-                    en: 'Check Prices',
-                    it: 'Controlla prezzi',
-                    es: 'Comprobar precios',
-                    de: 'Preise prüfen',
+                    
+                    
+                    
+                    
                   })}
             </span>
           </button>
@@ -451,10 +451,10 @@ export function BulkStorePriceRefreshModal({
             <div className="rounded-xl border border-dashed border-[#D2D0CE] bg-[#FAFBF9] py-10 text-center text-xs text-[#605E5C]">
               {tr(language, {
                 ru: 'Нажмите «Проверить цены», чтобы сверить актуальные фасовки, наличие и стоимость по подключённым магазинам.',
-                en: 'Click "Check Prices" to fetch current packs, stock availability, and prices from enabled stores.',
-                it: 'Fai clic su "Controlla prezzi" per verificare disponibilità e prezzi aggiornati.',
-                es: 'Haz clic en "Comprobar precios" para consultar precios y stock actualizados.',
-                de: 'Klicken Sie auf „Preise prüfen“, um aktuelle Preise und Verfügbarkeit abzurufen.',
+                
+                
+                
+                
               })}
             </div>
           ) : (
@@ -466,37 +466,37 @@ export function BulkStorePriceRefreshModal({
                     <th className="py-2 px-2.5 text-left">
                       {tr(language, {
                         ru: 'Ингредиент',
-                        en: 'Ingredient',
-                        it: 'Ingrediente',
-                        es: 'Ingrediente',
-                        de: 'Inhaltsstoff',
+                        
+                        
+                        
+                        
                       })}
                     </th>
                     <th className="py-2 px-2 text-right">
                       {tr(language, {
                         ru: 'Было',
-                        en: 'Current',
-                        it: 'Attuale',
-                        es: 'Actual',
-                        de: 'Aktuell',
+                        
+                        
+                        
+                        
                       })}
                     </th>
                     <th className="py-2 px-2 text-right">
                       {tr(language, {
                         ru: 'В магазине',
-                        en: 'Store Price',
-                        it: 'Prezzo negozio',
-                        es: 'Precio tienda',
-                        de: 'Shop-Preis',
+                        
+                        
+                        
+                        
                       })}
                     </th>
                     <th className="py-2 px-2.5 text-right">
                       {tr(language, {
                         ru: 'Статус',
-                        en: 'Status',
-                        it: 'Stato',
-                        es: 'Estado',
-                        de: 'Status',
+                        
+                        
+                        
+                        
                       })}
                     </th>
                   </tr>
@@ -584,50 +584,50 @@ export function BulkStorePriceRefreshModal({
                               <CheckCircle2 className="h-3.5 w-3.5" />
                               {tr(language, {
                                 ru: 'Новая цена',
-                                en: 'Updated',
-                                it: 'Aggiornato',
-                                es: 'Actualizado',
-                                de: 'Neu',
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           ) : row.status === 'unchanged' ? (
                             <span className="text-[#605E5C]">
                               {tr(language, {
                                 ru: 'Без изменений',
-                                en: 'Unchanged',
-                                it: 'Invariato',
-                                es: 'Sin cambios',
-                                de: 'Unverändert',
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           ) : row.status === 'out_of_stock' ? (
                             <span className="text-[#B45309]">
                               {tr(language, {
                                 ru: 'Нет в наличии',
-                                en: 'Out of stock',
-                                it: 'Esaurito',
-                                es: 'Agotado',
-                                de: 'Ausverkauft',
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           ) : row.status === 'offline' ? (
                             <span className="text-[#B91C1C]">
                               {tr(language, {
                                 ru: 'Нет соединения',
-                                en: 'Offline',
-                                it: 'Offline',
-                                es: 'Sin conexión',
-                                de: 'Offline',
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           ) : (
                             <span className="text-[#8B8D87]">
                               {tr(language, {
                                 ru: 'Не найден',
-                                en: 'Not found',
-                                it: 'Non trovato',
-                                es: 'No encontrado',
-                                de: 'Nicht gefunden',
+                                
+                                
+                                
+                                
                               })}
                             </span>
                           )}
@@ -646,10 +646,10 @@ export function BulkStorePriceRefreshModal({
           <span className="text-xs text-[#605E5C]">
             {tr(language, {
               ru: `Найдено обновлений: ${updatedCount} · Выбрано для применения: ${selectedIds.size}`,
-              en: `Updates found: ${updatedCount} · Selected to apply: ${selectedIds.size}`,
-              it: `Aggiornamenti trovati: ${updatedCount} · Selezionati: ${selectedIds.size}`,
-              es: `Actualizaciones: ${updatedCount} · Seleccionados: ${selectedIds.size}`,
-              de: `Aktualisierungen: ${updatedCount} · Ausgewählt: ${selectedIds.size}`,
+              
+              
+              
+              
             })}
           </span>
 
@@ -661,10 +661,10 @@ export function BulkStorePriceRefreshModal({
             >
               {tr(language, {
                 ru: 'Закрыть',
-                en: 'Close',
-                it: 'Chiudi',
-                es: 'Cerrar',
-                de: 'Schließen',
+                
+                
+                
+                
               })}
             </button>
             <button
@@ -677,10 +677,10 @@ export function BulkStorePriceRefreshModal({
               <span>
                 {tr(language, {
                   ru: `Применить (${selectedIds.size})`,
-                  en: `Apply (${selectedIds.size})`,
-                  it: `Applica (${selectedIds.size})`,
-                  es: `Aplicar (${selectedIds.size})`,
-                  de: `Anwenden (${selectedIds.size})`,
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>

@@ -1,0 +1,299 @@
+import {
+  AlertCircle,
+  BookOpen,
+  CheckCircle2,
+  CheckSquare,
+  Columns3,
+  FlaskConical,
+  HardDrive,
+  Loader2,
+  Search,
+  StickyNote,
+  X,
+} from 'lucide-react';
+import { useMemo, useState } from 'react';
+import type { DiaryStore } from '../hooks/useDiaryStore';
+import { useDiaryStore } from '../hooks/useDiaryStore';
+import { DiaryBoard } from './DiaryBoard';
+import { DiaryNotebook } from './DiaryNotebook';
+import { useDiaryRibbonChildren } from './DiaryRibbonPortal';
+import { DiarySearchView } from './DiarySearchView';
+import { DiaryTasksView } from './DiaryTasksView';
+
+type DiaryTab = 'notes' | 'tasks' | 'board' | 'search';
+
+interface DiaryAppProps {
+  studioName?: string;
+  onReturnToStudio: () => void;
+}
+
+function DiaryRibbonStrip() {
+  const children = useDiaryRibbonChildren();
+  return (
+    <div className="flex min-h-[42px] items-center gap-2 overflow-x-auto border-b border-[#E1DFDD] bg-white px-4 py-1.5 text-[#323130] no-scrollbar">
+      {children.length > 0 ? (
+        children
+      ) : (
+        <span className="text-[11px] text-[#9A9C96]">Команды для текущего раздела</span>
+      )}
+    </div>
+  );
+}
+
+function StatusSeparator() {
+  return <span className="h-3 w-px shrink-0 bg-[#D2D0CE]" aria-hidden="true" />;
+}
+
+function countWords(text: string): number {
+  const plain = text
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return plain ? plain.split(' ').length : 0;
+}
+
+function DiaryStatusBar({ store }: { store: DiaryStore }) {
+  const { entries, quickTasks } = store.workspace;
+
+  const { tasksDone, tasksTotal } = useMemo(() => {
+    let done = 0;
+    let total = 0;
+    for (const entry of entries) {
+      for (const task of entry.tasks) {
+        total += 1;
+        if (task.done) done += 1;
+      }
+    }
+    for (const task of quickTasks) {
+      total += 1;
+      if (task.done) done += 1;
+    }
+    return { tasksDone: done, tasksTotal: total };
+  }, [entries, quickTasks]);
+
+  const words = useMemo(
+    () => countWords(store.activeEntry?.content ?? ''),
+    [store.activeEntry?.content]
+  );
+
+  const savedTime = store.saveState.at
+    ? new Intl.DateTimeFormat('ru-RU', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      }).format(new Date(store.saveState.at))
+    : null;
+
+  const saveLabel = store.saveError
+    ? store.saveError
+    : store.saveState.status === 'saving'
+      ? 'Сохранение…'
+      : savedTime
+        ? `Сохранено в ${savedTime}`
+        : 'Сохранено локально';
+
+  return (
+    <div className="flex min-h-7 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-[#D2D0CE] bg-[#F3F2F1] px-3 py-1 text-[11px] text-[#605E5C]">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+        <span className="whitespace-nowrap">
+          Записей:{' '}
+          <span className="font-semibold tabular-nums text-[#323130]">{entries.length}</span>
+        </span>
+        <StatusSeparator />
+        <span className="whitespace-nowrap">
+          Задач:{' '}
+          <span className="font-semibold tabular-nums text-[#323130]">
+            {tasksDone}/{tasksTotal}
+          </span>
+        </span>
+        <StatusSeparator />
+        <span className="whitespace-nowrap">
+          Слов: <span className="font-semibold tabular-nums text-[#323130]">{words}</span>
+        </span>
+        <StatusSeparator />
+        <span className="min-w-0 max-w-[340px] truncate">
+          {store.activeSection ? (
+            <>
+              Раздел:{' '}
+              <span className="font-medium text-[#323130]">{store.activeSection.name}</span>
+            </>
+          ) : (
+            'Раздел не выбран'
+          )}
+        </span>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+        <span
+          className={`inline-flex items-center gap-1 whitespace-nowrap ${
+            store.saveError ? 'text-[#B91C1C]' : ''
+          }`}
+        >
+          {store.saveError ? (
+            <AlertCircle className="h-3 w-3" />
+          ) : store.saveState.status === 'saving' ? (
+            <Loader2 className="h-3 w-3 animate-spin" />
+          ) : (
+            <CheckCircle2 className="h-3 w-3 text-[#107C10]" />
+          )}
+          {saveLabel}
+        </span>
+        <StatusSeparator />
+        <span className="inline-flex items-center gap-1 whitespace-nowrap">
+          <HardDrive className="h-3 w-3" />
+          Локальное хранилище
+        </span>
+        <StatusSeparator />
+        <span className="whitespace-nowrap">Русский — Дневник</span>
+      </div>
+    </div>
+  );
+}
+
+export function DiaryApp({ studioName, onReturnToStudio }: DiaryAppProps) {
+  const store = useDiaryStore();
+  const [tab, setTab] = useState<DiaryTab>('notes');
+  const [quickNoteOpen, setQuickNoteOpen] = useState(false);
+
+  const tasksCount =
+    store.workspace.entries.reduce((sum, entry) => sum + entry.tasks.length, 0) +
+    store.workspace.quickTasks.length;
+
+  const tabBtnClass = (active: boolean) =>
+    `inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-t-md border-t-2 border-x transition-colors whitespace-nowrap shrink-0 ${
+      active
+        ? 'border-t-[var(--theme-accent)] border-x-[#D2D0CE] bg-white text-[var(--theme-accent)] font-semibold -mb-px pb-[7px] relative z-10'
+        : 'border-transparent text-[#4B4D48] font-medium hover:bg-white/75 hover:text-[#181917]'
+    }`;
+
+  return (
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#EAE9E7] text-[#252423]">
+      {/* Level 1: blue title bar */}
+      <div className="flex min-h-10 items-center justify-between gap-2 bg-[var(--theme-accent)] px-3 py-1.5 text-white">
+        <div className="flex min-w-0 items-center gap-1">
+          <div className="inline-flex items-center gap-1.5 rounded bg-white/20 px-2.5 py-1 text-xs font-semibold whitespace-nowrap">
+            <BookOpen className="h-3.5 w-3.5" />
+            Дневник
+          </div>
+          <span className="mx-0.5 h-4 w-px bg-white/25" aria-hidden="true" />
+          <button
+            type="button"
+            onClick={onReturnToStudio}
+            title="Вернуться в парфюмерную мастерскую"
+            className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-white/90 transition-colors hover:bg-white/15 hover:text-white"
+          >
+            <FlaskConical className="h-3 w-3" />
+            <span className="hidden md:inline">Мастерская</span>
+          </button>
+        </div>
+
+        <div className="min-w-0 flex-1 truncate text-center text-xs font-medium text-white/95">
+          {studioName?.trim() ? `${studioName.trim()} — Дневник` : 'Дневник'}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1.5 text-[11px] text-white/80">
+          <button
+            type="button"
+            onClick={() => setQuickNoteOpen((v) => !v)}
+            title="Быстрая заметка"
+            className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium transition-colors ${
+              quickNoteOpen ? 'bg-white/25 text-white' : 'text-white/90 hover:bg-white/15 hover:text-white'
+            }`}
+          >
+            <StickyNote className="h-3 w-3" />
+            <span className="hidden md:inline">Заметка</span>
+          </button>
+          {store.saveError ? (
+            <span className="rounded bg-[#DC2626] px-1.5 py-0.5 font-medium text-white">
+              {store.saveError}
+            </span>
+          ) : (
+            <span>Сохранено локально</span>
+          )}
+        </div>
+      </div>
+
+      {/* Level 2: tabs */}
+      <div className="flex items-end gap-0.5 overflow-x-auto border-b border-[#E1DFDD] bg-[#F3F2F1] px-3 pt-1.5 no-scrollbar">
+        <button type="button" onClick={() => setTab('notes')} className={tabBtnClass(tab === 'notes')}>
+          <BookOpen className="h-3.5 w-3.5 shrink-0 opacity-80" />
+          <span>Записи</span>
+          <span className="font-mono text-[10.5px] tabular-nums opacity-65">
+            {store.workspace.entries.length}
+          </span>
+        </button>
+        <button type="button" onClick={() => setTab('tasks')} className={tabBtnClass(tab === 'tasks')}>
+          <CheckSquare className="h-3.5 w-3.5 shrink-0 opacity-80" />
+          <span>Задачи</span>
+          <span className="font-mono text-[10.5px] tabular-nums opacity-65">{tasksCount}</span>
+        </button>
+        <button type="button" onClick={() => setTab('board')} className={tabBtnClass(tab === 'board')}>
+          <Columns3 className="h-3.5 w-3.5 shrink-0 opacity-80" />
+          <span>Доска</span>
+          <span className="font-mono text-[10.5px] tabular-nums opacity-65">
+            {store.workspace.boardCards.length}
+          </span>
+        </button>
+        <button type="button" onClick={() => setTab('search')} className={tabBtnClass(tab === 'search')}>
+          <Search className="h-3.5 w-3.5 shrink-0 opacity-80" />
+          <span>Поиск</span>
+        </button>
+      </div>
+
+      {/* Level 3: contextual ribbon */}
+      <DiaryRibbonStrip />
+
+      {/* Level 4: content */}
+      <main className="min-h-0 flex-1 overflow-hidden bg-white">
+        {tab === 'notes' && <DiaryNotebook store={store} />}
+        {tab === 'tasks' && (
+          <DiaryTasksView
+            store={store}
+            onOpenEntry={(entryId) => {
+              store.selectEntry(entryId);
+              setTab('notes');
+            }}
+          />
+        )}
+        {tab === 'board' && <DiaryBoard store={store} />}
+        {tab === 'search' && (
+          <DiarySearchView
+            store={store}
+            onOpenEntry={(entryId) => {
+              store.selectEntry(entryId);
+              setTab('notes');
+            }}
+          />
+        )}
+      </main>
+
+      <DiaryStatusBar store={store} />
+
+      {quickNoteOpen && (
+        <div className="fixed bottom-10 right-4 z-50 w-[320px] overflow-hidden rounded-xl border border-[#D2D0CE] bg-[#FEF9C3] shadow-2xl">
+          <div className="flex items-center justify-between gap-2 border-b border-black/10 px-3 py-1.5">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#323130]">
+              <StickyNote className="h-3.5 w-3.5" />
+              Быстрая заметка
+            </span>
+            <button
+              type="button"
+              onClick={() => setQuickNoteOpen(false)}
+              className="rounded p-0.5 text-[#605E5C] hover:bg-black/10"
+              aria-label="Закрыть"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          <textarea
+            value={store.workspace.quickNote}
+            onChange={(e) => store.setQuickNote(e.target.value)}
+            placeholder="Мысль, идея, задача на лету..."
+            className="h-40 w-full resize-none bg-transparent px-3 py-2 text-xs text-[#252423] placeholder:text-[#787A74] focus:outline-none"
+          />
+        </div>
+      )}
+    </div>
+  );
+}

@@ -174,10 +174,10 @@ export function FormulaJpgExportModal({
       onToast?.(
         tr(language, {
           ru: `Формула сохранена в ${fileName}`,
-          en: `Formula saved to ${fileName}`,
-          it: `Formula salvata in ${fileName}`,
-          es: `Fórmula guardada en ${fileName}`,
-          de: `Formel gespeichert als ${fileName}`,
+          
+          
+          
+          
         })
       );
       onClose();
@@ -185,10 +185,10 @@ export function FormulaJpgExportModal({
       onToast?.(
         tr(language, {
           ru: 'Не удалось сформировать JPG-изображение',
-          en: 'Failed to export JPG image',
-          it: 'Impossibile esportare immagine JPG',
-          es: 'No se pudo exportar la imagen JPG',
-          de: 'JPG-Export fehlgeschlagen',
+          
+          
+          
+          
         })
       );
     } finally {
@@ -207,10 +207,10 @@ export function FormulaJpgExportModal({
           <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--theme-accent)]">
             {tr(language, {
               ru: 'Ателье Эссенций · Карта формулы',
-              en: 'Atelier Essences · Formula Sheet',
-              it: 'Atelier Essences · Scheda Formula',
-              es: 'Atelier Essences · Ficha de Fórmula',
-              de: 'Atelier Essences · Formelblatt',
+              
+              
+              
+              
             })}
           </div>
           <h1 className="mt-1.5 font-serif text-[24px] font-bold leading-tight text-[#181917]">
@@ -229,20 +229,20 @@ export function FormulaJpgExportModal({
             <span className="font-mono tabular-nums">
               {tr(language, {
                 ru: `Масса: ${formatGrams(totalWeight, 2, language)}`,
-                en: `Total: ${formatGrams(totalWeight, 2, language)}`,
-                it: `Totale: ${formatGrams(totalWeight, 2, language)}`,
-                es: `Total: ${formatGrams(totalWeight, 2, language)}`,
-                de: `Gesamt: ${formatGrams(totalWeight, 2, language)}`,
+                
+                
+                
+                
               })}
             </span>
             <span>·</span>
             <span className="font-mono tabular-nums">
               {tr(language, {
                 ru: `Концентрат: ${formatGrams(totalConcWeight, 2, language)}`,
-                en: `Concentrate: ${formatGrams(totalConcWeight, 2, language)}`,
-                it: `Concentrato: ${formatGrams(totalConcWeight, 2, language)}`,
-                es: `Concentrado: ${formatGrams(totalConcWeight, 2, language)}`,
-                de: `Konzentrat: ${formatGrams(totalConcWeight, 2, language)}`,
+                
+                
+                
+                
               })}
             </span>
           </div>
@@ -251,10 +251,10 @@ export function FormulaJpgExportModal({
           <div className="text-[10px] uppercase tracking-wider text-[#6B6D68]">
             {tr(language, {
               ru: 'Дата',
-              en: 'Date',
-              it: 'Data',
-              es: 'Fecha',
-              de: 'Datum',
+              
+              
+              
+              
             })}
           </div>
           <div className="mt-0.5 font-mono text-xs font-semibold text-[#181917]">{dateText}</div>
@@ -267,10 +267,10 @@ export function FormulaJpgExportModal({
           <h2 className="text-[11px] font-bold uppercase tracking-wider text-[var(--theme-accent)]">
             {tr(language, {
               ru: 'Идея и задумка аромата',
-              en: 'Concept & Inspiration',
-              it: 'Idea e Ispirazione',
-              es: 'Idea e Inspiración',
-              de: 'Idee & Inspiration',
+              
+              
+              
+              
             })}
           </h2>
           {project.idea?.trim() && (
@@ -278,10 +278,10 @@ export function FormulaJpgExportModal({
               <div className="text-[11px] font-semibold text-[#575955]">
                 {tr(language, {
                   ru: 'Идея',
-                  en: 'Concept',
-                  it: 'Idea',
-                  es: 'Idea',
-                  de: 'Idee',
+                  
+                  
+                  
+                  
                 })}
               </div>
               <p className="mt-0.5 text-xs leading-relaxed text-[#181917] whitespace-pre-line">
@@ -294,10 +294,10 @@ export function FormulaJpgExportModal({
               <div className="text-[11px] font-semibold text-[#575955]">
                 {tr(language, {
                   ru: 'Задумка / Вдохновение',
-                  en: 'Inspiration / Mood',
-                  it: 'Ispirazione',
-                  es: 'Inspiración',
-                  de: 'Inspiration',
+                  
+                  
+                  
+                  
                 })}
               </div>
               <p className="mt-0.5 text-xs leading-relaxed text-[#181917] whitespace-pre-line">
@@ -314,19 +314,19 @@ export function FormulaJpgExportModal({
           <h2 className="text-[11px] font-bold uppercase tracking-wider text-[#181917] whitespace-nowrap">
             {tr(language, {
               ru: `Состав формулы (${activeComponents.length} комп.)`,
-              en: `Formula Composition (${activeComponents.length} items)`,
-              it: `Composizione Formula (${activeComponents.length})`,
-              es: `Composición de Fórmula (${activeComponents.length})`,
-              de: `Formelzusammensetzung (${activeComponents.length})`,
+              
+              
+              
+              
             })}
           </h2>
           <span className="font-mono text-[11px] text-[#575955] tabular-nums whitespace-nowrap shrink-0">
             {tr(language, {
               ru: `Чистая душа: ${formatGrams(summary.pureAromaticGrams, 2, language)} (${formatPercent(summary.pureConcentrationPercent, 1)})`,
-              en: `Neat oil: ${formatGrams(summary.pureAromaticGrams, 2, language)} (${formatPercent(summary.pureConcentrationPercent, 1)})`,
-              it: `Olio puro: ${formatGrams(summary.pureAromaticGrams, 2, language)} (${formatPercent(summary.pureConcentrationPercent, 1)})`,
-              es: `Aceite puro: ${formatGrams(summary.pureAromaticGrams, 2, language)} (${formatPercent(summary.pureConcentrationPercent, 1)})`,
-              de: `Reinöl: ${formatGrams(summary.pureAromaticGrams, 2, language)} (${formatPercent(summary.pureConcentrationPercent, 1)})`,
+              
+              
+              
+              
             })}
           </span>
         </div>
@@ -338,55 +338,55 @@ export function FormulaJpgExportModal({
               <th className="py-2 px-2.5 whitespace-nowrap">
                 {tr(language, {
                   ru: 'Название ингредиента',
-                  en: 'Ingredient Name',
-                  it: 'Nome Ingrediente',
-                  es: 'Nombre del Ingrediente',
-                  de: 'Rohstoffname',
+                  
+                  
+                  
+                  
                 })}
               </th>
               <th className="py-2 px-2 whitespace-nowrap">
                 {tr(language, {
                   ru: 'Ярус',
-                  en: 'Tier',
-                  it: 'Livello',
-                  es: 'Nivel',
-                  de: 'Ebene',
+                  
+                  
+                  
+                  
                 })}
               </th>
               <th className="py-2 px-2 text-right whitespace-nowrap">
                 {tr(language, {
                   ru: 'Развед.',
-                  en: 'Dil.',
-                  it: 'Dil.',
-                  es: 'Dil.',
-                  de: 'Verd.',
+                  
+                  
+                  
+                  
                 })}
               </th>
               <th className="py-2 px-2 text-right whitespace-nowrap">
                 {tr(language, {
                   ru: 'Вес',
-                  en: 'Weight',
-                  it: 'Peso',
-                  es: 'Peso',
-                  de: 'Gewicht',
+                  
+                  
+                  
+                  
                 })}
               </th>
               <th className="py-2 px-2.5 text-right whitespace-nowrap">
                 {tr(language, {
                   ru: '% в формуле',
-                  en: '% Formula',
-                  it: '% Formula',
-                  es: '% Fórmula',
-                  de: '% Formel',
+                  
+                  
+                  
+                  
                 })}
               </th>
               <th className="py-2 px-2.5 text-right whitespace-nowrap">
                 {tr(language, {
                   ru: '% в конц.',
-                  en: '% Conc.',
-                  it: '% Conc.',
-                  es: '% Conc.',
-                  de: '% Konz.',
+                  
+                  
+                  
+                  
                 })}
               </th>
             </tr>
@@ -444,10 +444,10 @@ export function FormulaJpgExportModal({
                 <td colSpan={7} className="py-6 text-center text-xs text-[#787A74]">
                   {tr(language, {
                     ru: 'В формуле пока нет компонентов',
-                    en: 'No components in this formula yet',
-                    it: 'Nessun componente nella formula',
-                    es: 'Sin componentes en la fórmula',
-                    de: 'Noch keine Komponenten in dieser Formel',
+                    
+                    
+                    
+                    
                   })}
                 </td>
               </tr>
@@ -459,10 +459,10 @@ export function FormulaJpgExportModal({
                 <td colSpan={4} className="py-2 px-2.5 text-right">
                   {tr(language, {
                     ru: 'Итого:',
-                    en: 'Total:',
-                    it: 'Totale:',
-                    es: 'Total:',
-                    de: 'Gesamt:',
+                    
+                    
+                    
+                    
                   })}
                 </td>
                 <td className="py-2 px-2 text-right font-mono tabular-nums">
@@ -485,20 +485,20 @@ export function FormulaJpgExportModal({
             <h2 className="text-[11px] font-bold uppercase tracking-wider text-[var(--theme-accent)]">
               {tr(language, {
                 ru: 'Ольфакторная карта · Пирамида · Профиль',
-                en: 'Olfactory Map · Pyramid · Profile',
-                it: 'Mappa Olfattiva · Piramide · Profilo',
-                es: 'Mapa Olfativo · Pirámide · Perfil',
-                de: 'Duftkarte · Pyramide · Duftprofil',
+                
+                
+                
+                
               })}
             </h2>
             <div className="flex items-center gap-3 text-[11px] text-[#575955]">
               <span>
                 {tr(language, {
                   ru: 'Стойкость:',
-                  en: 'Longevity:',
-                  it: 'Persistenza:',
-                  es: 'Duración:',
-                  de: 'Haltbarkeit:',
+                  
+                  
+                  
+                  
                 })}{' '}
                 <strong className="font-mono text-[#181917]">
                   ~{project.olfactoryMap?.longevityHours || 8}{' '}
@@ -509,10 +509,10 @@ export function FormulaJpgExportModal({
               <span>
                 {tr(language, {
                   ru: 'Шлейф:',
-                  en: 'Sillage:',
-                  it: 'Sillage:',
-                  es: 'Estela:',
-                  de: 'Sillage:',
+                  
+                  
+                  
+                  
                 })}{' '}
                 <strong className="text-[#181917]">
                   {getSillageLabel(project.olfactoryMap?.sillageLevel || 'moderate', language)}
@@ -527,10 +527,10 @@ export function FormulaJpgExportModal({
               <div className="text-[11px] font-semibold text-[#181917]">
                 {tr(language, {
                   ru: 'Ольфакторная пирамида',
-                  en: 'Olfactory Pyramid',
-                  it: 'Piramide Olfattiva',
-                  es: 'Pirámide Olfativa',
-                  de: 'Duftpyramide',
+                  
+                  
+                  
+                  
                 })}
               </div>
               {(['top', 'heart', 'base'] as const).map((tierKey) => {
@@ -584,10 +584,10 @@ export function FormulaJpgExportModal({
               <div className="text-[11px] font-semibold text-[#181917]">
                 {tr(language, {
                   ru: 'Ольфакторный профиль',
-                  en: 'Olfactory Profile',
-                  it: 'Profilo Olfattivo',
-                  es: 'Perfil Olfativo',
-                  de: 'Duftprofil',
+                  
+                  
+                  
+                  
                 })}
               </div>
               {sortedProfileFamilies.length > 0 ? (
@@ -621,10 +621,10 @@ export function FormulaJpgExportModal({
                 <div className="rounded border border-dashed border-[#E4E4E0] p-4 text-center text-xs text-[#787A74]">
                   {tr(language, {
                     ru: 'Профиль не заполнен',
-                    en: 'Profile not set yet',
-                    it: 'Profilo non compilato',
-                    es: 'Perfil sin completar',
-                    de: 'Profil nicht ausgefüllt',
+                    
+                    
+                    
+                    
                   })}
                 </div>
               )}
@@ -634,10 +634,10 @@ export function FormulaJpgExportModal({
                   <span className="font-semibold text-[#181917]">
                     {tr(language, {
                       ru: 'Раскрытие: ',
-                      en: 'Evolution: ',
-                      it: 'Evoluzione: ',
-                      es: 'Evolución: ',
-                      de: 'Verlauf: ',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                   {project.olfactoryMap.evaporationNotes.trim()}
@@ -693,10 +693,10 @@ export function FormulaJpgExportModal({
               >
                 {tr(language, {
                   ru: 'Сохранить формулу в JPG (.jpg)',
-                  en: 'Export Formula as JPG (.jpg)',
-                  it: 'Esporta Formula in JPG (.jpg)',
-                  es: 'Exportar Fórmula en JPG (.jpg)',
-                  de: 'Formel als JPG (.jpg) speichern',
+                  
+                  
+                  
+                  
                 })}
               </h2>
               <p className="text-[11px] text-[#605E5C] truncate">
@@ -711,10 +711,10 @@ export function FormulaJpgExportModal({
             className="rounded-lg p-1.5 text-[#797775] hover:bg-[#EDEBE9] hover:text-[#181917] transition-colors shrink-0"
             aria-label={tr(language, {
               ru: 'Закрыть',
-              en: 'Close',
-              it: 'Chiudi',
-              es: 'Cerrar',
-              de: 'Schließen',
+              
+              
+              
+              
             })}
           >
             <X className="h-4 w-4" />
@@ -731,10 +731,10 @@ export function FormulaJpgExportModal({
               <span>
                 {tr(language, {
                   ru: 'Состав (название, вес, %)',
-                  en: 'Composition (name, weight, %)',
-                  it: 'Composizione (nome, peso, %)',
-                  es: 'Composición (nombre, peso, %)',
-                  de: 'Zusammensetzung (Name, Gewicht, %)',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </span>
@@ -749,10 +749,10 @@ export function FormulaJpgExportModal({
               <span className="font-medium text-[#323130]">
                 {tr(language, {
                   ru: 'Идея и задумка',
-                  en: 'Idea & Concept',
-                  it: 'Idea e Concept',
-                  es: 'Idea y Concepto',
-                  de: 'Idee & Konzept',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </label>
@@ -767,10 +767,10 @@ export function FormulaJpgExportModal({
               <span className="font-medium text-[#323130]">
                 {tr(language, {
                   ru: 'Ольфакторная карта / пирамида / профиль',
-                  en: 'Olfactory Map / Pyramid / Profile',
-                  it: 'Mappa Olfattiva / Piramide / Profilo',
-                  es: 'Mapa Olfativo / Pirámide / Perfil',
-                  de: 'Duftkarte / Pyramide / Duftprofil',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </label>
@@ -784,10 +784,10 @@ export function FormulaJpgExportModal({
             >
               {tr(language, {
                 ru: 'Отмена',
-                en: 'Cancel',
-                it: 'Annulla',
-                es: 'Cancelar',
-                de: 'Abbrechen',
+                
+                
+                
+                
               })}
             </button>
             <button
@@ -804,10 +804,10 @@ export function FormulaJpgExportModal({
               <span>
                 {tr(language, {
                   ru: 'Скачать .jpg',
-                  en: 'Download .jpg',
-                  it: 'Scarica .jpg',
-                  es: 'Descargar .jpg',
-                  de: 'Als .jpg laden',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>

@@ -12,6 +12,7 @@ import {
   GameVariable,
   Project,
   ProjectBible,
+  ProjectMediaItem,
   ProjectNoteSection,
   ProjectReference,
   Scene,
@@ -22,6 +23,7 @@ import {
   saveWorkspaceToVault,
   WorkspaceBackupPayload,
 } from '../utils/workspaceFolder';
+import { deleteMediaBlob } from '../../utils/mediaVault';
 
 const STORAGE_KEY = 'scenarium_workspace_v1';
 const BACKUP_STORAGE_KEY = 'scenarium_workspace_backup_v1';
@@ -318,6 +320,8 @@ export function useScenarioStore() {
   }, []);
 
   const deleteProject = useCallback((projectId: string) => {
+    const target = latestWorkspaceRef.current.projects.find((p) => p.id === projectId);
+    target?.media?.forEach((item) => void deleteMediaBlob(item.id));
     commitWorkspace((prev) => {
       const remaining = prev.projects.filter((p) => p.id !== projectId);
       if (remaining.length === 0) {
@@ -329,6 +333,32 @@ export function useScenarioStore() {
       return { ...prev, projects: remaining, activeProjectId: nextActive };
     });
   }, []);
+
+  const addMediaItems = useCallback(
+    (items: ProjectMediaItem[]) => {
+      if (items.length === 0) return;
+      updateActiveProject((p) => ({ ...p, media: [...(p.media ?? []), ...items] }));
+    },
+    [updateActiveProject]
+  );
+
+  const updateMediaItem = useCallback(
+    (id: string, patch: Partial<ProjectMediaItem>) => {
+      updateActiveProject((p) => ({
+        ...p,
+        media: (p.media ?? []).map((m) => (m.id === id ? { ...m, ...patch } : m)),
+      }));
+    },
+    [updateActiveProject]
+  );
+
+  const deleteMediaItem = useCallback(
+    (id: string) => {
+      updateActiveProject((p) => ({ ...p, media: (p.media ?? []).filter((m) => m.id !== id) }));
+      void deleteMediaBlob(id);
+    },
+    [updateActiveProject]
+  );
 
   const updateProjectMeta = useCallback(
     (patch: Partial<Pick<Project, 'title' | 'genre' | 'logline'>>) => {
@@ -947,6 +977,9 @@ export function useScenarioStore() {
     createProject,
     duplicateProject,
     deleteProject,
+    addMediaItems,
+    updateMediaItem,
+    deleteMediaItem,
     updateProjectMeta,
     updateProjectBible,
     addProjectNoteSection,

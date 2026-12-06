@@ -41,10 +41,10 @@ export function OlfactoryRadarChart({
         role="img"
         aria-label={tr(language, {
           ru: 'Ольфакторный профиль композиции',
-          en: 'Olfactory composition profile',
-          it: 'Profilo olfattivo della composizione',
-          es: 'Perfil olfativo de la composición',
-          de: 'Olfaktorisches Kompositionsprofil',
+          
+          
+          
+          
         })}
       >
         {levels.map((level) => {

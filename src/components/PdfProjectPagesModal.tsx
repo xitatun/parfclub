@@ -57,17 +57,17 @@ export function PdfProjectPagesModal({
         key: 'passport',
         title: tr(language, {
           ru: 'Паспорт проекта и концепция',
-          en: 'Project Passport & Concept',
-          it: 'Passaporto Progetto e Concetto',
-          es: 'Ficha de Proyecto y Concepto',
-          de: 'Projektpass & Konzept',
+          
+          
+          
+          
         }),
         description: tr(language, {
           ru: 'Метрики, технические параметры, идея, вдохновение и мацерация',
-          en: 'Metrics, technical parameters, idea, inspiration & maceration',
-          it: 'Metriche, parametri tecnici, idea, ispirazione e macerazione',
-          es: 'Métricas, parámetros técnicos, idea, inspiración y maceración',
-          de: 'Kennzahlen, technische Parameter, Idee, Inspiration & Mazeration',
+          
+          
+          
+          
         }),
         sheetCount: 1,
         icon: FileText,
@@ -76,17 +76,17 @@ export function PdfProjectPagesModal({
         key: 'formula',
         title: tr(language, {
           ru: 'Состав формулы',
-          en: 'Formula Composition',
-          it: 'Composizione Formula',
-          es: 'Composición de Fórmula',
-          de: 'Formelzusammensetzung',
+          
+          
+          
+          
         }),
         description: tr(language, {
           ru: `Таблица компонентов (${project.components.length}), разведение, доли % и стоимость`,
-          en: `Components table (${project.components.length}), dilutions, % shares & cost`,
-          it: `Tabella componenti (${project.components.length}), diluizioni, % e costi`,
-          es: `Tabla de componentes (${project.components.length}), diluciones, % y coste`,
-          de: `Komponententabelle (${project.components.length}), Verdünnung, % & Kosten`,
+          
+          
+          
+          
         }),
         sheetCount: formulaSheets,
         icon: FlaskConical,
@@ -95,17 +95,17 @@ export function PdfProjectPagesModal({
         key: 'olfactory',
         title: tr(language, {
           ru: 'Ольфакторная пирамида и профиль аккордов',
-          en: 'Olfactory Pyramid & Accord Profile',
-          it: 'Piramide Olfattiva e Profilo Accordi',
-          es: 'Pirámide Olfativa y Perfil de Acordes',
-          de: 'Duftpyramide & Akkordprofil',
+          
+          
+          
+          
         }),
         description: tr(language, {
           ru: 'Схема пирамиды В/С/Б, радар аккордов и шкала семейств',
-          en: 'T/H/B pyramid diagram, accord radar & family breakdown',
-          it: 'Schema piramide T/C/F, radar accordi e famiglie olfattive',
-          es: 'Esquema pirámide S/C/F, radar de acordes y familias olfativas',
-          de: 'K/H/B-Pyramide, Akkord-Radar & Duftfamilien',
+          
+          
+          
+          
         }),
         sheetCount: 1,
         icon: Radar,
@@ -114,17 +114,17 @@ export function PdfProjectPagesModal({
         key: 'notes',
         title: tr(language, {
           ru: 'Ноты композиции и раскрытие во времени',
-          en: 'Composition Notes & Scent Evolution',
-          it: 'Note della Composizione ed Evoluzione',
-          es: 'Notas de Composición y Evolución',
-          de: 'Duftnoten & Duftverlauf',
+          
+          
+          
+          
         }),
         description: tr(language, {
           ru: 'Верхние, средние и базовые ноты + кривая раскрытия',
-          en: 'Top, heart & base notes + scent evolution curve',
-          it: 'Note di testa, cuore e fondo + curva di evoluzione',
-          es: 'Notas de salida, corazón y fondo + curva de evolución',
-          de: 'Kopf-, Herz- und Basisnoten + Duftverlaufskurve',
+          
+          
+          
+          
         }),
         sheetCount: 1,
         icon: Layers,
@@ -133,27 +133,27 @@ export function PdfProjectPagesModal({
         key: 'journal',
         title: tr(language, {
           ru: 'Лабораторный журнал испытаний',
-          en: 'Laboratory Trials Journal',
-          it: 'Giornale delle Prove di Laboratorio',
-          es: 'Diario de Pruebas de Laboratorio',
-          de: 'Labor-Versuchsjournal',
+          
+          
+          
+          
         }),
         description: tr(language, {
           ru: `Пробы на коже и блоттере, оценки и вердикты (${project.journal.length})`,
-          en: `Blotter & skin trials, verdicts & notes (${project.journal.length})`,
-          it: `Prove su mouillette e pelle, esiti e note (${project.journal.length})`,
-          es: `Pruebas en secante y piel, veredictos (${project.journal.length})`,
-          de: `Streifen- & Hauttests, Bewertungen (${project.journal.length})`,
+          
+          
+          
+          
         }),
         sheetCount: journalSheets,
         emptyNote:
           project.journal.length === 0
             ? tr(language, {
                 ru: 'Нет записей',
-                en: 'No entries',
-                it: 'Nessuna nota',
-                es: 'Sin notas',
-                de: 'Keine Einträge',
+                
+                
+                
+                
               })
             : undefined,
         icon: BookOpen,
@@ -162,27 +162,27 @@ export function PdfProjectPagesModal({
         key: 'revisions',
         title: tr(language, {
           ru: 'История правок и вариации состава',
-          en: 'Revision History & Variations',
-          it: 'Cronologia Revisioni e Varianti',
-          es: 'Historial de Revisiones y Variaciones',
-          de: 'Revisionsverlauf & Variationen',
+          
+          
+          
+          
         }),
         description: tr(language, {
           ru: `Зафиксированные версии формулы V1..Vn и изменения (${revCount})`,
-          en: `Saved formula versions V1..Vn and weight deltas (${revCount})`,
-          it: `Versioni salvate V1..Vn e variazioni (${revCount})`,
-          es: `Versiones guardadas V1..Vn y cambios (${revCount})`,
-          de: `Gespeicherte Versionen V1..Vn und Änderungen (${revCount})`,
+          
+          
+          
+          
         }),
         sheetCount: revSheets,
         emptyNote:
           revCount === 0
             ? tr(language, {
                 ru: 'Нет правок',
-                en: 'No revisions',
-                it: 'Nessuna revisione',
-                es: 'Sin revisiones',
-                de: 'Keine Versionen',
+                
+                
+                
+                
               })
             : undefined,
         icon: History,
@@ -191,17 +191,17 @@ export function PdfProjectPagesModal({
         key: 'budget',
         title: tr(language, {
           ru: 'Себестоимость флакона и бюджет проекта',
-          en: 'Unit Economics & Project Budget',
-          it: 'Costi per Flacone e Budget Progetto',
-          es: 'Costos por Frasco y Presupuesto',
-          de: 'Flakonkalkulation & Projektbudget',
+          
+          
+          
+          
         }),
         description: tr(language, {
           ru: `Экономика 1 флакона, упаковка и смета закупок (${estCount} поз.)`,
-          en: `1-bottle COGS, packaging & procurement estimate (${estCount} items)`,
-          it: `Costi per 1 flacone, packaging e preventivo (${estCount} voci)`,
-          es: `Coste por 1 frasco, envase y presupuesto (${estCount} partidas)`,
-          de: `Kosten pro Flakon, Verpackung & Budget (${estCount} Pos.)`,
+          
+          
+          
+          
         }),
         sheetCount: 1,
         icon: Calculator,
@@ -272,10 +272,10 @@ export function PdfProjectPagesModal({
             <h3 id="pdf-pages-modal-title" className="text-base font-semibold text-[#181917]">
               {tr(language, {
                 ru: 'Выбор страниц проекта для PDF',
-                en: 'Select Project Pages for PDF',
-                it: 'Seleziona Pagine del Progetto per PDF',
-                es: 'Seleccionar Páginas del Proyecto para PDF',
-                de: 'Projektseiten für PDF auswählen',
+                
+                
+                
+                
               })}
             </h3>
             <p className="mt-0.5 text-xs text-[#6B6D68] truncate">
@@ -288,10 +288,10 @@ export function PdfProjectPagesModal({
             className="rounded-lg p-1.5 text-[#575955] transition-colors hover:bg-[#F1F1EE] hover:text-[#181917]"
             aria-label={tr(language, {
               ru: 'Закрыть',
-              en: 'Close',
-              it: 'Chiudi',
-              es: 'Cerrar',
-              de: 'Schließen',
+              
+              
+              
+              
             })}
           >
             <X className="h-4 w-4" />
@@ -309,10 +309,10 @@ export function PdfProjectPagesModal({
           >
             {tr(language, {
               ru: 'Выбрать все',
-              en: 'Select all',
-              it: 'Seleziona tutto',
-              es: 'Seleccionar todo',
-              de: 'Alle auswählen',
+              
+              
+              
+              
             })}
           </button>
           <button
@@ -322,10 +322,10 @@ export function PdfProjectPagesModal({
           >
             {tr(language, {
               ru: 'Паспорт и формула',
-              en: 'Passport & Formula',
-              it: 'Passaporto e Formula',
-              es: 'Ficha y Fórmula',
-              de: 'Pass & Formel',
+              
+              
+              
+              
             })}
           </button>
           <button
@@ -335,10 +335,10 @@ export function PdfProjectPagesModal({
           >
             {tr(language, {
               ru: 'Пирамида и ноты',
-              en: 'Pyramid & Notes',
-              it: 'Piramide e Note',
-              es: 'Pirámide y Notas',
-              de: 'Pyramide & Noten',
+              
+              
+              
+              
             })}
           </button>
           <button
@@ -348,10 +348,10 @@ export function PdfProjectPagesModal({
           >
             {tr(language, {
               ru: 'Снять все',
-              en: 'Clear all',
-              it: 'Deseleziona',
-              es: 'Limpiar',
-              de: 'Keine',
+              
+              
+              
+              
             })}
           </button>
         </div>
@@ -415,10 +415,10 @@ export function PdfProjectPagesModal({
           <div className="text-xs text-[#575955]">
             {tr(language, {
               ru: 'Выбрано листов A4:',
-              en: 'Selected A4 sheets:',
-              it: 'Fogli A4 selezionati:',
-              es: 'Hojas A4 seleccionadas:',
-              de: 'Ausgewählte A4-Blätter:',
+              
+              
+              
+              
             })}{' '}
             <strong className="font-mono text-[#181917] tabular-nums">{totalSheets}</strong>
           </div>
@@ -430,10 +430,10 @@ export function PdfProjectPagesModal({
             >
               {tr(language, {
                 ru: 'Отмена',
-                en: 'Cancel',
-                it: 'Annulla',
-                es: 'Cancelar',
-                de: 'Abbrechen',
+                
+                
+                
+                
               })}
             </button>
             <button
@@ -446,10 +446,10 @@ export function PdfProjectPagesModal({
               <span>
                 {tr(language, {
                   ru: 'Сохранить в PDF',
-                  en: 'Save PDF',
-                  it: 'Salva PDF',
-                  es: 'Guardar PDF',
-                  de: 'PDF speichern',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>

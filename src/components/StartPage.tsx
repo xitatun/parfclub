@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  BookOpen,
   Feather,
   FlaskConical,
   FolderOpen,
@@ -35,7 +36,7 @@ interface StartPageProps {
     scenarsScenes: number;
   };
   projects: StartProjectEntry[];
-  lastWorkspaceApp: 'perfumery' | 'scenars';
+  lastWorkspaceApp: 'perfumery' | 'scenars' | 'diary';
   showOnStartup: boolean;
   scenarsEnabled: boolean;
   onChangeShowOnStartup: (value: boolean) => void;
@@ -43,6 +44,7 @@ interface StartPageProps {
   onImportProject: (file: File) => void;
   onOpenPerfumery: () => void;
   onOpenScenars: () => void;
+  onOpenDiary: () => void;
   onOpenProject: (entry: StartProjectEntry) => void;
   onOpenStudioSettings: () => void;
   onDismiss: () => void;
@@ -53,10 +55,10 @@ type KindFilter = 'all' | 'perfume' | 'scenario';
 
 const DATE_LOCALES: Record<string, string> = {
   ru: 'ru-RU',
-  en: 'en-US',
-  it: 'it-IT',
-  es: 'es-ES',
-  de: 'de-DE',
+  
+  
+  
+  
 };
 
 function formatDateTime(iso: string, language: AppLanguage): string {
@@ -77,10 +79,10 @@ function formatDateTime(iso: string, language: AppLanguage): string {
   const days = Math.round((today.getTime() - target.getTime()) / 86_400_000);
 
   if (days === 0) {
-    return `${tr(language, { ru: 'сегодня', en: 'today', it: 'oggi', es: 'hoy', de: 'heute' })} ${time}`;
+    return `${tr(language, { ru: 'сегодня',    })} ${time}`;
   }
   if (days === 1) {
-    return `${tr(language, { ru: 'вчера', en: 'yesterday', it: 'ieri', es: 'ayer', de: 'gestern' })} ${time}`;
+    return `${tr(language, { ru: 'вчера',    })} ${time}`;
   }
   return new Intl.DateTimeFormat(locale, {
     day: 'numeric',
@@ -94,36 +96,36 @@ function getTimeGreeting(language: AppLanguage): string {
   if (hour >= 5 && hour < 12) {
     return tr(language, {
       ru: 'Доброе утро',
-      en: 'Good morning',
-      it: 'Buongiorno',
-      es: 'Buenos días',
-      de: 'Guten Morgen',
+      
+      
+      
+      
     });
   }
   if (hour >= 12 && hour < 18) {
     return tr(language, {
       ru: 'Добрый день',
-      en: 'Good afternoon',
-      it: 'Buon pomeriggio',
-      es: 'Buenas tardes',
-      de: 'Guten Tag',
+      
+      
+      
+      
     });
   }
   if (hour >= 18 && hour < 23) {
     return tr(language, {
       ru: 'Добрый вечер',
-      en: 'Good evening',
-      it: 'Buonasera',
-      es: 'Buenas noches',
-      de: 'Guten Abend',
+      
+      
+      
+      
     });
   }
   return tr(language, {
     ru: 'Доброй ночи',
-    en: 'Welcome back',
-    it: 'Bentornato',
-    es: 'Bienvenido',
-    de: 'Willkommen zurück',
+    
+    
+    
+    
   });
 }
 
@@ -176,23 +178,23 @@ function ProjectsTable({
       <div
         className={`hidden grid-cols-[1fr_170px_170px] gap-3 border-b border-[#E1DFDD] bg-[#FAF9F8] px-4 py-2 text-[11px] font-semibold text-[#6B6D68] sm:grid dark:border-[#3A3A38] dark:bg-[#2E2E2C] dark:text-[#A6A5A0]`}
       >
-        <span>{tr(language, { ru: 'Имя', en: 'Name', it: 'Nome', es: 'Nombre', de: 'Name' })}</span>
+        <span>{tr(language, { ru: 'Имя',    })}</span>
         <span>
           {tr(language, {
             ru: 'Дата изменения',
-            en: 'Modified',
-            it: 'Modificato',
-            es: 'Modificado',
-            de: 'Geändert',
+            
+            
+            
+            
           })}
         </span>
         <span>
           {tr(language, {
             ru: 'Последнее открытие',
-            en: 'Last opened',
-            it: 'Ultima apertura',
-            es: 'Última apertura',
-            de: 'Zuletzt geöffnet',
+            
+            
+            
+            
           })}
         </span>
       </div>
@@ -206,17 +208,17 @@ function ProjectsTable({
               entry.kind === 'perfume'
                 ? `${entry.code || '—'} · ${tr(language, {
                     ru: `ингредиентов: ${entry.itemsCount}`,
-                    en: `ingredients: ${entry.itemsCount}`,
-                    it: `ingredienti: ${entry.itemsCount}`,
-                    es: `ingredientes: ${entry.itemsCount}`,
-                    de: `Rohstoffe: ${entry.itemsCount}`,
+                    
+                    
+                    
+                    
                   })}`
                 : tr(language, {
                     ru: `Сценарий · сцен: ${entry.itemsCount}`,
-                    en: `Screenplay · scenes: ${entry.itemsCount}`,
-                    it: `Sceneggiatura · scene: ${entry.itemsCount}`,
-                    es: `Guion · escenas: ${entry.itemsCount}`,
-                    de: `Drehbuch · Szenen: ${entry.itemsCount}`,
+                    
+                    
+                    
+                    
                   });
 
             return (
@@ -239,10 +241,10 @@ function ProjectsTable({
                       {entry.title ||
                         tr(language, {
                           ru: 'Без названия',
-                          en: 'Untitled',
-                          it: 'Senza titolo',
-                          es: 'Sin título',
-                          de: 'Ohne Titel',
+                          
+                          
+                          
+                          
                         })}
                     </span>
                     <span className={`block truncate text-[11px] ${MUTED_CLASS}`}>{subtitle}</span>
@@ -277,6 +279,7 @@ export function StartPage({
   onImportProject,
   onOpenPerfumery,
   onOpenScenars,
+  onOpenDiary,
   onOpenProject,
   onOpenStudioSettings,
   onDismiss,
@@ -324,26 +327,28 @@ export function StartPage({
 
   const continueLabel =
     lastWorkspaceApp === 'scenars'
-      ? tr(language, { ru: 'Сценариум', en: 'Scenarium', it: 'Scenarium', es: 'Scenarium', de: 'Scenarium' })
-      : cleanStudioName ||
+      ? tr(language, { ru: 'Сценариум',    })
+      : lastWorkspaceApp === 'diary'
+        ? 'Дневник'
+        : cleanStudioName ||
         tr(language, {
           ru: 'Парфюмерия',
-          en: 'Perfumery',
-          it: 'Profumeria',
-          es: 'Perfumería',
-          de: 'Parfümerie',
+          
+          
+          
+          
         });
 
   const navItems: Array<{ id: StartView; icon: typeof Home; label: string; badge?: number }> = [
     {
       id: 'home',
       icon: Home,
-      label: tr(language, { ru: 'Главная', en: 'Home', it: 'Home', es: 'Inicio', de: 'Start' }),
+      label: tr(language, { ru: 'Главная',    }),
     },
     {
       id: 'open',
       icon: FolderOpen,
-      label: tr(language, { ru: 'Открыть', en: 'Open', it: 'Apri', es: 'Abrir', de: 'Öffnen' }),
+      label: tr(language, { ru: 'Открыть',    }),
       badge: projects.length,
     },
     {
@@ -351,10 +356,10 @@ export function StartPage({
       icon: Settings,
       label: tr(language, {
         ru: 'Настройки',
-        en: 'Settings',
-        it: 'Impostazioni',
-        es: 'Ajustes',
-        de: 'Einstellungen',
+        
+        
+        
+        
       }),
     },
     {
@@ -362,10 +367,10 @@ export function StartPage({
       icon: Info,
       label: tr(language, {
         ru: 'О программе',
-        en: 'About',
-        it: 'Informazioni',
-        es: 'Acerca de',
-        de: 'Über',
+        
+        
+        
+        
       }),
     },
   ];
@@ -397,10 +402,10 @@ export function StartPage({
             <span className="block truncate text-sm font-semibold text-[#181917] dark:text-[#EDEDEC]">
               {tr(language, {
                 ru: 'Ателье Эссенций',
-                en: 'Atelier Essences',
-                it: 'Atelier Essenze',
-                es: 'Atelier Esencias',
-                de: 'Atelier Essenzen',
+                
+                
+                
+                
               })}
             </span>
             {cleanStudioName && (
@@ -444,10 +449,10 @@ export function StartPage({
           <div className={`text-[11px] ${MUTED_CLASS}`}>
             {tr(language, {
               ru: `Проектов: ${counts.projects} · Материалов: ${counts.ingredients}`,
-              en: `Projects: ${counts.projects} · Materials: ${counts.ingredients}`,
-              it: `Progetti: ${counts.projects} · Materiali: ${counts.ingredients}`,
-              es: `Proyectos: ${counts.projects} · Materiales: ${counts.ingredients}`,
-              de: `Projekte: ${counts.projects} · Stoffe: ${counts.ingredients}`,
+              
+              
+              
+              
             })}
           </div>
           <button
@@ -458,10 +463,10 @@ export function StartPage({
             <span className="min-w-0 truncate">
               {tr(language, {
                 ru: `Продолжить: ${continueLabel}`,
-                en: `Continue: ${continueLabel}`,
-                it: `Continua: ${continueLabel}`,
-                es: `Continuar: ${continueLabel}`,
-                de: `Fortsetzen: ${continueLabel}`,
+                
+                
+                
+                
               })}
             </span>
             <ArrowRight className="h-3.5 w-3.5 shrink-0" />
@@ -480,19 +485,19 @@ export function StartPage({
               <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#181917] dark:text-white">
                 {tr(language, {
                   ru: 'Каким проектом займёмся сегодня?',
-                  en: 'Which project are we working on today?',
-                  it: 'Su quale progetto lavoriamo oggi?',
-                  es: '¿En qué proyecto trabajamos hoy?',
-                  de: 'Woran möchten Sie heute arbeiten?',
+                  
+                  
+                  
+                  
                 })}
               </h1>
             </header>
 
             <section className="mt-7">
               <h2 className={SECTION_TITLE_CLASS}>
-                {tr(language, { ru: 'Создать', en: 'Create', it: 'Crea', es: 'Crear', de: 'Erstellen' })}
+                {tr(language, { ru: 'Создать',    })}
               </h2>
-              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
                 <button type="button" onClick={onCreateProject} className={tileClass}>
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]">
                     <FlaskConical className="h-5 w-5" />
@@ -501,19 +506,19 @@ export function StartPage({
                     <span className="block text-sm font-semibold text-[#181917] group-hover:text-[var(--theme-accent)] dark:text-[#EDEDEC]">
                       {tr(language, {
                         ru: 'Проект парфюма',
-                        en: 'Perfume project',
-                        it: 'Progetto profumo',
-                        es: 'Proyecto de perfume',
-                        de: 'Parfümprojekt',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                     <span className={`mt-0.5 block text-[11px] ${MUTED_CLASS}`}>
                       {tr(language, {
                         ru: 'Новая формула и смета',
-                        en: 'New formula and budget',
-                        it: 'Nuova formula e budget',
-                        es: 'Nueva fórmula y presupuesto',
-                        de: 'Neue Formel und Budget',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </span>
@@ -528,19 +533,19 @@ export function StartPage({
                       <span className="block text-sm font-semibold text-[#181917] group-hover:text-[var(--theme-accent)] dark:text-[#EDEDEC]">
                         {tr(language, {
                           ru: 'Сценарий',
-                          en: 'Screenplay',
-                          it: 'Sceneggiatura',
-                          es: 'Guion',
-                          de: 'Drehbuch',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                       <span className={`mt-0.5 block text-[11px] ${MUTED_CLASS}`}>
                         {tr(language, {
                           ru: `Проектов: ${counts.scenarsProjects} · Сцен: ${counts.scenarsScenes}`,
-                          en: `Projects: ${counts.scenarsProjects} · Scenes: ${counts.scenarsScenes}`,
-                          it: `Progetti: ${counts.scenarsProjects} · Scene: ${counts.scenarsScenes}`,
-                          es: `Proyectos: ${counts.scenarsProjects} · Escenas: ${counts.scenarsScenes}`,
-                          de: `Projekte: ${counts.scenarsProjects} · Szenen: ${counts.scenarsScenes}`,
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </span>
@@ -559,20 +564,34 @@ export function StartPage({
                     <span className="block text-sm font-semibold text-[#181917] group-hover:text-[var(--theme-accent)] dark:text-[#EDEDEC]">
                       {tr(language, {
                         ru: 'Импорт проекта',
-                        en: 'Import project',
-                        it: 'Importa progetto',
-                        es: 'Importar proyecto',
-                        de: 'Projekt importieren',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                     <span className={`mt-0.5 block text-[11px] ${MUTED_CLASS}`}>
                       {tr(language, {
                         ru: 'Файл .json',
-                        en: '.json file',
-                        it: 'File .json',
-                        es: 'Archivo .json',
-                        de: '.json-Datei',
+                        
+                        
+                        
+                        
                       })}
+                    </span>
+                  </span>
+                </button>
+
+                <button type="button" onClick={onOpenDiary} className={tileClass}>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]">
+                    <BookOpen className="h-5 w-5" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold text-[#181917] group-hover:text-[var(--theme-accent)] dark:text-[#EDEDEC]">
+                      Дневник
+                    </span>
+                    <span className={`mt-0.5 block text-[11px] ${MUTED_CLASS}`}>
+                      Записи, рисунки, задачи
                     </span>
                   </span>
                 </button>
@@ -585,19 +604,19 @@ export function StartPage({
                     <span className="block text-sm font-semibold text-[#181917] group-hover:text-[var(--theme-accent)] dark:text-[#EDEDEC]">
                       {tr(language, {
                         ru: 'Открыть мастерскую',
-                        en: 'Open workspace',
-                        it: 'Apri laboratorio',
-                        es: 'Abrir taller',
-                        de: 'Werkstatt öffnen',
+                        
+                        
+                        
+                        
                       })}
                     </span>
                     <span className={`mt-0.5 block text-[11px] ${MUTED_CLASS}`}>
                       {tr(language, {
                         ru: `Проектов: ${counts.projects} · Материалов: ${counts.ingredients}`,
-                        en: `Projects: ${counts.projects} · Materials: ${counts.ingredients}`,
-                        it: `Progetti: ${counts.projects} · Materiali: ${counts.ingredients}`,
-                        es: `Proyectos: ${counts.projects} · Materiales: ${counts.ingredients}`,
-                        de: `Projekte: ${counts.projects} · Stoffe: ${counts.ingredients}`,
+                        
+                        
+                        
+                        
                       })}
                     </span>
                   </span>
@@ -610,10 +629,10 @@ export function StartPage({
                 <h2 className={SECTION_TITLE_CLASS}>
                   {tr(language, {
                     ru: 'Недавние проекты',
-                    en: 'Recent projects',
-                    it: 'Progetti recenti',
-                    es: 'Proyectos recientes',
-                    de: 'Letzte Projekte',
+                    
+                    
+                    
+                    
                   })}
                 </h2>
                 <button
@@ -623,10 +642,10 @@ export function StartPage({
                 >
                   {tr(language, {
                     ru: 'Все проекты',
-                    en: 'All projects',
-                    it: 'Tutti i progetti',
-                    es: 'Todos los proyectos',
-                    de: 'Alle Projekte',
+                    
+                    
+                    
+                    
                   })}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
@@ -637,10 +656,10 @@ export function StartPage({
                 onOpen={onOpenProject}
                 emptyText={tr(language, {
                   ru: 'Пока нет проектов — создайте первый.',
-                  en: 'No projects yet — create your first one.',
-                  it: 'Ancora nessun progetto — crea il primo.',
-                  es: 'Aún no hay proyectos: crea el primero.',
-                  de: 'Noch keine Projekte — erstellen Sie das erste.',
+                  
+                  
+                  
+                  
                 })}
               />
             </section>
@@ -654,19 +673,19 @@ export function StartPage({
                 <h1 className="text-2xl font-semibold tracking-tight text-[#181917] dark:text-white">
                   {tr(language, {
                     ru: 'Открыть проект',
-                    en: 'Open project',
-                    it: 'Apri progetto',
-                    es: 'Abrir proyecto',
-                    de: 'Projekt öffnen',
+                    
+                    
+                    
+                    
                   })}
                 </h1>
                 <p className={`mt-1 text-xs ${MUTED_CLASS}`}>
                   {tr(language, {
                     ru: 'Все проекты парфюмерной мастерской и «Сценариума».',
-                    en: 'All projects from the perfumery studio and Scenarium.',
-                    it: 'Tutti i progetti del laboratorio e di Scenarium.',
-                    es: 'Todos los proyectos del taller y de Scenarium.',
-                    de: 'Alle Projekte aus Parfümatelier und Scenarium.',
+                    
+                    
+                    
+                    
                   })}
                 </p>
               </div>
@@ -677,10 +696,10 @@ export function StartPage({
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={tr(language, {
                     ru: 'Поиск по названию или коду',
-                    en: 'Search by name or code',
-                    it: 'Cerca per nome o codice',
-                    es: 'Buscar por nombre o código',
-                    de: 'Nach Name oder Code suchen',
+                    
+                    
+                    
+                    
                   })}
                   className="h-9 w-64 rounded-lg border border-[#D2D0CE] bg-white pl-8 pr-3 text-sm text-[#181917] placeholder:text-[#9A9C96] focus:border-[var(--theme-accent)] focus:outline-none dark:border-[#3A3A38] dark:bg-[#262625] dark:text-[#EDEDEC]"
                 />
@@ -690,9 +709,9 @@ export function StartPage({
             <div className="mt-3 flex flex-wrap gap-1.5">
               {(
                 [
-                  ['all', { ru: 'Все', en: 'All', it: 'Tutti', es: 'Todos', de: 'Alle' }],
-                  ['perfume', { ru: 'Парфюм', en: 'Perfume', it: 'Profumi', es: 'Perfume', de: 'Parfüm' }],
-                  ['scenario', { ru: 'Сценарии', en: 'Screenplays', it: 'Scenari', es: 'Guiones', de: 'Drehbücher' }],
+                  ['all', { ru: 'Все',    }],
+                  ['perfume', { ru: 'Парфюм',    }],
+                  ['scenario', { ru: 'Сценарии',    }],
                 ] as Array<[KindFilter, Record<string, string>]>
               ).map(([id, labels]) => (
                 <button
@@ -716,10 +735,10 @@ export function StartPage({
               onOpen={onOpenProject}
               emptyText={tr(language, {
                 ru: 'Ничего не найдено.',
-                en: 'Nothing found.',
-                it: 'Nessun risultato.',
-                es: 'No se encontró nada.',
-                de: 'Nichts gefunden.',
+                
+                
+                
+                
               })}
             />
           </>
@@ -730,10 +749,10 @@ export function StartPage({
             <h1 className="text-2xl font-semibold tracking-tight text-[#181917] dark:text-white">
               {tr(language, {
                 ru: 'Настройки',
-                en: 'Settings',
-                it: 'Impostazioni',
-                es: 'Ajustes',
-                de: 'Einstellungen',
+                
+                
+                
+                
               })}
             </h1>
 
@@ -743,19 +762,19 @@ export function StartPage({
                   <h2 className="text-sm font-semibold text-[#181917] dark:text-[#EDEDEC]">
                     {tr(language, {
                       ru: 'Показывать стартовый экран при запуске',
-                      en: 'Show start screen on launch',
-                      it: 'Mostra schermata iniziale all’avvio',
-                      es: 'Mostrar pantalla de inicio al abrir',
-                      de: 'Startbildschirm beim Start anzeigen',
+                      
+                      
+                      
+                      
                     })}
                   </h2>
                   <p className={`mt-1 text-xs leading-relaxed ${MUTED_CLASS}`}>
                     {tr(language, {
                       ru: 'Если выключить, приложение сразу откроет последнюю мастерскую. Включить обратно можно здесь или в настройках студии.',
-                      en: 'When off, the app opens your last workspace immediately. You can turn it back on here or in the studio settings.',
-                      it: 'Se disattivato, l’app apre subito l’ultimo laboratorio. Puoi riattivarlo qui o nelle impostazioni dello studio.',
-                      es: 'Si está desactivado, la app abre directamente el último taller. Puedes activarlo aquí o en los ajustes del estudio.',
-                      de: 'Wenn deaktiviert, öffnet die App sofort die letzte Werkstatt. Sie können es hier oder in den Studio-Einstellungen wieder aktivieren.',
+                      
+                      
+                      
+                      
                     })}
                   </p>
                 </div>
@@ -764,10 +783,10 @@ export function StartPage({
                   onChange={onChangeShowOnStartup}
                   label={tr(language, {
                     ru: 'Показывать стартовый экран при запуске',
-                    en: 'Show start screen on launch',
-                    it: 'Mostra schermata iniziale all’avvio',
-                    es: 'Mostrar pantalla de inicio al abrir',
-                    de: 'Startbildschirm beim Start anzeigen',
+                    
+                    
+                    
+                    
                   })}
                 />
               </div>
@@ -780,10 +799,10 @@ export function StartPage({
             >
               {tr(language, {
                 ru: 'Настройки студии',
-                en: 'Studio settings',
-                it: 'Impostazioni studio',
-                es: 'Ajustes del estudio',
-                de: 'Studio-Einstellungen',
+                
+                
+                
+                
               })}
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
@@ -795,10 +814,10 @@ export function StartPage({
             <h1 className="text-2xl font-semibold tracking-tight text-[#181917] dark:text-white">
               {tr(language, {
                 ru: 'О программе',
-                en: 'About',
-                it: 'Informazioni',
-                es: 'Acerca de',
-                de: 'Über',
+                
+                
+                
+                
               })}
             </h1>
 
@@ -811,19 +830,19 @@ export function StartPage({
                   <div className="text-lg font-semibold text-[#181917] dark:text-white">
                     {tr(language, {
                       ru: 'Ателье Эссенций',
-                      en: 'Atelier Essences',
-                      it: 'Atelier Essenze',
-                      es: 'Atelier Esencias',
-                      de: 'Atelier Essenzen',
+                      
+                      
+                      
+                      
                     })}
                   </div>
                   <div className={`text-xs ${MUTED_CLASS}`}>
                     {tr(language, {
                       ru: `Версия ${appVersion}`,
-                      en: `Version ${appVersion}`,
-                      it: `Versione ${appVersion}`,
-                      es: `Versión ${appVersion}`,
-                      de: `Version ${appVersion}`,
+                      
+                      
+                      
+                      
                     })}
                   </div>
                 </div>
@@ -832,10 +851,10 @@ export function StartPage({
               <p className={`mt-4 text-sm leading-relaxed ${MUTED_CLASS}`}>
                 {tr(language, {
                   ru: 'Парфюмерная мастерская: проекты, формулы и соотношение компонентов, ольфакторные карты, журнал проб, мацерация, смета и каталог ингредиентов.',
-                  en: 'Perfumery studio: projects, formulas and ratios, olfactory maps, trial journal, maceration, budgets and the ingredient catalog.',
-                  it: 'Laboratorio di profumeria: progetti, formule e proporzioni, mappe olfattive, diario prove, macerazione, budget e catalogo materie prime.',
-                  es: 'Taller de perfumería: proyectos, fórmulas y proporciones, mapas olfativos, diario de pruebas, maceración, presupuestos y catálogo de ingredientes.',
-                  de: 'Parfümatelier: Projekte, Formeln und Anteile, Duftkarten, Testjournal, Mazeration, Budget und Rohstoffkatalog.',
+                  
+                  
+                  
+                  
                 })}
               </p>
 

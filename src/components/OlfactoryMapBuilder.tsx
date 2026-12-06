@@ -87,90 +87,90 @@ const JEAN_CARLES_BENCHMARKS: JeanCarlesBenchmark[] = [
     id: 'classic',
     label: {
       ru: 'Классический баланс (20 / 30 / 50)',
-      en: 'Classic Balance (20 / 30 / 50)',
-      it: 'Equilibrio Classico (20 / 30 / 50)',
-      es: 'Equilibrio Clásico (20 / 30 / 50)',
-      de: 'Klassische Balance (20 / 30 / 50)',
+      
+      
+      
+      
     },
     ratios: { top: 20, heart: 30, base: 50 },
     desc: {
       ru: 'Универсальная пропорция Жан Карля для EDP: 20% стартовых нот, 30% модификаторов сердца и 50% базовых фиксаторов.',
-      en: 'Universal Jean Carles proportion for EDP: 20% top notes, 30% heart modifiers, 50% base fixatives.',
-      it: 'Proporzione universale Jean Carles per EDP: 20% testa, 30% cuore, 50% fondo.',
-      es: 'Proporción universal Jean Carles para EDP: 20% salida, 30% corazón, 50% fondo.',
-      de: 'Universelle Jean-Carles-Proportion für EDP: 20% Kopf, 30% Herz, 50% Basis.',
+      
+      
+      
+      
     },
   },
   {
     id: 'chypre_woody',
     label: {
       ru: 'Шипр / Древесный (25 / 20 / 55)',
-      en: 'Chypre / Woody (25 / 20 / 55)',
-      it: 'Chypre / Legnoso (25 / 20 / 55)',
-      es: 'Chipre / Amaderado (25 / 20 / 55)',
-      de: 'Chypre / Holzig (25 / 20 / 55)',
+      
+      
+      
+      
     },
     ratios: { top: 25, heart: 20, base: 55 },
     desc: {
       ru: 'Яркий бергамотовый старт и фундаментальная древесно-мшистая или амбровая база.',
-      en: 'Bright bergamot opening supported by a deep mossy, woody, or amber foundation.',
-      it: 'Apertura brillante al bergamotto su una profonda base legnosa o ambrata.',
-      es: 'Salida brillante de bergamota sobre una base profunda amaderada o ambarada.',
-      de: 'Strahlender Bergamotte-Auftakt auf tiefer holzig-moosiger Basis.',
+      
+      
+      
+      
     },
   },
   {
     id: 'floral',
     label: {
       ru: 'Цветочный букет (20 / 45 / 35)',
-      en: 'Floral Bouquet (20 / 45 / 35)',
-      it: 'Bouquet Floreale (20 / 45 / 35)',
-      es: 'Bouquet Floral (20 / 45 / 35)',
-      de: 'Blumenbouquet (20 / 45 / 35)',
+      
+      
+      
+      
     },
     ratios: { top: 20, heart: 45, base: 35 },
     desc: {
       ru: 'Доминирующее цветочное сердце (роза, жасмин, ирис, гедион) на мягкой мускусно-древесной подушке.',
-      en: 'Dominant floral heart (rose, jasmine, iris, hedione) resting on a soft musky-woody cushion.',
-      it: 'Cuore floreale dominante su un morbido cuscino muschiato e legnoso.',
-      es: 'Corazón floral dominante sobre un suave cojín almizclado y amaderado.',
-      de: 'Dominantes Blütenherz auf einem weichen moschusartig-holzigen Fundament.',
+      
+      
+      
+      
     },
   },
   {
     id: 'cologne',
     label: {
       ru: 'Одеколон / Цитрус (45 / 30 / 25)',
-      en: 'Cologne / Citrus (45 / 30 / 25)',
-      it: 'Colonia / Agrumato (45 / 30 / 25)',
-      es: 'Colonia / Cítrico (45 / 30 / 25)',
-      de: 'Cologne / Zitrisch (45 / 30 / 25)',
+      
+      
+      
+      
     },
     ratios: { top: 45, heart: 30, base: 25 },
     desc: {
       ru: 'Взрывной цитрусово-травяной старт с петитгрейном, нероли и прозрачной базой.',
-      en: 'Explosive citrus-herbal opening with petitgrain, neroli, and a transparent base.',
-      it: 'Apertura esplosiva agrumata-erbacea con petitgrain, neroli e fondo trasparente.',
-      es: 'Salida explosiva cítrica-herbal con petitgrain, neroli y fondo transparente.',
-      de: 'Explosiver zitrisch-kräuteriger Auftakt mit Petitgrain, Neroli und transparenter Basis.',
+      
+      
+      
+      
     },
   },
   {
     id: 'oriental',
     label: {
       ru: 'Восточный / Гурманский (15 / 30 / 55)',
-      en: 'Amber / Gourmand (15 / 30 / 55)',
-      it: 'Orientale / Gourmand (15 / 30 / 55)',
-      es: 'Oriental / Gourmand (15 / 30 / 55)',
-      de: 'Orientalisch / Gourmand (15 / 30 / 55)',
+      
+      
+      
+      
     },
     ratios: { top: 15, heart: 30, base: 55 },
     desc: {
       ru: 'Плотный бальзамический, ванильный, смолистый или удовый шлейф с высокой стойкостью.',
-      en: 'Dense balsamic, vanilla, resinous, or oud trail with extended longevity.',
-      it: 'Scia densa balsamica, vanigliata o resinosa con lunga persistenza.',
-      es: 'Estela densa balsámica, avainillada o resinosa con gran fijación.',
-      de: 'Dichte balsamische, vanillige oder harzige Basis mit hoher Haltbarkeit.',
+      
+      
+      
+      
     },
   },
 ];
@@ -186,44 +186,44 @@ const VOLATILITY_CHECKPOINTS: TimeCheckpoint[] = [
   {
     id: 't_10m',
     hours: 0.2,
-    label: { ru: '10 мин', en: '10 min', it: '10 min', es: '10 min', de: '10 Min' },
-    phase: { ru: 'Вспышка старта', en: 'Initial Flash', it: 'Flash Iniziale', es: 'Flash Inicial', de: 'Kopf-Flash' },
+    label: { ru: '10 мин',    },
+    phase: { ru: 'Вспышка старта',    },
   },
   {
     id: 't_30m',
     hours: 0.5,
-    label: { ru: '30 мин', en: '30 min', it: '30 min', es: '30 min', de: '30 Min' },
-    phase: { ru: 'Верхние ноты', en: 'Top Notes', it: 'Note di Testa', es: 'Notas de Salida', de: 'Kopfnoten' },
+    label: { ru: '30 мин',    },
+    phase: { ru: 'Верхние ноты',    },
   },
   {
     id: 't_1h',
     hours: 1,
-    label: { ru: '1 час', en: '1 hr', it: '1 ora', es: '1 h', de: '1 Std' },
-    phase: { ru: 'Переход к сердцу', en: 'Heart Bridge', it: 'Ponte al Cuore', es: 'Puente al Corazón', de: 'Herz-Übergang' },
+    label: { ru: '1 час',    },
+    phase: { ru: 'Переход к сердцу',    },
   },
   {
     id: 't_3h',
     hours: 3,
-    label: { ru: '3 часа', en: '3 hrs', it: '3 ore', es: '3 h', de: '3 Std' },
-    phase: { ru: 'Раскрытие сердца', en: 'Full Heart', it: 'Pieno Cuore', es: 'Pleno Corazón', de: 'Volles Herz' },
+    label: { ru: '3 часа',    },
+    phase: { ru: 'Раскрытие сердца',    },
   },
   {
     id: 't_6h',
     hours: 6,
-    label: { ru: '6 часов', en: '6 hrs', it: '6 ore', es: '6 h', de: '6 Std' },
-    phase: { ru: 'Ранний шлейф', en: 'Early Drydown', it: 'Fondo Iniziale', es: 'Secado Temprano', de: 'Früher Drydown' },
+    label: { ru: '6 часов',    },
+    phase: { ru: 'Ранний шлейф',    },
   },
   {
     id: 't_12h',
     hours: 12,
-    label: { ru: '12 часов', en: '12 hrs', it: '12 ore', es: '12 h', de: '12 Std' },
-    phase: { ru: 'Глубокая база', en: 'Deep Drydown', it: 'Fondo Profondo', es: 'Fondo Profundo', de: 'Tiefe Basis' },
+    label: { ru: '12 часов',    },
+    phase: { ru: 'Глубокая база',    },
   },
   {
     id: 't_24h',
     hours: 24,
-    label: { ru: '24+ часа', en: '24h+', it: '24h+', es: '24h+', de: '24h+' },
-    phase: { ru: 'След на коже / ткани', en: 'Skin / Fabric Trace', it: 'Traccia su Pelle', es: 'Rastro en Piel', de: 'Haut-/Stoffspur' },
+    label: { ru: '24+ часа',    },
+    phase: { ru: 'След на коже / ткани',    },
   },
 ];
 
@@ -397,10 +397,10 @@ export function OlfactoryMapBuilder({
       warnings.push(
         tr(language, {
           ru: 'Избыток верхних нот: яркий взрывной старт, но композиция может быстро «провалиться» через 20–30 минут.',
-          en: 'Top-heavy balance: explosive opening, but the scent may drop off after 20–30 minutes.',
-          it: 'Eccesso di note di testa: apertura esplosiva ma possibile calo dopo 20-30 minuti.',
-          es: 'Exceso de salida: apertura explosiva pero puede caer tras 20-30 minutos.',
-          de: 'Kopfnoten-Übergewicht: starker Auftakt, fällt nach 20–30 Min. eventuell ab.',
+          
+          
+          
+          
         })
       );
     }
@@ -408,10 +408,10 @@ export function OlfactoryMapBuilder({
       warnings.push(
         tr(language, {
           ru: 'Дефицит модификаторов сердца: между цитрусовым стартом и базовым шлейфом возможен «разрыв» в раскрытии.',
-          en: 'Low heart modifiers: a gap may appear between the opening and the base drydown.',
-          it: 'Pochi modificatori di cuore: possibile vuoto tra apertura e fondo.',
-          es: 'Pocos modificadores de corazón: posible vacío entre salida y fondo.',
-          de: 'Wenig Herz-Modifikatoren: mögliche Lücke zwischen Kopf und Basis.',
+          
+          
+          
+          
         })
       );
     }
@@ -419,10 +419,10 @@ export function OlfactoryMapBuilder({
       warnings.push(
         tr(language, {
           ru: 'Слабая база (<20%): рекомендуем усилить фиксаторы (мускусы, амбру, древесные смолы) для удержания шлейфа.',
-          en: 'Light base (<20%): consider adding fixatives (musks, amber, woods) to anchor longevity.',
-          it: 'Base leggera (<20%): aggiungi fissativi per migliorare la persistenza.',
-          es: 'Base ligera (<20%): añade fijadores para sostener la longevidad.',
-          de: 'Leichte Basis (<20%): Fixateure (Moschus, Amber, Hölzer) für längere Haltbarkeit erhöhen.',
+          
+          
+          
+          
         })
       );
     }
@@ -753,68 +753,68 @@ export function OlfactoryMapBuilder({
       id: 'all' as const,
       shortLabel: tr(language, {
         ru: 'Полная',
-        en: 'All',
-        it: 'Tutta',
-        es: 'Completa',
-        de: 'Alle',
+        
+        
+        
+        
       }),
       label: tr(language, {
         ru: 'Полная карта',
-        en: 'Full Workbench',
-        it: 'Vista Completa',
-        es: 'Vista Completa',
-        de: 'Gesamtansicht',
+        
+        
+        
+        
       }),
     },
     {
       id: 'pyramid' as const,
       shortLabel: tr(language, {
         ru: 'Пирамида',
-        en: 'Pyramid',
-        it: 'Piramide',
-        es: 'Pirámide',
-        de: 'Pyramide',
+        
+        
+        
+        
       }),
       label: tr(language, {
         ru: '1. Пирамида и Жан Карль',
-        en: '1. Pyramid & Jean Carles',
-        it: '1. Piramide & Jean Carles',
-        es: '1. Pirámide y Jean Carles',
-        de: '1. Pyramide & Jean Carles',
+        
+        
+        
+        
       }),
     },
     {
       id: 'radar' as const,
       shortLabel: tr(language, {
         ru: 'Радар',
-        en: 'Radar',
-        it: 'Radar',
-        es: 'Radar',
-        de: 'Radar',
+        
+        
+        
+        
       }),
       label: tr(language, {
         ru: '2. Ольфакторный радар (10 осей)',
-        en: '2. Olfactory Radar (10 Axes)',
-        it: '2. Radar Olfattivo (10 Assi)',
-        es: '2. Radar Olfativo (10 Ejes)',
-        de: '2. Duftradar (10 Achsen)',
+        
+        
+        
+        
       }),
     },
     {
       id: 'volatility' as const,
       shortLabel: tr(language, {
         ru: 'Испарение',
-        en: 'Curve',
-        it: 'Curva',
-        es: 'Curva',
-        de: 'Kurve',
+        
+        
+        
+        
       }),
       label: tr(language, {
         ru: '3. Кривая испарения (0–24ч)',
-        en: '3. Volatility Curve (0–24h)',
-        it: '3. Curva di Evaporazione (0–24h)',
-        es: '3. Curva de Evaporación (0–24h)',
-        de: '3. Abdampfkurve (0–24h)',
+        
+        
+        
+        
       }),
     },
   ] as const;
@@ -851,10 +851,10 @@ export function OlfactoryMapBuilder({
               onChange={(e) => setSelectedBenchmarkId(e.target.value)}
               aria-label={tr(language, {
                 ru: 'Эталон пирамиды Жан Карля',
-                en: 'Jean Carles benchmark',
-                it: 'Riferimento Jean Carles',
-                es: 'Referencia Jean Carles',
-                de: 'Jean-Carles-Referenz',
+                
+                
+                
+                
               })}
               className="h-7 rounded border border-[#D2D0CE] bg-white px-2 text-xs font-medium text-[#181917] max-w-[195px] truncate"
             >
@@ -874,47 +874,47 @@ export function OlfactoryMapBuilder({
               onChange={(e) => setRadarSource(e.target.value as RadarDataSource)}
               aria-label={tr(language, {
                 ru: 'Режим радара',
-                en: 'Radar mode',
-                it: 'Modalità radar',
-                es: 'Modo del radar',
-                de: 'Radar-Modus',
+                
+                
+                
+                
               })}
               className="h-7 rounded border border-[#D2D0CE] bg-white px-2 text-xs font-medium text-[#181917] max-w-[160px]"
             >
               <option value="perceived">
                 {tr(language, {
                   ru: 'Радар: Восприятие',
-                  en: 'Radar: Perceived',
-                  it: 'Radar: Percepito',
-                  es: 'Radar: Percibido',
-                  de: 'Radar: Wirkung',
+                  
+                  
+                  
+                  
                 })}
               </option>
               <option value="mass">
                 {tr(language, {
                   ru: 'Радар: По массе',
-                  en: 'Radar: By Mass',
-                  it: 'Radar: Massa',
-                  es: 'Radar: Por masa',
-                  de: 'Radar: Nach Masse',
+                  
+                  
+                  
+                  
                 })}
               </option>
               <option value="overlay">
                 {tr(language, {
                   ru: 'Радар: Сравнение',
-                  en: 'Radar: Overlay',
-                  it: 'Radar: Confronto',
-                  es: 'Radar: Comparativa',
-                  de: 'Radar: Vergleich',
+                  
+                  
+                  
+                  
                 })}
               </option>
               <option value="manual">
                 {tr(language, {
                   ru: 'Радар: Вручную',
-                  en: 'Radar: Manual',
-                  it: 'Radar: Manuale',
-                  es: 'Radar: Manual',
-                  de: 'Radar: Manuell',
+                  
+                  
+                  
+                  
                 })}
               </option>
             </UnifiedSelect>
@@ -933,10 +933,10 @@ export function OlfactoryMapBuilder({
                 <option value="">
                   {tr(language, {
                     ru: 'Основная формула',
-                    en: 'Main Formula',
-                    it: 'Formula Principale',
-                    es: 'Fórmula Principal',
-                    de: 'Hauptformel',
+                    
+                    
+                    
+                    
                   })}
                 </option>
                 {(project.variants || []).map((v) => (
@@ -956,20 +956,20 @@ export function OlfactoryMapBuilder({
               className="inline-flex h-7 items-center gap-1.5 rounded border border-[#D2D0CE] bg-white px-2.5 text-xs font-medium text-[#181917] hover:border-[var(--theme-accent)] hover:text-[var(--theme-accent)] transition-colors whitespace-nowrap shrink-0"
               title={tr(language, {
                 ru: 'Обновить кастомные ноты и оценки радара из текущих компонентов формулы',
-                en: 'Sync custom notes and radar scores from active formula components',
-                it: 'Sincronizza note e punteggi radar dai componenti attivi',
-                es: 'Sincronizar notas y puntuaciones del radar desde la fórmula activa',
-                de: 'Noten und Radarwerte aus aktiven Formelkomponenten synchronisieren',
+                
+                
+                
+                
               })}
             >
               <RefreshCw className="h-3.5 w-3.5 text-[var(--theme-accent)] shrink-0" />
               <span>
                 {tr(language, {
                   ru: 'Синхр. с формулой',
-                  en: 'Sync Formula',
-                  it: 'Sincronizza',
-                  es: 'Sincronizar',
-                  de: 'Synchronisieren',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -986,10 +986,10 @@ export function OlfactoryMapBuilder({
               <h2 className="text-lg font-bold text-[#181917]">
                 {tr(language, {
                   ru: 'Ольфакторная карта и архитектура композиции',
-                  en: 'Olfactory Map & Fragrance Architecture',
-                  it: 'Mappa Olfattiva e Architettura della Fragranza',
-                  es: 'Mapa Olfativo y Arquitectura de la Fragancia',
-                  de: 'Duftkarte & Kompositionsarchitektur',
+                  
+                  
+                  
+                  
                 })}
               </h2>
               <span className="font-mono text-xs text-[#605E5C]">
@@ -1000,10 +1000,10 @@ export function OlfactoryMapBuilder({
               <p className="mt-1 text-xs text-[#605E5C]">
                 {tr(language, {
                   ru: 'Единое рабочее пространство: интерактивная пирамида, баланс по Жан Карлю, 10-осевой радар реального звучания (Fraterworks Odor Impact) и почасовая кривая испарения.',
-                  en: 'Unified workbench: interactive pyramid, Jean Carles structural balance, 10-axis perceived scent radar, and hourly volatility curve.',
-                  it: 'Spazio unificato: piramide interattiva, bilanciamento Jean Carles, radar a 10 assi e curva di evaporazione oraria.',
-                  es: 'Espacio unificado: pirámide interactiva, balance Jean Carles, radar de 10 ejes y curva de evaporación por horas.',
-                  de: 'Einheitlicher Arbeitsbereich: interaktive Pyramide, Jean-Carles-Balance, 10-Achsen-Radar und stündliche Abdampfkurve.',
+                  
+                  
+                  
+                  
                 })}
               </p>
             )}
@@ -1012,12 +1012,12 @@ export function OlfactoryMapBuilder({
           {renderToolbarInRibbon ? (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#605E5C] font-mono tabular-nums">
               <span>
-                {tr(language, { ru: 'Веществ:', en: 'Materials:', it: 'Materie:', es: 'Materias:', de: 'Rohstoffe:' })}{' '}
+                {tr(language, { ru: 'Веществ:',    })}{' '}
                 <strong className="text-[#181917]">{aromaticComponents.length}</strong>
               </span>
               <span>·</span>
               <span>
-                {tr(language, { ru: 'Баланс В/С/Б:', en: 'T/H/B Mass:', it: 'T/C/F:', es: 'S/C/F:', de: 'K/H/B:' })}{' '}
+                {tr(language, { ru: 'Баланс В/С/Б:',    })}{' '}
                 <strong className="text-[#181917]">
                   {Math.round(tierMetrics.top.massPct)} / {Math.round(tierMetrics.heart.massPct)} /{' '}
                   {Math.round(tierMetrics.base.massPct)}%
@@ -1025,7 +1025,7 @@ export function OlfactoryMapBuilder({
               </span>
               <span>·</span>
               <span>
-                {tr(language, { ru: 'Стойкость:', en: 'Longevity:', it: 'Durata:', es: 'Duración:', de: 'Haltbarkeit:' })}{' '}
+                {tr(language, { ru: 'Стойкость:',    })}{' '}
                 <strong className="text-[var(--theme-accent)]">
                   ~{hasFormula ? estimatedFormulaLongevityHours : map.longevityHours} ч
                 </strong>
@@ -1063,10 +1063,10 @@ export function OlfactoryMapBuilder({
                     <option value="">
                       {tr(language, {
                         ru: 'Основная формула',
-                        en: 'Main Formula',
-                        it: 'Formula Principale',
-                        es: 'Fórmula Principal',
-                        de: 'Hauptformel',
+                        
+                        
+                        
+                        
                       })}
                     </option>
                     {(project.variants || []).map((v) => (
@@ -1088,10 +1088,10 @@ export function OlfactoryMapBuilder({
                   <span>
                     {tr(language, {
                       ru: 'Синхронизировать с формулой',
-                      en: 'Sync with Formula',
-                      it: 'Sincronizza con Formula',
-                      es: 'Sincronizar con Fórmula',
-                      de: 'Mit Formel synchronisieren',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </button>
@@ -1122,12 +1122,12 @@ export function OlfactoryMapBuilder({
 
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#575955] font-mono tabular-nums">
               <span>
-                {tr(language, { ru: 'Веществ:', en: 'Materials:', it: 'Materie:', es: 'Materias:', de: 'Rohstoffe:' })}{' '}
+                {tr(language, { ru: 'Веществ:',    })}{' '}
                 <strong className="text-[#181917]">{aromaticComponents.length}</strong>
               </span>
               <span>·</span>
               <span>
-                {tr(language, { ru: 'Баланс В/С/Б:', en: 'T/H/B Mass:', it: 'T/C/F:', es: 'S/C/F:', de: 'K/H/B:' })}{' '}
+                {tr(language, { ru: 'Баланс В/С/Б:',    })}{' '}
                 <strong className="text-[#181917]">
                   {Math.round(tierMetrics.top.massPct)} / {Math.round(tierMetrics.heart.massPct)} /{' '}
                   {Math.round(tierMetrics.base.massPct)}%
@@ -1135,7 +1135,7 @@ export function OlfactoryMapBuilder({
               </span>
               <span>·</span>
               <span>
-                {tr(language, { ru: 'Стойкость:', en: 'Longevity:', it: 'Durata:', es: 'Duración:', de: 'Haltbarkeit:' })}{' '}
+                {tr(language, { ru: 'Стойкость:',    })}{' '}
                 <strong className="text-[var(--theme-accent)]">
                   ~{hasFormula ? estimatedFormulaLongevityHours : map.longevityHours} ч
                 </strong>
@@ -1154,20 +1154,20 @@ export function OlfactoryMapBuilder({
               <span>
                 {tr(language, {
                   ru: 'В формуле пока нет ароматических компонентов — активен режим эскиза (Концепт)',
-                  en: 'No aromatic components in formula yet — Concept Sketch Mode is active',
-                  it: 'Nessun componente aromatico nella formula — Modalità Bozza attiva',
-                  es: 'Aún no hay componentes aromáticos — Modo Boceto Conceptual activo',
-                  de: 'Noch keine Duftstoffe in der Formel — Konzept-Skizzenmodus aktiv',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </div>
             <p className="text-xs text-[#6B6D68]">
               {tr(language, {
                 ru: 'Вы можете вручную задать желаемые ноты пирамиды и профиль на радаре ниже или перейти во вкладку «Ингредиенты», чтобы собрать реальную формулу.',
-                en: 'You can sketch custom pyramid notes and radar scores below, or open the Ingredients tab to build a live formula.',
-                it: 'Puoi definire manualmente le note e il radar qui sotto oppure aggiungere ingredienti reali.',
-                es: 'Puedes definir notas y radar manualmente abajo o añadir ingredientes reales a la fórmula.',
-                de: 'Du kannst unten Pyramidennoten und Radarwerte skizzieren oder im Tab „Rohstoffe“ Komponenten hinzufügen.',
+                
+                
+                
+                
               })}
             </p>
           </div>
@@ -1181,10 +1181,10 @@ export function OlfactoryMapBuilder({
               <span>
                 {tr(language, {
                   ru: 'Добавить ингредиенты в формулу',
-                  en: 'Add Formula Ingredients',
-                  it: 'Aggiungi Ingredienti',
-                  es: 'Añadir Ingredientes',
-                  de: 'Rohstoffe hinzufügen',
+                  
+                  
+                  
+                  
                 })}
               </span>
             </button>
@@ -1202,20 +1202,20 @@ export function OlfactoryMapBuilder({
                 <span>
                   {tr(language, {
                     ru: '1. Интерактивная Ольфакторная Пирамида и Баланс Жан Карля',
-                    en: '1. Interactive Olfactory Pyramid & Jean Carles Architecture',
-                    it: '1. Piramide Olfattiva Interattiva e Architettura Jean Carles',
-                    es: '1. Pirámide Olfativa Interactiva y Arquitectura Jean Carles',
-                    de: '1. Interaktive Duftpyramide & Jean-Carles-Architektur',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </h3>
               <p className="mt-0.5 text-xs text-[#6B6D68]">
                 {tr(language, {
                   ru: 'Сравнение физического веса в формуле (% массы) с реальным ольфакторным давлением в воздухе (% звучания с учётом Odor Impact)',
-                  en: 'Compares physical formula weight (Mass %) with real airborne scent projection (Perceived Impact %)',
-                  it: 'Confronta il peso fisico nella formula (% Massa) con la proiezione olfattiva reale (% Impatto)',
-                  es: 'Compara el peso físico en la fórmula (% Masa) con la proyección olfativa real (% Impacto)',
-                  de: 'Vergleicht das physische Formelgewicht (Masse %) mit der tatsächlichen Duftwahrnehmung (Impact %)',
+                  
+                  
+                  
+                  
                 })}
               </p>
             </div>
@@ -1234,10 +1234,10 @@ export function OlfactoryMapBuilder({
                 <span>
                   {tr(language, {
                     ru: 'Концептуальные ноты пирамиды',
-                    en: 'Conceptual Pyramid Notes',
-                    it: 'Note Concettuali Piramide',
-                    es: 'Notas Conceptuales',
-                    de: 'Konzept-Pyramidennoten',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </button>
@@ -1254,19 +1254,19 @@ export function OlfactoryMapBuilder({
                 <div className="text-xs font-semibold text-[#181917]">
                   {tr(language, {
                     ru: 'Добавить концептуальную ноту в пирамиду (для брифа или маркетингового описания)',
-                    en: 'Add conceptual note to pyramid (for fragrance brief or marketing description)',
-                    it: 'Aggiungi nota concettuale alla piramide',
-                    es: 'Añadir nota conceptual a la pirámide',
-                    de: 'Konzeptnote zur Pyramide hinzufügen',
+                    
+                    
+                    
+                    
                   })}
                 </div>
                 <span className="text-[11px] text-[#6B6D68]">
                   {tr(language, {
                     ru: 'Отображается вместе с реальными веществами формулы',
-                    en: 'Displayed alongside live formula ingredients',
-                    it: 'Mostrata insieme agli ingredienti reali',
-                    es: 'Se muestra junto a los ingredientes reales',
-                    de: 'Wird neben den echten Formelrohstoffen angezeigt',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </div>
@@ -1278,13 +1278,13 @@ export function OlfactoryMapBuilder({
                     className="w-full rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
                   >
                     <option value="top">
-                      {tr(language, { ru: 'Верхние ноты (Старт)', en: 'Top Notes (Opening)', it: 'Note di Testa', es: 'Notas de Salida', de: 'Kopfnoten' })}
+                      {tr(language, { ru: 'Верхние ноты (Старт)',    })}
                     </option>
                     <option value="heart">
-                      {tr(language, { ru: 'Ноты сердца (Модификаторы)', en: 'Heart Notes (Modifiers)', it: 'Note di Cuore', es: 'Notas de Corazón', de: 'Herznoten' })}
+                      {tr(language, { ru: 'Ноты сердца (Модификаторы)',    })}
                     </option>
                     <option value="base">
-                      {tr(language, { ru: 'Базовые ноты (Фиксаторы)', en: 'Base Notes (Fixatives)', it: 'Note di Fondo', es: 'Notas de Fondo', de: 'Basisnoten' })}
+                      {tr(language, { ru: 'Базовые ноты (Фиксаторы)',    })}
                     </option>
                   </UnifiedSelect>
                 </div>
@@ -1295,10 +1295,10 @@ export function OlfactoryMapBuilder({
                     onChange={(e) => setCustomName(e.target.value)}
                     placeholder={tr(language, {
                       ru: 'Например: Калабрийский бергамот, Чёрный инжир...',
-                      en: 'e.g. Calabrian Bergamot, Black Fig...',
-                      it: 'es. Bergamotto di Calabria, Fico nero...',
-                      es: 'ej. Bergamota de Calabria, Higo negro...',
-                      de: 'z. B. Kalabrische Bergamotte, Schwarze Feige...',
+                      
+                      
+                      
+                      
                     })}
                     className="w-full rounded-lg border border-[#E4E4E0] bg-white px-3 py-1.5 text-xs text-[#181917] placeholder:text-[#8B8D87] focus:border-[var(--theme-accent)] focus:outline-none"
                   />
@@ -1310,10 +1310,10 @@ export function OlfactoryMapBuilder({
                     onChange={(e) => setCustomDescription(e.target.value)}
                     placeholder={tr(language, {
                       ru: 'Нюанс / роль (искристый, пудровый)...',
-                      en: 'Nuance / role (sparkling, powdery)...',
-                      it: 'Sfumatura / ruolo...',
-                      es: 'Matiz / rol...',
-                      de: 'Nuance / Rolle...',
+                      
+                      
+                      
+                      
                     })}
                     className="w-full rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-1.5 text-xs text-[#181917] placeholder:text-[#8B8D87] focus:border-[var(--theme-accent)] focus:outline-none"
                   />
@@ -1334,7 +1334,7 @@ export function OlfactoryMapBuilder({
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>
-                      {tr(language, { ru: 'Ок', en: 'Add', it: 'Add', es: 'Add', de: 'Add' })}
+                      {tr(language, { ru: 'Ок',    })}
                     </span>
                   </button>
                 </div>
@@ -1352,17 +1352,17 @@ export function OlfactoryMapBuilder({
                     tier: 'top' as const,
                     title: tr(language, {
                       ru: 'ВЕРХНИЕ НОТЫ · ГОЛОВА АРОМАТА',
-                      en: 'TOP NOTES · OPENING IMPRESSION',
-                      it: 'NOTE DI TESTA · APERTURA',
-                      es: 'NOTAS DE SALIDA · APERTURA',
-                      de: 'KOPFNOTEN · AUFTAKT',
+                      
+                      
+                      
+                      
                     }),
                     evapWindow: tr(language, {
                       ru: 'Испарение: 0 – 30 мин · Высокая летучесть',
-                      en: 'Evaporation: 0 – 30 min · High volatility',
-                      it: 'Evaporazione: 0 – 30 min · Alta volatilità',
-                      es: 'Evaporación: 0 – 30 min · Alta volatilidad',
-                      de: 'Abdampfung: 0 – 30 Min · Hohe Flüchtigkeit',
+                      
+                      
+                      
+                      
                     }),
                     icon: <Wind className="h-4 w-4 text-[#D97706]" />,
                     accentHex: '#D97706',
@@ -1376,17 +1376,17 @@ export function OlfactoryMapBuilder({
                     tier: 'heart' as const,
                     title: tr(language, {
                       ru: 'НОТЫ СЕРДЦА · МОДИФИКАТОРЫ (ЖАН КАРЛЬ)',
-                      en: 'HEART NOTES · MODIFIERS (JEAN CARLES)',
-                      it: 'NOTE DI CUORE · MODIFICATORI',
-                      es: 'NOTAS DE CORAZÓN · MODIFICADORES',
-                      de: 'HERZNOTEN · MODIFIKATOREN',
+                      
+                      
+                      
+                      
                     }),
                     evapWindow: tr(language, {
                       ru: 'Испарение: 30 мин – 4 ч · Тело и характер композиции',
-                      en: 'Evaporation: 30 min – 4 hrs · Core character & bridge',
-                      it: 'Evaporazione: 30 min – 4 ore · Carattere centrale',
-                      es: 'Evaporación: 30 min – 4 h · Carácter central',
-                      de: 'Abdampfung: 30 Min – 4 Std · Charakter & Brücke',
+                      
+                      
+                      
+                      
                     }),
                     icon: <Heart className="h-4 w-4 text-[var(--theme-accent)]" />,
                     accentHex: '#2E6F40',
@@ -1400,17 +1400,17 @@ export function OlfactoryMapBuilder({
                     tier: 'base' as const,
                     title: tr(language, {
                       ru: 'БАЗОВЫЕ НОТЫ · ФИКСАТОРЫ И ФУНДАМЕНТ',
-                      en: 'BASE NOTES · FIXATIVES & FOUNDATION',
-                      it: 'NOTE DI FONDO · FISSATIVI E STRUTTURA',
-                      es: 'NOTAS DE FONDO · FIJADORES Y ESTRUCTURA',
-                      de: 'BASISNOTEN · FIXATEURE & FUNDAMENT',
+                      
+                      
+                      
+                      
                     }),
                     evapWindow: tr(language, {
                       ru: 'Испарение: 4 – 24+ ч · Стойкость, глубина и шлейф',
-                      en: 'Evaporation: 4 – 24+ hrs · Longevity, depth & trail',
-                      it: 'Evaporazione: 4 – 24+ ore · Persistenza e scia',
-                      es: 'Evaporación: 4 – 24+ h · Fijación y estela',
-                      de: 'Abdampfung: 4 – 24+ Std · Haltbarkeit & Sillage',
+                      
+                      
+                      
+                      
                     }),
                     icon: <Anchor className="h-4 w-4 text-[#78350F]" />,
                     accentHex: '#78350F',
@@ -1453,7 +1453,7 @@ export function OlfactoryMapBuilder({
                         <div className="flex items-center gap-3 text-xs font-mono tabular-nums">
                           <div className="text-right">
                             <span className="text-[10px] uppercase text-[#6B6D68] block">
-                              {tr(language, { ru: 'Звучание', en: 'Impact', it: 'Impatto', es: 'Impacto', de: 'Impact' })}
+                              {tr(language, { ru: 'Звучание',    })}
                             </span>
                             <strong className="text-[#181917]">
                               {stage.metrics.impactPct.toFixed(0)}%
@@ -1462,7 +1462,7 @@ export function OlfactoryMapBuilder({
                           <div className="h-6 w-px bg-[#E4E4E0]" />
                           <div className="text-right">
                             <span className="text-[10px] uppercase text-[#6B6D68] block">
-                              {tr(language, { ru: 'По массе', en: 'Mass', it: 'Massa', es: 'Masa', de: 'Masse' })}
+                              {tr(language, { ru: 'По массе',    })}
                             </span>
                             <strong className="text-[#575955]">
                               {stage.metrics.massPct.toFixed(0)}%
@@ -1509,7 +1509,7 @@ export function OlfactoryMapBuilder({
                           className="group inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E0] bg-white px-2.5 py-1 text-xs shadow-2xs hover:border-[var(--theme-accent)] transition-colors"
                           title={
                             item.passport
-                              ? `${item.comp.name} · ${tr(language, { ru: 'Сила', en: 'Impact', it: 'Forza', es: 'Fuerza', de: 'Stärke' })}: ${item.odorImpact} · ${tr(language, { ru: 'Стойкость', en: 'Longevity', it: 'Persistenza', es: 'Persistencia', de: 'Haltbarkeit' })}: ~${item.substantivityHours}${tr(language, { ru: 'ч', en: 'h', it: 'h', es: 'h', de: 'Std.' })} · ${tr(language, { ru: 'Грани', en: 'Facets', it: 'Sfaccettature', es: 'Facetas', de: 'Facetten' })}: ${item.passport.scentBreakdown
+                              ? `${item.comp.name} · ${tr(language, { ru: 'Сила',    })}: ${item.odorImpact} · ${tr(language, { ru: 'Стойкость',    })}: ~${item.substantivityHours}${tr(language, { ru: 'ч',    })} · ${tr(language, { ru: 'Грани',    })}: ${item.passport.scentBreakdown
                                   .map((b) => `${getLocalizedFacetName(b.facet, language)} ${b.percent}%`)
                                   .join(', ')}`
                               : item.comp.name
@@ -1572,10 +1572,10 @@ export function OlfactoryMapBuilder({
                         <span className="text-xs italic text-[#8B8D87]">
                           {tr(language, {
                             ru: 'В этом ярусе пока нет компонентов',
-                            en: 'No notes in this tier yet',
-                            it: 'Nessuna nota in questo livello',
-                            es: 'Aún no hay notas en este nivel',
-                            de: 'Noch keine Noten in dieser Stufe',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                       )}
@@ -1592,10 +1592,10 @@ export function OlfactoryMapBuilder({
                   <span className="text-xs font-semibold uppercase tracking-wider text-[#6B6D68]">
                     {tr(language, {
                       ru: 'Эталон структуры по Жан Карлю',
-                      en: 'Jean Carles Structural Benchmark',
-                      it: 'Benchmark Strutturale Jean Carles',
-                      es: 'Referencia Estructural Jean Carles',
-                      de: 'Jean-Carles-Strukturreferenz',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </div>
@@ -1623,10 +1623,10 @@ export function OlfactoryMapBuilder({
                       key: 'top' as const,
                       label: tr(language, {
                         ru: 'Верхние ноты (Старт)',
-                        en: 'Top Notes (Opening)',
-                        it: 'Note di Testa',
-                        es: 'Notas de Salida',
-                        de: 'Kopfnoten',
+                        
+                        
+                        
+                        
                       }),
                       actualMass: tierMetrics.top.massPct,
                       actualImpact: tierMetrics.top.impactPct,
@@ -1637,10 +1637,10 @@ export function OlfactoryMapBuilder({
                       key: 'heart' as const,
                       label: tr(language, {
                         ru: 'Сердце (Модификаторы)',
-                        en: 'Heart (Modifiers)',
-                        it: 'Cuore (Modificatori)',
-                        es: 'Corazón (Modificadores)',
-                        de: 'Herz (Modifikatoren)',
+                        
+                        
+                        
+                        
                       }),
                       actualMass: tierMetrics.heart.massPct,
                       actualImpact: tierMetrics.heart.impactPct,
@@ -1651,10 +1651,10 @@ export function OlfactoryMapBuilder({
                       key: 'base' as const,
                       label: tr(language, {
                         ru: 'База (Фиксаторы)',
-                        en: 'Base (Fixatives)',
-                        it: 'Fondo (Fissativi)',
-                        es: 'Fondo (Fijadores)',
-                        de: 'Basis (Fixateure)',
+                        
+                        
+                        
+                        
                       }),
                       actualMass: tierMetrics.base.massPct,
                       actualImpact: tierMetrics.base.impactPct,
@@ -1670,9 +1670,9 @@ export function OlfactoryMapBuilder({
                         <span className="font-medium text-[#181917]">{row.label}</span>
                         <span className="font-mono tabular-nums text-[11px] text-[#575955]">
                           <strong className="text-[#181917]">{Math.round(row.actualMass)}%</strong>{' '}
-                          {tr(language, { ru: 'масса', en: 'mass', it: 'massa', es: 'masa', de: 'Masse' })} ·{' '}
+                          {tr(language, { ru: 'масса',    })} ·{' '}
                           <span className="text-[#6B6D68]">
-                            {tr(language, { ru: 'эталон', en: 'target', it: 'target', es: 'meta', de: 'Ziel' })}{' '}
+                            {tr(language, { ru: 'эталон',    })}{' '}
                             {row.target}%
                           </span>{' '}
                           {hasFormula && (
@@ -1717,10 +1717,10 @@ export function OlfactoryMapBuilder({
                       <span>
                         {tr(language, {
                           ru: 'Пропорции ярусов сбалансированы относительно выбранного эталона Жан Карля. Переход от старта к сердцу и базе плавный.',
-                          en: 'Tier proportions are well balanced against the selected Jean Carles benchmark. Smooth transition from opening to drydown.',
-                          it: 'Le proporzioni sono ben bilanciate rispetto al riferimento Jean Carles.',
-                          es: 'Las proporciones están bien equilibradas respecto a la referencia Jean Carles.',
-                          de: 'Die Stufenproportionen sind im Vergleich zur Jean-Carles-Referenz ausgewogen.',
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </div>
@@ -1754,20 +1754,20 @@ export function OlfactoryMapBuilder({
                 <span>
                   {tr(language, {
                     ru: '2. Единый 10-осевой Ольфакторный Радар и Фасетный Профиль',
-                    en: '2. Unified 10-Axis Olfactory Radar & Facet Profile',
-                    it: '2. Radar Olfattivo Unificato a 10 Assi e Profilo Facet',
-                    es: '2. Radar Olfativo Unificado de 10 Ejes y Perfil de Facetas',
-                    de: '2. Einheitliches 10-Achsen-Duftradar & Facettenprofil',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </h3>
               <p className="mt-0.5 text-xs text-[#6B6D68]">
                 {tr(language, {
                   ru: 'Нажмите на любое ольфакторное семейство справа, чтобы увидеть какие именно ингредиенты и фасеты формируют эту грань аромата.',
-                  en: 'Click any olfactory family on the right to inspect the exact ingredients and facets driving that note.',
-                  it: 'Clicca su una famiglia olfattiva a destra per vedere gli ingredienti che la compongono.',
-                  es: 'Haz clic en cualquier familia olfativa a la derecha para ver qué ingredientes la forman.',
-                  de: 'Klicke rechts auf eine Duftfamilie, um zu sehen, welche Rohstoffe und Facetten diese Note prägen.',
+                  
+                  
+                  
+                  
                 })}
               </p>
             </div>
@@ -1780,40 +1780,40 @@ export function OlfactoryMapBuilder({
                     id: 'perceived' as const,
                     label: tr(language, {
                       ru: 'Реальное звучание (Impact %)',
-                      en: 'Perceived Scent (Impact %)',
-                      it: 'Odore Percepito (Impact %)',
-                      es: 'Olor Percibido (Impact %)',
-                      de: 'Wahrnehmung (Impact %)',
+                      
+                      
+                      
+                      
                     }),
                   },
                   {
                     id: 'mass' as const,
                     label: tr(language, {
                       ru: 'По массе (Mass %)',
-                      en: 'By Weight (Mass %)',
-                      it: 'In Peso (Massa %)',
-                      es: 'Por Peso (Masa %)',
-                      de: 'Nach Gewicht (Masse %)',
+                      
+                      
+                      
+                      
                     }),
                   },
                   {
                     id: 'overlay' as const,
                     label: tr(language, {
                       ru: 'Наложение (Звучание vs Масса)',
-                      en: 'Overlay (Impact vs Mass)',
-                      it: 'Sovrapposizione',
-                      es: 'Superposición',
-                      de: 'Überlagerung',
+                      
+                      
+                      
+                      
                     }),
                   },
                   {
                     id: 'manual' as const,
                     label: tr(language, {
                       ru: 'Ручной профиль (0–10)',
-                      en: 'Manual Profile (0–10)',
-                      it: 'Profilo Manuale (0–10)',
-                      es: 'Perfil Manual (0–10)',
-                      de: 'Manuelles Profil (0–10)',
+                      
+                      
+                      
+                      
                     }),
                   },
                 ] as const
@@ -1842,33 +1842,33 @@ export function OlfactoryMapBuilder({
                   {radarSource === 'perceived'
                     ? tr(language, {
                         ru: 'Карта ощущаемого профиля (Fraterworks Impact)',
-                        en: 'Perceived Scent Profile (Fraterworks Impact)',
-                        it: 'Profilo Olfattivo Percepito',
-                        es: 'Perfil Olfativo Percibido',
-                        de: 'Wahrgenommenes Duftprofil',
+                        
+                        
+                        
+                        
                       })
                     : radarSource === 'mass'
                     ? tr(language, {
                         ru: 'Физическая доля семейств по чистой массе',
-                        en: 'Physical Family Share by Pure Mass',
-                        it: 'Quota Fisica per Massa Pura',
-                        es: 'Proporción Física por Masa Pura',
-                        de: 'Physischer Anteil nach reiner Masse',
+                        
+                        
+                        
+                        
                       })
                     : radarSource === 'overlay'
                     ? tr(language, {
                         ru: 'Зелёный = Звучание · Терракотовый = Масса',
-                        en: 'Green = Perceived Impact · Terracotta = Mass',
-                        it: 'Verde = Impatto · Terracotta = Massa',
-                        es: 'Verde = Impacto · Terracota = Masa',
-                        de: 'Grün = Impact · Terrakotta = Masse',
+                        
+                        
+                        
+                        
                       })
                     : tr(language, {
                         ru: 'Ручная калибровка ольфакторного профиля (0–10)',
-                        en: 'Manual Olfactory Profile Calibration (0–10)',
-                        it: 'Calibrazione Manuale Profilo (0–10)',
-                        es: 'Calibración Manual del Perfil (0–10)',
-                        de: 'Manuelle Profilkalibrierung (0–10)',
+                        
+                        
+                        
+                        
                       })}
                 </span>
               </div>
@@ -1895,10 +1895,10 @@ export function OlfactoryMapBuilder({
                         <Radar
                           name={tr(language, {
                             ru: 'Звучание (0–10)',
-                            en: 'Perceived Impact (0–10)',
-                            it: 'Impatto (0–10)',
-                            es: 'Impacto (0–10)',
-                            de: 'Impact (0–10)',
+                            
+                            
+                            
+                            
                           })}
                           dataKey="perceivedScore10"
                           stroke="#2E6F40"
@@ -1909,10 +1909,10 @@ export function OlfactoryMapBuilder({
                         <Radar
                           name={tr(language, {
                             ru: 'Масса в формуле (0–10)',
-                            en: 'Formula Mass (0–10)',
-                            it: 'Massa (0–10)',
-                            es: 'Masa (0–10)',
-                            de: 'Masse (0–10)',
+                            
+                            
+                            
+                            
                           })}
                           dataKey="massScore10"
                           stroke="#C86D51"
@@ -1926,10 +1926,10 @@ export function OlfactoryMapBuilder({
                       <Radar
                         name={
                           radarSource === 'manual'
-                            ? tr(language, { ru: 'Оценка (0–10)', en: 'Score (0–10)', it: 'Punteggio', es: 'Puntuación', de: 'Wert' })
+                            ? tr(language, { ru: 'Оценка (0–10)',    })
                             : radarSource === 'mass'
-                            ? tr(language, { ru: 'Доля массы %', en: 'Mass %', it: 'Massa %', es: 'Masa %', de: 'Masse %' })
-                            : tr(language, { ru: 'Доля звучания %', en: 'Perceived %', it: 'Impatto %', es: 'Impacto %', de: 'Impact %' })
+                            ? tr(language, { ru: 'Доля массы %',    })
+                            : tr(language, { ru: 'Доля звучания %',    })
                         }
                         dataKey="primaryValue"
                         stroke="#2E6F40"
@@ -1957,10 +1957,10 @@ export function OlfactoryMapBuilder({
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6D68]">
                     {tr(language, {
                       ru: 'Ведущие ольфакторные грани (Fraterworks Facets)',
-                      en: 'Leading Olfactory Facets (Fraterworks Breakdown)',
-                      it: 'Sfaccettature Olfattive Dominanti',
-                      es: 'Facetas Olfativas Dominantes',
-                      de: 'Dominante Duftfacetten',
+                      
+                      
+                      
+                      
                     })}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -2064,17 +2064,17 @@ export function OlfactoryMapBuilder({
                                 {diff > 0
                                   ? tr(language, {
                                       ru: 'Звучит ярче своей массы',
-                                      en: 'Projects stronger than mass',
-                                      it: 'Proietta più della massa',
-                                      es: 'Proyecta más que su masa',
-                                      de: 'Stärker als Masseanteil',
+                                      
+                                      
+                                      
+                                      
                                     })
                                   : tr(language, {
                                       ru: 'Мягкий объём / база',
-                                      en: 'Soft volume / fixative',
-                                      it: 'Volume morbido / fissativo',
-                                      es: 'Volumen suave / fijador',
-                                      de: 'Weiches Volumen / Fixateur',
+                                      
+                                      
+                                      
+                                      
                                     })}
                               </span>
                               <span
@@ -2108,22 +2108,10 @@ export function OlfactoryMapBuilder({
                             selectedFamilyKey,
                             language
                           )}»`,
-                          en: `Formula components driving "${getOlfactoryFamilyLabel(
-                            selectedFamilyKey,
-                            language
-                          )}"`,
-                          it: `Componenti che formano "${getOlfactoryFamilyLabel(
-                            selectedFamilyKey,
-                            language
-                          )}"`,
-                          es: `Componentes que forman "${getOlfactoryFamilyLabel(
-                            selectedFamilyKey,
-                            language
-                          )}"`,
-                          de: `Formelkomponenten für „${getOlfactoryFamilyLabel(
-                            selectedFamilyKey,
-                            language
-                          )}“`,
+                          
+                          
+                          
+                          
                         })}
                       </span>
                     </div>
@@ -2132,7 +2120,7 @@ export function OlfactoryMapBuilder({
                       onClick={() => setSelectedFamilyKey(null)}
                       className="text-xs font-medium text-[#575955] hover:text-[#181917]"
                     >
-                      {tr(language, { ru: 'Скрыть', en: 'Close', it: 'Chiudi', es: 'Cerrar', de: 'Schließen' })}
+                      {tr(language, { ru: 'Скрыть',    })}
                     </button>
                   </div>
 
@@ -2140,10 +2128,10 @@ export function OlfactoryMapBuilder({
                     <p className="text-xs text-[#6B6D68]">
                       {tr(language, {
                         ru: 'В текущей формуле нет веществ с выраженным вкладом в это семейство.',
-                        en: 'No ingredients in the active formula contribute significantly to this family.',
-                        it: 'Nessun ingrediente attivo contribuisce a questa famiglia.',
-                        es: 'Ningún ingrediente activo contribuye a esta familia.',
-                        de: 'Keine Rohstoffe in der aktiven Formel tragen wesentlich zu dieser Familie bei.',
+                        
+                        
+                        
+                        
                       })}
                     </p>
                   ) : (
@@ -2190,10 +2178,10 @@ export function OlfactoryMapBuilder({
                         <span>
                           {tr(language, {
                             ru: 'Сверхмощные акценты (Звучание > Массы)',
-                            en: 'High-Impact Drivers (Scent > Mass)',
-                            it: 'Accenti ad Alto Impatto',
-                            es: 'Acentos de Alto Impacto',
-                            de: 'Hochwirksame Akzente (Impact > Masse)',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                       </div>
@@ -2223,10 +2211,10 @@ export function OlfactoryMapBuilder({
                         <span>
                           {tr(language, {
                             ru: 'Прозрачный объём и база (Масса > Звучания)',
-                            en: 'Transparent Volume & Fixatives (Mass > Scent)',
-                            it: 'Volume Trasparente e Fissativi',
-                            es: 'Volumen Transparente y Fijadores',
-                            de: 'Transparentes Volumen & Fixateure',
+                            
+                            
+                            
+                            
                           })}
                         </span>
                       </div>
@@ -2264,20 +2252,20 @@ export function OlfactoryMapBuilder({
                 <span>
                   {tr(language, {
                     ru: '3. Кривая испарения во времени (0 мин → 24+ ч) и Паспорт стойкости',
-                    en: '3. Hourly Volatility Timeline (0 min → 24h+) & Longevity Passport',
-                    it: '3. Curva di Evaporazione Oraria (0 min → 24h+) e Persistenza',
-                    es: '3. Curva de Evaporación por Horas (0 min → 24h+) y Fijación',
-                    de: '3. Stündliche Abdampfkurve (0 Min → 24h+) & Haltbarkeitspass',
+                    
+                    
+                    
+                    
                   })}
                 </span>
               </h3>
               <p className="mt-0.5 text-xs text-[#6B6D68]">
                 {tr(language, {
                   ru: 'Моделирование раскрытия аромата на коже на основе индивидуальной субстантивности (часов жизни на блоттере) и Odor Impact каждого вещества.',
-                  en: 'Simulates skin evolution based on each ingredient’s substantivity hours and Odor Impact.',
-                  it: 'Simula l’evoluzione sulla pelle in base alla sostantività e all’Odor Impact di ogni materia prima.',
-                  es: 'Simula la evolución en piel según la sustantividad y el Odor Impact de cada ingrediente.',
-                  de: 'Simuliert den Duftverlauf auf der Haut anhand der Substantivität und des Odor Impact jedes Rohstoffs.',
+                  
+                  
+                  
+                  
                 })}
               </p>
             </div>
@@ -2341,10 +2329,10 @@ export function OlfactoryMapBuilder({
                       <p className="text-xs text-[#6B6D68] mt-0.5">
                         {tr(language, {
                           ru: 'Распределение ольфакторных семейств и активные молекулы на этом этапе раскрытия:',
-                          en: 'Olfactory family distribution and active molecules evaporating at this stage:',
-                          it: 'Distribuzione delle famiglie olfattive e molecole attive in questa fase:',
-                          es: 'Distribución de familias olfativas y moléculas activas en esta etapa:',
-                          de: 'Verteilung der Duftfamilien und aktive Moleküle in dieser Phase:',
+                          
+                          
+                          
+                          
                         })}
                       </p>
                     </div>
@@ -2401,20 +2389,20 @@ export function OlfactoryMapBuilder({
                     <div className="text-xs font-semibold text-[#181917]">
                       {tr(language, {
                         ru: 'Ведущие слышимые компоненты на этом часу:',
-                        en: 'Dominant audible materials at this hour:',
-                        it: 'Materiali dominanti percepibili in quest’ora:',
-                        es: 'Materiales dominantes perceptibles en esta hora:',
-                        de: 'Dominante wahrnehmbare Rohstoffe zu dieser Stunde:',
+                        
+                        
+                        
+                        
                       })}
                     </div>
                     {activeCheckpointSim.topMaterials.length === 0 ? (
                       <p className="text-xs text-[#6B6D68]">
                         {tr(language, {
                           ru: 'Добавьте компоненты в формулу для расчёта почасового испарения.',
-                          en: 'Add formula components to calculate hourly volatility.',
-                          it: 'Aggiungi componenti per calcolare l’evaporazione oraria.',
-                          es: 'Añade componentes para calcular la evaporación por horas.',
-                          de: 'Formelkomponenten hinzufügen, um die stündliche Abdampfung zu berechnen.',
+                          
+                          
+                          
+                          
                         })}
                       </p>
                     ) : (
@@ -2435,7 +2423,7 @@ export function OlfactoryMapBuilder({
                                 </span>
                               </div>
                               <div className="text-[10px] text-[#6B6D68] font-mono mt-0.5">
-                                {tr(language, { ru: 'Субстантивность:', en: 'Substantivity:', it: 'Sostantività:', es: 'Sustantividad:', de: 'Substantivität:' })}{' '}
+                                {tr(language, { ru: 'Субстантивность:',    })}{' '}
                                 ~{mat.substantivityHours}ч
                               </div>
                             </div>
@@ -2459,10 +2447,10 @@ export function OlfactoryMapBuilder({
                   <span>
                     {tr(language, {
                       ru: 'Паспорт стойкости и шлейфа',
-                      en: 'Longevity & Sillage Passport',
-                      it: 'Passaporto Persistenza e Scia',
-                      es: 'Pasaporte de Duración y Estela',
-                      de: 'Haltbarkeits- & Sillage-Pass',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                 </span>
@@ -2474,10 +2462,10 @@ export function OlfactoryMapBuilder({
                   <span className="font-medium text-[#181917]">
                     {tr(language, {
                       ru: 'Целевая стойкость на коже',
-                      en: 'Target Skin Longevity',
-                      it: 'Persistenza su Pelle',
-                      es: 'Duración en Piel',
-                      de: 'Ziel-Haltbarkeit auf Haut',
+                      
+                      
+                      
+                      
                     })}
                   </span>
                   <span className="font-mono font-bold text-[var(--theme-accent)]">
@@ -2506,10 +2494,10 @@ export function OlfactoryMapBuilder({
                 <div className="text-xs font-medium text-[#181917]">
                   {tr(language, {
                     ru: 'Диффузность и шлейф (Sillage)',
-                    en: 'Projection & Sillage',
-                    it: 'Proiezione e Scia (Sillage)',
-                    es: 'Proyección y Estela (Sillage)',
-                    de: 'Projektion & Sillage',
+                    
+                    
+                    
+                    
                   })}
                 </div>
                 <div className="grid grid-cols-1 gap-1.5">
@@ -2535,10 +2523,10 @@ export function OlfactoryMapBuilder({
                 <label className="block text-xs font-medium text-[#181917]">
                   {tr(language, {
                     ru: 'Заметки парфюмера о динамике раскрытия',
-                    en: 'Perfumer Notes on Scent Evolution',
-                    it: 'Note del Profumiere sull’Evoluzione',
-                    es: 'Notas del Perfumista sobre la Evolución',
-                    de: 'Parfümeur-Notizen zum Duftverlauf',
+                    
+                    
+                    
+                    
                   })}
                 </label>
                 <textarea
@@ -2547,10 +2535,10 @@ export function OlfactoryMapBuilder({
                   onChange={(e) => patchMap({ evaporationNotes: e.target.value })}
                   placeholder={tr(language, {
                     ru: 'Как ведёт себя старт через 15 минут, когда вступает сердце, какие мускусы остаются через 12 часов...',
-                    en: 'How the opening behaves after 15 min, when the heart blooms, what remains after 12 hours...',
-                    it: 'Come si comporta l’apertura dopo 15 min, quando fiorisce il cuore...',
-                    es: 'Cómo se comporta la salida tras 15 min, cuándo florece el corazón...',
-                    de: 'Wie sich der Auftakt nach 15 Min. verhält, wann das Herz aufblüht...',
+                    
+                    
+                    
+                    
                   })}
                   className="w-full rounded-lg border border-[#E4E4E0] bg-white px-3 py-2 text-xs text-[#181917] placeholder:text-[#8B8D87] focus:border-[var(--theme-accent)] focus:outline-none"
                 />

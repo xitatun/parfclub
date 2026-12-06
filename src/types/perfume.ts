@@ -386,9 +386,9 @@ export interface IngredientFilters {
   searchQuery: string;
 }
 
-export type AppLanguage = 'ru' | 'en' | 'it' | 'es' | 'de';
+export type AppLanguage = 'ru';
 
-export type AppCurrency = 'RUB' | 'USD' | 'EUR' | 'GBP' | 'KZT' | 'BYN';
+export type AppCurrency = 'RUB';
 
 export type ThemeColorKey = 'cobalt' | 'emerald' | 'plum' | 'slate' | 'terracotta';
 
