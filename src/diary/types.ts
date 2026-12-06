@@ -1,10 +1,28 @@
 // Модель данных студии «Дневник».
 
+export interface DiaryTaskStep {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
 export interface DiaryTask {
   id: string;
   text: string;
   done: boolean;
   createdAt: number;
+  important?: boolean;
+  myDayDate?: string;
+  dueDate?: string;
+  note?: string;
+  listId?: string;
+  steps?: DiaryTaskStep[];
+}
+
+export interface DiaryTaskList {
+  id: string;
+  name: string;
+  color?: string;
 }
 
 export type DiaryAttachmentKind = 'image' | 'audio' | 'video' | 'file';
@@ -41,6 +59,24 @@ export interface DiaryAnnotationStroke {
   points: DiaryAnnotationPoint[];
 }
 
+export interface DiaryEntryVersion {
+  id: string;
+  versionCode: string;
+  createdAt: number;
+  label: string;
+  note?: string;
+  kind: 'auto' | 'manual';
+  summary: string;
+  snapshot: {
+    sectionId: string;
+    title: string;
+    content: string;
+    contentHtml: string;
+    tags: string[];
+    tasks: DiaryTask[];
+  };
+}
+
 export interface DiaryEntry {
   id: string;
   sectionId: string;
@@ -51,9 +87,11 @@ export interface DiaryEntry {
   annotations: DiaryAnnotationStroke[];
   createdAt: number;
   updatedAt: number;
+  pinned?: boolean;
   tasks: DiaryTask[];
   attachments: DiaryAttachment[];
   drawings: DiaryDrawing[];
+  versions?: DiaryEntryVersion[];
 }
 
 export interface DiarySection {
@@ -86,6 +124,7 @@ export interface DiaryWorkspace {
   sections: DiarySection[];
   entries: DiaryEntry[];
   quickTasks: DiaryTask[];
+  taskLists?: DiaryTaskList[];
   quickNote: string;
   boardCards: DiaryBoardCard[];
   activeSectionId: string | null;

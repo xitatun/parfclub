@@ -1,21 +1,35 @@
 import {
+  AlignLeft,
+  ArrowUpDown,
+  Bookmark,
+  Check,
   CheckSquare,
+  ChevronDown,
+  Copy,
   Download,
   Eraser,
   Eye,
   EyeOff,
   File as FileIcon,
+  FilePlus2,
+  FileText,
+  FolderPlus,
+  Grid2x2,
   Image as ImageIcon,
   Music,
   Paintbrush,
+  PanelLeft,
   Paperclip,
   PenLine,
+  Pin,
   Plus,
+  Square,
   Trash2,
   Video,
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { UnifiedSelect } from '../../components/UnifiedSelect';
 import { saveBlobFile } from '../../utils/fileExport';
 import {
   createMediaId,
@@ -28,13 +42,23 @@ import type {
   DiaryAttachment,
   DiaryDrawing,
   DiaryEntry,
+  DiarySection,
 } from '../types';
+import type { DiaryViewSettings } from './DiaryApp';
+import { DiaryRibbonPortal } from './DiaryRibbonPortal';
 import { DrawingModal } from './DrawingModal';
 import { RichTextEditor } from './RichTextEditor';
-import { DiaryRibbonPortal } from './DiaryRibbonPortal';
 
 interface DiaryEntryEditorProps {
   entry: DiaryEntry;
+  sections: DiarySection[];
+  viewSettings: DiaryViewSettings;
+  onUpdateViewSettings: (patch: Partial<DiaryViewSettings>) => void;
+  onSelectSection: (sectionId: string) => void;
+  onCreateEntry: () => void;
+  onCreateSection: () => void;
+  onDuplicateEntry: (entryId: string) => void;
+  onDeleteEntry: (entryId: string) => void;
   onUpdateEntry: (entryId: string, updater: (entry: DiaryEntry) => DiaryEntry) => void;
   onAddTask: (entryId: string, text: string) => void;
   onToggleTask: (entryId: string, taskId: string) => void;
@@ -43,9 +67,40 @@ interface DiaryEntryEditorProps {
   onDeleteAttachment: (entryId: string, attachmentId: string) => void;
   onAddDrawing: (entryId: string, drawing: DiaryDrawing) => void;
   onDeleteDrawing: (entryId: string, drawingId: string) => void;
+  onUndo?: () => void;
+  onRedo?: () => void;
+  canUndo?: boolean;
+  canRedo?: boolean;
 }
 
 const ANNOTATION_COLORS = ['#E11D48', '#185ABD', '#B45309', '#107C41', '#181917'];
+
+const NOTE_TEMPLATES: Array<{ id: string; label: string; html: string; text: string }> = [
+  {
+    id: 'daily',
+    label: 'Ежедневная заметка',
+    html: '<h2>Главное за день</h2><ul><li>Событие или наблюдение</li></ul><h2>Мысли и выводы</h2><p><br></p>',
+    text: 'Главное за день\n• Событие или наблюдение\n\nМысли и выводы\n',
+  },
+  {
+    id: 'idea',
+    label: 'Идея / Замысел',
+    html: '<h2>Суть идеи</h2><p><br></p><h2>Детали и референсы</h2><ul><li>Деталь 1</li><li>Следующий шаг</li></ul>',
+    text: 'Суть идеи\n\nДетали и референсы\n• Деталь 1\n• Следующий шаг\n',
+  },
+  {
+    id: 'plan',
+    label: 'План и приоритеты',
+    html: '<h2>Цель</h2><p><br></p><h2>Шаги</h2><ol><li>Первый шаг</li><li>Второй шаг</li></ol>',
+    text: 'Цель\n\nШаги\n1. Первый шаг\n2. Второй шаг\n',
+  },
+  {
+    id: 'review',
+    label: 'Итоги и рефлексия',
+    html: '<h2>Что получилось</h2><p><br></p><h2>Что улучшить</h2><p><br></p>',
+    text: 'Что получилось\n\nЧто улучшить\n',
+  },
+];
 
 function attachmentKind(mime: string): DiaryAttachment['kind'] {
   if (mime.startsWith('image/')) return 'image';
@@ -63,6 +118,7 @@ function formatSize(bytes: number): string {
 
 function formatEntryDate(timestamp: number): string {
   return new Intl.DateTimeFormat('ru-RU', {
+    weekday: 'long',
     day: 'numeric',
     month: 'long',
     year: 'numeric',
@@ -73,6 +129,14 @@ function formatEntryDate(timestamp: number): string {
 
 export function DiaryEntryEditor({
   entry,
+  sections,
+  viewSettings,
+  onUpdateViewSettings,
+  onSelectSection,
+  onCreateEntry,
+  onCreateSection,
+  onDuplicateEntry,
+  onDeleteEntry,
   onUpdateEntry,
   onAddTask,
   onToggleTask,
@@ -81,6 +145,10 @@ export function DiaryEntryEditor({
   onDeleteAttachment,
   onAddDrawing,
   onDeleteDrawing,
+  onUndo,
+  onRedo,
+  canUndo,
+  canRedo,
 }: DiaryEntryEditorProps) {
   const [taskDraft, setTaskDraft] = useState('');
   const [tagDraft, setTagDraft] = useState('');
@@ -90,16 +158,40 @@ export function DiaryEntryEditor({
   const [showAnnotations, setShowAnnotations] = useState(true);
   const [annotationColor, setAnnotationColor] = useState(ANNOTATION_COLORS[0]);
   const [annotationEraser, setAnnotationEraser] = useState(false);
+  const [templateMenuOpen, setTemplateMenuOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [copiedNotice, setCopiedNotice] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const annotationCanvasRef = useRef<HTMLCanvasElement>(null);
   const currentStrokeRef = useRef<DiaryAnnotationStroke | null>(null);
+  const templateMenuRef = useRef<HTMLDivElement>(null);
+
+  const activeSection = useMemo(
+    () => sections.find((s) => s.id === entry.sectionId) ?? sections[0] ?? null,
+    [sections, entry.sectionId]
+  );
 
   const attachmentKey = useMemo(
     () => entry.attachments.map((a) => a.id).join('|'),
     [entry.attachments]
   );
+
+  useEffect(() => {
+    setConfirmDelete(false);
+  }, [entry.id]);
+
+  useEffect(() => {
+    if (!templateMenuOpen) return;
+    const onMouseDown = (e: MouseEvent) => {
+      if (templateMenuRef.current && !templateMenuRef.current.contains(e.target as Node)) {
+        setTemplateMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onMouseDown);
+    return () => document.removeEventListener('mousedown', onMouseDown);
+  }, [templateMenuOpen]);
 
   useEffect(() => {
     let active = true;
@@ -201,6 +293,26 @@ export function DiaryEntryEditor({
     setTagDraft('');
   };
 
+  const handleInsertTemplate = (tpl: (typeof NOTE_TEMPLATES)[number]) => {
+    setTemplateMenuOpen(false);
+    onUpdateEntry(entry.id, (prev) => ({
+      ...prev,
+      contentHtml: prev.contentHtml ? `${prev.contentHtml}${tpl.html}` : tpl.html,
+      content: prev.content ? `${prev.content}\n\n${tpl.text}` : tpl.text,
+    }));
+  };
+
+  const handleCopyPageText = async () => {
+    const text = `${entry.title || 'Без названия'}\n\n${entry.content}`.trim();
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedNotice(true);
+      window.setTimeout(() => setCopiedNotice(false), 1800);
+    } catch {
+      // clipboard unavailable
+    }
+  };
+
   const pointerToNormalized = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const content = contentRef.current;
     if (!content) return { x: 0, y: 0 };
@@ -278,11 +390,20 @@ export function DiaryEntryEditor({
   };
 
   const doneTasks = entry.tasks.filter((t) => t.done).length;
+  const wordCount = entry.content.trim() ? entry.content.trim().split(/\s+/).length : 0;
+
+  const paperCanvasClass =
+    viewSettings.paperStyle === 'ruled'
+      ? 'onenote-paper-ruled'
+      : viewSettings.paperStyle === 'grid'
+        ? 'onenote-paper-grid'
+        : '';
+
   const toolBtn =
-    'inline-flex h-7 items-center gap-1 rounded border border-[#D2D0CE] bg-white px-2 text-[11px] font-medium text-[#323130] hover:bg-[#F3F2F1] transition-colors';
+    'inline-flex h-7 items-center gap-1 rounded border border-[#D2D0CE] bg-white px-2 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1] hover:border-[var(--theme-accent)] transition-colors whitespace-nowrap shrink-0';
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-white">
+    <div className={`flex h-full min-h-0 flex-col bg-white ${paperCanvasClass}`}>
       <input
         ref={fileInputRef}
         type="file"
@@ -303,159 +424,389 @@ export function DiaryEntryEditor({
         />
       )}
 
-      {/* Entry header */}
-      <div className="border-b border-[#EDEBE9] px-6 pt-4 pb-2">
-        <input
-          value={entry.title}
-          onChange={(e) => onUpdateEntry(entry.id, (prev) => ({ ...prev, title: e.target.value }))}
-          placeholder="Заголовок записи..."
-          className="w-full bg-transparent text-xl font-semibold text-[#181917] placeholder:text-[#8B8D87] focus:outline-none"
-        />
-        <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[#787A74]">
-          <span>{formatEntryDate(entry.createdAt)}</span>
-          <span aria-hidden="true">·</span>
-          <span>Слов: {entry.content.trim() ? entry.content.trim().split(/\s+/).length : 0}</span>
-          {entry.tasks.length > 0 && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>
-                Задачи: {doneTasks}/{entry.tasks.length}
-              </span>
-            </>
-          )}
-        </div>
+      {/* Contextual OneNote Ribbon Commands */}
+      <DiaryRibbonPortal>
+        <div className="flex items-center gap-1.5">
+          <button type="button" onClick={onCreateEntry} className={toolBtn} title="Новая страница">
+            <FilePlus2 className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
+            <span>Страница</span>
+          </button>
 
-        {/* Tags */}
-        <div className="mt-1.5 flex flex-wrap items-center gap-1">
-          {entry.tags.map((tag) => (
-            <span
-              key={tag}
-              className="inline-flex items-center gap-1 rounded-full bg-[var(--theme-accent-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--theme-accent-ink)]"
-            >
-              #{tag}
-              <button
-                type="button"
-                onClick={() =>
-                  onUpdateEntry(entry.id, (prev) => ({
-                    ...prev,
-                    tags: prev.tags.filter((t) => t !== tag),
-                  }))
-                }
-                aria-label={`Удалить тег ${tag}`}
-                className="rounded-full hover:bg-black/10"
-              >
-                <X className="h-2.5 w-2.5" />
-              </button>
-            </span>
-          ))}
-          <input
-            value={tagDraft}
-            onChange={(e) => setTagDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ',') {
-                e.preventDefault();
-                handleAddTag();
-              }
-            }}
-            placeholder="+ тег"
-            className="h-5 w-20 bg-transparent text-[11px] text-[#605E5C] placeholder:text-[#9A9C96] focus:outline-none"
-          />
-        </div>
-      </div>
+          <button type="button" onClick={onCreateSection} className={toolBtn} title="Новый раздел">
+            <FolderPlus className="h-3.5 w-3.5 text-[#7719AA]" />
+            <span>Раздел</span>
+          </button>
 
-      {/* Scrollable body */}
-      <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
-        <div ref={contentRef} className="relative">
-          {/* Contextual ribbon commands */}
-          <DiaryRibbonPortal>
-            <div className="flex items-center gap-1.5">
+          <span className="mx-0.5 h-4 w-px bg-[#D2D0CE] shrink-0" aria-hidden="true" />
+
+          <div className="relative shrink-0" ref={templateMenuRef}>
             <button
               type="button"
-              onClick={() => setAnnotating((v) => !v)}
+              onClick={() => setTemplateMenuOpen((v) => !v)}
               className={`${toolBtn} ${
-                annotating
+                templateMenuOpen
                   ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
                   : ''
               }`}
             >
-              <PenLine className="h-3 w-3" />
-              {annotating ? 'Закончить пометки' : 'Пометить'}
+              <FileText className="h-3.5 w-3.5" />
+              <span>Шаблон</span>
+              <ChevronDown className="h-3 w-3 opacity-70" />
             </button>
-            {entry.annotations.length > 0 && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setShowAnnotations((v) => !v)}
-                  className={toolBtn}
-                >
-                  {showAnnotations ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
-                  Пометки ({entry.annotations.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onUpdateEntry(entry.id, (prev) => ({ ...prev, annotations: [] }))
-                  }
-                  className={`${toolBtn} text-[#B91C1C] hover:bg-[#FEF2F2]`}
-                >
-                  <Trash2 className="h-3 w-3" />
-                  Очистить пометки
-                </button>
-              </>
-            )}
-            {annotating && (
-              <>
-                <span className="mx-0.5 h-4 w-px bg-[#D2D0CE]" aria-hidden="true" />
-                {ANNOTATION_COLORS.map((color) => (
+
+            {templateMenuOpen && (
+              <div className="absolute left-0 top-full z-40 mt-1 w-48 rounded-md border border-[#E1DFDD] bg-white py-1 shadow-lg">
+                {NOTE_TEMPLATES.map((tpl) => (
                   <button
-                    key={color}
+                    key={tpl.id}
                     type="button"
-                    onClick={() => {
-                      setAnnotationColor(color);
-                      setAnnotationEraser(false);
-                    }}
-                    aria-label={`Цвет ${color}`}
-                    className={`h-5 w-5 rounded-full border ${
-                      !annotationEraser && annotationColor === color
-                        ? 'ring-2 ring-offset-1 ring-[var(--theme-accent)]'
-                        : ''
-                    }`}
-                    style={{ backgroundColor: color }}
-                  />
+                    onClick={() => handleInsertTemplate(tpl)}
+                    className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs text-[#252423] hover:bg-[#F3F2F1] transition-colors"
+                  >
+                    <FileText className="h-3.5 w-3.5 text-[#605E5C] shrink-0" />
+                    <span className="truncate">{tpl.label}</span>
+                  </button>
                 ))}
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              const bothOpen = viewSettings.showSectionsPane && viewSettings.showPagesPane;
+              onUpdateViewSettings({
+                showSectionsPane: !bothOpen,
+                showPagesPane: !bothOpen,
+              });
+            }}
+            className={`${toolBtn} ${
+              viewSettings.showSectionsPane || viewSettings.showPagesPane
+                ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                : ''
+            }`}
+            title="Показать или скрыть панели разделов и страниц"
+          >
+            <PanelLeft className="h-3.5 w-3.5" />
+            <span>Панели</span>
+          </button>
+
+          <div
+            className="inline-flex items-center rounded border border-[#E1DFDD] bg-[#F7F7F5] p-0.5 shrink-0"
+            role="group"
+            aria-label="Стиль листа"
+          >
+            {(
+              [
+                { id: 'blank', label: 'Чистый', icon: Square },
+                { id: 'ruled', label: 'Линейка', icon: AlignLeft },
+                { id: 'grid', label: 'Клетка', icon: Grid2x2 },
+              ] as const
+            ).map((styleOpt) => {
+              const Icon = styleOpt.icon;
+              const active = viewSettings.paperStyle === styleOpt.id;
+              return (
                 <button
+                  key={styleOpt.id}
                   type="button"
-                  onClick={() => setAnnotationEraser((v) => !v)}
-                  className={`${toolBtn} ${
-                    annotationEraser
-                      ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
-                      : ''
+                  onClick={() => onUpdateViewSettings({ paperStyle: styleOpt.id })}
+                  title={styleOpt.label}
+                  className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                    active
+                      ? 'bg-white text-[var(--theme-accent)] font-semibold shadow-2xs'
+                      : 'text-[#575955] hover:text-[#181917]'
                   }`}
                 >
-                  <Eraser className="h-3 w-3" />
-                  Ластик
+                  <Icon className="h-3 w-3" />
+                  <span className="hidden xl:inline">{styleOpt.label}</span>
                 </button>
-              </>
-            )}
-              <span className="mx-0.5 h-4 w-px bg-[#D2D0CE]" aria-hidden="true" />
-              <button type="button" onClick={() => setDrawingOpen(true)} className={toolBtn}>
-                <Paintbrush className="h-3 w-3" />
-                Рисунок
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              onUpdateViewSettings({
+                sortOrder: viewSettings.sortOrder === 'desc' ? 'asc' : 'desc',
+              })
+            }
+            className={toolBtn}
+            title="Порядок сортировки страниц"
+          >
+            <ArrowUpDown className="h-3.5 w-3.5 text-[var(--theme-accent)]" />
+            <span>{viewSettings.sortOrder === 'desc' ? 'Новые' : 'Старые'}</span>
+          </button>
+
+          <span className="mx-0.5 h-4 w-px bg-[#D2D0CE] shrink-0" aria-hidden="true" />
+
+          <button
+            type="button"
+            onClick={() => setAnnotating((v) => !v)}
+            className={`${toolBtn} ${
+              annotating
+                ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                : ''
+            }`}
+          >
+            <PenLine className="h-3.5 w-3.5" />
+            <span>{annotating ? 'Готово' : 'Пометить'}</span>
+          </button>
+
+          {entry.annotations.length > 0 && (
+            <>
+              <button
+                type="button"
+                onClick={() => setShowAnnotations((v) => !v)}
+                className={toolBtn}
+                title="Показать или скрыть пометки"
+              >
+                {showAnnotations ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                <span>({entry.annotations.length})</span>
               </button>
               <button
                 type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className={toolBtn}
+                onClick={() =>
+                  onUpdateEntry(entry.id, (prev) => ({ ...prev, annotations: [] }))
+                }
+                className={`${toolBtn} text-[#B91C1C] hover:bg-[#FEF2F2]`}
+                title="Очистить рукописные пометки"
               >
-                <Paperclip className="h-3 w-3" />
-                Прикрепить
+                <Trash2 className="h-3.5 w-3.5" />
               </button>
-            </div>
-          </DiaryRibbonPortal>
+            </>
+          )}
 
+          {annotating && (
+            <>
+              {ANNOTATION_COLORS.map((color) => (
+                <button
+                  key={color}
+                  type="button"
+                  onClick={() => {
+                    setAnnotationColor(color);
+                    setAnnotationEraser(false);
+                  }}
+                  aria-label={`Цвет ${color}`}
+                  className={`h-5 w-5 rounded-sm border shrink-0 ${
+                    !annotationEraser && annotationColor === color
+                      ? 'ring-2 ring-offset-1 ring-[var(--theme-accent)]'
+                      : ''
+                  }`}
+                  style={{ backgroundColor: color }}
+                />
+              ))}
+              <button
+                type="button"
+                onClick={() => setAnnotationEraser((v) => !v)}
+                className={`${toolBtn} ${
+                  annotationEraser
+                    ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                    : ''
+                }`}
+              >
+                <Eraser className="h-3.5 w-3.5" />
+                <span>Ластик</span>
+              </button>
+            </>
+          )}
+
+          <button type="button" onClick={() => setDrawingOpen(true)} className={toolBtn}>
+            <Paintbrush className="h-3.5 w-3.5" />
+            <span>Рисунок</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className={toolBtn}
+          >
+            <Paperclip className="h-3.5 w-3.5" />
+            <span>Прикрепить</span>
+          </button>
+
+          <span className="mx-0.5 h-4 w-px bg-[#D2D0CE] shrink-0" aria-hidden="true" />
+        </div>
+      </DiaryRibbonPortal>
+
+      {/* Scrollable OneNote Sheet */}
+      <div className="flex-1 min-h-0 overflow-y-auto px-6 py-5 sm:px-10 sm:py-7">
+        {/* Quiet Page Utility Bar (Breadcrumb + Page Actions) */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 text-xs text-[#6B6D68]">
+          <div className="flex items-center gap-1.5 min-w-0 tabular-nums">
+            {activeSection && (
+              <Bookmark
+                className="h-3.5 w-3.5 shrink-0"
+                style={{
+                  color: activeSection.color,
+                  fill: activeSection.color,
+                }}
+              />
+            )}
+            <UnifiedSelect
+              value={entry.sectionId}
+              onChange={(e) => {
+                const nextSecId = e.target.value;
+                onUpdateEntry(entry.id, (prev) => ({ ...prev, sectionId: nextSecId }));
+                onSelectSection(nextSecId);
+              }}
+              aria-label="Раздел страницы"
+              className="bg-transparent text-xs font-medium text-[#575955] hover:text-[#181917] focus:outline-none cursor-pointer max-w-[180px]"
+            >
+              {sections.map((sec) => (
+                <option key={sec.id} value={sec.id}>
+                  {sec.name}
+                </option>
+              ))}
+            </UnifiedSelect>
+            <span aria-hidden="true" className="text-[#C8C8C2]">
+              /
+            </span>
+            <span className="text-[11px] text-[#787A74]">Страница</span>
+          </div>
+
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={() =>
+                onUpdateEntry(entry.id, (prev) => ({ ...prev, pinned: !prev.pinned }))
+              }
+              title={entry.pinned ? 'Открепить страницу' : 'Закрепить страницу сверху'}
+              className={`rounded p-1.5 transition-colors ${
+                entry.pinned
+                  ? 'text-[var(--theme-accent)] bg-[var(--theme-accent-soft)]'
+                  : 'text-[#787A74] hover:bg-[#F3F2F1] hover:text-[#181917]'
+              }`}
+            >
+              <Pin className="h-3.5 w-3.5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onDuplicateEntry(entry.id)}
+              title="Дублировать страницу"
+              className="rounded p-1.5 text-[#787A74] hover:bg-[#F3F2F1] hover:text-[#181917] transition-colors"
+            >
+              <FilePlus2 className="h-3.5 w-3.5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handleCopyPageText()}
+              title="Скопировать текст страницы"
+              className="inline-flex items-center gap-1 rounded p-1.5 text-[#787A74] hover:bg-[#F3F2F1] hover:text-[#181917] transition-colors"
+            >
+              {copiedNotice ? (
+                <Check className="h-3.5 w-3.5 text-[#15803D]" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" />
+              )}
+            </button>
+
+            {confirmDelete ? (
+              <div className="inline-flex items-center gap-1 pl-1">
+                <button
+                  type="button"
+                  onClick={() => onDeleteEntry(entry.id)}
+                  className="rounded bg-[#B91C1C] px-2 py-1 text-[11px] font-medium text-white hover:bg-[#991B1B] whitespace-nowrap"
+                >
+                  Удалить
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(false)}
+                  className="rounded border border-[#D2D0CE] bg-white px-1.5 py-1 text-[11px] text-[#575955] hover:bg-[#F3F2F1]"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(true)}
+                title="Удалить страницу"
+                className="rounded p-1.5 text-[#787A74] hover:bg-[#FEF2F2] hover:text-[#B91C1C] transition-colors"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Iconic OneNote Page Title + Underlined Rule + Clean Unboxed Metadata */}
+        <header className="max-w-[78ch] space-y-2 pb-5">
+          <input
+            value={entry.title}
+            onChange={(e) =>
+              onUpdateEntry(entry.id, (prev) => ({ ...prev, title: e.target.value }))
+            }
+            placeholder="Заголовок страницы..."
+            className="w-full border-b border-[#E1DFDD] bg-transparent pb-2 text-2xl sm:text-[26px] font-semibold tracking-tight text-[#181917] placeholder:text-[#8B8D87] focus:border-[var(--theme-accent)] focus:outline-none"
+          />
+
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#6B6D68] tabular-nums">
+            <span className="capitalize">{formatEntryDate(entry.createdAt)}</span>
+            <span aria-hidden="true">·</span>
+            <span>Слов: {wordCount}</span>
+            {entry.tasks.length > 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>
+                  Задачи: {doneTasks}/{entry.tasks.length}
+                </span>
+              </>
+            )}
+          </div>
+
+          {/* Unboxed Inline Tags */}
+          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+            {entry.tags.map((tag) => (
+              <span
+                key={tag}
+                className="inline-flex items-center gap-1 rounded bg-[var(--theme-accent-soft)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--theme-accent-ink)]"
+              >
+                #{tag}
+                <button
+                  type="button"
+                  onClick={() =>
+                    onUpdateEntry(entry.id, (prev) => ({
+                      ...prev,
+                      tags: prev.tags.filter((t) => t !== tag),
+                    }))
+                  }
+                  aria-label={`Удалить тег ${tag}`}
+                  className="rounded hover:bg-black/10 p-0.2"
+                >
+                  <X className="h-2.5 w-2.5" />
+                </button>
+              </span>
+            ))}
+            <input
+              data-native-undo="true"
+              value={tagDraft}
+              onChange={(e) => setTagDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ',') {
+                  e.preventDefault();
+                  handleAddTag();
+                }
+              }}
+              placeholder="+ тег"
+              className="h-5 w-24 bg-transparent text-[11px] text-[#605E5C] placeholder:text-[#9A9C96] focus:outline-none"
+            />
+          </div>
+        </header>
+
+        {/* Writing Canvas + Tasks + Attachments + Drawings + Ink Annotations */}
+        <div ref={contentRef} className="relative max-w-[78ch]">
           <RichTextEditor
             key={entry.id}
+            seamless
             html={entry.contentHtml}
+            onUndo={onUndo}
+            onRedo={onRedo}
+            canUndo={canUndo}
+            canRedo={canRedo}
             onChange={(html, text) =>
               onUpdateEntry(entry.id, (prev) => ({
                 ...prev,
@@ -466,11 +817,11 @@ export function DiaryEntryEditor({
           />
 
           {/* Tasks */}
-          <section className="mt-6">
+          <section className="mt-7 border-t border-[#EDEBE9] pt-5">
             <div className="flex items-center justify-between gap-2">
               <h3 className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#6B6D68]">
                 <CheckSquare className="h-3.5 w-3.5" />
-                Задачи
+                Задачи страницы
               </h3>
               <span className="text-[11px] text-[#787A74] tabular-nums">
                 {doneTasks}/{entry.tasks.length}
@@ -506,8 +857,9 @@ export function DiaryEntryEditor({
                 </div>
               ))}
             </div>
-            <div className="mt-1.5 flex items-center gap-1.5">
+            <div className="mt-2 flex items-center gap-1.5">
               <input
+                data-native-undo="true"
                 value={taskDraft}
                 onChange={(e) => setTaskDraft(e.target.value)}
                 onKeyDown={(e) => {
@@ -516,13 +868,13 @@ export function DiaryEntryEditor({
                     handleAddTask();
                   }
                 }}
-                placeholder="Новая задача..."
-                className="h-7 min-w-0 flex-1 rounded border border-[#D2D0CE] px-2 text-xs focus:border-[var(--theme-accent)] focus:outline-none"
+                placeholder="Новая задача на странице..."
+                className="h-7 min-w-0 flex-1 rounded border border-[#D2D0CE] bg-white px-2.5 text-xs text-[#181917] focus:border-[var(--theme-accent)] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={handleAddTask}
-                className="inline-flex h-7 items-center gap-1 rounded border border-[#D2D0CE] bg-white px-2 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1]"
+                className="inline-flex h-7 items-center gap-1 rounded border border-[#D2D0CE] bg-white px-2.5 text-xs font-medium text-[#323130] hover:bg-[#F3F2F1]"
               >
                 <Plus className="h-3 w-3" />
                 Добавить
@@ -531,118 +883,107 @@ export function DiaryEntryEditor({
           </section>
 
           {/* Attachments */}
-          <section className="mt-6">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#6B6D68]">
-                <Paperclip className="h-3.5 w-3.5" />
-                Файлы и музыка
-              </h3>
-            </div>
+          {(entry.attachments.length > 0 || entry.drawings.length > 0) && (
+            <div className="mt-7 space-y-6 border-t border-[#EDEBE9] pt-5 pb-6">
+              {entry.attachments.length > 0 && (
+                <section>
+                  <h3 className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#6B6D68]">
+                    <Paperclip className="h-3.5 w-3.5" />
+                    Файлы и музыка
+                  </h3>
+                  <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {entry.attachments.map((attachment) => {
+                      const url = attachmentUrls[attachment.id];
+                      return (
+                        <div
+                          key={attachment.id}
+                          className="rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] p-2.5"
+                        >
+                          <div className="flex items-center gap-1.5">
+                            {attachment.kind === 'audio' ? (
+                              <Music className="h-3.5 w-3.5 shrink-0 text-[var(--theme-accent)]" />
+                            ) : attachment.kind === 'video' ? (
+                              <Video className="h-3.5 w-3.5 shrink-0 text-[var(--theme-accent)]" />
+                            ) : attachment.kind === 'image' ? (
+                              <ImageIcon className="h-3.5 w-3.5 shrink-0 text-[var(--theme-accent)]" />
+                            ) : (
+                              <FileIcon className="h-3.5 w-3.5 shrink-0 text-[var(--theme-accent)]" />
+                            )}
+                            <span className="min-w-0 flex-1 truncate text-[11px] font-medium text-[#323130]">
+                              {attachment.name}
+                            </span>
+                            <span className="shrink-0 text-[10px] text-[#9A9C96] tabular-nums">
+                              {formatSize(attachment.size)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => void handleDownloadAttachment(attachment)}
+                              className="rounded p-0.5 text-[#787A74] hover:bg-[#EDEBE9] hover:text-[#181917]"
+                              aria-label="Скачать"
+                            >
+                              <Download className="h-3 w-3" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteAttachment(attachment)}
+                              className="rounded p-0.5 text-[#787A74] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+                              aria-label="Удалить вложение"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </button>
+                          </div>
+                          {url && attachment.kind === 'audio' && (
+                            <audio controls src={url} className="mt-2 w-full" />
+                          )}
+                          {url && attachment.kind === 'video' && (
+                            <video
+                              controls
+                              src={url}
+                              className="mt-2 h-[140px] w-full rounded bg-black"
+                            />
+                          )}
+                          {url && attachment.kind === 'image' && (
+                            <img
+                              src={url}
+                              alt={attachment.name}
+                              className="mt-2 h-[120px] w-full rounded object-cover"
+                            />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
 
-            {entry.attachments.length === 0 ? (
-              <p className="mt-2 text-[11px] text-[#8B8D87]">
-                Можно прикрепить музыку, картинку или любой файл.
-              </p>
-            ) : (
-              <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                {entry.attachments.map((attachment) => {
-                  const url = attachmentUrls[attachment.id];
-                  return (
-                    <div
-                      key={attachment.id}
-                      className="rounded-lg border border-[#E1DFDD] bg-[#FAF9F8] p-2"
-                    >
-                      <div className="flex items-center gap-1.5">
-                        {attachment.kind === 'audio' ? (
-                          <Music className="h-3.5 w-3.5 shrink-0 text-[var(--theme-accent)]" />
-                        ) : attachment.kind === 'video' ? (
-                          <Video className="h-3.5 w-3.5 shrink-0 text-[var(--theme-accent)]" />
-                        ) : attachment.kind === 'image' ? (
-                          <ImageIcon className="h-3.5 w-3.5 shrink-0 text-[var(--theme-accent)]" />
-                        ) : (
-                          <FileIcon className="h-3.5 w-3.5 shrink-0 text-[var(--theme-accent)]" />
-                        )}
-                        <span className="min-w-0 flex-1 truncate text-[11px] font-medium text-[#323130]">
-                          {attachment.name}
-                        </span>
-                        <span className="shrink-0 text-[10px] text-[#9A9C96]">
-                          {formatSize(attachment.size)}
-                        </span>
+              {entry.drawings.length > 0 && (
+                <section>
+                  <h3 className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#6B6D68]">
+                    <Paintbrush className="h-3.5 w-3.5" />
+                    Рисунки
+                  </h3>
+                  <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {entry.drawings.map((drawing) => (
+                      <div
+                        key={drawing.id}
+                        className="group relative overflow-hidden rounded-lg border border-[#E1DFDD] bg-white"
+                      >
+                        <img src={drawing.dataUrl} alt="Рисунок" className="w-full" />
                         <button
                           type="button"
-                          onClick={() => void handleDownloadAttachment(attachment)}
-                          className="rounded p-0.5 text-[#787A74] hover:bg-[#EDEBE9] hover:text-[#181917]"
-                          aria-label="Скачать"
+                          onClick={() => onDeleteDrawing(entry.id, drawing.id)}
+                          className="absolute right-1.5 top-1.5 rounded bg-white/90 p-1 text-[#787A74] opacity-0 shadow-sm transition-opacity hover:text-[#B91C1C] group-hover:opacity-100"
+                          aria-label="Удалить рисунок"
                         >
-                          <Download className="h-3 w-3" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteAttachment(attachment)}
-                          className="rounded p-0.5 text-[#787A74] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
-                          aria-label="Удалить вложение"
-                        >
-                          <Trash2 className="h-3 w-3" />
+                          <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </div>
-                      {url && attachment.kind === 'audio' && (
-                        <audio controls src={url} className="mt-1.5 w-full" />
-                      )}
-                      {url && attachment.kind === 'video' && (
-                        <video
-                          controls
-                          src={url}
-                          className="mt-1.5 h-[120px] w-full rounded bg-black"
-                        />
-                      )}
-                      {url && attachment.kind === 'image' && (
-                        <img
-                          src={url}
-                          alt={attachment.name}
-                          className="mt-1.5 h-[100px] w-full rounded object-cover"
-                        />
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-
-          {/* Drawings */}
-          <section className="mt-6 pb-6">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#6B6D68]">
-                <Paintbrush className="h-3.5 w-3.5" />
-                Рисунки
-              </h3>
-            </div>
-
-            {entry.drawings.length === 0 ? (
-              <p className="mt-2 text-[11px] text-[#8B8D87]">
-                Нарисуйте схему, заметку или иллюстрацию к записи.
-              </p>
-            ) : (
-              <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {entry.drawings.map((drawing) => (
-                  <div
-                    key={drawing.id}
-                    className="group relative overflow-hidden rounded-lg border border-[#E1DFDD] bg-white"
-                  >
-                    <img src={drawing.dataUrl} alt="Рисунок" className="w-full" />
-                    <button
-                      type="button"
-                      onClick={() => onDeleteDrawing(entry.id, drawing.id)}
-                      className="absolute right-1.5 top-1.5 rounded bg-white/90 p-1 text-[#787A74] opacity-0 shadow-sm transition-opacity hover:text-[#B91C1C] group-hover:opacity-100"
-                      aria-label="Удалить рисунок"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                    ))}
                   </div>
-                ))}
-              </div>
-            )}
-          </section>
+                </section>
+              )}
+            </div>
+          )}
 
           {/* Ink annotation overlay */}
           <canvas

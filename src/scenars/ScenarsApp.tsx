@@ -47,6 +47,7 @@ export interface ScenarsAppProps {
   studioName?: string;
   onReturnToStudio: () => void;
   onOpenDiary?: () => void;
+  onOpenDoska?: () => void;
 }
 
 export function ScenarsApp({
@@ -55,6 +56,7 @@ export function ScenarsApp({
   studioName,
   onReturnToStudio,
   onOpenDiary,
+  onOpenDoska,
 }: ScenarsAppProps) {
   const store = useScenarioStore();
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('script');
@@ -211,8 +213,6 @@ export function ScenarsApp({
         folderName={folder.folderName}
         folderStatus={folder.status}
         onToggleDarkMode={() => onToggleDarkMode(!darkMode)}
-        onReturnToStudio={onReturnToStudio}
-        onOpenDiary={onOpenDiary}
         onTabChange={(tab) => {
           if (tab === 'playtest') setPlaytestStartSceneId(null);
           setActiveTab(tab);
@@ -407,6 +407,22 @@ export function ScenarsApp({
             setShowHubModal(false);
             onReturnToStudio();
           }}
+          onOpenDiary={
+            onOpenDiary
+              ? () => {
+                  setShowHubModal(false);
+                  onOpenDiary();
+                }
+              : undefined
+          }
+          onOpenDoska={
+            onOpenDoska
+              ? () => {
+                  setShowHubModal(false);
+                  onOpenDoska();
+                }
+              : undefined
+          }
           folder={{
             supportsNativePicker: folder.supportsNativePicker,
             folderName: folder.folderName,

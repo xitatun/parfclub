@@ -2,7 +2,6 @@ import {
   AlertTriangle,
   ArrowRight,
   BellRing,
-  BookOpen,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -15,7 +14,6 @@ import {
   Download,
   Droplets,
   Eye,
-  Feather,
   FileCode2,
   FileDown,
   FilePlus2,
@@ -187,8 +185,6 @@ interface WordRibbonProps {
   onOpenProject?: (projectId: string, tab?: ProjectTab) => void;
   onAcknowledgeMaceration?: (projectId: string, batchId: string) => void;
   onOpenFileHome?: () => void;
-  onOpenScenars?: () => void;
-  onOpenDiary?: () => void;
   onOpenBottleSettings?: () => void;
   onOpenQuickSearch: () => void;
   projectEstimatesCount?: number;
@@ -273,8 +269,6 @@ export function WordRibbon({
   onOpenProject,
   onAcknowledgeMaceration,
   onOpenFileHome,
-  onOpenScenars,
-  onOpenDiary,
   onOpenBottleSettings,
   onOpenQuickSearch,
   projectEstimatesCount = 0,
@@ -1551,68 +1545,6 @@ export function WordRibbon({
             );
           })()}
 
-          {onOpenScenars && (
-            <>
-              <span className="mx-0.5 hidden sm:inline-block h-4 w-px bg-white/25" aria-hidden="true" />
-              <div
-                className="inline-flex items-center rounded bg-white/15 p-0.5 shrink-0"
-                role="group"
-                aria-label={tr(language, {
-                  ru: 'Переключение рабочей среды',
-                  
-                  
-                  
-                  
-                })}
-              >
-                <span className="inline-flex items-center gap-1 rounded bg-white px-2 py-0.5 text-[11px] font-semibold text-[var(--theme-accent)] shadow-xs whitespace-nowrap shrink-0">
-                  <FlaskConical className="h-3 w-3 shrink-0" />
-                  <span className="hidden md:inline max-w-[130px] truncate">
-                    {tr(language, {
-                      ru: 'Мастерская',
-                      
-                      
-                      
-                      
-                    })}
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  onClick={onOpenScenars}
-                  title={tr(language, {
-                    ru: 'Переключиться в Сценариум',
-                    
-                    
-                    
-                    
-                  })}
-                  className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-white/90 hover:text-white hover:bg-white/15 transition-colors whitespace-nowrap shrink-0"
-                >
-                  <Feather className="h-3 w-3 shrink-0" />
-                  <span>Сценариум</span>
-                </button>
-              </div>
-            </>
-          )}
-
-          {onOpenDiary && (
-            <>
-              <span
-                className="mx-0.5 hidden sm:inline-block h-4 w-px bg-white/25"
-                aria-hidden="true"
-              />
-              <button
-                type="button"
-                onClick={onOpenDiary}
-                title="Открыть дневник"
-                className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-white/90 hover:text-white hover:bg-white/15 transition-colors whitespace-nowrap shrink-0"
-              >
-                <BookOpen className="h-3 w-3 shrink-0" />
-                <span className="hidden sm:inline">Дневник</span>
-              </button>
-            </>
-          )}
         </div>
 
         {/* Centered Document Title */}

@@ -134,9 +134,24 @@ export function useUndoRedo<T>(initialState: T, maxHistory = 50) {
     });
   }, []);
 
+  const setSilent = useCallback((updater: T | ((prev: T) => T)) => {
+    setStore((curr) => {
+      const nextPresent =
+        typeof updater === 'function' ? (updater as (prev: T) => T)(curr.present) : updater;
+      if (Object.is(nextPresent, curr.present)) {
+        return curr;
+      }
+      return {
+        ...curr,
+        present: nextPresent,
+      };
+    });
+  }, []);
+
   return {
     state: store.present,
     setState,
+    setSilent,
     undo,
     redo,
     jumpToPast,

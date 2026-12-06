@@ -71,7 +71,7 @@ export function DiarySearchView({ store, onOpenEntry }: DiarySearchViewProps) {
                 key={tag}
                 type="button"
                 onClick={() => setTagFilter((prev) => (prev === tag ? null : tag))}
-                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                className={`rounded border px-2 py-0.5 text-[11px] font-medium transition-colors ${
                   tagFilter === tag
                     ? 'border-[var(--theme-accent)] bg-[var(--theme-accent)] text-white'
                     : 'border-[#D2D0CE] bg-white text-[#605E5C] hover:border-[var(--theme-accent)]'
@@ -113,7 +113,7 @@ export function DiarySearchView({ store, onOpenEntry }: DiarySearchViewProps) {
                   {entry.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full bg-[var(--theme-accent-soft)] px-1.5 py-0.5 text-[9px] font-medium text-[var(--theme-accent-ink)]"
+                      className="rounded bg-[var(--theme-accent-soft)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--theme-accent-ink)]"
                     >
                       #{tag}
                     </span>

@@ -23,6 +23,11 @@ interface RichTextEditorProps {
   html: string;
   onChange: (html: string, text: string) => void;
   placeholder?: string;
+  seamless?: boolean;
+  onUndo?: () => void;
+  onRedo?: () => void;
+  canUndo?: boolean;
+  canRedo?: boolean;
 }
 
 const TABLE_HTML = `<table style="border-collapse:collapse;width:100%;margin:10px 0;">
@@ -75,17 +80,37 @@ async function compressImage(file: File, maxWidth = 900, quality = 0.8): Promise
   return canvas.toDataURL('image/jpeg', quality);
 }
 
-export function RichTextEditor({ html, onChange, placeholder }: RichTextEditorProps) {
+export function RichTextEditor({
+  html,
+  onChange,
+  placeholder,
+  seamless = false,
+  onUndo,
+  onRedo,
+  canUndo,
+  canRedo,
+}: RichTextEditorProps) {
   const editorRef = useRef<HTMLDivElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const lastEmittedRef = useRef(html);
 
   useEffect(() => {
     const el = editorRef.current;
-    if (el && el.innerHTML !== html) el.innerHTML = html;
+    if (el && el.innerHTML !== html) {
+      el.innerHTML = html;
+      lastEmittedRef.current = html;
+    }
     // Инициализация при монтировании/смене страницы (родитель задаёт key).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    const el = editorRef.current;
+    if (el && html !== lastEmittedRef.current && el.innerHTML !== html) {
+      el.innerHTML = html;
+      lastEmittedRef.current = html;
+    }
+  }, [html]);
 
   const emitChange = () => {
     const el = editorRef.current;
@@ -110,10 +135,14 @@ export function RichTextEditor({ html, onChange, placeholder }: RichTextEditorPr
   };
 
   const toolBtn =
-    'inline-flex h-7 w-7 items-center justify-center rounded text-[#323130] transition-colors hover:bg-[#EDEBE9] active:bg-[#E1DFDD]';
+    'inline-flex h-7 w-7 items-center justify-center rounded text-[#323130] transition-colors hover:bg-[#EDEBE9] active:bg-[#E1DFDD] disabled:opacity-40 disabled:hover:bg-transparent';
 
   return (
-    <div className="rounded-lg border border-[#E1DFDD] bg-white">
+    <div
+      className={
+        seamless ? 'bg-transparent' : 'rounded-lg border border-[#E1DFDD] bg-white'
+      }
+    >
       <input
         ref={imageInputRef}
         type="file"
@@ -128,10 +157,22 @@ export function RichTextEditor({ html, onChange, placeholder }: RichTextEditorPr
 
       <DiaryRibbonPortal>
         <div className="flex items-center gap-0.5">
-        <button type="button" className={toolBtn} title="Отменить" onClick={() => exec('undo')}>
+        <button
+          type="button"
+          className={toolBtn}
+          title="Отменить (Ctrl+Z)"
+          disabled={canUndo === false}
+          onClick={() => (onUndo ? onUndo() : exec('undo'))}
+        >
           <Undo2 className="h-3.5 w-3.5" />
         </button>
-        <button type="button" className={toolBtn} title="Повторить" onClick={() => exec('redo')}>
+        <button
+          type="button"
+          className={toolBtn}
+          title="Повторить (Ctrl+Y)"
+          disabled={canRedo === false}
+          onClick={() => (onRedo ? onRedo() : exec('redo'))}
+        >
           <Redo2 className="h-3.5 w-3.5" />
         </button>
         <span className="mx-0.5 h-4 w-px bg-[#D2D0CE]" aria-hidden="true" />
@@ -202,7 +243,9 @@ export function RichTextEditor({ html, onChange, placeholder }: RichTextEditorPr
         data-placeholder={placeholder || 'Пишите здесь...'}
         onInput={emitChange}
         onBlur={emitChange}
-        className="diary-rich-editor min-h-[240px] px-4 py-3 text-sm leading-7 text-[#252423] focus:outline-none empty:before:text-[#8B8D87] empty:before:content-[attr(data-placeholder)] [&_h1]:mb-2 [&_h1]:mt-3 [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:mb-1.5 [&_h2]:mt-3 [&_h2]:text-lg [&_h2]:font-semibold [&_img]:max-w-full [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-1.5 [&_table]:my-2 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6"
+        className={`diary-rich-editor min-h-[260px] text-[14px] leading-[30px] text-[#252423] focus:outline-none empty:before:text-[#8B8D87] empty:before:content-[attr(data-placeholder)] [&_h1]:mb-2 [&_h1]:mt-3 [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:mb-1.5 [&_h2]:mt-3 [&_h2]:text-lg [&_h2]:font-semibold [&_img]:max-w-full [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-1 [&_table]:my-2 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 ${
+          seamless ? 'px-0 py-1' : 'px-4 py-3'
+        }`}
       />
     </div>
   );

@@ -1,6 +1,7 @@
 import {
   AlertTriangle,
   ArrowLeft,
+  ArrowLeftRight,
   BookOpen,
   Check,
   CheckCircle2,
@@ -18,6 +19,7 @@ import {
   HardDrive,
   Home,
   Info,
+  LayoutGrid,
   Loader2,
   Moon,
   NotebookPen,
@@ -63,6 +65,7 @@ interface DiaryBackstageProps {
   onReturnToStudio: () => void;
   onOpenMainTab: (tab: 'notes' | 'tasks' | 'board' | 'search') => void;
   onOpenScenars?: () => void;
+  onOpenDoska?: () => void;
 }
 
 const TAB_ITEMS: Array<{ tab: DiaryBackstageTab; label: string; icon: typeof Home }> = [
@@ -172,6 +175,7 @@ export function DiaryBackstage({
   onReturnToStudio,
   onOpenMainTab,
   onOpenScenars,
+  onOpenDoska,
 }: DiaryBackstageProps) {
   const [activeTab, setActiveTab] = useState<DiaryBackstageTab>(initialTab);
   const [notice, setNotice] = useState<string | null>(null);
@@ -1048,27 +1052,94 @@ export function DiaryBackstage({
               })}
             </div>
           ))}
-        </nav>
-
-        <div className="shrink-0 space-y-1 border-t border-white/15 p-2">
-          <button
-            type="button"
-            onClick={onReturnToStudio}
-            className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs font-medium text-white/90 transition-colors hover:bg-white/15 hover:text-white"
-          >
-            <FlaskConical className="h-3.5 w-3.5 shrink-0" />
-            <span className="truncate">Мастерская</span>
-          </button>
-          {onOpenScenars && (
+          <div className="md:hidden flex items-center gap-1.5 shrink-0">
             <button
               type="button"
-              onClick={onOpenScenars}
-              className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs font-medium text-white/90 transition-colors hover:bg-white/15 hover:text-white"
+              onClick={onReturnToStudio}
+              className="shrink-0 inline-flex items-center gap-1.5 rounded-md border border-white/25 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 text-xs font-medium text-white transition-colors"
             >
-              <Feather className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">Сценариум</span>
+              <FlaskConical className="h-3.5 w-3.5 shrink-0 opacity-90" />
+              <span>{studioName?.trim() || 'Мастерская'}</span>
+              <ArrowLeftRight className="h-3 w-3 shrink-0 opacity-80" />
             </button>
-          )}
+            {onOpenScenars && (
+              <button
+                type="button"
+                onClick={onOpenScenars}
+                className="shrink-0 inline-flex items-center gap-1.5 rounded-md border border-white/25 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 text-xs font-medium text-white transition-colors"
+              >
+                <Feather className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                <span>Сценариум</span>
+                <ArrowLeftRight className="h-3 w-3 shrink-0 opacity-80" />
+              </button>
+            )}
+            {onOpenDoska && (
+              <button
+                type="button"
+                onClick={onOpenDoska}
+                className="shrink-0 inline-flex items-center gap-1.5 rounded-md border border-white/25 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 text-xs font-medium text-white transition-colors"
+              >
+                <LayoutGrid className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                <span>Доска</span>
+                <ArrowLeftRight className="h-3 w-3 shrink-0 opacity-80" />
+              </button>
+            )}
+          </div>
+        </nav>
+
+        <div className="hidden md:flex shrink-0 flex-col border-t border-white/15">
+          <div className="px-2.5 pt-2 pb-1.5 space-y-1">
+            <button
+              type="button"
+              onClick={onReturnToStudio}
+              title={`Переключиться в «${studioName?.trim() || 'Мастерская'}»`}
+              className="w-full flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-medium bg-white/12 hover:bg-white/22 text-white transition-colors"
+            >
+              <span className="flex items-center gap-2 min-w-0">
+                <FlaskConical className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                <span className="truncate">{studioName?.trim() || 'Мастерская'}</span>
+              </span>
+              <ArrowLeftRight className="h-3.5 w-3.5 shrink-0 opacity-80" />
+            </button>
+            {onOpenScenars && (
+              <button
+                type="button"
+                onClick={onOpenScenars}
+                title="Переключиться в «Сценариум»"
+                className="w-full flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-medium bg-white/12 hover:bg-white/22 text-white transition-colors"
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <Feather className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                  <span className="truncate">Сценариум</span>
+                </span>
+                <ArrowLeftRight className="h-3.5 w-3.5 shrink-0 opacity-80" />
+              </button>
+            )}
+            {onOpenDoska && (
+              <button
+                type="button"
+                onClick={onOpenDoska}
+                title="Переключиться в «Доску»"
+                className="w-full flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-medium bg-white/12 hover:bg-white/22 text-white transition-colors"
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <LayoutGrid className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                  <span className="truncate">Доска</span>
+                </span>
+                <ArrowLeftRight className="h-3.5 w-3.5 shrink-0 opacity-80" />
+              </button>
+            )}
+          </div>
+          <div className="flex items-center justify-between gap-2 px-4 py-2 border-t border-white/10 text-[11px] text-white/75">
+            <span className="font-medium text-white/95 truncate inline-flex items-center gap-1.5">
+              <BookOpen className="h-3 w-3 shrink-0 opacity-90" />
+              Дневник
+            </span>
+            <span className="font-mono tabular-nums shrink-0">
+              {store.workspace.notebooks.length} · {store.workspace.sections.length} ·{' '}
+              {store.workspace.entries.length}
+            </span>
+          </div>
         </div>
       </aside>
 

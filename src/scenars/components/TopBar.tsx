@@ -9,11 +9,9 @@ import {
   DatabaseBackup,
   Download,
   Eye,
-  Feather,
   FilePlus2,
   Files,
   FileText,
-  FlaskConical,
   FolderOpen,
   FolderSync,
   GitBranch,
@@ -61,8 +59,6 @@ interface TopBarProps {
   folderName: string | null;
   folderStatus: FolderConnectionStatus;
   onToggleDarkMode: () => void;
-  onReturnToStudio: () => void;
-  onOpenDiary?: () => void;
   onTabChange: (tab: WorkspaceTab) => void;
   onOpenHub: (section?: HubSection) => void;
   onOpenExport: () => void;
@@ -95,8 +91,6 @@ export function TopBar({
   folderName,
   folderStatus,
   onToggleDarkMode,
-  onReturnToStudio,
-  onOpenDiary,
   onTabChange,
   onOpenHub,
   onOpenExport,
@@ -116,7 +110,6 @@ export function TopBar({
   const issuesRef = useRef<HTMLDivElement>(null);
   const portalChildren = useScenarsRibbonChildren();
 
-  const studioLabel = studioName?.trim() || 'Мастерская';
   const activeRibbonTab = ribbonMode === 'view' ? 'view' : ribbonMode === 'studio' ? 'studio' : activeTab;
 
   useEffect(() => {
@@ -267,50 +260,15 @@ export function TopBar({
               )}
             </span>
           </button>
-
-          <span className="mx-0.5 hidden sm:inline-block h-4 w-px bg-white/25" aria-hidden="true" />
-
-          {/* Unified Workspace Switcher Bridge */}
-          <div
-            className="inline-flex items-center rounded bg-white/15 p-0.5 shrink-0"
-            role="group"
-            aria-label="Переключение рабочей среды"
-          >
-            <button
-              type="button"
-              onClick={onReturnToStudio}
-              title={`Переключиться обратно в «${studioLabel}»`}
-              className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-white/90 hover:text-white hover:bg-white/15 transition-colors whitespace-nowrap shrink-0"
-            >
-              <FlaskConical className="h-3 w-3 shrink-0" />
-              <span className="hidden md:inline max-w-[130px] truncate">{studioLabel}</span>
-            </button>
-            <span className="inline-flex items-center gap-1 rounded bg-white px-2 py-0.5 text-[11px] font-semibold text-[var(--theme-accent)] shadow-xs whitespace-nowrap shrink-0">
-              <Feather className="h-3 w-3 shrink-0" />
-              <span>Сценариум</span>
-            </span>
-          </div>
-
-          {onOpenDiary && (
-            <button
-              type="button"
-              onClick={onOpenDiary}
-              title="Открыть дневник"
-              className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-white/90 hover:text-white hover:bg-white/15 transition-colors whitespace-nowrap shrink-0"
-            >
-              <BookOpen className="h-3 w-3 shrink-0" />
-              <span className="hidden md:inline">Дневник</span>
-            </button>
-          )}
         </div>
 
         {/* Center: Document Title */}
         <div className="min-w-0 flex-1 text-center">
           <span
-            title={`${projectTitle || 'Без названия'} — Сценариум`}
+            title={`${projectTitle || 'Без названия'} — ${studioName?.trim() ? `${studioName.trim()} · Сценариум` : 'Сценариум'}`}
             className="hidden lg:block truncate text-xs font-medium text-white/95"
           >
-            {projectTitle || 'Без названия'} — Сценариум
+            {projectTitle || 'Без названия'} — {studioName?.trim() ? `${studioName.trim()} · Сценариум` : 'Сценариум'}
           </span>
         </div>
 
@@ -325,7 +283,7 @@ export function TopBar({
           >
             <Search className="h-3.5 w-3.5 shrink-0" />
             <span className="hidden md:inline">Поиск</span>
-            <kbd className="hidden xl:inline rounded bg-white/15 px-1.5 py-0.5 font-mono text-[10px] text-white/95">
+            <kbd className="hidden sm:inline rounded bg-white/15 px-1.5 py-0.5 font-mono text-[10px] text-white/95">
               Ctrl+K
             </kbd>
           </button>

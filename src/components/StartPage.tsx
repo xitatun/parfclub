@@ -2,6 +2,7 @@ import {
   ArrowRight,
   BookOpen,
   Feather,
+  FileSpreadsheet,
   FlaskConical,
   FolderOpen,
   Home,
@@ -36,15 +37,21 @@ interface StartPageProps {
     scenarsScenes: number;
   };
   projects: StartProjectEntry[];
-  lastWorkspaceApp: 'perfumery' | 'scenars' | 'diary';
+  lastWorkspaceApp: 'perfumery' | 'scenars' | 'diary' | 'doska';
   showOnStartup: boolean;
   scenarsEnabled: boolean;
+  diaryEnabled: boolean;
+  doskaEnabled: boolean;
   onChangeShowOnStartup: (value: boolean) => void;
+  onChangeEnableOtherTools?: (value: boolean) => void;
+  onChangeEnableDiary?: (value: boolean) => void;
+  onChangeEnableDoska?: (value: boolean) => void;
   onCreateProject: () => void;
   onImportProject: (file: File) => void;
   onOpenPerfumery: () => void;
   onOpenScenars: () => void;
   onOpenDiary: () => void;
+  onOpenDoska: () => void;
   onOpenProject: (entry: StartProjectEntry) => void;
   onOpenStudioSettings: () => void;
   onDismiss: () => void;
@@ -274,12 +281,18 @@ export function StartPage({
   lastWorkspaceApp,
   showOnStartup,
   scenarsEnabled,
+  diaryEnabled,
+  doskaEnabled,
   onChangeShowOnStartup,
+  onChangeEnableOtherTools,
+  onChangeEnableDiary,
+  onChangeEnableDoska,
   onCreateProject,
   onImportProject,
   onOpenPerfumery,
   onOpenScenars,
   onOpenDiary,
+  onOpenDoska,
   onOpenProject,
   onOpenStudioSettings,
   onDismiss,
@@ -326,18 +339,16 @@ export function StartPage({
   }, [sortedProjects, search, kindFilter]);
 
   const continueLabel =
-    lastWorkspaceApp === 'scenars'
-      ? tr(language, { ru: 'Сценариум',    })
-      : lastWorkspaceApp === 'diary'
+    lastWorkspaceApp === 'scenars' && scenarsEnabled
+      ? tr(language, { ru: 'Сценариум' })
+      : lastWorkspaceApp === 'diary' && diaryEnabled
         ? 'Дневник'
-        : cleanStudioName ||
-        tr(language, {
-          ru: 'Парфюмерия',
-          
-          
-          
-          
-        });
+        : lastWorkspaceApp === 'doska' && doskaEnabled
+          ? 'Доска'
+          : cleanStudioName ||
+            tr(language, {
+              ru: 'Парфюмерия',
+            });
 
   const navItems: Array<{ id: StartView; icon: typeof Home; label: string; badge?: number }> = [
     {
@@ -497,7 +508,7 @@ export function StartPage({
               <h2 className={SECTION_TITLE_CLASS}>
                 {tr(language, { ru: 'Создать',    })}
               </h2>
-              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
                 <button type="button" onClick={onCreateProject} className={tileClass}>
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]">
                     <FlaskConical className="h-5 w-5" />
@@ -582,19 +593,37 @@ export function StartPage({
                   </span>
                 </button>
 
-                <button type="button" onClick={onOpenDiary} className={tileClass}>
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]">
-                    <BookOpen className="h-5 w-5" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-sm font-semibold text-[#181917] group-hover:text-[var(--theme-accent)] dark:text-[#EDEDEC]">
-                      Дневник
+                {diaryEnabled && (
+                  <button type="button" onClick={onOpenDiary} className={tileClass}>
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]">
+                      <BookOpen className="h-5 w-5" />
                     </span>
-                    <span className={`mt-0.5 block text-[11px] ${MUTED_CLASS}`}>
-                      Записи, рисунки, задачи
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold text-[#181917] group-hover:text-[var(--theme-accent)] dark:text-[#EDEDEC]">
+                        Дневник
+                      </span>
+                      <span className={`mt-0.5 block text-[11px] ${MUTED_CLASS}`}>
+                        Записи, рисунки, задачи
+                      </span>
                     </span>
-                  </span>
-                </button>
+                  </button>
+                )}
+
+                {doskaEnabled && (
+                  <button type="button" onClick={onOpenDoska} className={tileClass}>
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]">
+                      <FileSpreadsheet className="h-5 w-5" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold text-[#181917] group-hover:text-[var(--theme-accent)] dark:text-[#EDEDEC]">
+                        Доска
+                      </span>
+                      <span className={`mt-0.5 block text-[11px] ${MUTED_CLASS}`}>
+                        Word, Excel, PowerPoint
+                      </span>
+                    </span>
+                  </button>
+                )}
 
                 <button type="button" onClick={onOpenPerfumery} className={tileClass}>
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]">
@@ -762,19 +791,11 @@ export function StartPage({
                   <h2 className="text-sm font-semibold text-[#181917] dark:text-[#EDEDEC]">
                     {tr(language, {
                       ru: 'Показывать стартовый экран при запуске',
-                      
-                      
-                      
-                      
                     })}
                   </h2>
                   <p className={`mt-1 text-xs leading-relaxed ${MUTED_CLASS}`}>
                     {tr(language, {
                       ru: 'Если выключить, приложение сразу откроет последнюю мастерскую. Включить обратно можно здесь или в настройках студии.',
-                      
-                      
-                      
-                      
                     })}
                   </p>
                 </div>
@@ -783,14 +804,68 @@ export function StartPage({
                   onChange={onChangeShowOnStartup}
                   label={tr(language, {
                     ru: 'Показывать стартовый экран при запуске',
-                    
-                    
-                    
-                    
                   })}
                 />
               </div>
             </div>
+
+            {(onChangeEnableOtherTools || onChangeEnableDiary || onChangeEnableDoska) && (
+              <div className={`mt-3 max-w-2xl divide-y divide-[#EAEAE6] p-5 dark:divide-[#3A3A38] ${CARD_CLASS}`}>
+                {onChangeEnableOtherTools && (
+                  <div className="flex items-start justify-between gap-4 pb-4">
+                    <div className="min-w-0">
+                      <h2 className="text-sm font-semibold text-[#181917] dark:text-[#EDEDEC]">
+                        Активировать «Сценариум»
+                      </h2>
+                      <p className={`mt-1 text-xs leading-relaxed ${MUTED_CLASS}`}>
+                        Включает редактор сценариев и граф сцен на стартовом экране и в меню «Файл».
+                      </p>
+                    </div>
+                    <ToggleSwitch
+                      checked={scenarsEnabled}
+                      onChange={onChangeEnableOtherTools}
+                      label="Активировать «Сценариум»"
+                    />
+                  </div>
+                )}
+
+                {onChangeEnableDiary && (
+                  <div className={`flex items-start justify-between gap-4 ${onChangeEnableOtherTools ? 'py-4' : 'pb-4'}`}>
+                    <div className="min-w-0">
+                      <h2 className="text-sm font-semibold text-[#181917] dark:text-[#EDEDEC]">
+                        Активировать «Дневник»
+                      </h2>
+                      <p className={`mt-1 text-xs leading-relaxed ${MUTED_CLASS}`}>
+                        Включает записные книжки OneNote, задачи To Do и доску на стартовом экране и в меню «Файл».
+                      </p>
+                    </div>
+                    <ToggleSwitch
+                      checked={diaryEnabled}
+                      onChange={onChangeEnableDiary}
+                      label="Активировать «Дневник»"
+                    />
+                  </div>
+                )}
+
+                {onChangeEnableDoska && (
+                  <div className={`flex items-start justify-between gap-4 ${(onChangeEnableOtherTools || onChangeEnableDiary) ? 'pt-4' : ''}`}>
+                    <div className="min-w-0">
+                      <h2 className="text-sm font-semibold text-[#181917] dark:text-[#EDEDEC]">
+                        Активировать «Доску»
+                      </h2>
+                      <p className={`mt-1 text-xs leading-relaxed ${MUTED_CLASS}`}>
+                        Включает встроенный офисный пакет (Word, Excel, PowerPoint) на стартовом экране и в меню «Файл».
+                      </p>
+                    </div>
+                    <ToggleSwitch
+                      checked={doskaEnabled}
+                      onChange={onChangeEnableDoska}
+                      label="Активировать «Доску»"
+                    />
+                  </div>
+                )}
+              </div>
+            )}
 
             <button
               type="button"
@@ -799,10 +874,6 @@ export function StartPage({
             >
               {tr(language, {
                 ru: 'Настройки студии',
-                
-                
-                
-                
               })}
               <ArrowRight className="h-3.5 w-3.5" />
             </button>

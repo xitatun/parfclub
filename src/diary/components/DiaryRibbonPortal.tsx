@@ -17,6 +17,7 @@ function emitChange() {
 }
 
 function publish(owner: symbol, children: ReactNode) {
+  if (owners.get(owner) === children) return;
   owners.set(owner, children);
   emitChange();
 }

@@ -152,6 +152,12 @@ interface WordFileBackstageProps {
   onChangeAutoFillRfShopUrl?: (enabled: boolean) => void;
   enableOtherTools?: boolean;
   onChangeEnableOtherTools?: (enabled: boolean) => void;
+  enableScenarium?: boolean;
+  onChangeEnableScenarium?: (enabled: boolean) => void;
+  enableDiary?: boolean;
+  onChangeEnableDiary?: (enabled: boolean) => void;
+  enableDoska?: boolean;
+  onChangeEnableDoska?: (enabled: boolean) => void;
   showStartupScreen?: boolean;
   onChangeShowStartupScreen?: (enabled: boolean) => void;
   onOpenStartupLauncher?: () => void;
@@ -244,6 +250,8 @@ interface WordFileBackstageProps {
   onChangeWorkingFolderHandle?: (handle: DirectoryHandleLike | null) => void;
   lastFolderSyncAt?: string | null;
   onOpenScenars?: () => void;
+  onOpenDiary?: () => void;
+  onOpenDoska?: () => void;
 }
 
 const BACKSTAGE_TEXT: Record<
@@ -595,6 +603,12 @@ export function WordFileBackstage({
   onChangeAutoFillRfShopUrl,
   enableOtherTools = false,
   onChangeEnableOtherTools,
+  enableScenarium = false,
+  onChangeEnableScenarium,
+  enableDiary = false,
+  onChangeEnableDiary,
+  enableDoska = false,
+  onChangeEnableDoska,
   showStartupScreen = true,
   onChangeShowStartupScreen,
   onOpenStartupLauncher,
@@ -613,6 +627,8 @@ export function WordFileBackstage({
   onChangeWorkingFolderHandle,
   lastFolderSyncAt = null,
   onOpenScenars,
+  onOpenDiary,
+  onOpenDoska,
   onAddIngredient,
   onBulkUpdateIngredients,
   onDeleteIngredient,
@@ -1465,16 +1481,42 @@ export function WordFileBackstage({
                   </button>
                 </div>
 
-                {onOpenScenars && (
-                  <button
-                    type="button"
-                    onClick={onOpenScenars}
-                    className="md:hidden shrink-0 inline-flex items-center gap-1.5 rounded-md border border-white/25 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 text-xs font-medium text-white transition-colors"
-                  >
-                    <Feather className="h-3.5 w-3.5 shrink-0 opacity-90" />
-                    <span>Сценариум</span>
-                    <ArrowLeftRight className="h-3 w-3 shrink-0 opacity-80" />
-                  </button>
+                {(onOpenScenars || onOpenDiary || onOpenDoska) && (
+                  <div className="md:hidden flex items-center gap-1.5 shrink-0">
+                    {onOpenScenars && (
+                      <button
+                        type="button"
+                        onClick={onOpenScenars}
+                        className="shrink-0 inline-flex items-center gap-1.5 rounded-md border border-white/25 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 text-xs font-medium text-white transition-colors"
+                      >
+                        <Feather className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                        <span>Сценариум</span>
+                        <ArrowLeftRight className="h-3 w-3 shrink-0 opacity-80" />
+                      </button>
+                    )}
+                    {onOpenDiary && (
+                      <button
+                        type="button"
+                        onClick={onOpenDiary}
+                        className="shrink-0 inline-flex items-center gap-1.5 rounded-md border border-white/25 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 text-xs font-medium text-white transition-colors"
+                      >
+                        <BookOpen className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                        <span>Дневник</span>
+                        <ArrowLeftRight className="h-3 w-3 shrink-0 opacity-80" />
+                      </button>
+                    )}
+                    {onOpenDoska && (
+                      <button
+                        type="button"
+                        onClick={onOpenDoska}
+                        className="shrink-0 inline-flex items-center gap-1.5 rounded-md border border-white/25 bg-white/12 hover:bg-white/22 px-2.5 py-1.5 text-xs font-medium text-white transition-colors"
+                      >
+                        <LayoutGrid className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                        <span>Доска</span>
+                        <ArrowLeftRight className="h-3 w-3 shrink-0 opacity-80" />
+                      </button>
+                    )}
+                  </div>
                 )}
               </>
             );
@@ -1483,26 +1525,54 @@ export function WordFileBackstage({
 
         {/* Pinned Workspace Switcher & Studio Footer */}
         <div className="hidden md:flex shrink-0 flex-col border-t border-white/15">
-          {onOpenScenars && (
-            <div className="px-2.5 pt-2 pb-1.5">
-              <button
-                type="button"
-                onClick={onOpenScenars}
-                title={tr(language, {
-                  ru: 'Переключиться в проект «Сценариум»',
-                  
-                  
-                  
-                  
-                })}
-                className="w-full flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-medium bg-white/12 hover:bg-white/22 text-white transition-colors"
-              >
-                <span className="flex items-center gap-2 min-w-0">
-                  <Feather className="h-3.5 w-3.5 shrink-0 opacity-90" />
-                  <span className="truncate">Сценариум</span>
-                </span>
-                <ArrowLeftRight className="h-3.5 w-3.5 shrink-0 opacity-80" />
-              </button>
+          {(onOpenScenars || onOpenDiary || onOpenDoska) && (
+            <div className="px-2.5 pt-2 pb-1.5 space-y-1">
+              {onOpenScenars && (
+                <button
+                  type="button"
+                  onClick={onOpenScenars}
+                  title={tr(language, {
+                    ru: 'Переключиться в проект «Сценариум»',
+                  })}
+                  className="w-full flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-medium bg-white/12 hover:bg-white/22 text-white transition-colors"
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <Feather className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                    <span className="truncate">Сценариум</span>
+                  </span>
+                  <ArrowLeftRight className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                </button>
+              )}
+              {onOpenDiary && (
+                <button
+                  type="button"
+                  onClick={onOpenDiary}
+                  title={tr(language, {
+                    ru: 'Переключиться в «Дневник»',
+                  })}
+                  className="w-full flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-medium bg-white/12 hover:bg-white/22 text-white transition-colors"
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <BookOpen className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                    <span className="truncate">Дневник</span>
+                  </span>
+                  <ArrowLeftRight className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                </button>
+              )}
+              {onOpenDoska && (
+                <button
+                  type="button"
+                  onClick={onOpenDoska}
+                  title="Переключиться в «Доску»"
+                  className="w-full flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-medium bg-white/12 hover:bg-white/22 text-white transition-colors"
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <LayoutGrid className="h-3.5 w-3.5 shrink-0 opacity-90" />
+                    <span className="truncate">Доска</span>
+                  </span>
+                  <ArrowLeftRight className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                </button>
+              )}
             </div>
           )}
           <div className="flex items-center justify-between gap-2 px-4 py-2 border-t border-white/10 text-[11px] text-white/75">
@@ -4354,11 +4424,7 @@ export function WordFileBackstage({
                       </h2>
                       <p className="mt-0.5 text-xs text-[#605E5C]">
                         {tr(language, {
-                          ru: 'Включает окно выбора проекта при запуске программы («Парфюм» или «Сценарий») и кнопку перехода в редактор «Сценариум».',
-                          
-                          
-                          
-                          
+                          ru: 'Включает дополнительные модули («Сценариум», «Дневник», «Доска») и стартовое окно выбора при запуске программы.',
                         })}
                       </p>
                     </div>
@@ -4379,17 +4445,9 @@ export function WordFileBackstage({
                       {enableOtherTools
                         ? tr(language, {
                             ru: 'Включено',
-                            
-                            
-                            
-                            
                           })
                         : tr(language, {
                             ru: 'Выключено',
-                            
-                            
-                            
-                            
                           })}
                     </span>
                     <span
@@ -4404,14 +4462,130 @@ export function WordFileBackstage({
                   </button>
                 </div>
 
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-lg border border-[#EAEAE6] bg-[#FAF9F8] px-3.5 py-2.5">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <Feather className="h-4 w-4 text-[var(--theme-accent)] shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-[#181917]">
+                        Активировать «Сценариум»
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-[#605E5C]">
+                        Включает редактор сценариев, карточки сцен, персонажей, граф ветвлений и кнопку перехода в меню «Файл».
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={enableScenarium}
+                    onClick={() => onChangeEnableScenarium?.(!enableScenarium)}
+                    className={`inline-flex items-center gap-2.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors shrink-0 ${
+                      enableScenarium
+                        ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                        : 'border-[#E1DFDD] bg-white text-[#605E5C] hover:bg-[#FAF9F8]'
+                    }`}
+                  >
+                    <span>
+                      {enableScenarium
+                        ? tr(language, { ru: 'Включено' })
+                        : tr(language, { ru: 'Выключено' })}
+                    </span>
+                    <span
+                      className={`inline-flex h-5 w-9 items-center rounded-full p-0.5 transition-colors shrink-0 ${
+                        enableScenarium
+                          ? 'bg-[var(--theme-accent)] justify-end'
+                          : 'bg-[#D2D0CE] justify-start'
+                      }`}
+                    >
+                      <span className="h-4 w-4 rounded-full bg-white shadow-xs" />
+                    </span>
+                  </button>
+                </div>
+
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-lg border border-[#EAEAE6] bg-[#FAF9F8] px-3.5 py-2.5">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <BookOpen className="h-4 w-4 text-[var(--theme-accent)] shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-[#181917]">
+                        Активировать «Дневник»
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-[#605E5C]">
+                        Включает модуль «Дневник» (записные книжки, задачи To Do, доску и поиск) на стартовом экране и в меню «Файл».
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={enableDiary}
+                    onClick={() => onChangeEnableDiary?.(!enableDiary)}
+                    className={`inline-flex items-center gap-2.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors shrink-0 ${
+                      enableDiary
+                        ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                        : 'border-[#E1DFDD] bg-white text-[#605E5C] hover:bg-[#FAF9F8]'
+                    }`}
+                  >
+                    <span>
+                      {enableDiary
+                        ? tr(language, { ru: 'Включено' })
+                        : tr(language, { ru: 'Выключено' })}
+                    </span>
+                    <span
+                      className={`inline-flex h-5 w-9 items-center rounded-full p-0.5 transition-colors shrink-0 ${
+                        enableDiary
+                          ? 'bg-[var(--theme-accent)] justify-end'
+                          : 'bg-[#D2D0CE] justify-start'
+                      }`}
+                    >
+                      <span className="h-4 w-4 rounded-full bg-white shadow-xs" />
+                    </span>
+                  </button>
+                </div>
+
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-lg border border-[#EAEAE6] bg-[#FAF9F8] px-3.5 py-2.5">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <LayoutGrid className="h-4 w-4 text-[var(--theme-accent)] shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-[#181917]">
+                        Активировать «Доску»
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-[#605E5C]">
+                        Включает встроенный офисный пакет «Доска» (Word, Excel, PowerPoint) на стартовом экране и в меню «Файл».
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={enableDoska}
+                    onClick={() => onChangeEnableDoska?.(!enableDoska)}
+                    className={`inline-flex items-center gap-2.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors shrink-0 ${
+                      enableDoska
+                        ? 'border-[var(--theme-accent)] bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]'
+                        : 'border-[#E1DFDD] bg-white text-[#605E5C] hover:bg-[#FAF9F8]'
+                    }`}
+                  >
+                    <span>
+                      {enableDoska
+                        ? tr(language, { ru: 'Включено' })
+                        : tr(language, { ru: 'Выключено' })}
+                    </span>
+                    <span
+                      className={`inline-flex h-5 w-9 items-center rounded-full p-0.5 transition-colors shrink-0 ${
+                        enableDoska
+                          ? 'bg-[var(--theme-accent)] justify-end'
+                          : 'bg-[#D2D0CE] justify-start'
+                      }`}
+                    >
+                      <span className="h-4 w-4 rounded-full bg-white shadow-xs" />
+                    </span>
+                  </button>
+                </div>
+
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#EAEAE6] bg-[#FAF9F8] px-3.5 py-2.5 text-xs">
                   <span className="text-[#605E5C]">
                     {tr(language, {
                       ru: 'Показывать стартовый экран при запуске приложения.',
-                      
-                      
-                      
-                      
                     })}
                   </span>
                   <button
@@ -4429,17 +4603,9 @@ export function WordFileBackstage({
                       {showStartupScreen
                         ? tr(language, {
                             ru: 'Включено',
-                            
-                            
-                            
-                            
                           })
                         : tr(language, {
                             ru: 'Выключено',
-                            
-                            
-                            
-                            
                           })}
                     </span>
                     <span
@@ -4454,15 +4620,11 @@ export function WordFileBackstage({
                   </button>
                 </div>
 
-                {enableOtherTools && (
+                {(enableScenarium || enableDiary || enableDoska) && (
                   <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#EAEAE6] bg-[#FAF9F8] px-3.5 py-2.5 text-xs">
                     <span className="text-[#605E5C]">
                       {tr(language, {
-                        ru: 'Приветственное окно выбора проекта будет появляться при каждом запуске.',
-                        
-                        
-                        
-                        
+                        ru: 'Приветственное окно выбора модулей и быстрый переход к активированным инструментам.',
                       })}
                     </span>
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -4475,15 +4637,11 @@ export function WordFileBackstage({
                           <span>
                             {tr(language, {
                               ru: 'Открыть стартовое меню',
-                              
-                              
-                              
-                              
                             })}
                           </span>
                         </button>
                       )}
-                      {onOpenScenars && (
+                      {enableScenarium && onOpenScenars && (
                         <button
                           type="button"
                           onClick={onOpenScenars}
@@ -4493,12 +4651,28 @@ export function WordFileBackstage({
                           <span>
                             {tr(language, {
                               ru: 'Перейти в Сценариум',
-                              
-                              
-                              
-                              
                             })}
                           </span>
+                        </button>
+                      )}
+                      {enableDiary && onOpenDiary && (
+                        <button
+                          type="button"
+                          onClick={onOpenDiary}
+                          className="inline-flex items-center gap-1.5 rounded-md bg-[var(--theme-accent)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--theme-accent-hover)] transition-colors whitespace-nowrap shrink-0"
+                        >
+                          <BookOpen className="h-3.5 w-3.5 shrink-0" />
+                          <span>Перейти в Дневник</span>
+                        </button>
+                      )}
+                      {enableDoska && onOpenDoska && (
+                        <button
+                          type="button"
+                          onClick={onOpenDoska}
+                          className="inline-flex items-center gap-1.5 rounded-md bg-[var(--theme-accent)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--theme-accent-hover)] transition-colors whitespace-nowrap shrink-0"
+                        >
+                          <LayoutGrid className="h-3.5 w-3.5 shrink-0" />
+                          <span>Перейти в Доску</span>
                         </button>
                       )}
                     </div>

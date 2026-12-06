@@ -680,6 +680,9 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   bottleVolumesMl: DEFAULT_BOTTLE_VOLUMES_ML,
   autoFillRfShopUrl: false,
   enableOtherTools: false,
+  enableScenarium: false,
+  enableDiary: false,
+  enableDoska: false,
   showStartupScreen: true,
 };
 
