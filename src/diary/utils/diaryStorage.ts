@@ -82,7 +82,7 @@ function plainTextToHtml(text: string): string {
     .join('');
 }
 
-function normalizeWorkspace(raw: unknown): DiaryWorkspace | null {
+export function parseDiaryWorkspace(raw: unknown): DiaryWorkspace | null {
   if (!raw || typeof raw !== 'object') return null;
   const data = raw as Partial<DiaryWorkspace>;
   if (!Array.isArray(data.sections) || !Array.isArray(data.entries)) return null;
@@ -154,7 +154,7 @@ export function loadDiaryWorkspace(): DiaryWorkspace {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      const parsed = normalizeWorkspace(JSON.parse(raw));
+      const parsed = parseDiaryWorkspace(JSON.parse(raw));
       if (parsed) return parsed;
     }
   } catch {

@@ -1,19 +1,28 @@
 import {
   AlertCircle,
+  AlertTriangle,
   BookOpen,
   CheckCircle2,
   CheckSquare,
   Columns3,
+  Database,
+  Feather,
+  FilePlus2,
   FlaskConical,
   HardDrive,
   Loader2,
+  Moon,
+  RefreshCw,
   Search,
   StickyNote,
+  Sun,
   X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import type { ColorMode, ThemeColorKey } from '../../types/perfume';
 import type { DiaryStore } from '../hooks/useDiaryStore';
 import { useDiaryStore } from '../hooks/useDiaryStore';
+import { DiaryBackstage, type DiaryBackstageTab } from './DiaryBackstage';
 import { DiaryBoard } from './DiaryBoard';
 import { DiaryNotebook } from './DiaryNotebook';
 import { useDiaryRibbonChildren } from './DiaryRibbonPortal';
@@ -25,6 +34,11 @@ type DiaryTab = 'notes' | 'tasks' | 'board' | 'search';
 interface DiaryAppProps {
   studioName?: string;
   onReturnToStudio: () => void;
+  themeColor: ThemeColorKey;
+  colorMode: ColorMode;
+  onChangeThemeColor: (color: ThemeColorKey) => void;
+  onChangeColorMode: (mode: ColorMode) => void;
+  onOpenScenars?: () => void;
 }
 
 function DiaryRibbonStrip() {
@@ -42,6 +56,15 @@ function DiaryRibbonStrip() {
 
 function StatusSeparator() {
   return <span className="h-3 w-px shrink-0 bg-[#D2D0CE]" aria-hidden="true" />;
+}
+
+function formatClockTime(timestamp: number | null): string | null {
+  if (!timestamp) return null;
+  return new Intl.DateTimeFormat('ru-RU', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).format(new Date(timestamp));
 }
 
 function countWords(text: string): number {
@@ -77,13 +100,7 @@ function DiaryStatusBar({ store }: { store: DiaryStore }) {
     [store.activeEntry?.content]
   );
 
-  const savedTime = store.saveState.at
-    ? new Intl.DateTimeFormat('ru-RU', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-      }).format(new Date(store.saveState.at))
-    : null;
+  const savedTime = formatClockTime(store.saveState.at);
 
   const saveLabel = store.saveError
     ? store.saveError
@@ -151,14 +168,40 @@ function DiaryStatusBar({ store }: { store: DiaryStore }) {
   );
 }
 
-export function DiaryApp({ studioName, onReturnToStudio }: DiaryAppProps) {
+export function DiaryApp({
+  studioName,
+  onReturnToStudio,
+  colorMode,
+  onChangeColorMode,
+  themeColor,
+  onChangeThemeColor,
+  onOpenScenars,
+}: DiaryAppProps) {
   const store = useDiaryStore();
   const [tab, setTab] = useState<DiaryTab>('notes');
   const [quickNoteOpen, setQuickNoteOpen] = useState(false);
+  const [backstageOpen, setBackstageOpen] = useState(false);
+  const [backstageTab, setBackstageTab] = useState<DiaryBackstageTab>('home');
 
   const tasksCount =
     store.workspace.entries.reduce((sum, entry) => sum + entry.tasks.length, 0) +
     store.workspace.quickTasks.length;
+
+  const savedTime = formatClockTime(store.saveState.at);
+  const saveLabel = store.saveError
+    ? store.saveError
+    : store.saveState.status === 'saving'
+      ? 'Сохранение…'
+      : savedTime
+        ? `Сохранено в ${savedTime}`
+        : 'Сохранено локально';
+
+  const title = studioName?.trim() ? `${studioName.trim()} — Дневник` : 'Дневник';
+
+  const openBackstage = (nextTab: DiaryBackstageTab) => {
+    setBackstageTab(nextTab);
+    setBackstageOpen(true);
+  };
 
   const tabBtnClass = (active: boolean) =>
     `inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-t-md border-t-2 border-x transition-colors whitespace-nowrap shrink-0 ${
@@ -167,50 +210,112 @@ export function DiaryApp({ studioName, onReturnToStudio }: DiaryAppProps) {
         : 'border-transparent text-[#4B4D48] font-medium hover:bg-white/75 hover:text-[#181917]'
     }`;
 
+  const workspaceLinkClass =
+    'inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-white/90 transition-colors hover:bg-white/15 hover:text-white whitespace-nowrap shrink-0';
+
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#EAE9E7] text-[#252423]">
-      {/* Level 1: blue title bar */}
-      <div className="flex min-h-10 items-center justify-between gap-2 bg-[var(--theme-accent)] px-3 py-1.5 text-white">
-        <div className="flex min-w-0 items-center gap-1">
-          <div className="inline-flex items-center gap-1.5 rounded bg-white/20 px-2.5 py-1 text-xs font-semibold whitespace-nowrap">
-            <BookOpen className="h-3.5 w-3.5" />
-            Дневник
-          </div>
-          <span className="mx-0.5 h-4 w-px bg-white/25" aria-hidden="true" />
+      {/* Level 1: blue title bar (studio style) */}
+      <div className="flex min-h-10 items-center justify-between gap-2 bg-[var(--theme-accent)] px-3 py-1.5 text-white transition-colors sm:gap-4">
+        <div className="flex min-w-0 shrink-0 items-center gap-1">
           <button
             type="button"
-            onClick={onReturnToStudio}
-            title="Вернуться в парфюмерную мастерскую"
-            className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-white/90 transition-colors hover:bg-white/15 hover:text-white"
+            onClick={() => openBackstage('home')}
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded bg-white/20 px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-white/30"
           >
-            <FlaskConical className="h-3 w-3" />
-            <span className="hidden md:inline">Мастерская</span>
+            Файл
           </button>
+
+          <span className="mx-0.5 hidden h-4 w-px bg-white/25 sm:inline-block" aria-hidden="true" />
+
+          <button
+            type="button"
+            onClick={() => store.addEntry()}
+            title="Новая запись"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded bg-white/20 px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-white/30"
+          >
+            <FilePlus2 className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Новая запись</span>
+          </button>
+
+          <span className="mx-0.5 hidden h-4 w-px bg-white/25 sm:inline-block" aria-hidden="true" />
+
+          <button
+            type="button"
+            onClick={() => openBackstage('save')}
+            title="Статус сохранения и экспорт"
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded px-2 py-1 text-[11px] font-medium transition-colors ${
+              store.saveError
+                ? 'bg-[#DC2626] text-white hover:bg-[#B91C1C]'
+                : 'bg-white/15 text-white hover:bg-white/25'
+            }`}
+          >
+            {store.saveError ? (
+              <AlertTriangle className="h-3 w-3 shrink-0" />
+            ) : store.saveState.status === 'saving' ? (
+              <RefreshCw className="h-3 w-3 shrink-0 animate-spin" />
+            ) : (
+              <Database className="h-3 w-3 shrink-0 opacity-90" />
+            )}
+            <span className="max-w-[190px] truncate">{saveLabel}</span>
+          </button>
+
+          <span className="mx-0.5 hidden h-4 w-px bg-white/25 sm:inline-block" aria-hidden="true" />
+
+          <div className="flex items-center gap-0.5">
+            <button type="button" onClick={onReturnToStudio} className={workspaceLinkClass}>
+              <FlaskConical className="h-3 w-3 shrink-0" />
+              <span className="hidden md:inline max-w-[130px] truncate">Мастерская</span>
+            </button>
+            {onOpenScenars && (
+              <button type="button" onClick={onOpenScenars} className={workspaceLinkClass}>
+                <Feather className="h-3 w-3 shrink-0" />
+                <span className="hidden md:inline">Сценариум</span>
+              </button>
+            )}
+            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded bg-white px-2 py-0.5 text-[11px] font-semibold text-[var(--theme-accent)] shadow-xs">
+              <BookOpen className="h-3 w-3 shrink-0" />
+              <span className="hidden max-w-[130px] truncate md:inline">Дневник</span>
+            </span>
+          </div>
         </div>
 
-        <div className="min-w-0 flex-1 truncate text-center text-xs font-medium text-white/95">
-          {studioName?.trim() ? `${studioName.trim()} — Дневник` : 'Дневник'}
+        {/* Centered document title */}
+        <div className="min-w-0 flex-1 text-center">
+          <span className="hidden truncate text-xs font-medium text-white/95 lg:block">{title}</span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5 text-[11px] text-white/80">
+        {/* Right controls */}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={() => setQuickNoteOpen((v) => !v)}
             title="Быстрая заметка"
-            className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium transition-colors ${
-              quickNoteOpen ? 'bg-white/25 text-white' : 'text-white/90 hover:bg-white/15 hover:text-white'
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded px-2.5 py-1 text-xs font-medium transition-colors ${
+              quickNoteOpen
+                ? 'bg-white/25 text-white'
+                : 'bg-white/15 text-white hover:bg-white/25'
             }`}
           >
-            <StickyNote className="h-3 w-3" />
+            <StickyNote className="h-3.5 w-3.5 shrink-0" />
             <span className="hidden md:inline">Заметка</span>
           </button>
-          {store.saveError ? (
-            <span className="rounded bg-[#DC2626] px-1.5 py-0.5 font-medium text-white">
-              {store.saveError}
+          <button
+            type="button"
+            onClick={() => onChangeColorMode(colorMode === 'dark' ? 'light' : 'dark')}
+            className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-white/95 transition-colors hover:bg-white/15"
+            title="Сменить тему"
+            aria-label="Сменить тему"
+          >
+            {colorMode === 'dark' ? (
+              <Sun className="h-3.5 w-3.5" />
+            ) : (
+              <Moon className="h-3.5 w-3.5" />
+            )}
+            <span className="hidden xl:inline">
+              {colorMode === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
             </span>
-          ) : (
-            <span>Сохранено локально</span>
-          )}
+          </button>
         </div>
       </div>
 
@@ -271,7 +376,7 @@ export function DiaryApp({ studioName, onReturnToStudio }: DiaryAppProps) {
       <DiaryStatusBar store={store} />
 
       {quickNoteOpen && (
-        <div className="fixed bottom-10 right-4 z-50 w-[320px] overflow-hidden rounded-xl border border-[#D2D0CE] bg-[#FEF9C3] shadow-2xl">
+        <div className="fixed bottom-10 right-4 z-40 w-[320px] overflow-hidden rounded-xl border border-[#D2D0CE] bg-[#FEF9C3] shadow-2xl">
           <div className="flex items-center justify-between gap-2 border-b border-black/10 px-3 py-1.5">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#323130]">
               <StickyNote className="h-3.5 w-3.5" />
@@ -293,6 +398,32 @@ export function DiaryApp({ studioName, onReturnToStudio }: DiaryAppProps) {
             className="h-40 w-full resize-none bg-transparent px-3 py-2 text-xs text-[#252423] placeholder:text-[#787A74] focus:outline-none"
           />
         </div>
+      )}
+
+      {backstageOpen && (
+        <DiaryBackstage
+          initialTab={backstageTab}
+          onClose={() => setBackstageOpen(false)}
+          store={store}
+          studioName={studioName}
+          themeColor={themeColor}
+          colorMode={colorMode}
+          onChangeThemeColor={onChangeThemeColor}
+          onChangeColorMode={onChangeColorMode}
+          onReturnToStudio={() => {
+            setBackstageOpen(false);
+            onReturnToStudio();
+          }}
+          onOpenMainTab={(nextTab) => setTab(nextTab)}
+          onOpenScenars={
+            onOpenScenars
+              ? () => {
+                  setBackstageOpen(false);
+                  onOpenScenars();
+                }
+              : undefined
+          }
+        />
       )}
     </div>
   );

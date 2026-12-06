@@ -2854,6 +2854,15 @@ export default function App() {
         <DiaryApp
           studioName={appSettings.studioName}
           onReturnToStudio={() => setActiveWorkspaceApp('perfumery')}
+          themeColor={appSettings.themeColor}
+          colorMode={appSettings.colorMode}
+          onChangeThemeColor={(themeColor) =>
+            setAppSettings((prev) => ({ ...prev, themeColor }))
+          }
+          onChangeColorMode={handleChangeColorMode}
+          onOpenScenars={
+            appSettings.enableOtherTools ? () => setActiveWorkspaceApp('scenars') : undefined
+          }
         />
       </div>
     );

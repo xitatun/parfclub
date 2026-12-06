@@ -9,6 +9,7 @@ import type {
   DiaryWorkspace,
 } from '../types';
 import {
+  createDefaultDiaryWorkspace,
   createDiaryEntry,
   createDiaryId,
   DIARY_SECTION_COLORS,
@@ -144,6 +145,14 @@ export function useDiaryStore() {
 
   const setQuickNote = useCallback((text: string) => {
     setWorkspace((prev) => ({ ...prev, quickNote: text }));
+  }, []);
+
+  const replaceWorkspace = useCallback((next: DiaryWorkspace) => {
+    setWorkspace(next);
+  }, []);
+
+  const resetWorkspace = useCallback(() => {
+    setWorkspace(createDefaultDiaryWorkspace());
   }, []);
 
   const updateSection = useCallback((sectionId: string, patch: Partial<DiarySection>) => {
@@ -348,6 +357,8 @@ export function useDiaryStore() {
     updateNotebook,
     deleteNotebook,
     setQuickNote,
+    replaceWorkspace,
+    resetWorkspace,
     updateSection,
     deleteSection,
     addEntry,
