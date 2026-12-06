@@ -1,4 +1,5 @@
 import { Project } from '../types/scenario';
+import { saveBlobFile } from '../../utils/fileExport';
 
 export interface WorkspaceBackupPayload {
   projects: Project[];
@@ -477,12 +478,5 @@ export function downloadProjectFile(project: Project): void {
     2
   );
   const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  void saveBlobFile(blob, fileName);
 }

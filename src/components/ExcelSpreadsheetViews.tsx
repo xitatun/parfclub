@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as XLSX from 'xlsx';
+import { saveWorkbookFile } from '../utils/fileExport';
 import { NumericDraftInput } from './NumericDraftInput';
 import {
   OLFACTORY_FAMILIES,
@@ -715,7 +716,7 @@ export function FormulaExcelSheet({
     const safeFile = `${projectCode || 'formula'}-${projectTitle || 'sheet'}`
       .replace(/[^\wа-яА-ЯёЁ-]+/g, '_')
       .slice(0, 48);
-    XLSX.writeFile(wb, `${safeFile}-${todayIsoDate()}.xlsx`);
+    void saveWorkbookFile(wb, `${safeFile}-${todayIsoDate()}.xlsx`);
   };
 
   // Build Formula Bar display text for active cell / row / column
@@ -4315,7 +4316,7 @@ export function ProjectsExcelSheet({
     ];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Projects');
-    XLSX.writeFile(wb, `perfume-projects-${todayIsoDate()}.xlsx`);
+    void saveWorkbookFile(wb, `perfume-projects-${todayIsoDate()}.xlsx`);
   };
 
   const safeSelectedRowIdx = rows.length > 0 ? Math.min(selectedRowIdx, rows.length - 1) : 0;

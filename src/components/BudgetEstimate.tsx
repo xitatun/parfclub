@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import * as XLSX from 'xlsx';
+import { saveWorkbookFile } from '../utils/fileExport';
 import {
   BUDGET_CATEGORY_LABELS,
   DEFAULT_VIEW_SETTINGS,
@@ -1203,7 +1204,7 @@ export function BudgetEstimate({
         de: 'Einkaufsjournal',
       }).slice(0, 31)
     );
-    XLSX.writeFile(wb, `purchase-journal-${todayIsoDate()}.xlsx`);
+    void saveWorkbookFile(wb, `purchase-journal-${todayIsoDate()}.xlsx`);
     onToast?.(
       tr(language, {
         ru: 'Журнал покупок сохранён в Excel (.xlsx)',
@@ -1301,7 +1302,7 @@ export function BudgetEstimate({
         de: 'Projektbudgets',
       }).slice(0, 31)
     );
-    XLSX.writeFile(wb, `project-estimates-${todayIsoDate()}.xlsx`);
+    void saveWorkbookFile(wb, `project-estimates-${todayIsoDate()}.xlsx`);
     onToast?.(
       tr(language, {
         ru: 'Смета сохранена в Excel (.xlsx)',

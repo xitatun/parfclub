@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { saveWorkbookFile } from './fileExport';
 import { getSaleChannelLabel } from '../data/constants';
 import type {
   AppCurrency,
@@ -611,7 +612,7 @@ export function exportSalesToExcel(
   XLSX.utils.book_append_sheet(workbook, summarySheet, t.sheetSummary);
   XLSX.utils.book_append_sheet(workbook, guideSheet, t.sheetGuide);
 
-  XLSX.writeFile(workbook, t.exportFilename(todayIsoDate()));
+  void saveWorkbookFile(workbook, t.exportFilename(todayIsoDate()));
 }
 
 function buildGuideWorksheet(projects: PerfumeProject[], lang: AppLanguage): XLSX.WorkSheet {
@@ -696,7 +697,7 @@ export function downloadSalesTemplateExcel(
   XLSX.utils.book_append_sheet(workbook, dataSheet, t.sheetJournal);
   XLSX.utils.book_append_sheet(workbook, guideSheet, t.sheetGuide);
 
-  XLSX.writeFile(workbook, t.templateFilename);
+  void saveWorkbookFile(workbook, t.templateFilename);
 }
 
 // --- Parsing helpers ---

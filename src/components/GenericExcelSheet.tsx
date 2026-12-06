@@ -11,6 +11,7 @@ import {
 import type { ReactNode } from 'react';
 import { useMemo, useRef, useState } from 'react';
 import * as XLSX from 'xlsx';
+import { saveWorkbookFile } from '../utils/fileExport';
 import { tr } from '../data/i18n';
 import type { AppLanguage } from '../types/perfume';
 import { todayIsoDate } from '../utils/storage';
@@ -267,7 +268,7 @@ export function GenericExcelSheet<T>({
     ws['!cols'] = columns.map((c) => ({ wch: c.exportWidth ?? 16 }));
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, sheetName.slice(0, 31));
-    XLSX.writeFile(wb, `${filePrefix}-${todayIsoDate()}.xlsx`);
+    void saveWorkbookFile(wb, `${filePrefix}-${todayIsoDate()}.xlsx`);
   };
 
   const activeRow = sortedRows[activeCell.row];

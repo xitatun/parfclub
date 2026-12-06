@@ -1,4 +1,5 @@
 import { Check, Download, Image as ImageIcon, Loader2, X } from 'lucide-react';
+import { saveDataUrlFile } from '../utils/fileExport';
 import { domToCanvas } from 'modern-screenshot';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -168,12 +169,7 @@ export function FormulaJpgExportModal({
         .slice(0, 48);
       const fileName = `${project.code || 'PRJ'}-${safeTitle || 'formula'}-formula.jpg`;
 
-      const link = document.createElement('a');
-      link.href = dataUrl;
-      link.download = fileName;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      void saveDataUrlFile(dataUrl, fileName);
 
       onToast?.(
         tr(language, {

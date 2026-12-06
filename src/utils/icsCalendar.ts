@@ -1,6 +1,7 @@
 import { tr } from '../data/i18n';
 import type { AppLanguage, MacerationBatch, PerfumeProject } from '../types/perfume';
 import { addDaysToIsoDate } from './calculations';
+import { saveBlobFile } from './fileExport';
 
 function escapeIcsText(value: string): string {
   return (value || '')
@@ -163,16 +164,9 @@ export function downloadMacerationIcs(
     language
   );
   const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
   const safeCode = (project.code || 'project').replace(/[^a-zA-Z0-9_-]+/g, '-');
   const safeSuffix = (fileNameSuffix || 'maceration').replace(/[^a-zA-Z0-9_-]+/g, '-');
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${safeCode}-${safeSuffix}.ics`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  void saveBlobFile(blob, `${safeCode}-${safeSuffix}.ics`);
 }
 
 export function downloadStudioMacerationsIcs(
@@ -182,13 +176,6 @@ export function downloadStudioMacerationsIcs(
   if (items.length === 0) return;
   const content = buildMacerationIcsCalendar(items, language);
   const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `atelier-macerations-${new Date().toISOString().slice(0, 10)}.ics`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  void saveBlobFile(blob, `atelier-macerations-${new Date().toISOString().slice(0, 10)}.ics`);
 }
 

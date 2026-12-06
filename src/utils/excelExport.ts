@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { saveWorkbookFile } from './fileExport';
 import {
   formatUnit,
   getIngredientOriginLabel,
@@ -232,5 +233,5 @@ export function exportIngredientsToExcel(
 
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, worksheet, h.sheetName);
-  XLSX.writeFile(workbook, `${h.filePrefix}-${todayIsoDate()}.xlsx`);
+  void saveWorkbookFile(workbook, `${h.filePrefix}-${todayIsoDate()}.xlsx`);
 }
