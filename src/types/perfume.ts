@@ -427,7 +427,6 @@ export interface AppSettings {
   enableOtherTools?: boolean;
   enableScenarium?: boolean;
   enableDiary?: boolean;
-  enableDoska?: boolean;
   showStartupScreen?: boolean;
   supplierStores?: SupplierStore[];
   lastBackupAt?: string;

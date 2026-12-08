@@ -92,7 +92,6 @@ interface DiaryAppProps {
   onChangeThemeColor: (color: ThemeColorKey) => void;
   onChangeColorMode: (mode: ColorMode) => void;
   onOpenScenars?: () => void;
-  onOpenDoska?: () => void;
 }
 
 function StatusSeparator() {
@@ -413,7 +412,6 @@ export function DiaryApp({
   themeColor,
   onChangeThemeColor,
   onOpenScenars,
-  onOpenDoska,
 }: DiaryAppProps) {
   const store = useDiaryStore();
   const [tab, setTab] = useState<DiaryTab>('notes');
@@ -1124,14 +1122,6 @@ export function DiaryApp({
               ? () => {
                   setBackstageOpen(false);
                   onOpenScenars();
-                }
-              : undefined
-          }
-          onOpenDoska={
-            onOpenDoska
-              ? () => {
-                  setBackstageOpen(false);
-                  onOpenDoska();
                 }
               : undefined
           }

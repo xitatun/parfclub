@@ -2,7 +2,6 @@ import {
   ArrowRight,
   BookOpen,
   Feather,
-  FileSpreadsheet,
   FlaskConical,
   FolderOpen,
   Home,
@@ -37,21 +36,18 @@ interface StartPageProps {
     scenarsScenes: number;
   };
   projects: StartProjectEntry[];
-  lastWorkspaceApp: 'perfumery' | 'scenars' | 'diary' | 'doska';
+  lastWorkspaceApp: 'perfumery' | 'scenars' | 'diary';
   showOnStartup: boolean;
   scenarsEnabled: boolean;
   diaryEnabled: boolean;
-  doskaEnabled: boolean;
   onChangeShowOnStartup: (value: boolean) => void;
   onChangeEnableOtherTools?: (value: boolean) => void;
   onChangeEnableDiary?: (value: boolean) => void;
-  onChangeEnableDoska?: (value: boolean) => void;
   onCreateProject: () => void;
   onImportProject: (file: File) => void;
   onOpenPerfumery: () => void;
   onOpenScenars: () => void;
   onOpenDiary: () => void;
-  onOpenDoska: () => void;
   onOpenProject: (entry: StartProjectEntry) => void;
   onOpenStudioSettings: () => void;
   onDismiss: () => void;
@@ -174,16 +170,22 @@ function ProjectsTable({
   language,
   onOpen,
   emptyText,
+  fillHeight = false,
 }: {
   entries: StartProjectEntry[];
   language: AppLanguage;
   onOpen: (entry: StartProjectEntry) => void;
   emptyText: string;
+  fillHeight?: boolean;
 }) {
   return (
-    <div className={`mt-3 overflow-hidden ${CARD_CLASS}`}>
+    <div
+      className={`mt-3 overflow-hidden ${CARD_CLASS} ${
+        fillHeight ? 'flex min-h-0 flex-1 flex-col' : ''
+      }`}
+    >
       <div
-        className={`hidden grid-cols-[1fr_170px_170px] gap-3 border-b border-[#E1DFDD] bg-[#FAF9F8] px-4 py-2 text-[11px] font-semibold text-[#6B6D68] sm:grid dark:border-[#3A3A38] dark:bg-[#2E2E2C] dark:text-[#A6A5A0]`}
+        className="hidden shrink-0 grid-cols-[1fr_170px_170px] gap-3 border-b border-[#E1DFDD] bg-[#FAF9F8] px-4 py-2 text-[11px] font-semibold text-[#6B6D68] sm:grid dark:border-[#3A3A38] dark:bg-[#2E2E2C] dark:text-[#A6A5A0]"
       >
         <span>{tr(language, { ru: 'Имя',    })}</span>
         <span>
@@ -206,7 +208,11 @@ function ProjectsTable({
         </span>
       </div>
 
-      <div className="max-h-[46vh] divide-y divide-[#E1DFDD] overflow-y-auto dark:divide-[#3A3A38]">
+      <div
+        className={`divide-y divide-[#E1DFDD] dark:divide-[#3A3A38] ${
+          fillHeight ? 'min-h-0 flex-1 overflow-y-auto' : ''
+        }`}
+      >
         {entries.length === 0 ? (
           <div className={`px-4 py-10 text-center text-sm ${MUTED_CLASS}`}>{emptyText}</div>
         ) : (
@@ -282,17 +288,14 @@ export function StartPage({
   showOnStartup,
   scenarsEnabled,
   diaryEnabled,
-  doskaEnabled,
   onChangeShowOnStartup,
   onChangeEnableOtherTools,
   onChangeEnableDiary,
-  onChangeEnableDoska,
   onCreateProject,
   onImportProject,
   onOpenPerfumery,
   onOpenScenars,
   onOpenDiary,
-  onOpenDoska,
   onOpenProject,
   onOpenStudioSettings,
   onDismiss,
@@ -343,12 +346,10 @@ export function StartPage({
       ? tr(language, { ru: 'Сценариум' })
       : lastWorkspaceApp === 'diary' && diaryEnabled
         ? 'Дневник'
-        : lastWorkspaceApp === 'doska' && doskaEnabled
-          ? 'Доска'
-          : cleanStudioName ||
-            tr(language, {
-              ru: 'Парфюмерия',
-            });
+        : cleanStudioName ||
+          tr(language, {
+            ru: 'Парфюмерия',
+          });
 
   const navItems: Array<{ id: StartView; icon: typeof Home; label: string; badge?: number }> = [
     {
@@ -486,7 +487,11 @@ export function StartPage({
       </aside>
 
       {/* Main content */}
-      <main className="min-w-0 flex-1 overflow-y-auto px-6 py-6 sm:px-8">
+      <main
+        className={`min-w-0 flex-1 px-6 py-6 sm:px-8 ${
+          view === 'open' ? 'flex flex-col overflow-hidden' : 'overflow-y-auto'
+        }`}
+      >
         {view === 'home' && (
           <>
             <header>
@@ -609,22 +614,6 @@ export function StartPage({
                   </button>
                 )}
 
-                {doskaEnabled && (
-                  <button type="button" onClick={onOpenDoska} className={tileClass}>
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]">
-                      <FileSpreadsheet className="h-5 w-5" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-sm font-semibold text-[#181917] group-hover:text-[var(--theme-accent)] dark:text-[#EDEDEC]">
-                        Доска
-                      </span>
-                      <span className={`mt-0.5 block text-[11px] ${MUTED_CLASS}`}>
-                        Word, Excel, PowerPoint
-                      </span>
-                    </span>
-                  </button>
-                )}
-
                 <button type="button" onClick={onOpenPerfumery} className={tileClass}>
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--theme-accent-soft)] text-[var(--theme-accent)]">
                     <LayoutGrid className="h-5 w-5" />
@@ -696,8 +685,8 @@ export function StartPage({
         )}
 
         {view === 'open' && (
-          <>
-            <header className="flex flex-wrap items-end justify-between gap-3">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <header className="flex shrink-0 flex-wrap items-end justify-between gap-3">
               <div>
                 <h1 className="text-2xl font-semibold tracking-tight text-[#181917] dark:text-white">
                   {tr(language, {
@@ -735,7 +724,7 @@ export function StartPage({
               </div>
             </header>
 
-            <div className="mt-3 flex flex-wrap gap-1.5">
+            <div className="mt-3 flex shrink-0 flex-wrap gap-1.5">
               {(
                 [
                   ['all', { ru: 'Все',    }],
@@ -762,6 +751,7 @@ export function StartPage({
               entries={filteredProjects}
               language={language}
               onOpen={onOpenProject}
+              fillHeight
               emptyText={tr(language, {
                 ru: 'Ничего не найдено.',
                 
@@ -770,7 +760,7 @@ export function StartPage({
                 
               })}
             />
-          </>
+          </div>
         )}
 
         {view === 'settings' && (
@@ -809,7 +799,7 @@ export function StartPage({
               </div>
             </div>
 
-            {(onChangeEnableOtherTools || onChangeEnableDiary || onChangeEnableDoska) && (
+            {(onChangeEnableOtherTools || onChangeEnableDiary) && (
               <div className={`mt-3 max-w-2xl divide-y divide-[#EAEAE6] p-5 dark:divide-[#3A3A38] ${CARD_CLASS}`}>
                 {onChangeEnableOtherTools && (
                   <div className="flex items-start justify-between gap-4 pb-4">
@@ -830,7 +820,7 @@ export function StartPage({
                 )}
 
                 {onChangeEnableDiary && (
-                  <div className={`flex items-start justify-between gap-4 ${onChangeEnableOtherTools ? 'py-4' : 'pb-4'}`}>
+                  <div className={`flex items-start justify-between gap-4 ${onChangeEnableOtherTools ? 'pt-4' : ''}`}>
                     <div className="min-w-0">
                       <h2 className="text-sm font-semibold text-[#181917] dark:text-[#EDEDEC]">
                         Активировать «Дневник»
@@ -843,24 +833,6 @@ export function StartPage({
                       checked={diaryEnabled}
                       onChange={onChangeEnableDiary}
                       label="Активировать «Дневник»"
-                    />
-                  </div>
-                )}
-
-                {onChangeEnableDoska && (
-                  <div className={`flex items-start justify-between gap-4 ${(onChangeEnableOtherTools || onChangeEnableDiary) ? 'pt-4' : ''}`}>
-                    <div className="min-w-0">
-                      <h2 className="text-sm font-semibold text-[#181917] dark:text-[#EDEDEC]">
-                        Активировать «Доску»
-                      </h2>
-                      <p className={`mt-1 text-xs leading-relaxed ${MUTED_CLASS}`}>
-                        Включает встроенный офисный пакет (Word, Excel, PowerPoint) на стартовом экране и в меню «Файл».
-                      </p>
-                    </div>
-                    <ToggleSwitch
-                      checked={doskaEnabled}
-                      onChange={onChangeEnableDoska}
-                      label="Активировать «Доску»"
                     />
                   </div>
                 )}

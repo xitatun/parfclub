@@ -47,7 +47,6 @@ export interface ScenarsAppProps {
   studioName?: string;
   onReturnToStudio: () => void;
   onOpenDiary?: () => void;
-  onOpenDoska?: () => void;
 }
 
 export function ScenarsApp({
@@ -56,7 +55,6 @@ export function ScenarsApp({
   studioName,
   onReturnToStudio,
   onOpenDiary,
-  onOpenDoska,
 }: ScenarsAppProps) {
   const store = useScenarioStore();
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('script');
@@ -412,14 +410,6 @@ export function ScenarsApp({
               ? () => {
                   setShowHubModal(false);
                   onOpenDiary();
-                }
-              : undefined
-          }
-          onOpenDoska={
-            onOpenDoska
-              ? () => {
-                  setShowHubModal(false);
-                  onOpenDoska();
                 }
               : undefined
           }

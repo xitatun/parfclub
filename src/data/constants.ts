@@ -682,7 +682,6 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   enableOtherTools: false,
   enableScenarium: false,
   enableDiary: false,
-  enableDoska: false,
   showStartupScreen: true,
 };
 

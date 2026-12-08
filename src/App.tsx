@@ -37,9 +37,6 @@ const FormulaJpgExportModal = lazy(() =>
 const ScenarsApp = lazy(() =>
   import('./scenars/ScenarsApp').then((m) => ({ default: m.ScenarsApp }))
 );
-const DoskaApp = lazy(() =>
-  import('./doska/components/DoskaApp').then((m) => ({ default: m.DoskaApp }))
-);
 import {
   DEFAULT_APP_SETTINGS,
   DEFAULT_BOTTLE_VOLUMES_ML,
@@ -331,16 +328,14 @@ function readInitialAppSettings(): AppSettings {
       const enableScenarium =
         parsed.enableScenarium !== undefined ? Boolean(parsed.enableScenarium) : legacyOtherTools;
       const enableDiary = Boolean(parsed.enableDiary);
-      const enableDoska = Boolean(parsed.enableDoska);
       return {
         ...DEFAULT_APP_SETTINGS,
         ...parsed,
         language: parsed.language ?? detectedLang,
         autoFillRfShopUrl: Boolean(parsed.autoFillRfShopUrl),
-        enableOtherTools: Boolean(legacyOtherTools || enableScenarium || enableDiary || enableDoska),
+        enableOtherTools: Boolean(legacyOtherTools || enableScenarium || enableDiary),
         enableScenarium,
         enableDiary,
-        enableDoska,
         criticalStockGrams:
           typeof parsed.criticalStockGrams === 'number' && parsed.criticalStockGrams > 0
             ? parsed.criticalStockGrams
@@ -426,11 +421,11 @@ export default function App() {
   const [fileBackstageOpen, setFileBackstageOpen] = useState(true);
   const [fileBackstageTab, setFileBackstageTab] = useState<BackstageTab>('home');
   const [activeWorkspaceApp, setActiveWorkspaceApp] = useState<
-    'perfumery' | 'scenars' | 'diary' | 'doska'
+    'perfumery' | 'scenars' | 'diary'
   >(() => {
     try {
       const saved = localStorage.getItem('atelier_essences_active_workspace_v1');
-      return saved === 'scenars' || saved === 'diary' || saved === 'doska' ? saved : 'perfumery';
+      return saved === 'scenars' || saved === 'diary' ? saved : 'perfumery';
     } catch {
       return 'perfumery';
     }
@@ -766,9 +761,7 @@ export default function App() {
           ? 'Сценариум'
           : appSettings.enableDiary && activeWorkspaceApp === 'diary'
             ? 'Дневник'
-            : appSettings.enableDoska && activeWorkspaceApp === 'doska'
-              ? 'Доска'
-              : appSettings.studioName?.trim() || UI_TEXT[appSettings.language].brand;
+            : appSettings.studioName?.trim() || UI_TEXT[appSettings.language].brand;
 
     const themeHeaderHex: Record<AppSettings['themeColor'], string> = {
       cobalt: '#185ABD',
@@ -939,8 +932,7 @@ export default function App() {
       if (
         showStartupLauncher ||
         (appSettings.enableScenarium && activeWorkspaceApp === 'scenars') ||
-        (appSettings.enableDiary && activeWorkspaceApp === 'diary') ||
-        (appSettings.enableDoska && activeWorkspaceApp === 'doska')
+        (appSettings.enableDiary && activeWorkspaceApp === 'diary')
       ) {
         return;
       }
@@ -1025,7 +1017,6 @@ export default function App() {
     appSettings.enableOtherTools,
     appSettings.enableScenarium,
     appSettings.enableDiary,
-    appSettings.enableDoska,
   ]);
 
   const selectedProject = useMemo(
@@ -2793,22 +2784,17 @@ export default function App() {
 
   const handleToggleOtherTools = (enabled: boolean) => {
     setAppSettings((prev) => {
-      const hasChild = Boolean(prev.enableScenarium || prev.enableDiary || prev.enableDoska);
+      const hasChild = Boolean(prev.enableScenarium || prev.enableDiary);
       return {
         ...prev,
         enableOtherTools: enabled,
         enableScenarium: enabled ? (hasChild ? Boolean(prev.enableScenarium) : true) : false,
         enableDiary: enabled ? (hasChild ? Boolean(prev.enableDiary) : true) : false,
-        enableDoska: enabled ? (hasChild ? Boolean(prev.enableDoska) : true) : false,
       };
     });
     if (!enabled) {
       setShowStartupLauncher(false);
-      if (
-        activeWorkspaceApp === 'scenars' ||
-        activeWorkspaceApp === 'diary' ||
-        activeWorkspaceApp === 'doska'
-      ) {
+      if (activeWorkspaceApp === 'scenars' || activeWorkspaceApp === 'diary') {
         setActiveWorkspaceApp('perfumery');
       }
     }
@@ -2823,7 +2809,7 @@ export default function App() {
     setAppSettings((prev) => ({
       ...prev,
       enableScenarium: enabled,
-      enableOtherTools: Boolean(enabled || prev.enableDiary || prev.enableDoska),
+      enableOtherTools: Boolean(enabled || prev.enableDiary),
     }));
     if (!enabled && activeWorkspaceApp === 'scenars') {
       setActiveWorkspaceApp('perfumery');
@@ -2839,7 +2825,7 @@ export default function App() {
     setAppSettings((prev) => ({
       ...prev,
       enableDiary: enabled,
-      enableOtherTools: Boolean(enabled || prev.enableScenarium || prev.enableDoska),
+      enableOtherTools: Boolean(enabled || prev.enableScenarium),
     }));
     if (!enabled && activeWorkspaceApp === 'diary') {
       setActiveWorkspaceApp('perfumery');
@@ -2848,22 +2834,6 @@ export default function App() {
       enabled
         ? 'Дневник активирован — доступен в меню «Файл» и на стартовом экране'
         : 'Дневник отключён'
-    );
-  };
-
-  const handleToggleDoska = (enabled: boolean) => {
-    setAppSettings((prev) => ({
-      ...prev,
-      enableDoska: enabled,
-      enableOtherTools: Boolean(enabled || prev.enableScenarium || prev.enableDiary),
-    }));
-    if (!enabled && activeWorkspaceApp === 'doska') {
-      setActiveWorkspaceApp('perfumery');
-    }
-    setToastMessage(
-      enabled
-        ? 'Доска активирована — доступна в меню «Файл» и на стартовом экране'
-        : 'Доска отключена'
     );
   };
 
@@ -2901,13 +2871,11 @@ export default function App() {
           showOnStartup={appSettings.showStartupScreen !== false}
           scenarsEnabled={Boolean(appSettings.enableScenarium)}
           diaryEnabled={Boolean(appSettings.enableDiary)}
-          doskaEnabled={Boolean(appSettings.enableDoska)}
           onChangeShowOnStartup={(value) =>
             setAppSettings((prev) => ({ ...prev, showStartupScreen: value }))
           }
           onChangeEnableOtherTools={handleToggleScenarium}
           onChangeEnableDiary={handleToggleDiary}
-          onChangeEnableDoska={handleToggleDoska}
           onCreateProject={() => {
             setActiveWorkspaceApp('perfumery');
             setFileBackstageOpen(false);
@@ -2932,10 +2900,6 @@ export default function App() {
             setActiveWorkspaceApp('diary');
             setShowStartupLauncher(false);
           }}
-          onOpenDoska={() => {
-            setActiveWorkspaceApp('doska');
-            setShowStartupLauncher(false);
-          }}
           onOpenProject={handleOpenStartProject}
           onOpenStudioSettings={() => {
             setShowStartupLauncher(false);
@@ -2946,49 +2910,13 @@ export default function App() {
           onDismiss={() => {
             if (
               (activeWorkspaceApp === 'scenars' && !appSettings.enableScenarium) ||
-              (activeWorkspaceApp === 'diary' && !appSettings.enableDiary) ||
-              (activeWorkspaceApp === 'doska' && !appSettings.enableDoska)
+              (activeWorkspaceApp === 'diary' && !appSettings.enableDiary)
             ) {
               setActiveWorkspaceApp('perfumery');
             }
             setShowStartupLauncher(false);
           }}
         />
-      </div>
-    );
-  }
-
-  if (appSettings.enableDoska && activeWorkspaceApp === 'doska') {
-    return (
-      <div
-        data-theme={appSettings.themeColor}
-        data-color-mode={appSettings.colorMode}
-        className="h-screen w-screen overflow-hidden bg-[#EAE9E7] text-[#252423]"
-      >
-        <Suspense
-          fallback={
-            <div className="flex h-screen w-screen items-center justify-center bg-[#EAE9E7] text-xs font-medium text-[#605E5C]">
-              Загрузка Доски...
-            </div>
-          }
-        >
-          <DoskaApp
-            studioName={appSettings.studioName}
-            onReturnToStudio={() => setActiveWorkspaceApp('perfumery')}
-            themeColor={appSettings.themeColor}
-            colorMode={appSettings.colorMode}
-            onChangeThemeColor={(themeColor) =>
-              setAppSettings((prev) => ({ ...prev, themeColor }))
-            }
-            onChangeColorMode={handleChangeColorMode}
-            onOpenScenars={
-              appSettings.enableScenarium ? () => setActiveWorkspaceApp('scenars') : undefined
-            }
-            onOpenDiary={
-              appSettings.enableDiary ? () => setActiveWorkspaceApp('diary') : undefined
-            }
-          />
-        </Suspense>
       </div>
     );
   }
@@ -3011,9 +2939,6 @@ export default function App() {
           onChangeColorMode={handleChangeColorMode}
           onOpenScenars={
             appSettings.enableScenarium ? () => setActiveWorkspaceApp('scenars') : undefined
-          }
-          onOpenDoska={
-            appSettings.enableDoska ? () => setActiveWorkspaceApp('doska') : undefined
           }
         />
       </div>
@@ -3043,9 +2968,6 @@ export default function App() {
             onReturnToStudio={() => setActiveWorkspaceApp('perfumery')}
             onOpenDiary={
               appSettings.enableDiary ? () => setActiveWorkspaceApp('diary') : undefined
-            }
-            onOpenDoska={
-              appSettings.enableDoska ? () => setActiveWorkspaceApp('doska') : undefined
             }
           />
         </Suspense>
@@ -4565,8 +4487,6 @@ export default function App() {
             onChangeEnableScenarium={handleToggleScenarium}
             enableDiary={Boolean(appSettings.enableDiary)}
             onChangeEnableDiary={handleToggleDiary}
-            enableDoska={Boolean(appSettings.enableDoska)}
-            onChangeEnableDoska={handleToggleDoska}
             onOpenStartupLauncher={() => setShowStartupLauncher(true)}
             onOpenScenars={
               appSettings.enableScenarium
@@ -4581,14 +4501,6 @@ export default function App() {
                 ? () => {
                     setFileBackstageOpen(false);
                     setActiveWorkspaceApp('diary');
-                  }
-                : undefined
-            }
-            onOpenDoska={
-              appSettings.enableDoska
-                ? () => {
-                    setFileBackstageOpen(false);
-                    setActiveWorkspaceApp('doska');
                   }
                 : undefined
             }
